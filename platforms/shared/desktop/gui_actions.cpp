@@ -393,6 +393,16 @@ void gui_action_toggle_key_mapping(void)
         "Key mapping off", NULL, "key_mapping", gui_NotificationDurationShort);
 }
 
+#if defined(_WIN32)
+void gui_action_associate_files(void)
+{
+    if (application_associate_files())
+        gui_notify(gui_NotificationSuccess, ICON_MD_LINK, ".gdox files associated");
+    else
+        gui_notify(gui_NotificationError, NULL, "Unable to associate .gdox files");
+}
+#endif
+
 static std::string get_auto_file_path(int dir_option, const std::string& custom_path, const char* default_path,
     const char* extension)
 {

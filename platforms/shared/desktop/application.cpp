@@ -43,6 +43,10 @@
 #include "game_focus.h"
 #include "hotkeys.h"
 
+#if defined(_WIN32)
+#include <shlobj.h>
+#endif
+
 #define APPLICATION_IMPORT
 #include "application.h"
 
@@ -90,6 +94,10 @@ extern "C" void macos_refocus_window(void* nswindow);
 extern "C" void macos_install_dock_menu(void);
 extern "C" void macos_remove_dock_menu(void);
 extern "C" void macos_launch_new_instance(void);
+#endif
+
+#if defined(_WIN32)
+static bool set_class_value(const wchar_t* key, const wchar_t* value);
 #endif
 
 int application_init(const ApplicationParams& params)
@@ -446,6 +454,37 @@ bool application_check_single_instance(const char* rom_file, const char* symbol_
 
     return true;
 }
+
+#if defined(_WIN32)
+bool application_associate_files(void)
+{
+    wchar_t exe[GDOX_MAX_PATH];
+    DWORD length = GetModuleFileNameW(NULL, exe, GDOX_MAX_PATH);
+
+    if ((length == 0) || (length >= GDOX_MAX_PATH))
+        return false;
+
+    std::wstring quoted = std::wstring(L"\"") + exe + L"\"";
+    std::wstring icon = quoted + L",0";
+    std::wstring command = quoted + L" \"%1\"";
+
+    if (!set_class_value(L"Geardox.Game", L"Geardox Game") ||
+        !set_class_value(L"Geardox.Game\\DefaultIcon", icon.c_str()) ||
+        !set_class_value(L"Geardox.Game\\shell\\open\\command", command.c_str()) ||
+        !set_class_value(L".gdox", L"Geardox.Game"))
+        return false;
+
+    SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, NULL, NULL);
+    return true;
+}
+
+static bool set_class_value(const wchar_t* key, const wchar_t* value)
+{
+    std::wstring path = std::wstring(L"Software\\Classes\\") + key;
+    DWORD size = (DWORD)((wcslen(value) + 1) * sizeof(wchar_t));
+    return RegSetKeyValueW(HKEY_CURRENT_USER, path.c_str(), NULL, REG_SZ, value, size) == ERROR_SUCCESS;
+}
+#endif
 
 static bool sdl_init(void)
 {

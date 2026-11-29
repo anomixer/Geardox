@@ -865,6 +865,19 @@ static void menu_emulator(void)
             ImGui::EndTooltip();
         }
 
+#if defined(_WIN32)
+        if (ImGui::MenuItem("Associate .gdox Files"))
+            gui_action_associate_files();
+
+        if (ImGui::IsItemHovered())
+        {
+            ImGui::BeginTooltip();
+            ImGui::Text("Explorer opens .gdox files with this Geardox.exe.");
+            ImGui::Text("Associate again after moving Geardox.");
+            ImGui::EndTooltip();
+        }
+#endif
+
         ImGui::EndMenu();
     }
 }

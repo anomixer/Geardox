@@ -74,6 +74,9 @@ EXTERN bool application_check_single_instance(const char* rom_file, const char* 
 EXTERN bool application_can_launch_new_instance(void);
 EXTERN void application_launch_new_instance(void);
 #endif
+#if defined(_WIN32)
+EXTERN bool application_associate_files(void);
+#endif
 
 #undef APPLICATION_IMPORT
 #undef EXTERN

@@ -46,6 +46,9 @@ EXTERN void gui_action_load_state_slot(int slot);
 EXTERN void gui_action_paste_keystrokes(void);
 EXTERN void gui_action_stop_pasting(void);
 EXTERN void gui_action_toggle_key_mapping(void);
+#if defined(_WIN32)
+EXTERN void gui_action_associate_files(void);
+#endif
 
 #undef GUI_ACTIONS_IMPORT
 #undef EXTERN
