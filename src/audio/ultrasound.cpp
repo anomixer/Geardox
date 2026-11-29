@@ -1283,8 +1283,9 @@ bool UltraSound::DRAMWriteCallback(void* device, u16 value, bool word)
 
     if (word)
     {
-        state.dram[pointer + 1] = gus->InvertDMA((u8)(value >> 8), pointer + 1);
-        gus->MarkDirty(pointer + 1);
+        u32 next = (pointer + 1) & (ULTRASOUND_DRAM_SIZE - 1);
+        state.dram[next] = gus->InvertDMA((u8)(value >> 8), next);
+        gus->MarkDirty(next);
     }
 
     gus->AdvanceDMA(word);
@@ -1307,7 +1308,10 @@ bool UltraSound::DRAMReadCallback(void* device, u16& value, bool word)
     value = gus->InvertDMA(state.dram[pointer], pointer);
 
     if (word)
-        value |= (u16)(gus->InvertDMA(state.dram[pointer + 1], pointer + 1) << 8);
+    {
+        u32 next = (pointer + 1) & (ULTRASOUND_DRAM_SIZE - 1);
+        value |= (u16)(gus->InvertDMA(state.dram[next], next) << 8);
+    }
 
     gus->AdvanceDMA(word);
     return true;
