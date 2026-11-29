@@ -2173,7 +2173,7 @@ void Video::SanitizeState()
     m_state.hidden_dac_reads = MIN(m_state.hidden_dac_reads, (u8)4);
     m_state.cursor_x &= 0x7FF;
     m_state.cursor_y &= 0x7FF;
-    m_state.blt_count = MIN(m_state.blt_count, (u32)VIDEO_BLT_BUFFER_SIZE);
+    m_state.blt_count = MIN(m_state.blt_count, (u32)(VIDEO_BLT_BUFFER_SIZE - 1));
     m_state.blt_waiting = m_cirrus && m_state.blt_waiting;
     m_blt_handlers = m_state.blt_waiting;
     m_blt_frame_used = false;

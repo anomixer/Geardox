@@ -166,7 +166,7 @@ int FloppyDisk::GetSectors(int track, FloppyDisk_Sector* sectors) const
 
 void FloppyDisk::SetSectorStatus(u32 header, bool deleted, u8 status)
 {
-    if (header + k_floppy_sector_header_size > m_state.size)
+    if ((header > m_state.size) || (m_state.size - header < k_floppy_sector_header_size))
         return;
 
     m_image[header + 7] = deleted ? k_floppy_deleted : 0x00;

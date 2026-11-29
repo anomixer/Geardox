@@ -1226,6 +1226,12 @@ void MPU401::SanitizeState()
     m_state.send_length = MIN(m_state.send_length, (u8)3);
     m_state.send_count = MIN(m_state.send_count, m_state.send_length == 0 ? (u8)1 : m_state.send_length);
 
+    if ((m_state.send == k_mpu401_send_voice) && (m_state.send_count > 2))
+        m_state.send_count = 2;
+
+    if ((m_state.transfer == MPU401_TRANSFER_TRACK) && (m_state.transfer_stage > 3))
+        m_state.transfer_stage = 3;
+
     if ((m_state.parameter_for != 0) && ((m_state.parameter_for & 0xF0) != 0xE0))
         m_state.parameter_for = 0;
 

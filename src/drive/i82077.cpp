@@ -265,6 +265,9 @@ void I82077::WriteData(u8 value, u64 clocks)
         return;
     }
 
+    if (m_state.parameter_count >= I82077_PARAMETERS)
+        m_state.parameter_count = 0;
+
     m_state.parameters[m_state.parameter_count++] = value;
 
     if (m_state.parameter_count == m_state.parameter_length)
@@ -1090,7 +1093,7 @@ void I82077::RunSectorEnd(u64 clocks)
         u32 track_bytes = 0;
         int count = GetTrackLayout(sectors, id_ends, data_starts, &track_bytes);
 
-        if (m_state.found < count && sectors[m_state.found].status == k_floppy_status_data_crc)
+        if (m_state.found >= 0 && m_state.found < count && sectors[m_state.found].status == k_floppy_status_data_crc)
         {
             Abnormal(k_i82077_st1_data_error, k_i82077_st2_data_crc);
 
@@ -1526,7 +1529,12 @@ void I82077::SanitizeState()
 {
     m_state.rate &= 0x03;
     m_state.parameter_count = MIN(m_state.parameter_count, (u8)I82077_PARAMETERS);
+    m_state.parameter_length = MIN(m_state.parameter_length, (u8)I82077_PARAMETERS);
     m_state.result_count = MIN(m_state.result_count, (u8)I82077_RESULTS);
+
+    if ((m_state.phase == I82077_PHASE_RESULT) && (m_state.result_index >= m_state.result_count))
+        m_state.result_index = 0;
+
     m_state.fifo_head %= I82077_FIFO_SIZE;
     m_state.fifo_count = MIN(m_state.fifo_count, (u8)I82077_FIFO_SIZE);
     m_state.sense_count = MIN(m_state.sense_count, (u8)I82077_SENSE_SIZE);

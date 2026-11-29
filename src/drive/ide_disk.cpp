@@ -464,7 +464,7 @@ bool IdeDisk::GetAddress(bool track, u32* lba) const
 // A host can switch to CHS between blocks with no translation set, which leaves only the LBA to show
 void IdeDisk::SetAddress(u32 lba)
 {
-    if ((m_state.device_head & k_ide_head_lba) != 0 || m_state.current_sectors == 0)
+    if ((m_state.device_head & k_ide_head_lba) != 0 || m_state.current_sectors == 0 || m_state.current_heads == 0)
     {
         m_state.sector_number = (u8)lba;
         m_state.cylinder_low = (u8)(lba >> 8);
@@ -892,6 +892,10 @@ void IdeDisk::SanitizeState()
         m_state.event_clocks = GDOX_NO_EVENT;
     }
 
-    if (IsAttached() && (m_state.heads == 0 || m_state.sectors == 0))
+    if ((m_state.phase == IDE_PHASE_DATA_IN || m_state.phase == IDE_PHASE_DATA_OUT) &&
+        m_state.position + 2 > m_state.length)
+        m_state.position = 0;
+
+    if (IsAttached() && (m_state.heads == 0 || m_state.sectors == 0 || m_state.heads * m_state.sectors == 0))
         DetectGeometry();
 }

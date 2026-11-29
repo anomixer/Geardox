@@ -2188,6 +2188,12 @@ void IdeCdRom::SanitizeState()
     if ((m_state.phase == IDE_CDROM_PHASE_PACKET) && (m_state.position > IDE_CDROM_PACKET_SIZE - 2))
         m_state.position = 0;
 
+    if ((m_state.phase == IDE_CDROM_PHASE_DATA_IN) && (m_state.block_start + m_state.position >= IDE_CDROM_BUFFER_SIZE))
+    {
+        m_state.block_start = 0;
+        m_state.position = 0;
+    }
+
     if (m_state.phase >= IDE_CDROM_PHASE_COUNT)
     {
         m_state.phase = IDE_CDROM_PHASE_IDLE;
