@@ -177,6 +177,18 @@ struct config_Machine
     int com_link[2];
 };
 
+struct config_Monitor
+{
+    int brightness;
+    int contrast;
+    int saturation;
+    int hue;
+    int temperature;
+    int gamma;
+};
+
+static const config_Monitor config_monitor_defaults = { 0, 100, 100, 0, 6500, 100 };
+
 struct config_Video
 {
     int scale;
@@ -190,6 +202,7 @@ struct config_Video
     float background_color_debugger[config_Theme_Count][3];
     int shader_mode;
     std::string shader_preset_path;
+    config_Monitor monitor;
     int recording_scale;
     int recording_ratio;
     int recording_quality;
