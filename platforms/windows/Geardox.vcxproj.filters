@@ -547,6 +547,9 @@
     <ClCompile Include="..\..\src\media\ogg_vorbis_decoder.cpp">
       <Filter>src</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\media\flac_decoder.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\geardox_core.cpp">
       <Filter>src</Filter>
     </ClCompile>
@@ -1005,6 +1008,8 @@
     <ClInclude Include="..\..\src\media\media_file_native.h"><Filter>src</Filter></ClInclude>
     <ClInclude Include="..\..\src\media\media_zip.h"><Filter>src</Filter></ClInclude>
     <ClInclude Include="..\..\src\media\ogg_vorbis_decoder.h"><Filter>src</Filter></ClInclude>
+    <ClInclude Include="..\..\src\media\audio_decoder.h"><Filter>src</Filter></ClInclude>
+    <ClInclude Include="..\..\src\media\flac_decoder.h"><Filter>src</Filter></ClInclude>
     <ClInclude Include="..\..\src\common\memory_stream.h"><Filter>src</Filter></ClInclude>
     <ClInclude Include="..\..\src\common\state_serializer.h"><Filter>src</Filter></ClInclude>
     <ClInclude Include="..\..\src\common\types.h"><Filter>src</Filter></ClInclude>

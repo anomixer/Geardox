@@ -240,6 +240,7 @@ SOURCES_CXX := \
     $(SRC_DIR)/media/game_database.cpp \
     $(SRC_DIR)/media/game_descriptor.cpp \
     $(SRC_DIR)/media/firmware.cpp \
+    $(SRC_DIR)/media/flac_decoder.cpp \
     $(SRC_DIR)/media/media.cpp \
     $(SRC_DIR)/media/media_file.cpp \
     $(SRC_DIR)/media/media_file_native.cpp \

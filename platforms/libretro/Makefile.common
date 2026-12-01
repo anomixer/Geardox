@@ -100,6 +100,7 @@ SOURCES_CXX :=  $(DEPS_DIR)/bochs_fpu/bochs_fpu.cpp \
                 $(SOURCE_DIR)/media/game_database.cpp \
                 $(SOURCE_DIR)/media/game_descriptor.cpp \
                 $(SOURCE_DIR)/media/firmware.cpp \
+                $(SOURCE_DIR)/media/flac_decoder.cpp \
                 $(SOURCE_DIR)/media/media.cpp \
                 $(SOURCE_DIR)/media/media_file.cpp \
                 $(SOURCE_DIR)/media/media_file_libretro.cpp \

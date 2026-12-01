@@ -58,6 +58,7 @@
     <ClCompile Include="..\..\src\media\media_file_native.cpp" />
     <ClCompile Include="..\..\src\media\media_zip.cpp" />
     <ClCompile Include="..\..\src\media\ogg_vorbis_decoder.cpp" />
+    <ClCompile Include="..\..\src\media\flac_decoder.cpp" />
     <ClCompile Include="..\..\src\geardox_core.cpp" />
     <ClCompile Include="..\..\src\common\profiler.cpp" />
     <ClCompile Include="..\..\src\common\trace_logger.cpp" />
@@ -758,6 +759,8 @@
     <ClInclude Include="..\..\src\media\media_file_native.h" />
     <ClInclude Include="..\..\src\media\media_zip.h" />
     <ClInclude Include="..\..\src\media\ogg_vorbis_decoder.h" />
+    <ClInclude Include="..\..\src\media\audio_decoder.h" />
+    <ClInclude Include="..\..\src\media\flac_decoder.h" />
     <ClInclude Include="..\..\src\common\memory_stream.h" />
     <ClInclude Include="..\..\src\common\state_serializer.h" />
     <ClInclude Include="..\..\src\common\types.h" />
