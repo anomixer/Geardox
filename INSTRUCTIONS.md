@@ -2,10 +2,8 @@
 
 Geardox is a 90s PC in a window: a 386, 486 or Pentium with a Sound Blaster, CGA, EGA, VGA or SVGA graphics, floppy
 drives, hard disks and a CD-ROM drive. A real PC needs DOS to run games, so Geardox comes with **FreeDOS built in**.
-You never have to install DOS yourself. If you own MS-DOS, import it once and games and the built-in disk run on it
+You never have to install DOS yourself. If you own MS-DOS, import it once and games will run on it
 instead: see [Use your own MS-DOS](GDOX_README.md#use-your-own-ms-dos).
-
-Get a desktop build from the [downloads](README.md#downloads) and open Geardox.
 
 This guide starts with your first game and works out to the whole PC. The first part is all you need to play; the
 rest is there for when a game asks for more.
@@ -39,14 +37,15 @@ rest is there for when a game asks for more.
 
 ## Play a Game
 
+First, get a desktop build from the [downloads](README.md#downloads) and open Geardox.
+
 Drop a game's folder or ZIP onto the Geardox window, or choose **Game > Open Game Folder...**. Geardox makes a C: drive
 from DOS and the game's folder, reading the game's files where they are, turns the PC on and starts the game. Quitting
 the game leaves you at the DOS prompt. **Game > Recent Games** opens it again next time.
 
 Geardox knows what to run in one of three ways:
 
-- **The game database.** Geardox recognises many games by their files, starts them with the right settings and says
-  **Recognised from the game database**. **Game > Use Game Database** turns recognition off.
+- **The game database.** Geardox recognises many games by their files and starts them with the right settings. **Game > Use Game Database** turns recognition off.
 - **A `.gdox` file**: a small text file that says where a game is, what to run and what the PC needs. Drop it, or
   choose **Game > Open Game...**. A `.gdox` inside the game's folder or ZIP is used when you open the folder or ZIP,
   and always wins over the game database.
@@ -68,7 +67,7 @@ For a game Geardox doesn't recognise:
 Geardox opens the game again from its new `.gdox`, with everything it had saved, and from then on opening the folder or
 picking it in **Game > Recent Games** starts the game. Geardox suggests the game's folder, or the game's own folder in
 the Save Files folder when the game is in a ZIP or a read-only folder, or when **Game > Save Games To** is
-**The Save Files Folder**; Recent Games brings that one back. **Save Descriptor...** works for any open game, and the
+**The Save Files Folder**. Recent Games brings that one back. **Save Descriptor...** works for any open game, and the
 `.gdox` it writes holds your changes for the game and its key map.
 
 ### Run the Game's Setup
@@ -432,8 +431,7 @@ default) or a CH FlightStick Pro.
 
 ## Playing Together
 
-Several Geardox machines can join one network, in windows on one computer or on computers far apart, for the network,
-modem and serial cable games of DOS.
+Several Geardox machines can join one network, running multiple instances of Geardox on one computer or on computers far apart.
 
 1. Fit the network card: **Emulator > Machine > Network Card > NE2000 (ISA)**, and reset. Games from the game database
    that play over a network already have it, and a machine without it offers to fit it when it hosts or joins.
