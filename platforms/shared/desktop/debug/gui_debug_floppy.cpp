@@ -46,7 +46,7 @@ void gui_debug_window_floppy_drives(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(130, 110), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(382, 243), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(400, 410), ImGuiCond_FirstUseEver);
     ImGui::Begin("Floppy Drives", &config_debug.show_floppy_drives);
 
     ImGui::PushFont(gui_default_font);
@@ -57,7 +57,7 @@ void gui_debug_window_floppy_drives(void)
     {
         float character = ImGui::CalcTextSize("0").x;
 
-        ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, character * 9);
+        ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, character * 11);
         ImGui::TableSetupColumn("DRIVE 0", ImGuiTableColumnFlags_WidthFixed, character * 20);
         ImGui::TableSetupColumn("DRIVE 1", ImGuiTableColumnFlags_WidthFixed, character * 20);
         ImGui::TableHeadersRow();
@@ -329,53 +329,61 @@ void gui_debug_window_disk_viewer(void)
 
 static void draw_controller(void)
 {
+    static const int widths[4] = { 11, 20, 9, 10 };
     I82077* chip = emu_get_core()->GetFDC()->GetController();
     I82077::I82077_State* state = chip->GetState();
-    u8 msr = chip->GetMSR();
+    float space = ImGui::CalcTextSize(" ").x;
 
     ImGui::NewLine(); ImGui::TextColored(cyan, "82077 (03F0-03F7)"); ImGui::Separator();
 
-    ImGui::TextColored(violet, "DOR  "); ImGui::SameLine();
-    ImGui::TextColored(white, "$%02X", state->dor); ImGui::SameLine();
-    ImGui::TextColored(violet, " MSR "); ImGui::SameLine();
-    ImGui::TextColored(white, "$%02X", msr); ImGui::SameLine();
-    ImGui::TextColored(violet, " RATE "); ImGui::SameLine();
-    ImGui::TextColored(white, "%s", k_debug_fdc_rate_names[state->rate & 3]);
+    if (!ImGui::BeginTable("##fdc_controller", 4, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX))
+        return;
 
-    ImGui::TextColored(violet, "PHASE"); ImGui::SameLine();
-    ImGui::TextColored(white, "%s", k_debug_fdc_phase_names[state->phase & 3]); ImGui::SameLine();
-    ImGui::TextColored(violet, " COMMAND "); ImGui::SameLine();
+    gui_debug_fixed_columns(widths, 4);
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("COMMAND");
     ImGui::TextColored(white, "%s", k_debug_fdc_command_names[MIN(state->command, (u8)20)]);
+    gui_debug_grid_label("PHASE");
+    ImGui::TextColored(white, "%s", k_debug_fdc_phase_names[state->phase & 3]);
 
-    ImGui::TextColored(violet, "PCN  "); ImGui::SameLine();
-    ImGui::TextColored(white, "%d %d %d %d", state->pcn[0], state->pcn[1], state->pcn[2], state->pcn[3]); ImGui::SameLine();
-    ImGui::TextColored(violet, " SENSE "); ImGui::SameLine();
+    ImGui::TableNextRow();
+    gui_debug_grid_label("DOR");
+    ImGui::TextColored(white, "$%02X", state->dor);
+    gui_debug_grid_label("MSR");
+    ImGui::TextColored(white, "$%02X", chip->GetMSR());
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("RATE");
+    ImGui::TextColored(white, "%s", k_debug_fdc_rate_names[state->rate & 3]);
+    gui_debug_grid_label("MODE");
+    ImGui::TextColored(state->non_dma ? yellow : gray, "%s", state->non_dma ? "NON-DMA" : "DMA");
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("SRT/HUT/HLT");
+    ImGui::TextColored(white, "$%X $%X $%02X", state->srt, state->hut, state->hlt);
+    gui_debug_grid_label("SENSE");
     ImGui::TextColored(white, "%d", state->sense_count);
 
-    ImGui::TextColored(violet, "SRT  "); ImGui::SameLine();
-    ImGui::TextColored(white, "$%X", state->srt); ImGui::SameLine();
-    ImGui::TextColored(violet, " HUT "); ImGui::SameLine();
-    ImGui::TextColored(white, "$%X", state->hut); ImGui::SameLine();
-    ImGui::TextColored(violet, " HLT "); ImGui::SameLine();
-    ImGui::TextColored(white, "$%02X", state->hlt); ImGui::SameLine();
-    ImGui::TextColored(state->non_dma ? yellow : gray, " %s", state->non_dma ? "NON-DMA" : "DMA");
-
-    ImGui::TextColored(violet, "FIFO "); ImGui::SameLine();
-    ImGui::TextColored(white, "%d", state->fifo_count); ImGui::SameLine();
-    ImGui::TextColored(state->fifo_disabled ? gray : green, "%s", state->fifo_disabled ? "OFF" : "ON"); ImGui::SameLine();
-    ImGui::TextColored(violet, " THRESHOLD "); ImGui::SameLine();
+    ImGui::TableNextRow();
+    gui_debug_grid_label("FIFO");
+    ImGui::TextColored(white, "%d", state->fifo_count); ImGui::SameLine(0.0f, space);
+    ImGui::TextColored(state->fifo_disabled ? gray : green, "%s", state->fifo_disabled ? "OFF" : "ON");
+    gui_debug_grid_label("THRESHOLD");
     ImGui::TextColored(white, "%d", state->fifo_threshold + 1);
 
-    ImGui::TextColored(violet, "ST0  "); ImGui::SameLine();
-    ImGui::TextColored(white, "$%02X", state->st0); ImGui::SameLine();
-    ImGui::TextColored(violet, " ST1 "); ImGui::SameLine();
-    ImGui::TextColored(white, "$%02X", state->st1); ImGui::SameLine();
-    ImGui::TextColored(violet, " ST2 "); ImGui::SameLine();
-    ImGui::TextColored(white, "$%02X", state->st2);
-
-    ImGui::TextColored(violet, "LINES"); ImGui::SameLine();
-    ImGui::TextColored(chip->IsInterruptOut() ? yellow : gray, "INT"); ImGui::SameLine();
+    ImGui::TableNextRow();
+    gui_debug_grid_label("ST0/ST1/ST2");
+    ImGui::TextColored(white, "$%02X $%02X $%02X", state->st0, state->st1, state->st2);
+    gui_debug_grid_label("LINES");
+    ImGui::TextColored(chip->IsInterruptOut() ? yellow : gray, "INT"); ImGui::SameLine(0.0f, space);
     ImGui::TextColored(chip->IsRequestOut() ? yellow : gray, "DRQ");
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("PCN");
+    ImGui::TextColored(white, "%d %d %d %d", state->pcn[0], state->pcn[1], state->pcn[2], state->pcn[3]);
+
+    ImGui::EndTable();
 }
 
 static void draw_drive_column(int drive, int row)
