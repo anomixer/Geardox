@@ -84,6 +84,7 @@ static inline void process(config_Operation operation)
     CONFIG_BOOL("Debug", "OPL", config_debug.show_opl, false);
     CONFIG_BOOL("Debug", "SoundBlaster", config_debug.show_sound_blaster, false);
     CONFIG_BOOL("Debug", "UltraSound", config_debug.show_ultrasound, false);
+    CONFIG_BOOL("Debug", "MIDI", config_debug.show_midi, false);
     CONFIG_BOOL("Debug", "SoundControl", config_debug.show_sound_control, false);
     CONFIG_BOOL("Debug", "CDROMTOC", config_debug.show_cdrom_toc, false);
     CONFIG_BOOL("Debug", "CDROMAudio", config_debug.show_cdrom_audio, false);

@@ -68,6 +68,48 @@ static const char* const k_opl_operator_names[4][4] =
 static const char* const k_opl_drum_names[4] = { "", "DRUM BD", "DRUM HH SD", "DRUM TT CY" };
 static const char* const k_opl_rhythm_names[5] = { "BD", "SD", "TT", "CY", "HH" };
 static const char* const k_dsp_format_names[6] = { "PCM 8", "PCM 16", "ADPCM 2", "ADPCM 3", "ADPCM 4", "SILENCE" };
+
+struct MixerColumn
+{
+    const char* name;
+    u8 left;
+    u8 right;
+    u8 left_shift;
+    u8 right_shift;
+    u8 mask;
+};
+
+static const int k_mixer_columns = 11;
+
+static const MixerColumn k_ct1345_columns[k_mixer_columns] =
+{
+    { "MASTER", 0x22, 0x22, 5, 1, 7 },
+    { "VOICE", 0x04, 0x04, 5, 1, 7 },
+    { "FM", 0x26, 0x26, 5, 1, 7 },
+    { "CD", 0x28, 0x28, 5, 1, 7 },
+    { "LINE", 0x2E, 0x2E, 5, 1, 7 },
+    { "MIC", 0x0A, 0xFF, 1, 0, 3 },
+    { "SPKR", 0xFF, 0xFF, 0, 0, 0 },
+    { "INPUT", 0xFF, 0xFF, 0, 0, 0 },
+    { "OUTPUT", 0xFF, 0xFF, 0, 0, 0 },
+    { "TREBLE", 0xFF, 0xFF, 0, 0, 0 },
+    { "BASS", 0xFF, 0xFF, 0, 0, 0 }
+};
+
+static const MixerColumn k_ct1745_columns[k_mixer_columns] =
+{
+    { "MASTER", 0x30, 0x31, 3, 3, 31 },
+    { "VOICE", 0x32, 0x33, 3, 3, 31 },
+    { "FM", 0x34, 0x35, 3, 3, 31 },
+    { "CD", 0x36, 0x37, 3, 3, 31 },
+    { "LINE", 0x38, 0x39, 3, 3, 31 },
+    { "MIC", 0x3A, 0xFF, 3, 0, 31 },
+    { "SPKR", 0x3B, 0xFF, 6, 0, 3 },
+    { "INPUT", 0x3F, 0x40, 6, 6, 3 },
+    { "OUTPUT", 0x41, 0x42, 6, 6, 3 },
+    { "TREBLE", 0x44, 0x45, 4, 4, 15 },
+    { "BASS", 0x46, 0x47, 4, 4, 15 }
+};
 static const int k_gus_history = 128;
 static const float k_gus_db_per_step = 0.0235f;
 
@@ -90,13 +132,21 @@ static void draw_opl_global(Audio* audio, int chip);
 static void setup_opl_columns(void);
 static void draw_opl_channel_select(Audio* audio, int count);
 static void draw_opl_channel(Audio* audio, int count, int chip, int channel);
-static void draw_opl_switch(bool on);
+static void draw_switch(bool on);
 static void draw_opl_algorithm(int algorithm);
 static void draw_opl_frequency(u16 f_number, u8 block, bool active);
+static void setup_audio_columns(void);
+static bool begin_audio_panel(const char* id, int columns);
+static void end_audio_panel(void);
+static void draw_audio_flag(const char* label, bool on, const ImVec4& color);
 static void draw_dsp_transfer(SoundBlaster* blaster);
+static void draw_dsp(SoundBlaster* blaster);
 static void draw_mixer(SoundBlaster* blaster);
+static void draw_mixer_register(bool present, u8 value);
+static void draw_midi_synth(const MidiSynth::MidiSynth_Status* status);
+static void draw_midi_data(const MidiSynth::MidiSynth_Status* status);
 static void draw_mpu(Audio* audio);
-static void draw_midi_synth(Audio* audio);
+static void draw_mpu_tracks(MPU401::MPU401_State* state);
 static void draw_gus_global(UltraSound* gus);
 static void draw_gus_voices(UltraSound* gus);
 static void draw_gus_flag(const char* label, bool on);
@@ -310,12 +360,12 @@ static void draw_opl_global(Audio* audio, int chip)
     if (opl3)
     {
         gui_debug_grid_label("NEW");
-        draw_opl_switch(state->new_mode != 0);
+        draw_switch(state->new_mode != 0);
     }
     else
     {
         gui_debug_grid_label("WAVE SEL");
-        draw_opl_switch(state->waveform_enable != 0);
+        draw_switch(state->waveform_enable != 0);
     }
 
     gui_debug_grid_label("AM DEPTH");
@@ -333,7 +383,7 @@ static void draw_opl_global(Audio* audio, int chip)
     else
     {
         gui_debug_grid_label("CSM");
-        draw_opl_switch(state->csm_enable != 0);
+        draw_switch(state->csm_enable != 0);
     }
 
     gui_debug_grid_label("NOTE SEL");
@@ -551,10 +601,10 @@ static void draw_opl_channel(Audio* audio, int count, int chip, int channel)
             ImGui::TableNextColumn(); ImGui::TextColored(white, "%d", op.key_scale_level);
             ImGui::TableNextColumn(); ImGui::TextColored(white, "%d", op.multiple);
             ImGui::TableNextColumn(); ImGui::TextColored(white, "%d", op.waveform);
-            ImGui::TableNextColumn(); draw_opl_switch(op.tremolo != 0);
-            ImGui::TableNextColumn(); draw_opl_switch(op.vibrato != 0);
-            ImGui::TableNextColumn(); draw_opl_switch(op.sustain != 0);
-            ImGui::TableNextColumn(); draw_opl_switch(op.key_scale_rate != 0);
+            ImGui::TableNextColumn(); draw_switch(op.tremolo != 0);
+            ImGui::TableNextColumn(); draw_switch(op.vibrato != 0);
+            ImGui::TableNextColumn(); draw_switch(op.sustain != 0);
+            ImGui::TableNextColumn(); draw_switch(op.key_scale_rate != 0);
             ImGui::TableNextColumn(); ImGui::TextColored(white, "$%03X", op.phase_output & 0x3FF);
             ImGui::TableNextColumn(); ImGui::TextColored(envelope_color, "%s", k_debug_opl_envelope_names[envelope]);
             ImGui::TableNextColumn();
@@ -570,7 +620,7 @@ static void draw_opl_channel(Audio* audio, int count, int chip, int channel)
     }
 }
 
-static void draw_opl_switch(bool on)
+static void draw_switch(bool on)
 {
     ImGui::TextColored(on ? green : gray, "%s", on ? "ON" : "OFF");
 }
@@ -639,7 +689,7 @@ void gui_debug_window_sound_blaster(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(220, 200), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(360, 640), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(510, 390), ImGuiCond_FirstUseEver);
     ImGui::Begin("Sound Blaster", &config_debug.show_sound_blaster);
 
     Audio* audio = emu_get_core()->GetAudio();
@@ -650,82 +700,145 @@ void gui_debug_window_sound_blaster(void)
         audio->SetSourceMute(Audio::AUDIO_SOURCE_PCM, !muted);
 
     ImGui::SameLine();
-    draw_stereo_scope("##pcm_mix", Audio::AUDIO_SOURCE_PCM, 1.0f / 32768.0f, ImVec2(200, 50));
+    draw_stereo_scope("##pcm_mix", Audio::AUDIO_SOURCE_PCM, 1.0f / 32768.0f, ImVec2(100, 50));
 
-    if (blaster->HasDSP())
-    {
-        ImGui::PushFont(gui_default_font);
-        draw_dsp_transfer(blaster);
-
-        if (blaster->HasMixer())
-            draw_mixer(blaster);
-
-        ImGui::PopFont();
-    }
-    else
-        ImGui::TextColored(gray, "This card has no DSP");
-
-    if (audio->HasMPU())
-    {
-        ImGui::PushFont(gui_default_font);
-        draw_mpu(audio);
-        ImGui::PopFont();
-    }
+    ImGui::PushFont(gui_default_font);
+    ImGui::BeginDisabled(!blaster->HasDSP());
+    ImGui::SameLine(0.0f, 16.0f);
+    draw_dsp_transfer(blaster);
+    draw_dsp(blaster);
+    ImGui::EndDisabled();
+    draw_mixer(blaster);
+    ImGui::PopFont();
 
     ImGui::End();
     ImGui::PopStyleVar();
 }
 
+static void setup_audio_columns(void)
+{
+    static const int widths[6] = { 9, 12, 9, 12, 9, 12 };
+    gui_debug_fixed_columns(widths, 6);
+}
+
+static bool begin_audio_panel(const char* id, int columns)
+{
+    ImGui::PushStyleVar(ImGuiStyleVar_CellPadding, ImVec2(4.0f, 0.0f));
+
+    if (ImGui::BeginTable(id, columns, ImGuiTableFlags_SizingFixedFit))
+        return true;
+
+    ImGui::PopStyleVar();
+    return false;
+}
+
+static void end_audio_panel(void)
+{
+    ImGui::EndTable();
+    ImGui::PopStyleVar();
+}
+
+static void draw_audio_flag(const char* label, bool on, const ImVec4& color)
+{
+    ImGui::SameLine(0.0f, ImGui::CalcTextSize(" ").x);
+    ImGui::TextColored(on ? color : gray, "%s", label);
+}
+
 static void draw_dsp_transfer(SoundBlaster* blaster)
+{
+    SoundBlaster::SoundBlaster_Transfer& transfer = blaster->GetState()->transfer;
+    float character = ImGui::CalcTextSize("0").x;
+    bool active = transfer.active;
+    u32 done = transfer.length - MIN(transfer.remaining, transfer.length);
+    float progress = transfer.length != 0 ? (float)done / (float)transfer.length : 0.0f;
+    char overlay[32];
+
+    if (!begin_audio_panel("##dsp_transfer", 2))
+        return;
+
+    ImGui::TableSetupColumn(NULL, ImGuiTableColumnFlags_WidthFixed, character * 9);
+    ImGui::TableSetupColumn(NULL, ImGuiTableColumnFlags_WidthStretch);
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("TRANSFER");
+    ImGui::TextColored(!active ? gray : transfer.paused ? yellow : green, "%-7s",
+        !active ? "IDLE" : transfer.paused ? "PAUSED" : "RUNNING");
+    draw_audio_flag("AUTO", transfer.auto_init, green);
+    draw_audio_flag("HIGH", transfer.high_speed, green);
+    draw_audio_flag("INPUT", transfer.input, green);
+    draw_audio_flag("EXIT", transfer.exit_pending, yellow);
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("FORMAT");
+    ImGui::TextColored(active ? blue : gray, "%s", k_dsp_format_names[MIN(transfer.format, (u8)5)]);
+    draw_audio_flag(blaster->IsStereo() ? "STEREO" : "MONO", active, white);
+    draw_audio_flag(transfer.is_signed ? "SIGNED" : "UNSIGNED", active, white);
+    ImGui::SameLine(0.0f, ImGui::CalcTextSize(" ").x);
+    ImGui::TextColored(active ? white : gray, "%u Hz", blaster->GetSampleRate());
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("BLOCK");
+    snprintf(overlay, sizeof(overlay), "%u/%u", done, transfer.length);
+    ImGui::PushStyleColor(ImGuiCol_PlotHistogram, active ? green : gray);
+    ImGui::ProgressBar(progress, ImVec2(-FLT_MIN, ImGui::GetTextLineHeight()), overlay);
+    ImGui::PopStyleColor();
+
+    end_audio_panel();
+}
+
+static void draw_dsp(SoundBlaster* blaster)
 {
     SoundBlaster::SoundBlaster_State* state = blaster->GetState();
     SoundBlaster::SoundBlaster_Transfer& transfer = state->transfer;
     float space = ImGui::CalcTextSize(" ").x;
+    u8 output = state->output_count != 0 ? state->output[state->output_head] : state->last_output;
 
-    ImGui::TextColored(cyan, "DSP %d.%02d", blaster->GetVersionMajor(), blaster->GetVersionMinor());
+    if (blaster->HasDSP())
+        ImGui::TextColored(cyan, "DSP %d.%02d", blaster->GetVersionMajor(), blaster->GetVersionMinor());
+    else
+        ImGui::TextColored(cyan, "NO DSP");
+
     ImGui::Separator();
 
-    if (!ImGui::BeginTable("##dsp", 4, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX))
+    if (!ImGui::BeginTable("##dsp", 6, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX))
         return;
+
+    setup_audio_columns();
 
     ImGui::TableNextRow();
     gui_debug_grid_label("IRQ");
-    ImGui::TextColored(white, "%d", state->irq_line); ImGui::SameLine(0.0f, space);
-    ImGui::TextColored(state->irq_8 ? yellow : gray, "8"); ImGui::SameLine(0.0f, space);
-    ImGui::TextColored(state->irq_16 ? yellow : gray, "16"); ImGui::SameLine(0.0f, space);
-    ImGui::TextColored(state->irq_mpu ? yellow : gray, "MPU");
+    ImGui::TextColored(white, "%d", state->irq_line);
+    draw_audio_flag("8", state->irq_8, yellow);
+    draw_audio_flag("16", state->irq_16, yellow);
+    draw_audio_flag("MPU", state->irq_mpu, yellow);
     gui_debug_grid_label("DMA");
-    ImGui::TextColored(white, "%d %d", state->dma_8, state->dma_16);
+    ImGui::TextColored(white, "%d", state->dma_8); ImGui::SameLine(0.0f, space);
 
-    ImGui::TableNextRow();
+    if (state->dma_16 >= 0)
+        ImGui::TextColored(white, "%d", state->dma_16);
+    else
+        ImGui::TextColored(gray, "-");
+
+    draw_audio_flag("DRQ", state->requesting, yellow);
     gui_debug_grid_label("SPEAKER");
-    ImGui::TextColored(state->speaker ? green : gray, "%s", state->speaker ? "ON" : "OFF");
-    gui_debug_grid_label("RATE");
-    ImGui::TextColored(white, "%u Hz", blaster->GetSampleRate());
+    draw_switch(state->speaker);
 
     ImGui::TableNextRow();
-    gui_debug_grid_label("TRANSFER");
-    ImGui::TextColored(transfer.active ? green : gray, "%s", transfer.active ? (transfer.paused ? "PAUSED" : "RUNNING") : "IDLE");
-    gui_debug_grid_label("FORMAT");
-    ImGui::TextColored(blue, "%s", k_dsp_format_names[MIN(transfer.format, (u8)5)]);
-
-    ImGui::TableNextRow();
-    gui_debug_grid_label("BLOCK");
-    ImGui::TextColored(white, "%u", transfer.length);
-    gui_debug_grid_label("LEFT");
-    ImGui::TextColored(white, "%u", transfer.remaining);
-
-    ImGui::TableNextRow();
-    gui_debug_grid_label("MODE");
-    ImGui::TextColored(transfer.auto_init ? green : gray, "AUTO"); ImGui::SameLine(0.0f, space);
-    ImGui::TextColored(transfer.high_speed ? green : gray, "HIGH");
-    gui_debug_grid_label("");
-    ImGui::TextColored(blaster->IsStereo() ? green : gray, "STEREO"); ImGui::SameLine(0.0f, space);
-    ImGui::TextColored(transfer.input ? green : gray, "INPUT");
-
-    ImGui::TableNextRow();
-    gui_debug_grid_label("LAST CMD");
+    gui_debug_grid_label("COMMAND");
     ImGui::TextColored(white, "$%02X", state->command);
+    gui_debug_grid_label("OPERANDS");
+    ImGui::TextColored(state->operands_needed != 0 ? yellow : gray, "%d/%d", state->operand_count,
+        state->operands_needed);
+    gui_debug_grid_label("OUTPUT");
+    ImGui::TextColored(state->output_count != 0 ? yellow : gray, "%d", state->output_count);
+    ImGui::SameLine(0.0f, space);
+    ImGui::TextColored(white, "$%02X", output);
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("SET BLOCK");
+    ImGui::TextColored(white, "%u", state->block_size);
+    gui_debug_grid_label("NEXT");
+    ImGui::TextColored(transfer.next_pending ? white : gray, "%u", transfer.next_length);
     gui_debug_grid_label("MIDI");
     ImGui::TextColored(state->midi_uart ? green : gray, "%s", state->midi_uart ? "UART" : "OFF");
 
@@ -735,27 +848,216 @@ static void draw_dsp_transfer(SoundBlaster* blaster)
 static void draw_mixer(SoundBlaster* blaster)
 {
     SoundBlaster::SoundBlaster_State* state = blaster->GetState();
+    const u8* mixer = state->mixer;
+    bool present = blaster->HasMixer();
+    bool pro = present && (blaster->GetVersionMajor() < 4);
+    bool sb16 = present && !pro;
+    const MixerColumn* columns = pro ? k_ct1345_columns : k_ct1745_columns;
+    float cutoff = blaster->GetFilterCutoff();
+    ImGuiTableFlags flags = ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_BordersInnerV;
+    static const char* const k_sources[4] = { "MIC", "CD", "MIC", "LINE" };
+    static const char* const k_outputs[3] = { "OUT VOICE", "OUT FM", "OUT CD" };
 
     ImGui::NewLine();
-    ImGui::TextColored(cyan, "MIXER");
+    ImGui::TextColored(cyan, "%s", pro ? "MIXER CT1345" : sb16 ? "MIXER CT1745" : "NO MIXER");
     ImGui::Separator();
+    ImGui::BeginDisabled(!present);
 
-    if (!ImGui::BeginTable("##mixer", 4, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX))
+    if (ImGui::BeginTable("##mixer_levels", k_mixer_columns + 1, flags))
+    {
+        ImGui::TableSetupColumn("");
+
+        for (int i = 0; i < k_mixer_columns; i++)
+            ImGui::TableSetupColumn(k_ct1745_columns[i].name);
+
+        ImGui::TableHeadersRow();
+
+        for (int side = 0; side < 2; side++)
+        {
+            ImGui::TableNextRow();
+            ImGui::TableNextColumn();
+            ImGui::TextColored(violet, "%s", side == 0 ? "LEFT" : "RIGHT");
+
+            for (int i = 0; i < k_mixer_columns; i++)
+            {
+                const MixerColumn& column = columns[i];
+                u8 reg = side == 0 ? column.left : column.right;
+                ImGui::TableNextColumn();
+
+                if (!present || (reg == 0xFF))
+                {
+                    ImGui::TextColored(gray, "--");
+                    continue;
+                }
+
+                int level = (mixer[reg] >> (side == 0 ? column.left_shift : column.right_shift)) & column.mask;
+                ImGui::TextColored(level != 0 ? white : gray, "%d", level);
+            }
+        }
+
+        ImGui::EndTable();
+    }
+
+    if (ImGui::BeginTable("##mixer", 6, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX))
+    {
+        setup_audio_columns();
+
+        ImGui::TableNextRow();
+        gui_debug_grid_label("INDEX");
+        ImGui::TextColored(white, "$%02X", state->mixer_index);
+        gui_debug_grid_label("FILTER");
+
+        if (cutoff > 0.0f)
+            ImGui::TextColored(white, "%.0f Hz", cutoff);
+        else
+            ImGui::TextColored(gray, "OFF");
+
+        gui_debug_grid_label("STEREO");
+
+        if (pro)
+            draw_switch((mixer[0x0E] & k_sound_blaster_stereo_switch) != 0);
+        else
+            ImGui::TextColored(gray, "--");
+
+        ImGui::TableNextRow();
+
+        for (int i = 0; i < 3; i++)
+        {
+            int source = i == 0 ? SoundBlaster::SOUND_BLASTER_SOURCE_VOICE : i == 1 ?
+                SoundBlaster::SOUND_BLASTER_SOURCE_FM : SoundBlaster::SOUND_BLASTER_SOURCE_CD;
+
+            gui_debug_grid_label(k_outputs[i]);
+            ImGui::TextColored(white, "%.2f %.2f", blaster->GetGain(source, false) / 32768.0,
+                blaster->GetGain(source, true) / 32768.0);
+        }
+
+        ImGui::TableNextRow();
+        gui_debug_grid_label("INPUT");
+
+        if (pro)
+            ImGui::TextColored(white, "%s", k_sources[(mixer[0x0C] >> 1) & 0x03]);
+        else
+            ImGui::TextColored(gray, "--");
+
+        gui_debug_grid_label("IN FILTER");
+
+        if (pro && ((mixer[0x0C] & 0x20) == 0))
+            ImGui::TextColored(white, "%s", (mixer[0x0C] & 0x08) != 0 ? "8.8 kHz" : "3.2 kHz");
+        else
+            ImGui::TextColored(gray, "%s", pro ? "OFF" : "--");
+
+        gui_debug_grid_label("MIC AGC");
+
+        if (sb16)
+            draw_switch((mixer[0x43] & 0x01) == 0);
+        else
+            ImGui::TextColored(gray, "--");
+
+        ImGui::TableNextRow();
+        gui_debug_grid_label("OUT SW");
+        draw_mixer_register(sb16, mixer[0x3C]);
+        gui_debug_grid_label("IN SW L");
+        draw_mixer_register(sb16, mixer[0x3D]);
+        gui_debug_grid_label("IN SW R");
+        draw_mixer_register(sb16, mixer[0x3E]);
+
+        ImGui::EndTable();
+    }
+
+    ImGui::EndDisabled();
+}
+
+static void draw_mixer_register(bool present, u8 value)
+{
+    if (present)
+        ImGui::TextColored(white, "$%02X", value);
+    else
+        ImGui::TextColored(gray, "--");
+}
+
+void gui_debug_window_midi(void)
+{
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
+    ImGui::SetNextWindowPos(ImVec2(240, 180), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(510, 420), ImGuiCond_FirstUseEver);
+    ImGui::Begin("MIDI", &config_debug.show_midi);
+
+    Audio* audio = emu_get_core()->GetAudio();
+    bool muted = audio->IsSourceMuted(Audio::AUDIO_SOURCE_MIDI);
+    MidiSynth::MidiSynth_Status status;
+    audio->GetMidiSynth()->GetStatus(&status);
+
+    if (draw_mute_button("##midi_mute", muted, "Mute MIDI"))
+        audio->SetSourceMute(Audio::AUDIO_SOURCE_MIDI, !muted);
+
+    ImGui::SameLine();
+    draw_stereo_scope("##midi_mix", Audio::AUDIO_SOURCE_MIDI, 1.0f / 32768.0f, ImVec2(100, 50));
+
+    ImGui::PushFont(gui_default_font);
+    ImGui::SameLine(0.0f, 16.0f);
+    draw_midi_synth(&status);
+    draw_midi_data(&status);
+    draw_mpu(audio);
+
+    ImGui::PopFont();
+
+    ImGui::End();
+    ImGui::PopStyleVar();
+}
+
+static void draw_midi_synth(const MidiSynth::MidiSynth_Status* status)
+{
+    static const char* const k_engines[GDOX_MIDI_ENGINE_COUNT] = { "PORT", "MT-32", "SOUNDFONT" };
+    float character = ImGui::CalcTextSize("0").x;
+    bool builtin = status->engine != GDOX_MIDI_ENGINE_NONE;
+
+    if (!begin_audio_panel("##midi_synth", 4))
         return;
 
-    ImGui::TableNextRow();
-    gui_debug_grid_label("VOICE");
-    ImGui::TextColored(white, "%.2f %.2f", blaster->GetGain(SoundBlaster::SOUND_BLASTER_SOURCE_VOICE, false) / 32768.0,
-        blaster->GetGain(SoundBlaster::SOUND_BLASTER_SOURCE_VOICE, true) / 32768.0);
-    gui_debug_grid_label("FM");
-    ImGui::TextColored(white, "%.2f %.2f", blaster->GetGain(SoundBlaster::SOUND_BLASTER_SOURCE_FM, false) / 32768.0,
-        blaster->GetGain(SoundBlaster::SOUND_BLASTER_SOURCE_FM, true) / 32768.0);
+    ImGui::TableSetupColumn(NULL, ImGuiTableColumnFlags_WidthFixed, character * 7);
+    ImGui::TableSetupColumn(NULL, ImGuiTableColumnFlags_WidthFixed, character * 10);
+    ImGui::TableSetupColumn(NULL, ImGuiTableColumnFlags_WidthFixed, character * 7);
+    ImGui::TableSetupColumn(NULL, ImGuiTableColumnFlags_WidthStretch);
 
     ImGui::TableNextRow();
-    gui_debug_grid_label("INDEX");
-    ImGui::TextColored(white, "$%02X", state->mixer_index);
-    gui_debug_grid_label("FILTER");
-    ImGui::TextColored(white, "%.0f Hz", blaster->GetFilterCutoff());
+    gui_debug_grid_label("ENGINE");
+    ImGui::TextColored(builtin ? green : gray, "%s", k_engines[status->engine]);
+    gui_debug_grid_label("VOICES");
+    ImGui::TextColored(status->voices > 0 ? yellow : gray, "%d/%d", status->voices, status->max_voices);
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("RENDER");
+    ImGui::TextColored(white, "%.2f ms", status->render_ms);
+    gui_debug_grid_label("DROPPED");
+    ImGui::TextColored(status->dropped > 0 ? red : gray, "%u", status->dropped);
+
+    end_audio_panel();
+}
+
+static void draw_midi_data(const MidiSynth::MidiSynth_Status* status)
+{
+    static const int widths[3] = { 9, 17, 9 };
+
+    if (!ImGui::BeginTable("##midi_data", 4, ImGuiTableFlags_SizingFixedFit))
+        return;
+
+    gui_debug_fixed_columns(widths, 3);
+    ImGui::TableSetupColumn(NULL, ImGuiTableColumnFlags_WidthStretch);
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("MT-32");
+    ImGui::TextColored(status->mt32_open ? white : gray, "%s", status->mt32_open ? status->mt32_name : "--");
+    gui_debug_grid_label("SOUNDFONT");
+
+    if (status->soundfont_open)
+    {
+        ImGui::TextColored(white, "%s", get_filename(status->soundfont_path));
+
+        if (ImGui::IsItemHovered())
+            ImGui::SetTooltip("%s", status->soundfont_path);
+    }
+    else
+        ImGui::TextColored(gray, "--");
 
     ImGui::EndTable();
 }
@@ -764,109 +1066,127 @@ static void draw_mpu(Audio* audio)
 {
     MPU401* mpu = audio->GetMPU401();
     MPU401::MPU401_State* state = mpu->GetState();
-    bool intelligent = mpu->IsIntelligent();
+    bool present = audio->HasMPU();
+    bool intelligent = present && mpu->IsIntelligent();
+    bool clock_to_host = (state->switches & k_mpu401_switch_clock_to_host) != 0;
     float space = ImGui::CalcTextSize(" ").x;
-    float character = ImGui::CalcTextSize("0").x;
     int irq = audio->IsMPUStandalone() ? 9 : emu_get_core()->GetMachineConfig().sound_irq;
 
-    ImGui::NewLine();
-    ImGui::TextColored(cyan, "MPU-401");
-    ImGui::Separator();
+    if (present)
+        ImGui::TextColored(cyan, "MPU-401 AT %03Xh, IRQ %d", k_mpu401_port, irq);
+    else
+        ImGui::TextColored(cyan, "NO MPU-401");
 
-    if (ImGui::BeginTable("##mpu", 4, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX))
+    ImGui::Separator();
+    ImGui::BeginDisabled(!present);
+
+    if (ImGui::BeginTable("##mpu", 6, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX))
     {
+        setup_audio_columns();
+
         ImGui::TableNextRow();
         gui_debug_grid_label("MODE");
         ImGui::TextColored(blue, "%s", intelligent ? "INTELLIGENT" : "UART ONLY");
         gui_debug_grid_label("UART");
-        ImGui::TextColored(state->uart ? green : gray, "%s", state->uart ? "ON" : "OFF");
-
-        ImGui::TableNextRow();
+        draw_switch(state->uart);
         gui_debug_grid_label("FIFO");
         ImGui::TextColored(state->count != 0 ? yellow : gray, "%d", state->count);
-        gui_debug_grid_label("IRQ");
-        ImGui::TextColored(white, "%d", irq);
 
-        if (intelligent)
-        {
-            ImGui::TableNextRow();
-            gui_debug_grid_label("PLAY");
-            ImGui::TextColored(state->playing ? green : gray, "%s", state->playing ? "ON" : "OFF");
-            gui_debug_grid_label("RECORD");
-            ImGui::TextColored(state->recording != MPU401::MPU401_RECORD_OFF ? green : gray, "%s",
-                k_debug_mpu_records[state->recording < 3 ? state->recording : 0]);
+        ImGui::BeginDisabled(present && !intelligent);
 
-            ImGui::TableNextRow();
-            gui_debug_grid_label("RUNNING");
-            ImGui::TextColored(state->running ? green : gray, "%s", state->running ? "ON" : "OFF");
-            gui_debug_grid_label("TIMEBASE");
-            ImGui::TextColored(white, "%d", state->timebase);
+        ImGui::TableNextRow();
+        gui_debug_grid_label("PLAY");
+        draw_switch(state->playing);
+        gui_debug_grid_label("RECORD");
+        ImGui::TextColored(state->recording != MPU401::MPU401_RECORD_OFF ? green : gray, "%s",
+            k_debug_mpu_records[state->recording < 3 ? state->recording : 0]);
+        gui_debug_grid_label("RUNNING");
+        draw_switch(state->running);
 
-            ImGui::TableNextRow();
-            gui_debug_grid_label("TEMPO");
-            ImGui::TextColored(white, "%u BPM", mpu->GetEffectiveTempo());
-            gui_debug_grid_label("RAW");
-            ImGui::TextColored(white, "%d", state->tempo); ImGui::SameLine(0.0f, space);
-            ImGui::TextColored(white, "$%02X", state->relative);
+        ImGui::TableNextRow();
+        gui_debug_grid_label("TEMPO");
+        ImGui::TextColored(white, "%u BPM", mpu->GetEffectiveTempo());
+        gui_debug_grid_label("RAW");
+        ImGui::TextColored(white, "%d", state->tempo); ImGui::SameLine(0.0f, space);
+        ImGui::TextColored(white, "$%02X", state->relative);
+        gui_debug_grid_label("TIMEBASE");
+        ImGui::TextColored(white, "%d", state->timebase);
 
-            ImGui::TableNextRow();
-            gui_debug_grid_label("CLOCK->HOST");
-            bool clock_to_host = (state->switches & k_mpu401_switch_clock_to_host) != 0;
-            ImGui::TextColored(clock_to_host ? green : gray, "%s", clock_to_host ? "ON" : "OFF");
-            gui_debug_grid_label("RATE");
-            ImGui::TextColored(white, "$%02X", state->cth_rate);
-        }
+        ImGui::TableNextRow();
+        gui_debug_grid_label("CLK->HOST");
+        draw_switch(clock_to_host);
+        gui_debug_grid_label("RATE");
+        ImGui::TextColored(white, "$%02X", state->cth_rate);
 
+        ImGui::EndDisabled();
         ImGui::EndTable();
     }
 
-    draw_midi_synth(audio);
+    ImGui::BeginDisabled(present && !intelligent);
+    draw_mpu_tracks(state);
+    ImGui::EndDisabled();
+    ImGui::EndDisabled();
+}
 
-    if (!intelligent)
+static void draw_mpu_tracks(MPU401::MPU401_State* state)
+{
+    static const char* const k_rows[4] = { "ACTIVE", "COUNT", "WAIT", "STATUS" };
+    ImGuiTableFlags flags = ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_RowBg;
+
+    ImGui::NewLine();
+    ImGui::TextColored(cyan, "TRACKS");
+    ImGui::Separator();
+
+    if (!ImGui::BeginTable("##mpu_tracks", MPU401_TRACKS + 2, flags))
         return;
 
-    ImGuiTableFlags flags = ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX | ImGuiTableFlags_RowBg;
+    ImGui::TableSetupColumn("");
 
-    if (ImGui::BeginTable("##mpu_tracks", 5, flags))
+    for (int i = 0; i < MPU401_TRACKS; i++)
     {
-        ImGui::TableSetupColumn("TRACK", ImGuiTableColumnFlags_WidthFixed, character * 10);
-        ImGui::TableSetupColumn("ACTIVE", ImGuiTableColumnFlags_WidthFixed, character * 7);
-        ImGui::TableSetupColumn("COUNT", ImGuiTableColumnFlags_WidthFixed, character * 6);
-        ImGui::TableSetupColumn("WAIT", ImGuiTableColumnFlags_WidthFixed, character * 5);
-        ImGui::TableSetupColumn("STATUS", ImGuiTableColumnFlags_WidthFixed, character * 7);
-        ImGui::TableHeadersRow();
+        char name[4];
+        snprintf(name, sizeof(name), "%d", i + 1);
+        ImGui::TableSetupColumn(name);
+    }
+
+    ImGui::TableSetupColumn("COND");
+    ImGui::TableHeadersRow();
+
+    for (int row = 0; row < 4; row++)
+    {
+        ImGui::TableNextRow();
+        ImGui::TableNextColumn();
+        ImGui::TextColored(violet, "%s", k_rows[row]);
 
         for (int i = 0; i < MPU401_TRACKS + 1; i++)
         {
             bool conductor = i == MPU401_TRACKS;
             MPU401::MPU401_Track& track = conductor ? state->conductor : state->tracks[i];
             bool active = conductor ? state->conductor_on : (state->active & (1 << i)) != 0;
-            char label[16];
-
-            if (conductor)
-                snprintf(label, sizeof(label), "CONDUCTOR");
-            else
-                snprintf(label, sizeof(label), "%d", i + 1);
-
-            ImGui::TableNextRow();
-            ImGui::TableNextColumn();
-            ImGui::TextColored(violet, "%s", label);
-            ImGui::TableNextColumn();
-            ImGui::TextColored(active ? green : gray, "%s", active ? "ON" : "OFF");
-            ImGui::TableNextColumn();
-            ImGui::TextColored(active ? white : gray, "$%02X", track.counter);
-            ImGui::TableNextColumn();
-            ImGui::TextColored(track.waiting ? yellow : gray, "%s", track.waiting ? "YES" : "NO");
             ImGui::TableNextColumn();
 
-            if (conductor)
-                ImGui::TextColored(gray, "--");
-            else
-                ImGui::TextColored(track.status != 0 ? white : gray, "$%02X", track.status);
+            switch (row)
+            {
+                case 0:
+                    draw_switch(active);
+                    break;
+                case 1:
+                    ImGui::TextColored(active ? white : gray, "$%02X", track.counter);
+                    break;
+                case 2:
+                    ImGui::TextColored(track.waiting ? yellow : gray, "%s", track.waiting ? "YES" : "NO");
+                    break;
+                default:
+                    if (conductor)
+                        ImGui::TextColored(gray, "--");
+                    else
+                        ImGui::TextColored(track.status != 0 ? white : gray, "$%02X", track.status);
+                    break;
+            }
         }
-
-        ImGui::EndTable();
     }
+
+    ImGui::EndTable();
 }
 
 void gui_debug_window_ultrasound(void)
@@ -1340,51 +1660,6 @@ static void draw_scope(const char* id, const s16* data, int stride, int count, f
     }
 
     ImPlot::PopStyleVar();
-}
-
-static void draw_midi_synth(Audio* audio)
-{
-    MidiSynth::MidiSynth_Status status;
-    audio->GetMidiSynth()->GetStatus(&status);
-    static const char* const k_engines[GDOX_MIDI_ENGINE_COUNT] = { "PORT", "MT-32", "SOUNDFONT" };
-
-    ImGui::NewLine();
-    ImGui::TextColored(cyan, "MIDI SYNTH");
-    ImGui::Separator();
-
-    bool muted = audio->IsSourceMuted(Audio::AUDIO_SOURCE_MIDI);
-
-    if (draw_mute_button("##midi_mute", muted, "Mute MIDI"))
-        audio->SetSourceMute(Audio::AUDIO_SOURCE_MIDI, !muted);
-
-    ImGui::SameLine();
-    draw_stereo_scope("##midi_mix", Audio::AUDIO_SOURCE_MIDI, 1.0f / 32768.0f, ImVec2(200, 50));
-
-    if (!ImGui::BeginTable("##midi_synth", 4, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX))
-        return;
-
-    bool builtin = status.engine != GDOX_MIDI_ENGINE_NONE;
-
-    ImGui::TableNextRow();
-    gui_debug_grid_label("ENGINE");
-    ImGui::TextColored(builtin ? green : gray, "%s", k_engines[status.engine]);
-    gui_debug_grid_label("VOICES");
-    ImGui::TextColored(status.voices > 0 ? yellow : gray, "%d/%d", status.voices, status.max_voices);
-
-    ImGui::TableNextRow();
-    gui_debug_grid_label("RENDER");
-    ImGui::TextColored(white, "%.2f ms", status.render_ms);
-    gui_debug_grid_label("DROPPED");
-    ImGui::TextColored(status.dropped > 0 ? red : gray, "%u", status.dropped);
-
-    ImGui::TableNextRow();
-    gui_debug_grid_label("MT-32");
-    ImGui::TextColored(status.mt32_open ? white : gray, "%s", status.mt32_open ? status.mt32_name : "-");
-    gui_debug_grid_label("SOUNDFONT");
-    ImGui::TextColored(status.soundfont_open ? white : gray, "%s", status.soundfont_open ?
-        status.soundfont_path : "-");
-
-    ImGui::EndTable();
 }
 
 static void draw_stereo_scope(const char* id, int source, float scale, ImVec2 size)

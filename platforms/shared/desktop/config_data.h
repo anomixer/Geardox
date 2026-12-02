@@ -424,6 +424,7 @@ struct config_Debug
     bool show_opl;
     bool show_sound_blaster;
     bool show_ultrasound;
+    bool show_midi;
     bool show_sound_control;
     bool show_cdrom_toc;
     bool show_cdrom_audio;
