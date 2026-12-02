@@ -1741,7 +1741,17 @@ static void draw_cdda_position(GeardoxCore* core, IdeCdRom* drive)
 
         ImGui::TableNextRow();
         gui_debug_grid_label("TRACK POS");
-        gui_debug_draw_cd_position(state->current_lba - MIN(state->current_lba, track_start), 0, track >= 0);
+
+        if ((track >= 0) && (state->current_lba < track_start))
+        {
+            GDOX_CdRomMSF pregap;
+            LbaToMsf(track_start - state->current_lba, &pregap);
+            ImGui::TextColored(yellow, "-%u", track_start - state->current_lba);
+            ImGui::TableNextColumn();
+            ImGui::TextColored(yellow, "-%02u:%02u:%02u", pregap.minutes, pregap.seconds, pregap.frames);
+        }
+        else
+            gui_debug_draw_cd_position(state->current_lba - MIN(state->current_lba, track_start), 0, track >= 0);
 
         ImGui::EndTable();
     }
