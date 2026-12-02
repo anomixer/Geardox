@@ -419,6 +419,8 @@ struct config_Debug
     int vram_viewer_linear_start;
     bool vram_viewer_linear_auto_start;
     bool show_voodoo;
+    bool show_voodoo_pipeline;
+    bool show_voodoo_buffers;
     int voodoo_buffer;
     int voodoo_zoom;
     bool show_opl;

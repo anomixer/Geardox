@@ -79,6 +79,8 @@ static inline void process(config_Operation operation)
     CONFIG_INT_RANGE("Debug", "VRAMViewerLinearStart", config_debug.vram_viewer_linear_start, 0, 0, 0xFFFFF);
     CONFIG_BOOL("Debug", "VRAMViewerLinearAutoStart", config_debug.vram_viewer_linear_auto_start, true);
     CONFIG_BOOL("Debug", "Voodoo", config_debug.show_voodoo, false);
+    CONFIG_BOOL("Debug", "VoodooPipeline", config_debug.show_voodoo_pipeline, false);
+    CONFIG_BOOL("Debug", "VoodooBuffers", config_debug.show_voodoo_buffers, false);
     CONFIG_INT_RANGE("Debug", "VoodooBuffer", config_debug.voodoo_buffer, 0, 0, 2);
     CONFIG_INT_RANGE("Debug", "VoodooZoom", config_debug.voodoo_zoom, 0, 0, 1);
     CONFIG_BOOL("Debug", "OPL", config_debug.show_opl, false);

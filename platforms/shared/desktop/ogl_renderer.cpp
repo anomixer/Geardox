@@ -619,7 +619,7 @@ static void update_system_texture(void)
 
 static void update_debug_texture(void)
 {
-    if (config_debug.debug && config_debug.show_voodoo && (emu_debug_voodoo_width > 0))
+    if (config_debug.debug && config_debug.show_voodoo_buffers && (emu_debug_voodoo_width > 0))
     {
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, ogl_renderer_emu_debug_voodoo);

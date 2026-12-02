@@ -3813,6 +3813,8 @@ static void menu_debug(void)
             ImGui::MenuItem("Show Palettes", "", &config_debug.show_palettes);
             ImGui::MenuItem("Show VRAM Viewer", "", &config_debug.show_vram_viewer);
             ImGui::MenuItem("Show Voodoo", "", &config_debug.show_voodoo);
+            ImGui::MenuItem("Show Voodoo Pipeline", "", &config_debug.show_voodoo_pipeline);
+            ImGui::MenuItem("Show Voodoo Buffers", "", &config_debug.show_voodoo_buffers);
             ImGui::EndMenu();
         }
 

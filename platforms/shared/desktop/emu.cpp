@@ -1443,7 +1443,7 @@ static void update_debug_voodoo(void)
     emu_debug_voodoo_width = 0;
     emu_debug_voodoo_height = 0;
 
-    if (!config_debug.debug || !config_debug.show_voodoo || emu_is_empty() || !geardox->GetVideo()->HasVoodoo())
+    if (!config_debug.debug || !config_debug.show_voodoo_buffers || emu_is_empty() || !geardox->GetVideo()->HasVoodoo())
         return;
 
     Voodoo* voodoo = geardox->GetVideo()->GetVoodoo();

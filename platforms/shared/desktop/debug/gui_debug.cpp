@@ -185,6 +185,12 @@ void gui_debug_windows(void)
         if (config_debug.show_voodoo)
             gui_debug_window_voodoo();
 
+        if (config_debug.show_voodoo_pipeline)
+            gui_debug_window_voodoo_pipeline();
+
+        if (config_debug.show_voodoo_buffers)
+            gui_debug_window_voodoo_buffers();
+
         if (config_debug.show_opl)
             gui_debug_window_opl();
 
