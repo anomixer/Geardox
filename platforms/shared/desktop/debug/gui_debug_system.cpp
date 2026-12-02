@@ -94,7 +94,7 @@ void gui_debug_window_pic(void)
             const I8259::I8259_State* chip = irq < 8 ? master : slave;
             u8 bit = (u8)(1 << (irq & 7));
             u8 vector = (u8)((chip->icw2 & 0xF8) | (irq & 7));
-            bool cascade = (irq == 2) && ((master->icw1 & k_i8259_icw1_sngl) == 0) && ((master->icw3 & 0x04) != 0);
+            bool cascade = (irq < 8) && pic->GetMaster()->IsCascadeLine(irq);
 
             ImGui::TableNextRow();
             ImGui::TableNextColumn();
@@ -848,7 +848,11 @@ static void draw_vector_tooltip(u8 vector)
     {
         char type[32];
         gui_debug_i386_descriptor_type(gate, type, sizeof(type));
-        ImGui::Text("%s %04X:%08X%s", type, gate.gate_selector, gate.gate_offset, gate.present ? "" : " NOT PRESENT");
+
+        if (gate.system && (gate.type == 0x05))
+            ImGui::Text("%s %04X%s", type, gate.gate_selector, gate.present ? "" : " NOT PRESENT");
+        else
+            ImGui::Text("%s %04X:%08X%s", type, gate.gate_selector, gate.gate_offset, gate.present ? "" : " NOT PRESENT");
     }
 
     ImGui::EndTooltip();
