@@ -1669,7 +1669,9 @@ static void draw_cdda_playback(GeardoxCore* core, IdeCdRom* drive)
         ImGui::TextColored(orange, "NO AUDIO");
     else if (!gain)
         ImGui::TextColored(orange, "ZERO GAIN");
-    else if (core->GetAudio()->IsSourceMuted(Audio::AUDIO_SOURCE_CDDA))
+    else if (core->GetAudio()->IsSourceMuted(Audio::AUDIO_SOURCE_CDDA) || emu_audio_get_mute(GDOX_AUDIO_LEVEL_CDDA) ||
+        emu_audio_get_mute(GDOX_AUDIO_LEVEL_MASTER) || (emu_audio_get_volume(GDOX_AUDIO_LEVEL_CDDA) <= 0.0f) ||
+        (emu_audio_get_volume(GDOX_AUDIO_LEVEL_MASTER) <= 0.0f))
         ImGui::TextColored(orange, "MUTED");
     else
         ImGui::TextColored(green, "AUDIBLE");
