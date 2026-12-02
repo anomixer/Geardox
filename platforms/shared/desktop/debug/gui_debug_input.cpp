@@ -46,6 +46,15 @@ static void draw_mouse(GeardoxCore* core);
 static void draw_joystick(GeardoxCore* core);
 static void draw_uart(SerialPorts* ports, int index);
 static void draw_flag(const char* name, bool on);
+static void draw_ne2000_card(NE2000* card, bool present);
+static void draw_ne2000_registers(NE2000* card);
+static void draw_ne2000_register(const char* name, u8 value, const char* const* flags, u8 errors);
+static void draw_ne2000_ring(NE2000* card);
+static void draw_ne2000_statistics(NE2000* card, NetworkPort* port);
+static void draw_ne2000_count(u32 value, const ImVec4& color);
+static void draw_ne2000_frames(NE2000* card);
+static void draw_mac(const u8* address, const u8* own);
+static const char* get_ethertype_name(u16 type);
 
 void gui_debug_window_mouse_joystick(void)
 {
@@ -146,170 +155,30 @@ void gui_debug_window_network_card(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(300, 239), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(470, 520), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(470, 640), ImGuiCond_FirstUseEver);
     ImGui::Begin("Network Card", &config_debug.show_network_card);
 
     ImGui::PushFont(gui_default_font);
 
     NE2000* card = emu_get_core()->GetNE2000();
     NetworkPort* port = emu_get_core()->GetNetworkPort();
-    NE2000::NE2000_State* state = card->GetState();
-    float character = ImGui::CalcTextSize("0").x;
-    float space = ImGui::CalcTextSize(" ").x;
-    ImGuiTableFlags flags = ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX;
+    bool present = card->IsEnabled();
+    float offset = ImGui::GetCursorPosX() + (ImGui::CalcTextSize("0").x * 38.0f) +
+        (ImGui::GetStyle().CellPadding.x * 4.0f) + 24.0f;
 
-    if (!card->IsEnabled())
-    {
-        ImGui::TextColored(gray, "NO NETWORK CARD");
-        ImGui::PopFont();
-        ImGui::End();
-        ImGui::PopStyleVar();
-        return;
-    }
-
-    char mac[18];
-    hex_encode(card->GetAddress(), 6, mac, sizeof(mac), true, ':');
-    ImGui::TextColored(cyan, "NE2000 $%03X IRQ %u", card->GetBase(), card->GetIRQ()); ImGui::SameLine(0.0f, space * 2);
-    ImGui::TextColored(white, "%s", mac);
-    ImGui::Separator();
-
-    if (ImGui::BeginTable("##ne2000", 2, flags))
-    {
-        ImGui::TableSetupColumn(NULL, ImGuiTableColumnFlags_WidthFixed, character * 8);
-        ImGui::TableSetupColumn(NULL, ImGuiTableColumnFlags_WidthFixed, character * 44);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("CR");
-        ImGui::TextColored(white, "$%02X", state->cr); ImGui::SameLine(0.0f, space);
-        draw_flag("STP", (state->cr & 0x01) != 0); ImGui::SameLine(0.0f, space);
-        draw_flag("STA", (state->cr & 0x02) != 0); ImGui::SameLine(0.0f, space);
-        draw_flag("TXP", (state->cr & 0x04) != 0); ImGui::SameLine(0.0f, space);
-        ImGui::TextColored(gray, "RD%u PAGE %u", (state->cr >> 3) & 0x07, state->cr >> 6);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("ISR");
-        ImGui::TextColored(white, "$%02X", state->isr); ImGui::SameLine(0.0f, space);
-        draw_flag("PRX", (state->isr & 0x01) != 0); ImGui::SameLine(0.0f, space);
-        draw_flag("PTX", (state->isr & 0x02) != 0); ImGui::SameLine(0.0f, space);
-        draw_flag("RXE", (state->isr & 0x04) != 0); ImGui::SameLine(0.0f, space);
-        draw_flag("TXE", (state->isr & 0x08) != 0); ImGui::SameLine(0.0f, space);
-        draw_flag("OVW", (state->isr & 0x10) != 0); ImGui::SameLine(0.0f, space);
-        draw_flag("CNT", (state->isr & 0x20) != 0); ImGui::SameLine(0.0f, space);
-        draw_flag("RDC", (state->isr & 0x40) != 0); ImGui::SameLine(0.0f, space);
-        draw_flag("RST", (state->isr & 0x80) != 0);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("IMR");
-        ImGui::TextColored(white, "$%02X", state->imr); ImGui::SameLine(0.0f, space);
-        draw_flag("IRQ", state->irq);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("DCR");
-        ImGui::TextColored(white, "$%02X", state->dcr); ImGui::SameLine(0.0f, space);
-        draw_flag("WTS", (state->dcr & 0x01) != 0); ImGui::SameLine(0.0f, space);
-        draw_flag("LS", (state->dcr & 0x08) != 0); ImGui::SameLine(0.0f, space);
-        draw_flag("AR", (state->dcr & 0x10) != 0);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("TCR");
-        ImGui::TextColored(white, "$%02X", state->tcr); ImGui::SameLine(0.0f, space);
-        ImGui::TextColored(gray, "LOOPBACK %u", (state->tcr >> 1) & 0x03); ImGui::SameLine(0.0f, space);
-        draw_flag("CRC", (state->tcr & 0x01) != 0);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("RCR");
-        ImGui::TextColored(white, "$%02X", state->rcr); ImGui::SameLine(0.0f, space);
-        draw_flag("AR", (state->rcr & 0x02) != 0); ImGui::SameLine(0.0f, space);
-        draw_flag("AB", (state->rcr & 0x04) != 0); ImGui::SameLine(0.0f, space);
-        draw_flag("AM", (state->rcr & 0x08) != 0); ImGui::SameLine(0.0f, space);
-        draw_flag("PRO", (state->rcr & 0x10) != 0); ImGui::SameLine(0.0f, space);
-        draw_flag("MON", (state->rcr & 0x20) != 0);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("TSR RSR");
-        ImGui::TextColored(white, "$%02X $%02X", state->tsr, state->rsr);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("RING");
-        ImGui::TextColored(white, "PSTART $%02X PSTOP $%02X BNRY $%02X CURR $%02X", state->pstart, state->pstop,
-            state->bnry, state->curr);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("TX");
-        ImGui::TextColored(white, "TPSR $%02X TBCR $%04X", state->tpsr, state->tbcr);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("DMA");
-        ImGui::TextColored(white, "RSAR $%04X RBCR $%04X CLDA $%04X", state->rsar, state->rbcr, state->clda);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("PAR");
-        hex_encode(state->par, 6, mac, sizeof(mac), true, ':');
-        ImGui::TextColored(white, "%s", mac);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("MAR");
-        ImGui::TextColored(white, "%02X %02X %02X %02X %02X %02X %02X %02X", state->mar[0], state->mar[1],
-            state->mar[2], state->mar[3], state->mar[4], state->mar[5], state->mar[6], state->mar[7]);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("CNTR");
-        ImGui::TextColored(white, "%u %u %u", state->cntr[0], state->cntr[1], state->cntr[2]);
-
-        const NE2000::NE2000_Counters* counters = card->GetCounters();
-        const NetworkPort::NetworkPort_Stats* stats = port->GetStats();
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("FRAMES");
-        ImGui::TextColored(white, "SENT %u RECEIVED %u", counters->sent, counters->received);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("DROPPED");
-        ImGui::TextColored(white, "FILTER %u RUNT %u RING %u QUEUE %u", counters->filtered, counters->runts,
-            counters->overflows, stats->dropped_received);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("QUEUED");
-        ImGui::TextColored(white, "IN %d OUT %d", port->GetReceivedCount(), port->GetSentCount());
-
-        ImGui::EndTable();
-    }
-
+    ImGui::BeginDisabled(!present);
+    draw_ne2000_card(card, present);
     ImGui::NewLine();
-    ImGui::TextColored(cyan, "LAST FRAMES"); ImGui::Separator();
-
-    int count = 0;
-    int next = 0;
-    const NE2000::NE2000_Frame* history = card->GetHistory(&count, &next);
-
-    if (ImGui::BeginTable("##ne2000_frames", 5, flags))
-    {
-        ImGui::TableSetupColumn(NULL, ImGuiTableColumnFlags_WidthFixed, character * 3);
-        ImGui::TableSetupColumn(NULL, ImGuiTableColumnFlags_WidthFixed, character * 5);
-        ImGui::TableSetupColumn(NULL, ImGuiTableColumnFlags_WidthFixed, character * 5);
-        ImGui::TableSetupColumn(NULL, ImGuiTableColumnFlags_WidthFixed, character * 18);
-        ImGui::TableSetupColumn(NULL, ImGuiTableColumnFlags_WidthFixed, character * 18);
-
-        for (int i = 0; i < count; i++)
-        {
-            const NE2000::NE2000_Frame& frame = history[(next - 1 - i + NE2000_HISTORY) % NE2000_HISTORY];
-            ImGui::TableNextRow();
-            ImGui::TableNextColumn();
-            ImGui::TextColored(frame.sent ? orange : green, "%s", frame.sent ? "TX" : "RX");
-            ImGui::TableNextColumn();
-            ImGui::TextColored(white, "%u", frame.length);
-            ImGui::TableNextColumn();
-            ImGui::TextColored(violet, "%04X", frame.type);
-            ImGui::TableNextColumn();
-            hex_encode(frame.source, 6, mac, sizeof(mac), true, ':');
-            ImGui::TextColored(white, "%s", mac);
-            ImGui::TableNextColumn();
-            hex_encode(frame.destination, 6, mac, sizeof(mac), true, ':');
-            ImGui::TextColored(white, "%s", mac);
-        }
-
-        ImGui::EndTable();
-    }
+    ImGui::TextColored(cyan, "REGISTERS");
+    ImGui::SameLine(offset);
+    ImGui::TextColored(cyan, "BUFFER RING");
+    ImGui::Separator();
+    draw_ne2000_registers(card);
+    ImGui::SameLine(offset);
+    draw_ne2000_ring(card);
+    draw_ne2000_statistics(card, port);
+    draw_ne2000_frames(card);
+    ImGui::EndDisabled();
 
     ImGui::PopFont();
 
@@ -728,3 +597,284 @@ static void draw_flag(const char* name, bool on)
     ImGui::TextColored(on ? green : gray, "%s", name);
 }
 
+static void draw_ne2000_card(NE2000* card, bool present)
+{
+    static const int k_widths[4] = { 5, 23, 6, 8 };
+    NE2000::NE2000_State* state = card->GetState();
+    bool started = ((state->cr & 0x02) != 0) && ((state->cr & 0x01) == 0);
+    bool zero = true;
+
+    for (int i = 0; i < 8; i++)
+        zero = zero && (state->mar[i] == 0);
+
+    if (present)
+        ImGui::TextColored(cyan, "NE2000 AT %03Xh, IRQ %u", card->GetBase(), card->GetIRQ());
+    else
+        ImGui::TextColored(cyan, "NO NETWORK CARD");
+
+    ImGui::Separator();
+
+    if (!ImGui::BeginTable("##ne2000_card", 4, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX))
+        return;
+
+    gui_debug_fixed_columns(k_widths, 4);
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("MAC");
+    draw_mac(card->GetAddress(), card->GetAddress());
+    gui_debug_grid_label("STATE");
+    ImGui::TextColored(started ? green : gray, "%s", started ? "STARTED" : "STOPPED");
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("PAR");
+    draw_mac(state->par, card->GetAddress());
+    gui_debug_grid_label("IRQ");
+    ImGui::TextColored(state->irq ? yellow : gray, "%s", state->irq ? "ASSERTED" : "CLEAR");
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("MAR");
+    ImGui::TextColored(zero ? gray : white, "%02X %02X %02X %02X %02X %02X %02X %02X", state->mar[0], state->mar[1],
+        state->mar[2], state->mar[3], state->mar[4], state->mar[5], state->mar[6], state->mar[7]);
+
+    ImGui::EndTable();
+}
+
+static void draw_ne2000_registers(NE2000* card)
+{
+    static const int k_widths[3] = { 3, 3, 32 };
+    static const char* const k_cr[8] = { "STP", "STA", "TXP", NULL, NULL, NULL, NULL, NULL };
+    static const char* const k_isr[8] = { "PRX", "PTX", "RXE", "TXE", "OVW", "CNT", "RDC", "RST" };
+    static const char* const k_imr[8] = { "PRX", "PTX", "RXE", "TXE", "OVW", "CNT", "RDC", NULL };
+    static const char* const k_dcr[8] = { "WTS", "BOS", "LAS", "LS", "ARM", NULL, NULL, NULL };
+    static const char* const k_tcr[8] = { "CRC", NULL, NULL, "ATD", "OFST", NULL, NULL, NULL };
+    static const char* const k_tsr[8] = { "PTX", NULL, "COL", "ABT", "CRS", "FU", "CDH", "OWC" };
+    static const char* const k_rcr[8] = { "SEP", "AR", "AB", "AM", "PRO", "MON", NULL, NULL };
+    static const char* const k_rsr[8] = { "PRX", "CRC", "FAE", "FO", "MPA", "PHY", "DIS", "DFR" };
+    static const char* const k_remote[8] = { "--", "READ", "WRITE", "SEND", "ABORT", "ABORT", "ABORT", "ABORT" };
+    NE2000::NE2000_State* state = card->GetState();
+    float space = ImGui::CalcTextSize(" ").x;
+    u8 loopback = (state->tcr >> 1) & 0x03;
+
+    if (!ImGui::BeginTable("##ne2000_registers", 3, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX))
+        return;
+
+    gui_debug_fixed_columns(k_widths, 3);
+
+    draw_ne2000_register("CR", state->cr, k_cr, 0x00);
+    ImGui::SameLine(0.0f, space);
+    ImGui::TextColored(blue, "%s", k_remote[(state->cr >> 3) & 0x07]);
+    ImGui::SameLine(0.0f, space);
+    ImGui::TextColored(white, "PAGE %u", state->cr >> 6);
+    draw_ne2000_register("ISR", state->isr, k_isr, 0x1C);
+    draw_ne2000_register("IMR", state->imr, k_imr, 0x00);
+    draw_ne2000_register("DCR", state->dcr, k_dcr, 0x00);
+    ImGui::SameLine(0.0f, space);
+    ImGui::TextColored(white, "FT%u", (state->dcr >> 5) & 0x03);
+    draw_ne2000_register("TCR", state->tcr, k_tcr, 0x00);
+    ImGui::SameLine(0.0f, space);
+    ImGui::TextColored(loopback != 0 ? yellow : gray, "LOOPBACK %u", loopback);
+    draw_ne2000_register("TSR", state->tsr, k_tsr, 0xFC);
+    draw_ne2000_register("RCR", state->rcr, k_rcr, 0x00);
+    draw_ne2000_register("RSR", state->rsr, k_rsr, 0x1E);
+
+    ImGui::EndTable();
+}
+
+static void draw_ne2000_register(const char* name, u8 value, const char* const* flags, u8 errors)
+{
+    float space = ImGui::CalcTextSize(" ").x;
+    bool first = true;
+
+    ImGui::TableNextRow();
+    ImGui::TableNextColumn();
+    ImGui::TextColored(violet, "%s", name);
+    ImGui::TableNextColumn();
+    ImGui::TextColored(white, "$%02X", value);
+    ImGui::TableNextColumn();
+
+    for (int bit = 0; bit < 8; bit++)
+    {
+        if (!IsValidPointer(flags[bit]))
+            continue;
+
+        if (!first)
+            ImGui::SameLine(0.0f, space);
+
+        bool on = (value & (1 << bit)) != 0;
+        ImGui::TextColored(!on ? gray : (errors & (1 << bit)) != 0 ? orange : green, "%s", flags[bit]);
+        first = false;
+    }
+}
+
+static void draw_ne2000_ring(NE2000* card)
+{
+    static const int k_widths[2] = { 6, 9 };
+    NE2000::NE2000_State* state = card->GetState();
+    int size = state->pstop > state->pstart ? state->pstop - state->pstart : 0;
+    int used = size > 0 ? (((int)state->curr - (int)state->bnry) % size + size) % size : 0;
+
+    if (!ImGui::BeginTable("##ne2000_ring", 2, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX))
+        return;
+
+    gui_debug_fixed_columns(k_widths, 2);
+
+    gui_debug_grid_label("PSTART");
+    ImGui::TextColored(white, "$%02X", state->pstart);
+    gui_debug_grid_label("PSTOP");
+    ImGui::TextColored(white, "$%02X", state->pstop);
+    gui_debug_grid_label("BNRY");
+    ImGui::TextColored(white, "$%02X", state->bnry);
+    gui_debug_grid_label("CURR");
+    ImGui::TextColored(white, "$%02X", state->curr);
+    gui_debug_grid_label("USED");
+
+    if (size > 0)
+        ImGui::TextColored(used != 0 ? yellow : gray, "%d/%d", used, size);
+    else
+        ImGui::TextColored(gray, "--");
+
+    gui_debug_grid_label("TPSR");
+    ImGui::TextColored(white, "$%02X", state->tpsr);
+    gui_debug_grid_label("TBCR");
+    ImGui::TextColored(white, "$%04X", state->tbcr);
+    gui_debug_grid_label("RSAR");
+    ImGui::TextColored(white, "$%04X", state->rsar);
+    gui_debug_grid_label("RBCR");
+    ImGui::TextColored(white, "$%04X", state->rbcr);
+    gui_debug_grid_label("CLDA");
+    ImGui::TextColored(white, "$%04X", state->clda);
+
+    ImGui::EndTable();
+}
+
+static void draw_ne2000_statistics(NE2000* card, NetworkPort* port)
+{
+    static const int k_widths[6] = { 10, 8, 10, 8, 10, 8 };
+    const NE2000::NE2000_Counters* counters = card->GetCounters();
+    const NetworkPort::NetworkPort_Stats* stats = port->GetStats();
+    const u8* cntr = card->GetState()->cntr;
+
+    ImGui::NewLine(); ImGui::TextColored(cyan, "STATISTICS"); ImGui::Separator();
+
+    if (!ImGui::BeginTable("##ne2000_statistics", 6, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX))
+        return;
+
+    gui_debug_fixed_columns(k_widths, 6);
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("SENT");
+    draw_ne2000_count(counters->sent, white);
+    gui_debug_grid_label("RECEIVED");
+    draw_ne2000_count(counters->received, white);
+    gui_debug_grid_label("FILTERED");
+    draw_ne2000_count(counters->filtered, white);
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("RUNTS");
+    draw_ne2000_count(counters->runts, red);
+    gui_debug_grid_label("RING FULL");
+    draw_ne2000_count(counters->overflows, red);
+    gui_debug_grid_label("QUEUE DROP");
+    draw_ne2000_count(stats->dropped_received, red);
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("ALIGN ERR");
+    draw_ne2000_count(cntr[0], red);
+    gui_debug_grid_label("CRC ERR");
+    draw_ne2000_count(cntr[1], red);
+    gui_debug_grid_label("MISSED");
+    draw_ne2000_count(cntr[2], red);
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("QUEUED IN");
+    draw_ne2000_count((u32)port->GetReceivedCount(), yellow);
+    gui_debug_grid_label("QUEUED OUT");
+    draw_ne2000_count((u32)port->GetSentCount(), yellow);
+
+    ImGui::EndTable();
+}
+
+static void draw_ne2000_count(u32 value, const ImVec4& color)
+{
+    ImGui::TextColored(value != 0 ? color : gray, "%u", value);
+}
+
+static void draw_ne2000_frames(NE2000* card)
+{
+    ImGuiTableFlags flags = ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY;
+    float character = ImGui::CalcTextSize("0").x;
+    int count = 0;
+    int next = 0;
+    const NE2000::NE2000_Frame* history = card->GetHistory(&count, &next);
+
+    ImGui::NewLine(); ImGui::TextColored(cyan, "LAST FRAMES"); ImGui::Separator();
+
+    if (!ImGui::BeginTable("##ne2000_frames", 5, flags))
+        return;
+
+    ImGui::TableSetupScrollFreeze(0, 1);
+    ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, character * 2);
+    ImGui::TableSetupColumn("LEN", ImGuiTableColumnFlags_WidthFixed, character * 4);
+    ImGui::TableSetupColumn("TYPE", ImGuiTableColumnFlags_WidthFixed, character * 10);
+    ImGui::TableSetupColumn("SOURCE", ImGuiTableColumnFlags_WidthFixed, character * 17);
+    ImGui::TableSetupColumn("DESTINATION", ImGuiTableColumnFlags_WidthFixed, character * 17);
+    ImGui::TableHeadersRow();
+
+    for (int i = 0; i < count; i++)
+    {
+        const NE2000::NE2000_Frame& frame = history[(next - 1 - i + NE2000_HISTORY) % NE2000_HISTORY];
+
+        ImGui::TableNextRow();
+        ImGui::TableNextColumn();
+        ImGui::TextColored(frame.sent ? orange : green, "%s", frame.sent ? "TX" : "RX");
+        ImGui::TableNextColumn();
+        ImGui::TextColored(white, "%u", frame.length);
+        ImGui::TableNextColumn();
+
+        if (frame.length >= 14)
+            ImGui::TextColored(violet, "%04X %s", frame.type, get_ethertype_name(frame.type));
+        else
+            ImGui::TextColored(gray, "--");
+
+        ImGui::TableNextColumn();
+        draw_mac(frame.source, card->GetAddress());
+        ImGui::TableNextColumn();
+        draw_mac(frame.destination, card->GetAddress());
+    }
+
+    ImGui::EndTable();
+}
+
+static void draw_mac(const u8* address, const u8* own)
+{
+    static const u8 k_broadcast[6] = { 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF };
+    char text[18];
+    hex_encode(address, 6, text, sizeof(text), true, ':');
+
+    if (memcmp(address, k_broadcast, 6) == 0)
+        ImGui::TextColored(yellow, "%s", text);
+    else if (memcmp(address, own, 6) == 0)
+        ImGui::TextColored(white, "%s", text);
+    else
+        ImGui::TextColored(blue, "%s", text);
+}
+
+static const char* get_ethertype_name(u16 type)
+{
+    if (type <= 0x05DC)
+        return "802.3";
+
+    switch (type)
+    {
+        case 0x0800:
+            return "IP";
+        case 0x0806:
+            return "ARP";
+        case 0x8137:
+            return "IPX";
+        case 0x86DD:
+            return "IPV6";
+        default:
+            return "";
+    }
+}
