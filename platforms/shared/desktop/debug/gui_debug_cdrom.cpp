@@ -49,34 +49,39 @@ void gui_debug_window_cdrom_toc(void)
     GeardoxCore* core = emu_get_core();
     CdRomMedia* media = core->GetCDROMMedia();
     bool ready = media->IsReady();
+    const std::vector<CdRomImage::Track>& tracks = media->GetTracks();
+    size_t track_count = ready ? tracks.size() : 0;
+    s32 current_track = ready ? media->FindTrackFromLBA(gui_debug_cdrom_head(), true) : -1;
+    int audio_tracks = 0;
+    GDOX_CdRomMSF length = { 0, 0, 0 };
+    u32 sectors = 0;
 
-    if (!ready)
+    if (ready)
     {
-        ImGui::TextColored(gray, "No CD-ROM inserted");
-        ImGui::PopFont();
-        ImGui::End();
-        ImGui::PopStyleVar();
-        return;
+        length = media->GetCdRomLength();
+        sectors = media->GetSectorCount();
     }
 
-    const std::vector<CdRomImage::Track>& tracks = media->GetTracks();
-    s32 current_track = media->FindTrackFromLBA(gui_debug_cdrom_head(), true);
-    int audio_tracks = 0;
-    GDOX_CdRomMSF length = media->GetCdRomLength();
-
-    for (size_t i = 0; i < tracks.size(); i++)
+    for (size_t i = 0; i < track_count; i++)
         audio_tracks += tracks[i].type == GDOX_CDROM_AUDIO_TRACK ? 1 : 0;
 
+    ImGui::BeginDisabled(!ready);
+
     ImGui::TextColored(violet, "MEDIA   "); ImGui::SameLine();
-    ImGui::TextColored(white, "%s", media->GetFileName());
+
+    if (ready)
+        ImGui::TextColored(white, "%s", media->GetFileName());
+    else
+        ImGui::TextColored(gray, "NO DISC");
+
     ImGui::TextColored(violet, "TRACKS  "); ImGui::SameLine();
-    ImGui::TextColored(white, "%d", (int)tracks.size()); ImGui::SameLine();
+    ImGui::TextColored(white, "%d", (int)track_count); ImGui::SameLine();
     ImGui::TextColored(green, " (AUDIO %d)", audio_tracks); ImGui::SameLine();
-    ImGui::TextColored(yellow, " (DATA %d)", (int)tracks.size() - audio_tracks);
+    ImGui::TextColored(yellow, " (DATA %d)", (int)track_count - audio_tracks);
     ImGui::TextColored(violet, "LENGTH  "); ImGui::SameLine();
     ImGui::TextColored(white, "%02u:%02u:%02u", length.minutes, length.seconds, length.frames); ImGui::SameLine();
     ImGui::TextColored(violet, "  SECTORS"); ImGui::SameLine();
-    ImGui::TextColored(white, "%u", media->GetSectorCount());
+    ImGui::TextColored(white, "%u", sectors);
     ImGui::Separator();
 
     ImGuiTableFlags flags = ImGuiTableFlags_ScrollY | ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersOuter |
@@ -96,7 +101,7 @@ void gui_debug_window_cdrom_toc(void)
         ImGui::TableSetupColumn("PREGAP");
         ImGui::TableHeadersRow();
 
-        for (size_t i = 0; i < tracks.size(); i++)
+        for (size_t i = 0; i < track_count; i++)
         {
             const CdRomImage::Track& track = tracks[i];
             GDOX_CdRomMSF start;
@@ -139,6 +144,7 @@ void gui_debug_window_cdrom_toc(void)
         ImGui::EndTable();
     }
 
+    ImGui::EndDisabled();
     ImGui::PopFont();
 
     ImGui::End();
@@ -159,15 +165,15 @@ void gui_debug_window_cdrom_drive(void)
     CdRomMedia* media = core->GetCDROMMedia();
     CdRomAudio* audio = core->GetCDROMAudio();
 
-    if (!IsValidPointer(drive) || !drive->IsAttached())
+    if (!IsValidPointer(drive))
     {
-        ImGui::TextColored(gray, "No CD-ROM drive fitted");
         ImGui::PopFont();
         ImGui::End();
         ImGui::PopStyleVar();
         return;
     }
 
+    bool attached = drive->IsAttached();
     IdeCdRom::IdeCdRom_State* state = drive->GetState();
     CdRomAudio::CdRomAudio_State* audio_state = audio->GetState();
     bool has_disc = drive->HasDisc();
@@ -176,7 +182,8 @@ void gui_debug_window_cdrom_drive(void)
     ImGuiTableFlags flags = ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX;
     int position = core->GetIDE()->GetCdRomSlot() + 1;
 
-    ImGui::TextColored(cyan, "DRIVE"); ImGui::Separator();
+    ImGui::BeginDisabled(!attached);
+    ImGui::TextColored(cyan, "%s", attached ? "DRIVE" : "NO CD-ROM DRIVE"); ImGui::Separator();
 
     if (ImGui::BeginTable("##cdrom_drive", 2, flags))
     {
@@ -342,6 +349,7 @@ void gui_debug_window_cdrom_drive(void)
         ImGui::EndTable();
     }
 
+    ImGui::EndDisabled();
     ImGui::PopFont();
 
     ImGui::End();
