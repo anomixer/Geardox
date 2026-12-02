@@ -173,7 +173,7 @@ void gui_debug_window_opl(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(202, 174), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(550, 450), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(588, 423), ImGuiCond_FirstUseEver);
     ImGui::Begin("OPL", &config_debug.show_opl);
 
     Audio* audio = emu_get_core()->GetAudio();
@@ -696,7 +696,7 @@ void gui_debug_window_sound_blaster(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(220, 200), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(580, 390), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(549, 333), ImGuiCond_FirstUseEver);
     ImGui::Begin("Sound Blaster", &config_debug.show_sound_blaster);
 
     Audio* audio = emu_get_core()->GetAudio();
@@ -986,7 +986,7 @@ void gui_debug_window_midi(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(240, 180), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(510, 420), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(517, 334), ImGuiCond_FirstUseEver);
     ImGui::Begin("MIDI", &config_debug.show_midi);
 
     Audio* audio = emu_get_core()->GetAudio();
@@ -1201,7 +1201,7 @@ void gui_debug_window_ultrasound(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(240, 160), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(800, 640), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(775, 466), ImGuiCond_FirstUseEver);
     ImGui::Begin("Gravis UltraSound", &config_debug.show_ultrasound);
 
     Audio* audio = emu_get_core()->GetAudio();
@@ -1494,7 +1494,7 @@ void gui_debug_window_sound_control(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(125, 175), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(253, 120), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(200, 145), ImGuiCond_FirstUseEver);
     ImGui::Begin("Sound Control", &config_debug.show_sound_control);
 
     ImGui::PushFont(gui_default_font);
@@ -1533,7 +1533,7 @@ void gui_debug_window_cdrom_audio(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(166, 242), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(510, 320), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(469, 279), ImGuiCond_FirstUseEver);
     ImGui::Begin("CD Audio", &config_debug.show_cdrom_audio);
 
     GeardoxCore* core = emu_get_core();

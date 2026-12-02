@@ -60,7 +60,7 @@ void gui_debug_window_pic(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(212, 244), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(440, 597), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(442, 602), ImGuiCond_FirstUseEver);
     ImGui::Begin("Interrupts", &config_debug.show_pic);
 
     ImGui::PushFont(gui_default_font);
@@ -170,7 +170,7 @@ void gui_debug_window_pit(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(253, 111), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(586, 236), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(583, 209), ImGuiCond_FirstUseEver);
     ImGui::Begin("Timers", &config_debug.show_pit);
 
     ImGui::PushFont(gui_default_font);
@@ -299,7 +299,7 @@ void gui_debug_window_dma(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(294, 178), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(620, 432), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(521, 444), ImGuiCond_FirstUseEver);
     ImGui::Begin("DMA", &config_debug.show_dma);
 
     ImGui::PushFont(gui_default_font);
@@ -396,7 +396,7 @@ void gui_debug_window_system_control(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(176, 112), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(247, 300), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(224, 310), ImGuiCond_FirstUseEver);
     ImGui::Begin("System Control", &config_debug.show_system_control);
 
     ImGui::PushFont(gui_default_font);
@@ -501,7 +501,7 @@ void gui_debug_window_rtc(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(135, 245), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(340, 470), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(222, 522), ImGuiCond_FirstUseEver);
     ImGui::Begin("RTC", &config_debug.show_rtc);
 
     ImGui::PushFont(gui_default_font);
@@ -622,7 +622,7 @@ void gui_debug_window_bios_log(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(180, 120), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(560, 360), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(581, 464), ImGuiCond_FirstUseEver);
     ImGui::Begin("BIOS Log", &config_debug.show_bios_log, ImGuiWindowFlags_MenuBar);
 
     static char text[DEBUG_CONSOLE_SIZE + 1];

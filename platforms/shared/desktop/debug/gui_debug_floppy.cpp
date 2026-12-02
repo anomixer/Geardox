@@ -46,7 +46,7 @@ void gui_debug_window_floppy_drives(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(130, 110), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(400, 410), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(397, 390), ImGuiCond_FirstUseEver);
     ImGui::Begin("Floppy Drives", &config_debug.show_floppy_drives);
 
     ImGui::PushFont(gui_default_font);
@@ -95,7 +95,7 @@ void gui_debug_window_disk_viewer(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(171, 177), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(508, 536), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(512, 602), ImGuiCond_FirstUseEver);
     ImGui::Begin("Disk Viewer", &config_debug.show_disk_viewer);
 
     GeardoxCore* core = emu_get_core();

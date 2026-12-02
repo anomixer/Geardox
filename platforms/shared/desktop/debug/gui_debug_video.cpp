@@ -111,7 +111,7 @@ void gui_debug_window_vga(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(156, 172), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(500, 570), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(504, 529), ImGuiCond_FirstUseEver);
     ImGui::Begin("VGA", &config_debug.show_vga);
 
     ImGui::PushFont(gui_default_font);
@@ -140,7 +140,7 @@ void gui_debug_window_cga(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(170, 186), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(500, 520), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(498, 455), ImGuiCond_FirstUseEver);
     ImGui::Begin("CGA", &config_debug.show_cga);
 
     ImGui::PushFont(gui_default_font);
@@ -166,7 +166,7 @@ void gui_debug_window_cirrus(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(184, 200), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(500, 590), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(500, 537), ImGuiCond_FirstUseEver);
     ImGui::Begin("Cirrus Logic", &config_debug.show_cirrus);
 
     ImGui::PushFont(gui_default_font);
@@ -192,7 +192,7 @@ void gui_debug_window_cga_registers(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(211, 153), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(470, 480), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(460, 409), ImGuiCond_FirstUseEver);
     ImGui::Begin("CGA Registers", &config_debug.show_cga_registers);
 
     ImGui::PushFont(gui_default_font);
@@ -240,7 +240,7 @@ void gui_debug_window_vga_registers(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(197, 139), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(700, 600), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(677, 530), ImGuiCond_FirstUseEver);
     ImGui::Begin("VGA Registers", &config_debug.show_vga_registers);
 
     ImGui::PushFont(gui_default_font);
@@ -301,7 +301,7 @@ void gui_debug_window_cirrus_registers(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(225, 167), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(700, 640), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(679, 563), ImGuiCond_FirstUseEver);
     ImGui::Begin("Cirrus Registers", &config_debug.show_cirrus_registers);
 
     ImGui::PushFont(gui_default_font);
@@ -358,7 +358,7 @@ void gui_debug_window_palettes(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(279, 173), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(400, 491), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(401, 473), ImGuiCond_FirstUseEver);
     ImGui::Begin("Palettes", &config_debug.show_palettes);
 
     ImGui::PushFont(gui_default_font);
@@ -1380,7 +1380,7 @@ void gui_debug_window_voodoo(void)
 
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(180, 120), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(580, 500), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(583, 447), ImGuiCond_FirstUseEver);
     ImGui::Begin("Voodoo", &config_debug.show_voodoo);
 
     ImGui::PushFont(gui_default_font);
@@ -1415,7 +1415,7 @@ void gui_debug_window_voodoo_pipeline(void)
 
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(194, 134), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(500, 420), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(456, 362), ImGuiCond_FirstUseEver);
     ImGui::Begin("Voodoo Pipeline", &config_debug.show_voodoo_pipeline);
 
     ImGui::PushFont(gui_default_font);
@@ -1439,7 +1439,7 @@ void gui_debug_window_voodoo_buffers(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(208, 148), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(680, 580), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(542, 486), ImGuiCond_FirstUseEver);
     ImGui::Begin("Voodoo Buffers", &config_debug.show_voodoo_buffers);
 
     Voodoo* voodoo = get_voodoo();

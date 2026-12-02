@@ -47,7 +47,7 @@ void gui_debug_window_vram_viewer(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(120, 240), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(680, 520), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(690, 589), ImGuiCond_FirstUseEver);
     ImGui::Begin("VRAM Viewer", &config_debug.show_vram_viewer);
 
     if (emu_get_core()->GetVideo()->IsCGA())

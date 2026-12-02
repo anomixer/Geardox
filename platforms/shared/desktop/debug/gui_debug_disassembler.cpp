@@ -598,8 +598,8 @@ std::vector<DisassemblerBookmark>* gui_debug_get_disassembler_bookmarks(void)
 void gui_debug_window_disassembler(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
-    // The default layout lines up the 80386 window (227 wide), the disassembler and the output 6 pixels apart
-    ImGui::SetNextWindowPos(ImVec2(239.0f, gui_main_menu_height + 6.0f), ImGuiCond_FirstUseEver);
+    // The default layout lines up the 80386 window (227 wide), the disassembler and the output side by side
+    ImGui::SetNextWindowPos(ImVec2(232.0f, gui_main_menu_height + 2.0f), ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowSize(ImVec2(534, 575), ImGuiCond_FirstUseEver);
 
     char title[64];
@@ -2097,7 +2097,7 @@ void gui_debug_window_call_stack(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(223, 101), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(450, 141), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(450, 172), ImGuiCond_FirstUseEver);
     char title[64];
     snprintf(title, sizeof(title), "%s Call Stack###i386_call_stack", gui_debug_i386_cpu_name());
     ImGui::Begin(title, &config_debug.show_call_stack);

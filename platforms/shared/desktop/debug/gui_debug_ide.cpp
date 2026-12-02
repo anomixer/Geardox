@@ -49,7 +49,7 @@ void gui_debug_window_ide(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(289, 243), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(490, 310), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(483, 294), ImGuiCond_FirstUseEver);
     ImGui::Begin("IDE", &config_debug.show_ide);
 
     ImGui::PushFont(gui_default_font);
@@ -91,7 +91,7 @@ void gui_debug_window_ide_disks(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(130, 110), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(520, 130), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(473, 129), ImGuiCond_FirstUseEver);
     ImGui::Begin("IDE Disks", &config_debug.show_ide_disks);
 
     ImGui::PushFont(gui_default_font);

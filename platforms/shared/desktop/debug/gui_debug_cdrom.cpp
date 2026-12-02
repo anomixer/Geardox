@@ -48,7 +48,7 @@ void gui_debug_window_cdrom_toc(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(248, 176), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(560, 420), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(590, 367), ImGuiCond_FirstUseEver);
     ImGui::Begin("CD-ROM TOC", &config_debug.show_cdrom_toc);
 
     ImGui::PushFont(gui_default_font);
@@ -165,7 +165,7 @@ void gui_debug_window_cdrom_drive(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(210, 190), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(510, 450), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(455, 397), ImGuiCond_FirstUseEver);
     ImGui::Begin("CD-ROM Drive", &config_debug.show_cdrom_drive);
 
     ImGui::PushFont(gui_default_font);

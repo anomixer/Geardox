@@ -53,7 +53,7 @@ void gui_debug_window_program(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(200, 140), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(460, 560), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(560, 400), ImGuiCond_FirstUseEver);
     ImGui::Begin("Program", &config_debug.show_program, ImGuiWindowFlags_MenuBar);
 
     Dev_Program_Info program;

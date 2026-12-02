@@ -60,7 +60,7 @@ void gui_debug_window_mouse_joystick(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(240, 179), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(300, 420), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(233, 366), ImGuiCond_FirstUseEver);
     ImGui::Begin("Mouse and Joystick", &config_debug.show_mouse_joystick);
 
     ImGui::PushFont(gui_default_font);
@@ -80,7 +80,7 @@ void gui_debug_window_serial_ports(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(260, 199), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(330, 470), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(244, 446), ImGuiCond_FirstUseEver);
     ImGui::Begin("Serial Ports", &config_debug.show_serial_ports);
 
     ImGui::PushFont(gui_default_font);
@@ -105,7 +105,7 @@ void gui_debug_window_parallel_port(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(280, 219), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(260, 150), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(279, 118), ImGuiCond_FirstUseEver);
     ImGui::Begin("Parallel Port", &config_debug.show_parallel_port);
 
     ImGui::PushFont(gui_default_font);
@@ -155,7 +155,7 @@ void gui_debug_window_network_card(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(300, 239), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(470, 640), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(414, 602), ImGuiCond_FirstUseEver);
     ImGui::Begin("Network Card", &config_debug.show_network_card);
 
     ImGui::PushFont(gui_default_font);
@@ -190,7 +190,7 @@ void gui_debug_window_keyboard(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(240, 179), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(340, 470), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(266, 364), ImGuiCond_FirstUseEver);
     ImGui::Begin("Keyboard", &config_debug.show_keyboard);
 
     ImGui::PushFont(gui_default_font);

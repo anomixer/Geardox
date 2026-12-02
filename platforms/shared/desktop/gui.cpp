@@ -894,7 +894,7 @@ static void main_window(void)
     {
         flags |= ImGuiWindowFlags_AlwaysAutoResize;
 
-        ImGui::SetNextWindowPos(ImVec2(779.0f, gui_main_menu_height + 6.0f), ImGuiCond_FirstUseEver);
+        ImGui::SetNextWindowPos(ImVec2(769.0f, gui_main_menu_height + 4.0f), ImGuiCond_FirstUseEver);
         ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
 
         if (output_focus_requested && !output_blocked)

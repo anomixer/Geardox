@@ -125,7 +125,7 @@ void gui_debug_window_trace_logger(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(192, 104), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(560, 500), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(707, 416), ImGuiCond_FirstUseEver);
 
     ImGui::Begin("Trace Logger", &config_debug.show_trace_logger, ImGuiWindowFlags_MenuBar);
 

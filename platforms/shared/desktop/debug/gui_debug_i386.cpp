@@ -532,7 +532,7 @@ const char* gui_debug_i386_fpu_name(void)
 void gui_debug_window_i386(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
-    ImGui::SetNextWindowPos(ImVec2(6.0f, gui_main_menu_height + 6.0f), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowPos(ImVec2(3.0f, gui_main_menu_height + 2.0f), ImGuiCond_FirstUseEver);
 
     char title[64];
     snprintf(title, sizeof(title), "%s###i386", gui_debug_i386_cpu_name());
@@ -717,7 +717,7 @@ void gui_debug_window_i386_details(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(105, 235), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(566, 436), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(574, 471), ImGuiCond_FirstUseEver);
 
     char title[64];
     snprintf(title, sizeof(title), "%s System Registers###i386_details", gui_debug_i386_cpu_name());
