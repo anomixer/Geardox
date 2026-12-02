@@ -50,6 +50,7 @@ static void draw_flag(const char* label, bool on);
 static void draw_bits4(u8 value);
 static void draw_dma_chip(const I8237::I8237_State* chip, const char* title, const char* id);
 static void draw_vector_tooltip(u8 vector);
+static void draw_vector_handler(u8 vector);
 static void draw_pic_column(const I8259::I8259_State* chip, bool master, int row);
 static void draw_alarm_byte(u8 value);
 static void draw_pci(GeardoxCore* core);
@@ -59,30 +60,33 @@ void gui_debug_window_pic(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(212, 244), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(410, 597), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(440, 597), ImGuiCond_FirstUseEver);
     ImGui::Begin("Interrupts", &config_debug.show_pic);
 
     ImGui::PushFont(gui_default_font);
 
+    static const char* const k_headers[8] = { "IRQ", "SOURCE", "LEVEL", "REQ", "SERV", "MASK", "VECTOR", "HANDLER" };
+    static const int k_widths[8] = { 3, 13, 5, 3, 4, 4, 6, 13 };
     PIC* pic = emu_get_core()->GetPIC();
     I8259::I8259_State* master = pic->GetMaster()->GetState();
     I8259::I8259_State* slave = pic->GetSlave()->GetState();
     float character = ImGui::CalcTextSize("0").x;
+    float gap = ImGui::GetStyle().CellPadding.x * 2.0f;
+    float width = gap * 7.0f;
+
+    for (int i = 0; i < 8; i++)
+        width += character * k_widths[i];
 
     ImGui::TextColored(cyan, "IRQ LINES"); ImGui::Separator();
 
     ImGuiTableFlags flags = ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingFixedFit |
         ImGuiTableFlags_NoHostExtendX;
 
-    if (ImGui::BeginTable("##irqs", 7, flags))
+    if (ImGui::BeginTable("##irqs", 8, flags))
     {
-        ImGui::TableSetupColumn("IRQ");
-        ImGui::TableSetupColumn("SOURCE");
-        ImGui::TableSetupColumn("LEVEL");
-        ImGui::TableSetupColumn("REQ");
-        ImGui::TableSetupColumn("SERV");
-        ImGui::TableSetupColumn("MASK");
-        ImGui::TableSetupColumn("VECTOR");
+        for (int i = 0; i < 8; i++)
+            ImGui::TableSetupColumn(k_headers[i], ImGuiTableColumnFlags_WidthFixed, character * k_widths[i]);
+
         ImGui::TableHeadersRow();
 
         for (int irq = 0; irq < 16; irq++)
@@ -90,6 +94,7 @@ void gui_debug_window_pic(void)
             const I8259::I8259_State* chip = irq < 8 ? master : slave;
             u8 bit = (u8)(1 << (irq & 7));
             u8 vector = (u8)((chip->icw2 & 0xF8) | (irq & 7));
+            bool cascade = (irq == 2) && ((master->icw1 & k_i8259_icw1_sngl) == 0) && ((master->icw3 & 0x04) != 0);
 
             ImGui::TableNextRow();
             ImGui::TableNextColumn();
@@ -105,7 +110,22 @@ void gui_debug_window_pic(void)
             ImGui::TableNextColumn();
             ImGui::TextColored((chip->imr & bit) ? red : gray, "%d", (chip->imr & bit) ? 1 : 0);
             ImGui::TableNextColumn();
+
+            if (cascade)
+            {
+                ImGui::TextColored(gray, "--");
+                ImGui::TableNextColumn();
+                ImGui::TextColored(gray, "SLAVE");
+                continue;
+            }
+
             ImGui::TextColored(white, "$%02X", vector);
+
+            if (ImGui::IsItemHovered())
+                draw_vector_tooltip(vector);
+
+            ImGui::TableNextColumn();
+            draw_vector_handler(vector);
 
             if (ImGui::IsItemHovered())
                 draw_vector_tooltip(vector);
@@ -118,9 +138,11 @@ void gui_debug_window_pic(void)
 
     if (ImGui::BeginTable("##pics", 3, flags))
     {
+        float column = (width - (character * 11.0f) - (gap * 2.0f)) / 2.0f;
+
         ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, character * 11);
-        ImGui::TableSetupColumn("MASTER", ImGuiTableColumnFlags_WidthFixed, character * 21);
-        ImGui::TableSetupColumn("SLAVE", ImGuiTableColumnFlags_WidthFixed, character * 21);
+        ImGui::TableSetupColumn("MASTER", ImGuiTableColumnFlags_WidthFixed, column);
+        ImGui::TableSetupColumn("SLAVE", ImGuiTableColumnFlags_WidthFixed, column);
         ImGui::TableHeadersRow();
 
         static const char* rows[] = { "ICW1", "ICW2", "ICW3", "ICW4", "INIT", "READ REG", "SPEC MASK", "POLL",
@@ -830,6 +852,20 @@ static void draw_vector_tooltip(u8 vector)
     }
 
     ImGui::EndTooltip();
+}
+
+static void draw_vector_handler(u8 vector)
+{
+    GuiDebugDescriptor gate;
+
+    if (!gui_debug_i386_read_table_entry(GuiDebugDescriptorTable_IDT, vector, gate))
+        ImGui::TextColored(gray, "--");
+    else if (gui_debug_i386_idt_is_ivt())
+        ImGui::TextColored(white, "%04X:%04X", gate.gate_selector, gate.gate_offset);
+    else if (gate.system && (gate.type == 0x05))
+        ImGui::TextColored(gate.present ? white : gray, "TASK %04X", gate.gate_selector);
+    else
+        ImGui::TextColored(gate.present ? white : gray, "%04X:%08X", gate.gate_selector, gate.gate_offset);
 }
 
 static void draw_pic_column(const I8259::I8259_State* chip, bool master, int row)
