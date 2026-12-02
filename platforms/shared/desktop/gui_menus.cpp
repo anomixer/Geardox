@@ -3599,15 +3599,6 @@ static void menu_debug(void)
 
         ImGui::Separator();
 
-        bool can_reload = config_debug.debug && !emu_is_empty() && emu_get_core()->GetMedia()->IsReady();
-
-        if (ImGui::MenuItem("Reload CD-ROM and Reset", config_hotkeys[config_HotkeyIndex_ReloadROM].str, false, can_reload))
-        {
-            gui_action_reload_rom();
-        }
-
-        ImGui::Separator();
-
         if (ImGui::BeginMenu("MCP Server", config_debug.debug))
         {
             bool mcp_running = emu_mcp_is_running();
@@ -3763,7 +3754,7 @@ static void menu_debug(void)
         {
             ImGui::MenuItem("Show OPL", "", &config_debug.show_opl);
             ImGui::MenuItem("Show Sound Blaster", "", &config_debug.show_sound_blaster);
-            ImGui::MenuItem("Show UltraSound", "", &config_debug.show_ultrasound, emu_get_core()->GetAudio()->HasGUS());
+            ImGui::MenuItem("Show UltraSound", "", &config_debug.show_ultrasound);
             ImGui::MenuItem("Show Sound Control", "", &config_debug.show_sound_control);
             ImGui::EndMenu();
         }
@@ -3845,7 +3836,7 @@ static void menu_debug(void)
             ImGui::MenuItem("Show VGA Registers", "", &config_debug.show_vga_registers);
             ImGui::MenuItem("Show Palettes", "", &config_debug.show_palettes);
             ImGui::MenuItem("Show VRAM Viewer", "", &config_debug.show_vram_viewer);
-            ImGui::MenuItem("Show Voodoo", "", &config_debug.show_voodoo, emu_get_core()->GetVideo()->HasVoodoo());
+            ImGui::MenuItem("Show Voodoo", "", &config_debug.show_voodoo);
             ImGui::EndMenu();
         }
 

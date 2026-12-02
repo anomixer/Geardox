@@ -71,7 +71,6 @@ static char loading_rom_path[4096] = "";
 static char loading_symbol_path[4096] = "";
 static bool loading_physical_cdrom = false;
 static bool loading_reset = false;
-static bool loading_reload = false;
 static bool loading_keep_debug = false;
 static bool output_focus_requested = false;
 static bool output_focus_restore = false;
@@ -270,9 +269,6 @@ void gui_hotkey(config_HotkeyIndex hotkey, bool pressed)
         if (!gui_is_rom_loading() && !emu_is_media_loading())
             gui_shortcut_open_rom = true;
         break;
-    case config_HotkeyIndex_ReloadROM:
-        gui_action_reload_rom();
-        break;
     case config_HotkeyIndex_Quit:
         application_trigger_quit();
         break;
@@ -410,7 +406,6 @@ bool gui_load_rom(const char* path, const char* symbol_path)
     open_symbol_path = IsValidPointer(symbol_path) ? symbol_path : "";
     strncpy_fit(loading_rom_path, path, sizeof(loading_rom_path));
     loading_reset = false;
-    loading_reload = false;
     loading_keep_debug = false;
     return gui_load_async(open_task, open_done);
 }
@@ -534,7 +529,6 @@ bool gui_load_playlist_disc(int index)
 
     emu_cdrom_playlist_select(path);
     loading_reset = false;
-    loading_reload = false;
     start_loading_rom(path, NULL);
     loading_keep_debug = true;
     return true;
@@ -589,7 +583,6 @@ void gui_load_physical_cdrom(const char* device_id)
     emu_cdrom_playlist_clear();
     loading_physical_cdrom = true;
     loading_reset = false;
-    loading_reload = false;
     loading_keep_debug = false;
     gui_debug_auto_save_settings();
     emu_resume();
@@ -602,29 +595,6 @@ void gui_load_physical_cdrom(const char* device_id)
 #else
     UNUSED(device_id);
 #endif
-}
-
-void gui_reload_cdrom(void)
-{
-    Media* media = emu_get_core()->GetMedia();
-
-    if (loading_rom_active || !media->IsReady())
-        return;
-
-#if defined(GDOX_ENABLE_PHYSICAL_CDROM)
-    if (media->IsPhysicalCdRom())
-        gui_load_physical_cdrom(media->GetPhysicalCdRomDeviceId());
-    else
-#endif
-    {
-        char path[GDOX_MAX_PATH];
-        strncpy_fit(path, media->GetFilePath(), sizeof(path));
-        gui_load_rom(path);
-    }
-
-    loading_reset = loading_rom_active;
-    loading_reload = loading_rom_active;
-    loading_keep_debug = loading_rom_active;
 }
 
 void gui_reset_when_loaded(void)
@@ -1184,8 +1154,7 @@ static bool finish_loading_rom(void)
 
     if (emu_get_core()->GetMedia()->IsReady())
     {
-        gui_notify(gui_NotificationSuccess, ICON_MD_ALBUM, loading_reload ? "CD-ROM reloaded" : "CD-ROM loaded",
-            emu_get_core()->GetMedia()->GetFileName());
+        gui_notify(gui_NotificationSuccess, ICON_MD_ALBUM, "CD-ROM loaded", emu_get_core()->GetMedia()->GetFileName());
     }
 
     return true;
