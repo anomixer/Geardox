@@ -277,7 +277,7 @@ static void draw_opl_meters(Audio* audio, int count)
         const s16* buffer = audio->GetFMChannelBuffer(i);
         int peak = 0;
 
-        for (int s = 0; s < samples; s++)
+        for (int s = 0; (s < samples) && (audio->GetOPLChips() != 0); s++)
             peak = MAX(peak, abs(buffer[s]));
 
         float level = MIN((float)peak / 4096.0f, 1.0f);
@@ -293,12 +293,12 @@ static void draw_opl_meters(Audio* audio, int count)
         ImVec2 min = ImGui::GetItemRectMin();
         ImVec2 max = ImGui::GetItemRectMax();
 
-        draw_list->AddRectFilled(min, max, ImColor(ImGui::GetStyleColorVec4(ImGuiCol_FrameBg)));
+        draw_list->AddRectFilled(min, max, ImGui::GetColorU32(ImGuiCol_FrameBg));
         draw_list->AddRectFilled(ImVec2(min.x, max.y - ((max.y - min.y) * level)), max,
-            ImColor(opl->IsChannelMuted(channel) ? mid_gray : green));
+            ImGui::GetColorU32(opl->IsChannelMuted(channel) ? mid_gray : green));
 
         if (i == opl_channel)
-            draw_list->AddRect(min, max, ImColor(accent));
+            draw_list->AddRect(min, max, ImGui::GetColorU32(accent));
 
         if (ImGui::IsItemHovered())
         {
