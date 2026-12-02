@@ -105,6 +105,7 @@ EXTERN u8* emu_debug_framebuffer;
 EXTERN u32* emu_debug_voodoo;
 EXTERN int emu_debug_voodoo_width;
 EXTERN int emu_debug_voodoo_height;
+EXTERN int emu_debug_voodoo_buffer;
 EXTERN Emu_Debug_Buffer_Info emu_debug_framebuffer_info;
 EXTERN bool emu_debug_disable_breakpoints;
 EXTERN u64 emu_frame_counter;

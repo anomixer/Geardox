@@ -337,7 +337,7 @@ void gui_debug_window_cirrus_registers(void)
         draw_register_file("##cirrus_cr", "CR", k_debug_cirrus_crtc_register_names, state->crtc, 0x19, 5,
             state->crtc_index, crtc_write_callback, video);
         draw_register_file("##cirrus_id", "CR", k_debug_cirrus_id_register_names, crtc, 0x25, 3,
-            state->crtc_index, crtc_write_callback, video);
+            state->crtc_index, NULL, video);
 
         ImGui::TableNextColumn();
         draw_register_title("BITBLT 3CEh", state->graphics_index, "");
@@ -1445,7 +1445,6 @@ void gui_debug_window_voodoo_buffers(void)
     Voodoo* voodoo = get_voodoo();
     bool ready = IsValidPointer(voodoo) && emu_is_powered_on() && (emu_debug_voodoo_width > 0) &&
         (emu_debug_voodoo_height > 0);
-    int captured = config_debug.voodoo_buffer;
 
     ImGui::BeginDisabled(!IsValidPointer(voodoo));
     ImGui::PushItemWidth(100.0f);
@@ -1457,12 +1456,9 @@ void gui_debug_window_voodoo_buffers(void)
 
     if (ready)
     {
-        const Voodoo::Voodoo_State* state = voodoo->GetState();
-        int buffer = captured == 0 ? state->front_buffer : captured == 1 ? state->back_buffer : 2;
-
-        ImGui::TextColored(violet, "BUFFER %d", buffer); ImGui::SameLine();
+        ImGui::TextColored(violet, "BUFFER %d", emu_debug_voodoo_buffer); ImGui::SameLine();
         ImGui::TextColored(white, "%dx%d at $%06X", emu_debug_voodoo_width, emu_debug_voodoo_height,
-            voodoo->GetBufferBase(buffer) * 2);
+            voodoo->GetBufferBase(emu_debug_voodoo_buffer) * 2);
     }
     else
     {

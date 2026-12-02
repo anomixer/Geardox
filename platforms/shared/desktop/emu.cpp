@@ -1429,6 +1429,7 @@ static bool init_debug(void)
     emu_debug_voodoo = new (std::nothrow) u32[EMU_DEBUG_FRAMEBUFFER_WIDTH * EMU_DEBUG_FRAMEBUFFER_HEIGHT];
     emu_debug_voodoo_width = 0;
     emu_debug_voodoo_height = 0;
+    emu_debug_voodoo_buffer = 0;
     return IsValidPointer(emu_debug_voodoo);
 }
 
@@ -1460,6 +1461,7 @@ static void update_debug_voodoo(void)
     voodoo->RenderBuffer(buffer, emu_debug_voodoo, width, height);
     emu_debug_voodoo_width = (int)width;
     emu_debug_voodoo_height = (int)height;
+    emu_debug_voodoo_buffer = buffer;
 }
 
 static u32 debug_rgba(u32 color)
