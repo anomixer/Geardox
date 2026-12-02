@@ -696,7 +696,7 @@ void gui_debug_window_sound_blaster(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(220, 200), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(510, 390), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(580, 390), ImGuiCond_FirstUseEver);
     ImGui::Begin("Sound Blaster", &config_debug.show_sound_blaster);
 
     Audio* audio = emu_get_core()->GetAudio();
