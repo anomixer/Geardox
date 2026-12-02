@@ -129,14 +129,7 @@ void gui_debug_window_opl(void)
     ImGui::SameLine();
     draw_stereo_scope("##fm_mix", Audio::AUDIO_SOURCE_FM, 1.0f / 32768.0f, ImVec2(100, 50));
 
-    if (count == 0)
-    {
-        ImGui::TextColored(gray, "This card has no FM chip");
-        ImGui::End();
-        ImGui::PopStyleVar();
-        return;
-    }
-
+    ImGui::BeginDisabled(audio->GetOPLChips() == 0);
     ImGui::SameLine(0.0f, 16.0f);
     draw_opl_meters(audio, count);
 
@@ -148,6 +141,7 @@ void gui_debug_window_opl(void)
     draw_opl_global(audio, chip);
     draw_opl_channel(audio, count, chip, channel);
     ImGui::PopFont();
+    ImGui::EndDisabled();
 
     ImGui::End();
     ImGui::PopStyleVar();
@@ -155,10 +149,7 @@ void gui_debug_window_opl(void)
 
 static int get_opl_channel_count(Audio* audio)
 {
-    int chips = audio->GetOPLChips();
-
-    if (chips == 0)
-        return 0;
+    int chips = MAX(audio->GetOPLChips(), 1);
 
     return audio->GetOPL(0)->GetModel() == OPL::OPL_MODEL_OPL3 ? OPL_CHANNEL_COUNT : chips * OPL2_CHANNEL_COUNT;
 }
@@ -276,7 +267,9 @@ static void draw_opl_global(Audio* audio, int chip)
     for (int i = 0; i < OPL_TIMERS; i++)
         periods[i] = (256 - state->timer_reload[i]) * (i == 0 ? 4.0 : 16.0) * 1000.0 / k_opl_native_sample_rate;
 
-    if (audio->GetOPLChips() > 1)
+    if (audio->GetOPLChips() == 0)
+        ImGui::TextColored(cyan, "NO FM CHIP");
+    else if (audio->GetOPLChips() > 1)
         ImGui::TextColored(cyan, "YM3812 OPL2 %s", chip == 0 ? "LEFT" : "RIGHT");
     else
         ImGui::TextColored(cyan, "%s", opl3 ? "YMF262 OPL3" : "YM3812 OPL2");
@@ -530,8 +523,16 @@ static void draw_opl_channel(Audio* audio, int count, int chip, int channel)
 
         ImGui::TableHeadersRow();
 
-        for (int i = 0; i < operator_count; i++)
+        for (int i = 0; i < 4; i++)
         {
+            if (i >= operator_count)
+            {
+                ImGui::TableNextRow();
+                ImGui::TableNextColumn();
+                ImGui::TextColored(gray, "%s", k_opl_operator_names[0][i]);
+                continue;
+            }
+
             OPL::OPL_Operator& op = state->operators[operators[i]];
             u32 attenuation = MIN((u32)op.envelope_output, (u32)k_opl_envelope_silent);
             float level = 1.0f - (float)attenuation / (float)k_opl_envelope_silent;
