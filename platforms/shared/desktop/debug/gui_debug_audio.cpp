@@ -1094,7 +1094,7 @@ static void draw_mpu(Audio* audio)
 
         ImGui::TableNextRow();
         gui_debug_grid_label("MODE");
-        ImGui::TextColored(blue, "%s", capable ? "INTELLIGENT" : "UART ONLY");
+        ImGui::TextColored(blue, "%s", !capable ? "UART ONLY" : state->uart ? "UART" : "INTELLIGENT");
         gui_debug_grid_label("UART");
         draw_switch(state->uart);
         gui_debug_grid_label("FIFO");
@@ -1566,7 +1566,7 @@ static s32 get_cdda_track(GeardoxCore* core)
     CdRomMedia* media = core->GetCDROMMedia();
     CdRomAudio::CdRomAudio_State* state = core->GetCDROMAudio()->GetState();
 
-    if (!media->IsReady() || (state->play_state == CdRomAudio::CDROM_AUDIO_IDLE))
+    if (emu_is_media_loading() || !media->IsReady() || (state->play_state == CdRomAudio::CDROM_AUDIO_IDLE))
         return -1;
 
     return media->FindTrackFromLBA(state->current_lba, true);
@@ -1648,7 +1648,7 @@ static void draw_cdda_playback(GeardoxCore* core, IdeCdRom* drive)
         drive->GetAudioGains(gains);
 
     for (int i = 0; i < 4; i++)
-        gain = gain || ((gains[i] != 0) && (blaster->GetGain(SoundBlaster::SOUND_BLASTER_SOURCE_CD, i >= 2) != 0));
+        gain = gain || ((((s64)gains[i] * blaster->GetGain(SoundBlaster::SOUND_BLASTER_SOURCE_CD, i >= 2)) >> 15) != 0);
 
     ImGui::TextColored(cyan, "%s", IsValidPointer(drive) ? "PLAYBACK" : "NO CD-ROM DRIVE");
     ImGui::Separator();
@@ -1665,10 +1665,12 @@ static void draw_cdda_playback(GeardoxCore* core, IdeCdRom* drive)
         ImGui::TextColored(yellow, "SEEKING");
     else if (!playing)
         ImGui::TextColored(gray, "SILENT");
-    else if (!media->IsPlayableAudioSector(state->current_lba))
+    else if (emu_is_media_loading() || !media->IsPlayableAudioSector(state->current_lba))
         ImGui::TextColored(orange, "NO AUDIO");
     else if (!gain)
         ImGui::TextColored(orange, "ZERO GAIN");
+    else if (core->GetAudio()->IsSourceMuted(Audio::AUDIO_SOURCE_CDDA))
+        ImGui::TextColored(orange, "MUTED");
     else
         ImGui::TextColored(green, "AUDIBLE");
 
@@ -1712,7 +1714,7 @@ static void draw_cdda_position(GeardoxCore* core, IdeCdRom* drive)
     s32 track = get_cdda_track(core);
     u32 track_start = track >= 0 ? media->GetTracks()[track].start_lba : 0;
     float character = ImGui::CalcTextSize("0").x;
-    float offset = ImGui::GetCursorPosX() + (character * 24.0f) + (ImGui::GetStyle().CellPadding.x * 6.0f) + 24.0f;
+    float offset = ImGui::GetCursorPosX() + (character * 25.0f) + (ImGui::GetStyle().CellPadding.x * 6.0f) + 24.0f;
     ImGuiTableFlags flags = ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX;
     s32 gains[4] = { 0, 0, 0, 0 };
 
@@ -1729,7 +1731,7 @@ static void draw_cdda_position(GeardoxCore* core, IdeCdRom* drive)
     {
         ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, character * 9);
         ImGui::TableSetupColumn("LBA", ImGuiTableColumnFlags_WidthFixed, character * 7);
-        ImGui::TableSetupColumn("MSF", ImGuiTableColumnFlags_WidthFixed, character * 8);
+        ImGui::TableSetupColumn("MSF", ImGuiTableColumnFlags_WidthFixed, character * 9);
         ImGui::TableHeadersRow();
 
         for (int i = 0; i < 3; i++)
