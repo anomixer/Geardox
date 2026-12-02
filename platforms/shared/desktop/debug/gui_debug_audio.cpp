@@ -37,20 +37,62 @@
 #include "gui_debug_widgets.h"
 
 static const float k_scope_samples_per_pixel = 2.5f;
-static const char* const k_opl_channel_types[4] = { "2-OP", "4-OP", "4-OP PAIR", "DRUM" };
+struct OPLAlgorithmLayout
+{
+    s8 x[4];
+    s8 y[4];
+    u8 links[3][2];
+    int link_count;
+    int operators;
+    u8 carriers;
+};
+
+static const OPLAlgorithmLayout k_opl_algorithm_layouts[6] =
+{
+    { { 0, 1, 0, 0 }, { 0, 0, 0, 0 }, { { 0, 1 }, { 0, 0 }, { 0, 0 } }, 1, 2, 0x02 },
+    { { 0, 1, 0, 0 }, { 0, 0, 0, 0 }, { { 0, 0 }, { 0, 0 }, { 0, 0 } }, 0, 2, 0x03 },
+    { { 0, 1, 2, 3 }, { 0, 0, 0, 0 }, { { 0, 1 }, { 1, 2 }, { 2, 3 } }, 3, 4, 0x08 },
+    { { 0, 1, 0, 1 }, { 0, 0, 1, 1 }, { { 0, 1 }, { 2, 3 }, { 0, 0 } }, 2, 4, 0x0A },
+    { { 2, 0, 1, 2 }, { 1, 0, 0, 0 }, { { 1, 2 }, { 2, 3 }, { 0, 0 } }, 2, 4, 0x09 },
+    { { 0, 0, 1, 1 }, { 1, 0, 0, 1 }, { { 1, 2 }, { 0, 0 }, { 0, 0 } }, 1, 4, 0x0D }
+};
+
+static const char* const k_opl_connection_names[6] = { "FM", "AM", "FM-FM", "FM-AM", "AM-FM", "AM-AM" };
+static const char* const k_opl_operator_names[4][4] =
+{
+    { "OP1", "OP2", "OP3", "OP4" },
+    { "BD1", "BD2", "", "" },
+    { "HH", "SD", "", "" },
+    { "TT", "CY", "", "" }
+};
+static const char* const k_opl_drum_names[4] = { "", "DRUM BD", "DRUM HH SD", "DRUM TT CY" };
+static const char* const k_opl_rhythm_names[5] = { "BD", "SD", "TT", "CY", "HH" };
 static const char* const k_dsp_format_names[6] = { "PCM 8", "PCM 16", "ADPCM 2", "ADPCM 3", "ADPCM 4", "SILENCE" };
 static const int k_gus_history = 128;
 static const float k_gus_db_per_step = 0.0235f;
 
 static float* scope_buffer = NULL;
+static int opl_channel = 0;
 static float gus_history[ULTRASOUND_VOICES][k_gus_history];
 static int gus_history_position = 0;
 
 static void draw_scope(const char* id, const s16* data, int stride, int count, float scale, ImVec2 size, const ImVec4& color);
 static void draw_stereo_scope(const char* id, int source, float scale, ImVec2 size);
 static bool draw_mute_button(const char* id, bool muted, const char* tooltip);
-static void draw_opl_global(OPL* opl);
-static void draw_opl_channel(Audio* audio, OPL* opl, int chip, int channel);
+static bool draw_solo_button(const char* id, bool solo);
+static int get_opl_channel_count(Audio* audio);
+static int get_opl_chip(Audio* audio, int index);
+static void get_opl_channel_name(Audio* audio, int index, char* name, size_t size);
+static int get_opl_solo(Audio* audio);
+static void set_opl_solo(Audio* audio, int index);
+static void draw_opl_meters(Audio* audio, int count);
+static void draw_opl_global(Audio* audio, int chip);
+static void setup_opl_columns(void);
+static void draw_opl_channel_select(Audio* audio, int count);
+static void draw_opl_channel(Audio* audio, int count, int chip, int channel);
+static void draw_opl_switch(bool on);
+static void draw_opl_algorithm(int algorithm);
+static void draw_opl_frequency(u16 f_number, u8 block, bool active);
 static void draw_dsp_transfer(SoundBlaster* blaster);
 static void draw_mixer(SoundBlaster* blaster);
 static void draw_mpu(Audio* audio);
@@ -74,190 +116,522 @@ void gui_debug_window_opl(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(202, 174), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(462, 528), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(550, 450), ImGuiCond_FirstUseEver);
     ImGui::Begin("OPL", &config_debug.show_opl);
 
     Audio* audio = emu_get_core()->GetAudio();
-    int chips = audio->GetOPLChips();
+    int count = get_opl_channel_count(audio);
     bool muted = audio->IsSourceMuted(Audio::AUDIO_SOURCE_FM);
 
     if (draw_mute_button("##fm_mute", muted, "Mute FM"))
         audio->SetSourceMute(Audio::AUDIO_SOURCE_FM, !muted);
 
     ImGui::SameLine();
-    draw_stereo_scope("##fm_mix", Audio::AUDIO_SOURCE_FM, 1.0f / 32768.0f, ImVec2(200, 50));
+    draw_stereo_scope("##fm_mix", Audio::AUDIO_SOURCE_FM, 1.0f / 32768.0f, ImVec2(100, 50));
 
-    if (chips == 0)
-        ImGui::TextColored(gray, "This card has no FM chip");
-
-    for (int chip = 0; chip < chips; chip++)
+    if (count == 0)
     {
-        OPL* opl = audio->GetOPL(chip);
-        int channels = opl->GetModel() == OPL::OPL_MODEL_OPL3 ? OPL_CHANNEL_COUNT : OPL2_CHANNEL_COUNT;
-
-        ImGui::PushFont(gui_default_font);
-        draw_opl_global(opl);
-        ImGui::PopFont();
-
-        char id[24];
-        snprintf(id, sizeof(id), "##opl_channels%d", chip);
-
-        if (ImGui::BeginTabBar(id, ImGuiTabBarFlags_FittingPolicyScroll))
-        {
-            for (int channel = 0; channel < channels; channel++)
-            {
-                char tab[8];
-                snprintf(tab, sizeof(tab), "CH%d", channel + 1);
-
-                if (ImGui::BeginTabItem(tab))
-                {
-                    draw_opl_channel(audio, opl, chip, channel);
-                    ImGui::EndTabItem();
-                }
-            }
-
-            ImGui::EndTabBar();
-        }
+        ImGui::TextColored(gray, "This card has no FM chip");
+        ImGui::End();
+        ImGui::PopStyleVar();
+        return;
     }
+
+    ImGui::SameLine(0.0f, 16.0f);
+    draw_opl_meters(audio, count);
+
+    opl_channel = CLAMP(opl_channel, 0, count - 1);
+    int chip = get_opl_chip(audio, opl_channel);
+    int channel = opl_channel - (chip * OPL2_CHANNEL_COUNT);
+
+    ImGui::PushFont(gui_default_font);
+    draw_opl_global(audio, chip);
+    draw_opl_channel(audio, count, chip, channel);
+    ImGui::PopFont();
 
     ImGui::End();
     ImGui::PopStyleVar();
 }
 
-static void draw_opl_global(OPL* opl)
+static int get_opl_channel_count(Audio* audio)
 {
-    OPL::OPL_State* state = opl->GetState();
-    float space = ImGui::CalcTextSize(" ").x;
+    int chips = audio->GetOPLChips();
 
-    ImGui::TextColored(cyan, "%s", opl->GetModel() == OPL::OPL_MODEL_OPL3 ? "YMF262 OPL3" : "YM3812 OPL2");
+    if (chips == 0)
+        return 0;
+
+    return audio->GetOPL(0)->GetModel() == OPL::OPL_MODEL_OPL3 ? OPL_CHANNEL_COUNT : chips * OPL2_CHANNEL_COUNT;
+}
+
+static int get_opl_chip(Audio* audio, int index)
+{
+    return audio->GetOPLChips() > 1 ? index / OPL2_CHANNEL_COUNT : 0;
+}
+
+static void get_opl_channel_name(Audio* audio, int index, char* name, size_t size)
+{
+    if (audio->GetOPLChips() > 1)
+        snprintf(name, size, "CH %d %s", (index % OPL2_CHANNEL_COUNT) + 1, index < OPL2_CHANNEL_COUNT ? "LEFT" : "RIGHT");
+    else
+        snprintf(name, size, "CH %d", index + 1);
+}
+
+static int get_opl_solo(Audio* audio)
+{
+    int count = get_opl_channel_count(audio);
+    int solo = -1;
+
+    for (int i = 0; i < count; i++)
+    {
+        int chip = get_opl_chip(audio, i);
+
+        if (audio->GetOPL(chip)->IsChannelMuted(i - (chip * OPL2_CHANNEL_COUNT)))
+            continue;
+
+        if (solo >= 0)
+            return -1;
+
+        solo = i;
+    }
+
+    return solo;
+}
+
+static void set_opl_solo(Audio* audio, int index)
+{
+    int count = get_opl_channel_count(audio);
+    int solo = get_opl_solo(audio) == index ? -1 : index;
+
+    for (int i = 0; i < count; i++)
+    {
+        int chip = get_opl_chip(audio, i);
+        audio->GetOPL(chip)->SetChannelMute(i - (chip * OPL2_CHANNEL_COUNT), solo >= 0 && i != solo);
+    }
+}
+
+static void draw_opl_meters(Audio* audio, int count)
+{
+    ImDrawList* draw_list = ImGui::GetWindowDrawList();
+    bool dual = audio->GetOPLChips() > 1;
+    int samples = audio->GetFrameSamples() / 2;
+    float gap = 3.0f;
+    float split = dual ? 8.0f : 0.0f;
+    float available = ImGui::GetContentRegionAvail().x - split - (gap * (count - 1));
+    float width = CLAMP(floorf(available / count), 6.0f, 14.0f);
+    char id[24];
+    char name[16];
+
+    for (int i = 0; i < count; i++)
+    {
+        int chip = get_opl_chip(audio, i);
+        OPL* opl = audio->GetOPL(chip);
+        int channel = i - (chip * OPL2_CHANNEL_COUNT);
+        const s16* buffer = audio->GetFMChannelBuffer(i);
+        int peak = 0;
+
+        for (int s = 0; s < samples; s++)
+            peak = MAX(peak, abs(buffer[s]));
+
+        float level = MIN((float)peak / 4096.0f, 1.0f);
+
+        if (i > 0)
+            ImGui::SameLine(0.0f, dual && (i == OPL2_CHANNEL_COUNT) ? gap + split : gap);
+
+        snprintf(id, sizeof(id), "##opl_meter%d", i);
+
+        if (ImGui::InvisibleButton(id, ImVec2(width, 50.0f)))
+            opl_channel = i;
+
+        ImVec2 min = ImGui::GetItemRectMin();
+        ImVec2 max = ImGui::GetItemRectMax();
+
+        draw_list->AddRectFilled(min, max, ImColor(ImGui::GetStyleColorVec4(ImGuiCol_FrameBg)));
+        draw_list->AddRectFilled(ImVec2(min.x, max.y - ((max.y - min.y) * level)), max,
+            ImColor(opl->IsChannelMuted(channel) ? mid_gray : green));
+
+        if (i == opl_channel)
+            draw_list->AddRect(min, max, ImColor(accent));
+
+        if (ImGui::IsItemHovered())
+        {
+            get_opl_channel_name(audio, i, name, sizeof(name));
+            ImGui::PushFont(gui_roboto_font);
+            ImGui::SetTooltip("%s", name);
+            ImGui::PopFont();
+        }
+    }
+}
+
+static void draw_opl_global(Audio* audio, int chip)
+{
+    OPL* opl = audio->GetOPL(chip);
+    OPL::OPL_State* state = opl->GetState();
+    bool opl3 = opl->GetModel() == OPL::OPL_MODEL_OPL3;
+    bool rhythm = (state->rhythm & k_opl_rhythm_enable) != 0;
+    u8 status = opl->Peek(0);
+    u8 four_op = opl->GetRegister(0x104) & 0x3F;
+    float space = ImGui::CalcTextSize(" ").x;
+    double periods[OPL_TIMERS];
+
+    for (int i = 0; i < OPL_TIMERS; i++)
+        periods[i] = (256 - state->timer_reload[i]) * (i == 0 ? 4.0 : 16.0) * 1000.0 / k_opl_native_sample_rate;
+
+    if (audio->GetOPLChips() > 1)
+        ImGui::TextColored(cyan, "YM3812 OPL2 %s", chip == 0 ? "LEFT" : "RIGHT");
+    else
+        ImGui::TextColored(cyan, "%s", opl3 ? "YMF262 OPL3" : "YM3812 OPL2");
+
     ImGui::Separator();
 
-    if (!ImGui::BeginTable("##opl_global", 4, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX))
+    if (!ImGui::BeginTable("##opl_global", 6, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX))
         return;
+
+    setup_opl_columns();
 
     ImGui::TableNextRow();
     gui_debug_grid_label("STATUS");
-    ImGui::TextColored(white, "$%02X", opl->Peek(0));
+    ImGui::TextColored(white, "$%02X", status); ImGui::SameLine(0.0f, space);
+    ImGui::TextColored((status & 0x80) != 0 ? yellow : gray, "IRQ");
+
+    for (int i = 0; i < OPL_TIMERS; i++)
+    {
+        gui_debug_grid_label(i == 0 ? "TIMER 1" : "TIMER 2");
+        ImGui::TextColored(white, "$%02X", state->timer_reload[i]); ImGui::SameLine(0.0f, space);
+        ImGui::TextColored(white, "%.3f ms", periods[i]);
+    }
+
+    ImGui::TableNextRow();
     gui_debug_grid_label("ADDRESS");
     ImGui::TextColored(white, "$%03X", state->address);
 
     for (int i = 0; i < OPL_TIMERS; i++)
     {
-        char label[16];
-        snprintf(label, sizeof(label), "TIMER %d", i + 1);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label(label);
-        ImGui::TextColored(white, "$%02X", state->timer_reload[i]); ImGui::SameLine(0.0f, space);
+        gui_debug_grid_label("");
         ImGui::TextColored(state->timer_start[i] ? green : gray, "RUN"); ImGui::SameLine(0.0f, space);
         ImGui::TextColored(state->timer_mask[i] ? yellow : gray, "MASK"); ImGui::SameLine(0.0f, space);
         ImGui::TextColored(state->timer_flag[i] ? yellow : gray, "FLAG");
-        gui_debug_grid_label(i == 0 ? "NEW" : "RHYTHM");
+    }
 
-        if (i == 0)
-            ImGui::TextColored(state->new_mode ? green : gray, "%s", state->new_mode ? "ON" : "OFF");
-        else
-            ImGui::TextColored((state->rhythm & k_opl_rhythm_enable) ? green : gray, "$%02X", state->rhythm);
+    ImGui::TableNextRow();
+
+    if (opl3)
+    {
+        gui_debug_grid_label("NEW");
+        draw_opl_switch(state->new_mode != 0);
+    }
+    else
+    {
+        gui_debug_grid_label("WAVE SEL");
+        draw_opl_switch(state->waveform_enable != 0);
+    }
+
+    gui_debug_grid_label("AM DEPTH");
+    ImGui::TextColored(white, "%s", state->tremolo_shift == 2 ? "4.8 dB" : "1.0 dB");
+    gui_debug_grid_label("VIB DEPTH");
+    ImGui::TextColored(white, "%s", state->vibrato_shift == 0 ? "14 CENT" : "7 CENT");
+
+    ImGui::TableNextRow();
+
+    if (opl3)
+    {
+        gui_debug_grid_label("4-OP");
+        ImGui::TextColored(four_op != 0 ? white : gray, "$%02X", four_op);
+    }
+    else
+    {
+        gui_debug_grid_label("CSM");
+        draw_opl_switch(state->csm_enable != 0);
+    }
+
+    gui_debug_grid_label("NOTE SEL");
+    ImGui::TextColored(white, "%d", state->note_select);
+    gui_debug_grid_label("RHYTHM");
+    ImGui::TextColored(rhythm ? green : gray, "%-3s", rhythm ? "ON" : "OFF");
+
+    for (int i = 0; i < 5; i++)
+    {
+        ImGui::SameLine(0.0f, space);
+        ImGui::TextColored(rhythm && IS_SET_BIT(state->rhythm, 4 - i) ? green : gray, "%s", k_opl_rhythm_names[i]);
     }
 
     ImGui::EndTable();
 }
 
-static void draw_opl_channel(Audio* audio, OPL* opl, int chip, int channel)
+static void setup_opl_columns(void)
 {
+    static const int widths[6] = { 8, 9, 8, 15, 9, 18 };
+    gui_debug_fixed_columns(widths, 6);
+}
+
+static void draw_opl_channel_select(Audio* audio, int count)
+{
+    char name[16];
+    float width = 0.0f;
+
+    for (int i = 0; i < count; i++)
+    {
+        get_opl_channel_name(audio, i, name, sizeof(name));
+        width = MAX(width, ImGui::CalcTextSize(name).x);
+    }
+
+    ImGui::BeginGroup();
+    ImGui::TextColored(cyan, "CHANNEL");
+    ImGui::SetNextItemWidth(width + (ImGui::GetStyle().FramePadding.x * 2.0f) + ImGui::GetFrameHeight());
+    get_opl_channel_name(audio, opl_channel, name, sizeof(name));
+
+    if (ImGui::BeginCombo("##opl_channel_select", name))
+    {
+        for (int i = 0; i < count; i++)
+        {
+            bool selected = i == opl_channel;
+            get_opl_channel_name(audio, i, name, sizeof(name));
+
+            if (ImGui::Selectable(name, selected))
+                opl_channel = i;
+
+            if (selected)
+                ImGui::SetItemDefaultFocus();
+        }
+
+        ImGui::EndCombo();
+    }
+
+    ImGui::EndGroup();
+}
+
+static void draw_opl_channel(Audio* audio, int count, int chip, int channel)
+{
+    OPL* opl = audio->GetOPL(chip);
     OPL::OPL_State* state = opl->GetState();
-    OPL::OPL_Channel& ch = state->channels[channel];
-    bool muted = opl->IsChannelMuted(channel);
+    bool opl3 = opl->GetModel() == OPL::OPL_MODEL_OPL3;
+    u8 type = state->channels[channel].type;
+    int pair = state->channels[channel].pair;
+    bool four_op = opl3 && (((type == OPL::OPL_CHANNEL_4OP) && ((state->channels[pair].algorithm & 0x04) != 0)) ||
+        ((type == OPL::OPL_CHANNEL_4OP_PAIR) && ((state->channels[channel].algorithm & 0x04) != 0)));
+    int first = (four_op && (type == OPL::OPL_CHANNEL_4OP_PAIR)) ? pair : channel;
+    int last = (four_op && (type == OPL::OPL_CHANNEL_4OP)) ? pair : channel;
+    OPL::OPL_Channel& ch = state->channels[first];
+    OPL::OPL_Channel& output = state->channels[last];
+    int drum = (type == OPL::OPL_CHANNEL_DRUM) && (channel >= 6) && (channel <= 8) ? channel - 5 : 0;
+    int operator_count = four_op ? 4 : 2;
+    int index = (chip * OPL2_CHANNEL_COUNT) + last;
+    int algorithm = four_op ? 2 + (output.algorithm & 0x03) : ch.connection & 0x01;
+    u8 operators[4] = { ch.operators[0], ch.operators[1], output.operators[0], output.operators[1] };
+    bool muted = opl->IsChannelMuted(last);
+    bool keys[4];
+    bool key = false;
     char id[32];
 
-    snprintf(id, sizeof(id), "##opl_mute%d_%d", chip, channel);
+    for (int i = 0; i < operator_count; i++)
+    {
+        keys[i] = (state->operators[operators[i]].key | state->csm_key) != 0;
+        key = key || keys[i];
+    }
+
+    ImGui::NewLine();
+    draw_opl_channel_select(audio, count);
+
+    ImGui::SameLine(0.0f, 16.0f);
+    ImGui::BeginGroup();
+    snprintf(id, sizeof(id), "##opl_mute%d", index);
 
     if (draw_mute_button(id, muted, "Mute Channel"))
-        opl->SetChannelMute(channel, !muted);
+        opl->SetChannelMute(last, !muted);
+
+    snprintf(id, sizeof(id), "##opl_solo%d", index);
+
+    if (draw_solo_button(id, get_opl_solo(audio) == index))
+        set_opl_solo(audio, index);
+
+    ImGui::EndGroup();
 
     ImGui::SameLine();
-    snprintf(id, sizeof(id), "##opl_scope%d_%d", chip, channel);
-    draw_scope(id, audio->GetFMChannelBuffer(chip * OPL2_CHANNEL_COUNT + channel), 1, audio->GetFrameSamples() / 2,
-        1.0f / 4096.0f, ImVec2(160, 50), white);
+    snprintf(id, sizeof(id), "##opl_scope%d", index);
+    draw_scope(id, audio->GetFMChannelBuffer(index), 1, audio->GetFrameSamples() / 2, 1.0f / 4096.0f,
+        ImVec2(100, 50), white);
 
-    ImGui::PushFont(gui_default_font);
-
-    double frequency = ch.f_number * (double)k_opl_native_sample_rate * pow(2.0, (double)ch.block - 20.0);
-
-    if (ImGui::BeginTable("##opl_channel", 4, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX))
+    if (drum == 0)
     {
+        ImGui::SameLine(0.0f, 20.0f);
+        draw_opl_algorithm(algorithm);
+    }
+
+    ImGui::Separator();
+
+    float space = ImGui::CalcTextSize(" ").x;
+    ImGuiTableFlags flags = ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX;
+
+    if (ImGui::BeginTable("##opl_channel", 6, flags))
+    {
+        setup_opl_columns();
+
         ImGui::TableNextRow();
         gui_debug_grid_label("F-NUMBER");
         ImGui::TextColored(white, "$%03X", ch.f_number);
+        gui_debug_grid_label("TYPE");
+
+        if (drum != 0)
+            ImGui::TextColored(orange, "%s", k_opl_drum_names[drum]);
+        else if (four_op)
+            ImGui::TextColored(blue, "4-OP %d+%d", first + 1, last + 1);
+        else
+            ImGui::TextColored(blue, "2-OP");
+
+        gui_debug_grid_label("KEY ON");
+
+        for (int i = 0; i < operator_count; i++)
+        {
+            if (i > 0)
+                ImGui::SameLine(0.0f, space);
+
+            ImGui::TextColored(keys[i] ? green : gray, "%s", k_opl_operator_names[drum][i]);
+        }
+
+        ImGui::TableNextRow();
         gui_debug_grid_label("BLOCK");
         ImGui::TextColored(white, "%d", ch.block);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("NOTE");
-        ImGui::TextColored(white, "%.2f Hz", frequency);
-        gui_debug_grid_label("TYPE");
-        ImGui::TextColored(blue, "%s", k_opl_channel_types[ch.type & 0x03]);
-
-        ImGui::TableNextRow();
         gui_debug_grid_label("CONNECT");
-        ImGui::TextColored(white, "%d", ch.connection);
-        gui_debug_grid_label("FEEDBACK");
-        ImGui::TextColored(white, "%d", ch.feedback);
+        ImGui::TextColored(drum < 2 ? white : gray, "%s", k_opl_connection_names[algorithm]);
+        gui_debug_grid_label("NOTE");
+        draw_opl_frequency(ch.f_number, ch.block, key);
 
         ImGui::TableNextRow();
+        gui_debug_grid_label("FEEDBACK");
+        ImGui::TextColored(drum < 2 ? white : gray, "%d", ch.feedback);
         gui_debug_grid_label("PAN");
-        ImGui::TextColored(ch.pan_left ? green : gray, "L"); ImGui::SameLine();
-        ImGui::TextColored(ch.pan_right ? green : gray, "R");
+
+        if (opl3)
+        {
+            ImGui::TextColored(output.pan_left ? green : gray, "L"); ImGui::SameLine(0.0f, space);
+            ImGui::TextColored(output.pan_right ? green : gray, "R");
+        }
+        else
+            ImGui::TextColored(gray, "--");
+
         gui_debug_grid_label("OUTPUT");
-        ImGui::TextColored(white, "%d", opl->GetChannelOutput(channel));
+        ImGui::TextColored(white, "%d", opl->GetChannelOutput(last));
 
         ImGui::EndTable();
     }
 
-    ImGuiTableFlags flags = ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX | ImGuiTableFlags_RowBg;
+    ImGui::NewLine();
 
-    if (ImGui::BeginTable("##opl_operators", 3, flags))
+    if (ImGui::BeginTable("##opl_operators", 16, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_BordersInnerV))
     {
-        ImGui::TableSetupColumn("OPERATOR");
-        ImGui::TableSetupColumn("1");
-        ImGui::TableSetupColumn("2");
+        static const char* headers[16] =
+        {
+            "OP", "AR", "DR", "SL", "RR", "TL", "KSL", "MUL", "WAVE", "AM", "VIB", "EGT", "KSR", "PHASE", "ENV", "LEVEL"
+        };
+
+        for (int i = 0; i < 15; i++)
+            ImGui::TableSetupColumn(headers[i]);
+
+        ImGui::TableSetupColumn(headers[15], ImGuiTableColumnFlags_WidthStretch);
+
         ImGui::TableHeadersRow();
 
-        static const char* const rows[10] = { "KEY", "ENVELOPE", "LEVEL", "AR DR SL RR", "TL KSL", "MULT", "WAVE", "AM VIB",
-            "EG KSR", "PHASE" };
-
-        for (int row = 0; row < 10; row++)
+        for (int i = 0; i < operator_count; i++)
         {
+            OPL::OPL_Operator& op = state->operators[operators[i]];
+            u32 attenuation = MIN((u32)op.envelope_output, (u32)k_opl_envelope_silent);
+            float level = 1.0f - (float)attenuation / (float)k_opl_envelope_silent;
+            bool silent = attenuation >= (u32)k_opl_envelope_silent;
+            int envelope = op.envelope_state & 3;
+            ImVec4 envelope_color = silent ? gray : envelope == 0 ? green : envelope == 1 ? orange :
+                envelope == 2 ? yellow : red;
+
             ImGui::TableNextRow();
+            ImGui::TableNextColumn(); ImGui::TextColored(cyan, "%s", k_opl_operator_names[drum][i]);
+            ImGui::TableNextColumn(); ImGui::TextColored(white, "%d", op.attack_rate);
+            ImGui::TableNextColumn(); ImGui::TextColored(white, "%d", op.decay_rate);
+            ImGui::TableNextColumn(); ImGui::TextColored(white, "%d", op.sustain_level & 0x0F);
+            ImGui::TableNextColumn(); ImGui::TextColored(white, "%d", op.release_rate);
+            ImGui::TableNextColumn(); ImGui::TextColored(white, "%d", op.total_level);
+            ImGui::TableNextColumn(); ImGui::TextColored(white, "%d", op.key_scale_level);
+            ImGui::TableNextColumn(); ImGui::TextColored(white, "%d", op.multiple);
+            ImGui::TableNextColumn(); ImGui::TextColored(white, "%d", op.waveform);
+            ImGui::TableNextColumn(); draw_opl_switch(op.tremolo != 0);
+            ImGui::TableNextColumn(); draw_opl_switch(op.vibrato != 0);
+            ImGui::TableNextColumn(); draw_opl_switch(op.sustain != 0);
+            ImGui::TableNextColumn(); draw_opl_switch(op.key_scale_rate != 0);
+            ImGui::TableNextColumn(); ImGui::TextColored(white, "$%03X", op.phase_output & 0x3FF);
+            ImGui::TableNextColumn(); ImGui::TextColored(envelope_color, "%s", k_debug_opl_envelope_names[envelope]);
             ImGui::TableNextColumn();
-            ImGui::TextColored(violet, "%s", rows[row]);
+            ImGui::PushStyleColor(ImGuiCol_PlotHistogram, keys[i] ? green : gray);
+            ImGui::ProgressBar(level, ImVec2(-FLT_MIN, ImGui::GetTextLineHeight()), "");
+            ImGui::PopStyleColor();
 
-            for (int i = 0; i < 2; i++)
-            {
-                OPL::OPL_Operator& op = state->operators[ch.operators[i]];
-                ImGui::TableNextColumn();
-
-                switch (row)
-                {
-                    case 0: ImGui::TextColored(op.key ? green : gray, "%s", op.key ? "ON" : "OFF"); break;
-                    case 1: ImGui::TextColored(blue, "%s", k_debug_opl_envelope_names[op.envelope_state & 0x03]); break;
-                    case 2: ImGui::TextColored(white, "$%03X", op.envelope); break;
-                    case 3: ImGui::TextColored(white, "%X %X %X %X", op.attack_rate, op.decay_rate,
-                        op.sustain_level & 0x0F, op.release_rate); break;
-                    case 4: ImGui::TextColored(white, "$%02X %d", op.total_level, op.key_scale_level); break;
-                    case 5: ImGui::TextColored(white, "%d", op.multiple); break;
-                    case 6: ImGui::TextColored(white, "%d", op.waveform); break;
-                    case 7: ImGui::TextColored(white, "%d %d", op.tremolo, op.vibrato); break;
-                    case 8: ImGui::TextColored(white, "%d %d", op.sustain, op.key_scale_rate); break;
-                    default: ImGui::TextColored(white, "$%03X", op.phase_output & 0x3FF); break;
-                }
-            }
+            if (ImGui::IsItemHovered())
+                ImGui::SetTooltip("ENVELOPE $%03X", op.envelope);
         }
 
         ImGui::EndTable();
     }
+}
 
-    ImGui::PopFont();
+static void draw_opl_switch(bool on)
+{
+    ImGui::TextColored(on ? green : gray, "%s", on ? "ON" : "OFF");
+}
+
+static void draw_opl_algorithm(int algorithm)
+{
+    const OPLAlgorithmLayout& layout = k_opl_algorithm_layouts[algorithm];
+    float box = ImGui::GetTextLineHeight() + 2.0f;
+    float cell = box + 5.0f;
+    ImVec2 origin = ImGui::GetCursorScreenPos();
+    ImDrawList* draw_list = ImGui::GetWindowDrawList();
+    ImVec2 centers[4];
+
+    for (int i = 0; i < layout.operators; i++)
+        centers[i] = ImVec2(origin.x + layout.x[i] * cell + box * 0.5f, origin.y + layout.y[i] * cell + box * 0.5f);
+
+    for (int i = 0; i < layout.link_count; i++)
+        draw_list->AddLine(centers[layout.links[i][0]], centers[layout.links[i][1]], ImColor(mid_gray), 1.0f);
+
+    for (int i = 0; i < layout.operators; i++)
+    {
+        bool carrier = IS_SET_BIT(layout.carriers, i);
+        ImVec2 box_min(centers[i].x - box * 0.5f, centers[i].y - box * 0.5f);
+        ImVec2 box_max(centers[i].x + box * 0.5f, centers[i].y + box * 0.5f);
+        char text[2] = { (char)('1' + i), 0 };
+        ImVec2 text_size = ImGui::CalcTextSize(text);
+
+        draw_list->AddRectFilled(box_min, box_max, ImColor(ImGui::GetStyleColorVec4(ImGuiCol_WindowBg)));
+        draw_list->AddRect(box_min, box_max, ImColor(carrier ? green : orange));
+        draw_list->AddText(ImVec2(centers[i].x - text_size.x * 0.5f, centers[i].y - text_size.y * 0.5f), ImColor(white),
+            text);
+    }
+
+    ImGui::Dummy(ImVec2(3 * cell + box, cell + box));
+
+    if (ImGui::IsItemHovered())
+    {
+        ImGui::PushFont(gui_roboto_font);
+        ImGui::SetTooltip("%s connection\nCarriers in green, modulators in orange", k_opl_connection_names[algorithm]);
+        ImGui::PopFont();
+    }
+}
+
+static void draw_opl_frequency(u16 f_number, u8 block, bool active)
+{
+    double hz = (double)f_number * (double)k_opl_native_sample_rate * (double)(1 << block) / (double)(1 << 20);
+    char name[8] = "--";
+
+    if (f_number == 0)
+    {
+        ImGui::TextColored(gray, "--");
+        return;
+    }
+
+    if (hz >= 8.0)
+    {
+        int midi = (int)floor(69.0 + 12.0 * log2(hz / 440.0) + 0.5);
+        snprintf(name, sizeof(name), "%s%d", k_debug_note_names[midi % 12], midi / 12 - 1);
+    }
+
+    ImGui::TextColored(active ? orange : gray, "%-4s", name); ImGui::SameLine(0.0f, ImGui::CalcTextSize(" ").x);
+    ImGui::TextColored(active ? white : gray, "%.2f Hz", hz);
 }
 
 void gui_debug_window_sound_blaster(void)
@@ -1048,3 +1422,23 @@ static bool draw_mute_button(const char* id, bool muted, const char* tooltip)
     return pressed;
 }
 
+static bool draw_solo_button(const char* id, bool solo)
+{
+    char label[32];
+    snprintf(label, sizeof(label), "%s%s", ICON_MD_STAR, id);
+
+    ImGui::PushFont(gui_material_icons_font);
+    ImGui::PushStyleColor(ImGuiCol_Text, solo ? yellow : white);
+    bool pressed = ImGui::Button(label);
+    ImGui::PopStyleColor();
+    ImGui::PopFont();
+
+    if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+    {
+        ImGui::PushFont(gui_roboto_font);
+        ImGui::SetTooltip("Solo Channel");
+        ImGui::PopFont();
+    }
+
+    return pressed;
+}

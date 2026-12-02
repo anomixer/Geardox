@@ -666,6 +666,7 @@ static const char* const k_debug_ide_status_bits[8] = { "ERR", NULL, NULL, "DRQ"
 static const char* const k_debug_ide_control_bits[8] = { NULL, "nIEN", "SRST", NULL, NULL, NULL, NULL, NULL };
 static const char* const k_debug_mpu_records[3] = { "OFF", "STANDBY", "ON" };
 static const char* const k_debug_opl_envelope_names[4] = { "ATTACK", "DECAY", "SUSTAIN", "RELEASE" };
+static const char* const k_debug_note_names[12] = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
 
 static inline const char* gui_debug_execution_mode_name(int mode)
 {
