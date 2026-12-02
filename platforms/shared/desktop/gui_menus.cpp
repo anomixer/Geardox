@@ -3723,6 +3723,7 @@ static void menu_debug(void)
         ImGui::MenuItem("Show Memory Workspace", "", &config_debug.show_memory, config_debug.debug);
         ImGui::MenuItem("Show Trace Logger", "", &config_debug.show_trace_logger, config_debug.debug);
         ImGui::MenuItem("Show Profiler", "", &config_debug.show_profiler, config_debug.debug);
+        ImGui::MenuItem("Show Rewind", "", &config_debug.show_rewind, config_debug.debug);
 
         ImGui::Separator();
 
@@ -3747,51 +3748,6 @@ static void menu_debug(void)
         if (ImGui::BeginMenu(fpu_menu, config_debug.debug))
         {
             ImGui::MenuItem("Show Status", "", &config_debug.show_x87);
-            ImGui::EndMenu();
-        }
-
-        if (ImGui::BeginMenu("Audio", config_debug.debug))
-        {
-            ImGui::MenuItem("Show OPL", "", &config_debug.show_opl);
-            ImGui::MenuItem("Show Sound Blaster", "", &config_debug.show_sound_blaster);
-            ImGui::MenuItem("Show Gravis UltraSound", "", &config_debug.show_ultrasound);
-            ImGui::MenuItem("Show MIDI", "", &config_debug.show_midi);
-            ImGui::MenuItem("Show Sound Control", "", &config_debug.show_sound_control);
-            ImGui::EndMenu();
-        }
-
-        if (ImGui::BeginMenu("CD-ROM", config_debug.debug))
-        {
-            ImGui::MenuItem("Show TOC", "", &config_debug.show_cdrom_toc);
-            ImGui::MenuItem("Show CD Audio", "", &config_debug.show_cdrom_audio);
-            ImGui::MenuItem("Show Drive", "", &config_debug.show_cdrom_drive);
-            ImGui::EndMenu();
-        }
-
-        if (ImGui::BeginMenu("Floppy", config_debug.debug))
-        {
-            ImGui::MenuItem("Show Drives", "", &config_debug.show_floppy_drives);
-            ImGui::MenuItem("Show Disk Viewer", "", &config_debug.show_disk_viewer);
-            ImGui::EndMenu();
-        }
-
-        if (ImGui::BeginMenu("IDE", config_debug.debug))
-        {
-            ImGui::MenuItem("Show Controller", "", &config_debug.show_ide);
-            ImGui::MenuItem("Show Disks", "", &config_debug.show_ide_disks);
-            ImGui::EndMenu();
-        }
-
-        if (ImGui::BeginMenu("Program", config_debug.debug))
-        {
-            ImGui::MenuItem("Show Program", "", &config_debug.show_program);
-
-            if (ImGui::MenuItem("Run Program Again", "", false, emu_game_is_open()))
-                emu_dev_relaunch();
-
-            if (ImGui::IsItemHovered())
-                ImGui::SetTooltip("Rebuilds the game's disk from its folder and runs its program through GDXDBG.");
-
             ImGui::EndMenu();
         }
 
@@ -3822,18 +3778,65 @@ static void menu_debug(void)
             ImGui::EndMenu();
         }
 
+        if (ImGui::BeginMenu("Audio", config_debug.debug))
+        {
+            ImGui::MenuItem("Show OPL", "", &config_debug.show_opl);
+            ImGui::MenuItem("Show Sound Blaster", "", &config_debug.show_sound_blaster);
+            ImGui::MenuItem("Show Gravis UltraSound", "", &config_debug.show_ultrasound);
+            ImGui::MenuItem("Show MIDI", "", &config_debug.show_midi);
+            ImGui::MenuItem("Show Sound Control", "", &config_debug.show_sound_control);
+            ImGui::EndMenu();
+        }
+
         if (ImGui::BeginMenu("Input", config_debug.debug))
         {
             ImGui::MenuItem("Show Keyboard", "", &config_debug.show_keyboard);
             ImGui::MenuItem("Show Mouse and Joystick", "", &config_debug.show_mouse_joystick);
+            ImGui::EndMenu();
+        }
+
+        if (ImGui::BeginMenu("Communications", config_debug.debug))
+        {
             ImGui::MenuItem("Show Serial Ports", "", &config_debug.show_serial_ports);
             ImGui::MenuItem("Show Parallel Port", "", &config_debug.show_parallel_port);
             ImGui::MenuItem("Show Network Card", "", &config_debug.show_network_card);
             ImGui::EndMenu();
         }
 
-        ImGui::Separator();
-        ImGui::MenuItem("Show Rewind", "", &config_debug.show_rewind, config_debug.debug);
+        if (ImGui::BeginMenu("Floppy", config_debug.debug))
+        {
+            ImGui::MenuItem("Show Drives", "", &config_debug.show_floppy_drives);
+            ImGui::MenuItem("Show Disk Viewer", "", &config_debug.show_disk_viewer);
+            ImGui::EndMenu();
+        }
+
+        if (ImGui::BeginMenu("IDE", config_debug.debug))
+        {
+            ImGui::MenuItem("Show Controller", "", &config_debug.show_ide);
+            ImGui::MenuItem("Show Disks", "", &config_debug.show_ide_disks);
+            ImGui::EndMenu();
+        }
+
+        if (ImGui::BeginMenu("CD-ROM", config_debug.debug))
+        {
+            ImGui::MenuItem("Show TOC", "", &config_debug.show_cdrom_toc);
+            ImGui::MenuItem("Show CD Audio", "", &config_debug.show_cdrom_audio);
+            ImGui::MenuItem("Show Drive", "", &config_debug.show_cdrom_drive);
+            ImGui::EndMenu();
+        }
+
+        if (ImGui::BeginMenu("Program", config_debug.debug))
+        {
+            ImGui::MenuItem("Show Program", "", &config_debug.show_program);
+
+            if (ImGui::MenuItem("Run Program Again", "", false, emu_game_is_open()))
+                emu_dev_relaunch();
+
+            if (ImGui::IsItemHovered())
+                ImGui::SetTooltip("Rebuilds the game's disk from its folder and runs its program through GDXDBG.");
+
+            ImGui::EndMenu();
+        }
 
         ImGui::Separator();
 
