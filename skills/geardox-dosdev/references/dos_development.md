@@ -52,7 +52,7 @@ Programs that write video memory directly don't reach the console; read them wit
 
 | Port | Width | Read | Write | Enabled |
 |------|-------|------|-------|---------|
-| 00E9h | 8 | E9h | One character to the program console | **Debug > Program > E9h Console** or `--e9` |
+| 00E9h | 8 | E9h | One character to the program console | **Settings > E9h Console** in the Program window or `--e9` |
 | 0520h | 8 | 47h (`G`), the signature | A hypercall: AL is the command, the other registers its arguments | Debug enabled or a development session |
 | 0521h | 8 | The next byte of the run command, 0 at its end | — | as 0520h |
 
@@ -102,10 +102,10 @@ conventional memory and the running program's PSP.
 
 ## 5. The magic breakpoint
 
-With **Debug > Program > Magic Breakpoint** or `--magic-break`, `XCHG BX,BX` (87h DBh, any operand size) stops in the
-debugger after it runs, like a breakpoint; `debug_get_status` reports `kind: magic`. The break hypercall reports
-`kind: program`. Turning the option on or off drops the compiled code, the check is made when code is compiled, so
-with it off nothing changes.
+With **Settings > Magic Breakpoint** in the Program window or `--magic-break`, `XCHG BX,BX` (87h DBh, any operand
+size) stops in the debugger after it runs, like a breakpoint; `debug_get_status` reports `kind: magic`. The break
+hypercall reports `kind: program`. Turning the option on or off drops the compiled code, the check is made when code is
+compiled, so with it off nothing changes.
 
 ---
 

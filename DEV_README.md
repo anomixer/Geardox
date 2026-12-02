@@ -202,7 +202,7 @@ In NASM, `%include "gdxdbg.inc"` and use `GDX_WRITE text, length`. The NASM macr
 that also runs elsewhere reads port 520h first, which returns `'G'` in Geardox. `gdxdbg.h`, `gdxdbg.c` and
 `gdxdbg.inc` are under the MIT license, so they can go into any program.
 
-Port E9h also prints, one character at a time, when **Debug → Program → E9h Console** is on or with `--e9`:
+Port E9h also prints, one character at a time, with **Settings → E9h Console** on in the Program window or `--e9`:
 `gdx_e9(c)` in C and `GDX_E9 char` in NASM write to it.
 
 ## 6. Tests and Scripts
@@ -236,7 +236,7 @@ Turn on **Debug → Enable**. Then:
   DOS prompt. `GDXDBG /Q` runs a program without copying its output to the program console.
 - **Break from your code:**
   - `gdx_break()` in C and `GDX_STOP` in NASM stop the debugger.
-  - With **Debug → Program → Magic Breakpoint** on (or `--magic-break`), the instruction `XCHG BX,BX` stops it too.
+  - With **Settings → Magic Breakpoint** on in the Program window (or `--magic-break`), `XCHG BX,BX` stops it too.
     `GDX_MAGIC_BREAK()` in C and `GDX_BREAK` in NASM write it.
 
 While a breakpoint of any kind, CPU tracing in the trace logger or the profiler is on, the machine runs one

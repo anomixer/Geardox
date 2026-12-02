@@ -113,7 +113,7 @@ geardox --headless --run "BUILD\TEST.EXE --fast" --exit-on-exit --timeout 60 --n
 
 - `gdx_printf`, `gdx_puts` and `gdx_write` from `gdxdbg.h` write to the program console from any mode: real mode,
   DJGPP and DOS/4GW alike. They don't need the screen.
-- With `--e9` or **Debug > Program > E9h Console**, bytes written to port E9h also go there.
+- With `--e9` or **Settings > E9h Console** in the Program window, bytes written to port E9h also go there.
 - In NASM, use `GDX_WRITE` and `GDX_E9` from `gdxdbg.inc`.
 
 ## Debugging
