@@ -203,7 +203,7 @@ static inline void process(config_Operation operation)
     CONFIG_INT_RANGE("Debug", "FontType", config_debug.font_type, 0, 0, 1);
     CONFIG_INT_RANGE("Debug", "FontSize", config_debug.font_size, 0, 0, 3);
     CONFIG_INT_RANGE("Debug", "Scale", config_debug.scale, 1, 1, 10);
-    CONFIG_INT_RANGE("Debug", "AspectRatio", config_debug.ratio, 0, 0, 3);
+    CONFIG_INT_RANGE("Debug", "AspectRatio", config_debug.ratio, 1, 0, 3);
     CONFIG_BOOL("Debug", "MultiViewport", config_debug.multi_viewport, false);
     CONFIG_BOOL("Debug", "SingleInstance", config_debug.single_instance, false);
 
@@ -217,10 +217,8 @@ static inline void process(config_Operation operation)
     CONFIG_INT("Emulator", "FullScreenMode", config_emulator.fullscreen_mode, 0);
     CONFIG_BOOL("Emulator", "AlwaysShowMenu", config_emulator.always_show_menu, false);
     CONFIG_INT_RANGE("Emulator", "Theme", config_emulator.theme, config_Theme_Dark, config_Theme_Light, config_Theme_Dark);
-    CONFIG_INT("Emulator", "WindowWidth", config_emulator.window_width,
-               operation == config_Operation_Defaults ? 800 : 770);
-    CONFIG_INT("Emulator", "WindowHeight", config_emulator.window_height,
-               operation == config_Operation_Defaults ? 640 : 600);
+    CONFIG_INT("Emulator", "WindowWidth", config_emulator.window_width, 1050);
+    CONFIG_INT("Emulator", "WindowHeight", config_emulator.window_height, 611);
     CONFIG_BOOL("Emulator", "ShowNotifications", config_emulator.show_notifications, true);
     CONFIG_INT_RANGE("Emulator", "NotificationDuration", config_emulator.notification_duration, 4, 3, 10);
     CONFIG_BOOL("Emulator", "ShowDriveActivity", config_emulator.show_drive_activity, true);
