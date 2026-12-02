@@ -1640,6 +1640,15 @@ static void draw_cdda_playback(GeardoxCore* core, IdeCdRom* drive)
     bool playing = state->play_state == CdRomAudio::CDROM_AUDIO_PLAYING;
     double seek = (double)state->seek_samples * 1000.0 / GDOX_AUDIO_SAMPLE_RATE;
     double loop = (double)state->loop_samples * 1000.0 / GDOX_AUDIO_SAMPLE_RATE;
+    SoundBlaster* blaster = core->GetAudio()->GetSoundBlaster();
+    s32 gains[4] = { 0, 0, 0, 0 };
+    bool gain = false;
+
+    if (IsValidPointer(drive))
+        drive->GetAudioGains(gains);
+
+    for (int i = 0; i < 4; i++)
+        gain = gain || ((gains[i] != 0) && (blaster->GetGain(SoundBlaster::SOUND_BLASTER_SOURCE_CD, i >= 2) != 0));
 
     ImGui::TextColored(cyan, "%s", IsValidPointer(drive) ? "PLAYBACK" : "NO CD-ROM DRIVE");
     ImGui::Separator();
@@ -1656,10 +1665,12 @@ static void draw_cdda_playback(GeardoxCore* core, IdeCdRom* drive)
         ImGui::TextColored(yellow, "SEEKING");
     else if (!playing)
         ImGui::TextColored(gray, "SILENT");
-    else if (media->IsPlayableAudioSector(state->current_lba))
-        ImGui::TextColored(green, "AUDIBLE");
-    else
+    else if (!media->IsPlayableAudioSector(state->current_lba))
         ImGui::TextColored(orange, "NO AUDIO");
+    else if (!gain)
+        ImGui::TextColored(orange, "ZERO GAIN");
+    else
+        ImGui::TextColored(green, "AUDIBLE");
 
     gui_debug_grid_label("SAMPLE");
     ImGui::TextColored(playing ? white : gray, "%u/%d", state->current_sample, CDROM_AUDIO_SECTOR_SAMPLES);
