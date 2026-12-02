@@ -153,6 +153,11 @@ static void draw_gus_channel(const char* label, int channel);
 static void draw_gus_voices(UltraSound* gus);
 static void draw_gus_flag(const char* label, bool on);
 static void draw_gus_irq_flag(bool enabled, bool pending);
+static s32 get_cdda_track(GeardoxCore* core);
+static void draw_cdda_status(GeardoxCore* core);
+static void draw_cdda_playback(GeardoxCore* core, IdeCdRom* drive);
+static void draw_cdda_position(GeardoxCore* core, IdeCdRom* drive);
+static void draw_cdda_gain(bool present, s32 gain);
 
 void gui_debug_audio_init(void)
 {
@@ -1527,62 +1532,189 @@ void gui_debug_window_cdrom_audio(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(166, 242), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(249, 371), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(510, 320), ImGuiCond_FirstUseEver);
     ImGui::Begin("CD Audio", &config_debug.show_cdrom_audio);
 
     GeardoxCore* core = emu_get_core();
     Audio* audio = core->GetAudio();
-    CdRomAudio* cdrom_audio = core->GetCDROMAudio();
-    CdRomAudio::CdRomAudio_State* state = cdrom_audio->GetState();
-    CdRomMedia* media = core->GetCDROMMedia();
+    IdeCdRom* drive = core->GetCDROM();
+    bool attached = IsValidPointer(drive) && drive->IsAttached();
     bool muted = audio->IsSourceMuted(Audio::AUDIO_SOURCE_CDDA);
-    bool active = state->play_state != CdRomAudio::CDROM_AUDIO_IDLE;
 
     if (draw_mute_button("##cdda_mute", muted, "Mute CD-DA"))
         audio->SetSourceMute(Audio::AUDIO_SOURCE_CDDA, !muted);
 
     ImGui::SameLine();
-    draw_stereo_scope("##cdda_mix", Audio::AUDIO_SOURCE_CDDA, 1.0f / 32768.0f, ImVec2(95, 50));
+    draw_stereo_scope("##cdda_mix", Audio::AUDIO_SOURCE_CDDA, 1.0f / 32768.0f, ImVec2(100, 50));
 
     ImGui::PushFont(gui_default_font);
+    ImGui::BeginDisabled(!attached);
+    ImGui::SameLine(0.0f, 16.0f);
+    draw_cdda_status(core);
+    draw_cdda_playback(core, attached ? drive : NULL);
+    draw_cdda_position(core, attached ? drive : NULL);
+    ImGui::EndDisabled();
+    ImGui::PopFont();
 
+    ImGui::End();
+    ImGui::PopStyleVar();
+}
+
+static s32 get_cdda_track(GeardoxCore* core)
+{
+    CdRomMedia* media = core->GetCDROMMedia();
+    CdRomAudio::CdRomAudio_State* state = core->GetCDROMAudio()->GetState();
+
+    if (!media->IsReady() || (state->play_state == CdRomAudio::CDROM_AUDIO_IDLE))
+        return -1;
+
+    return media->FindTrackFromLBA(state->current_lba, true);
+}
+
+static void draw_cdda_status(GeardoxCore* core)
+{
+    CdRomMedia* media = core->GetCDROMMedia();
+    CdRomAudio::CdRomAudio_State* state = core->GetCDROMAudio()->GetState();
     float character = ImGui::CalcTextSize("0").x;
-    ImGuiTableFlags flags = ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX;
-    s32 track = media->IsReady() && active ? media->FindTrackFromLBA(state->current_lba, true) : -1;
+    bool active = state->play_state != CdRomAudio::CDROM_AUDIO_IDLE;
+    s32 track = get_cdda_track(core);
+    u32 length = active ? state->end_lba - MIN(state->start_lba, state->end_lba) : 0;
+    u32 elapsed = active ? MIN(state->current_lba - MIN(state->current_lba, state->start_lba), length) : 0;
+    float progress = length != 0 ? (float)elapsed / (float)length : 0.0f;
+    GDOX_CdRomMSF done;
+    GDOX_CdRomMSF total;
+    char overlay[32];
 
-    ImGui::TextColored(cyan, "PLAYBACK"); ImGui::Separator();
+    LbaToMsf(elapsed, &done);
+    LbaToMsf(length, &total);
 
-    if (ImGui::BeginTable("##cdda_playback", 2, flags))
+    if (active)
+        snprintf(overlay, sizeof(overlay), "%02u:%02u:%02u / %02u:%02u:%02u", done.minutes, done.seconds, done.frames,
+            total.minutes, total.seconds, total.frames);
+    else
+        snprintf(overlay, sizeof(overlay), "--");
+
+    if (!begin_audio_panel("##cdda_status", 2))
+        return;
+
+    ImGui::TableSetupColumn(NULL, ImGuiTableColumnFlags_WidthFixed, character * 6);
+    ImGui::TableSetupColumn(NULL, ImGuiTableColumnFlags_WidthStretch);
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("STATE");
+    ImGui::TextColored(active ? blue : gray, "%-7s", k_debug_cdda_play_states[state->play_state % 3]);
+    draw_audio_flag("REPEAT", active && state->repeat, green);
+    draw_audio_flag("SEEK", active && (state->seek_samples > 0), yellow);
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("TRACK");
+
+    if (track >= 0)
     {
-        ImGui::TableSetupColumn(NULL, ImGuiTableColumnFlags_WidthFixed, character * 9);
-        ImGui::TableSetupColumn(NULL, ImGuiTableColumnFlags_WidthFixed, character * 8);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("STATE");
-        ImGui::TextColored(active ? blue : gray, "%s", k_debug_cdda_play_states[state->play_state % 3]);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("END");
-        ImGui::TextColored(active ? white : gray, "%s", state->repeat ? "REPEAT" : "STOP");
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("TRACK");
-
-        if (track >= 0)
-            ImGui::TextColored(orange, "%02d", track + 1);
-        else
-            ImGui::TextColored(gray, "--");
-
-        ImGui::EndTable();
+        const CdRomImage::Track& info = media->GetTracks()[track];
+        ImGui::TextColored(orange, "%02d", track + 1);
+        draw_audio_flag(TrackTypeName(info.type), true, info.type == GDOX_CDROM_AUDIO_TRACK ? green : yellow);
+        draw_audio_flag("EMPHASIS", (info.control_flags & k_cdrom_control_pre_emphasis) != 0, yellow);
+    }
+    else
+    {
+        ImGui::TextColored(gray, "--");
+        draw_audio_flag("EMPHASIS", false, yellow);
     }
 
-    ImGui::NewLine(); ImGui::TextColored(cyan, "POSITION"); ImGui::Separator();
+    ImGui::TableNextRow();
+    gui_debug_grid_label("RANGE");
+    ImGui::PushStyleColor(ImGuiCol_PlotHistogram, active ? green : gray);
+    ImGui::ProgressBar(progress, ImVec2(-FLT_MIN, ImGui::GetTextLineHeight()), overlay);
+    ImGui::PopStyleColor();
+
+    end_audio_panel();
+}
+
+static void draw_cdda_playback(GeardoxCore* core, IdeCdRom* drive)
+{
+    CdRomMedia* media = core->GetCDROMMedia();
+    CdRomAudio::CdRomAudio_State* state = core->GetCDROMAudio()->GetState();
+    bool active = state->play_state != CdRomAudio::CDROM_AUDIO_IDLE;
+    bool playing = state->play_state == CdRomAudio::CDROM_AUDIO_PLAYING;
+    double seek = (double)state->seek_samples * 1000.0 / GDOX_AUDIO_SAMPLE_RATE;
+    double loop = (double)state->loop_samples * 1000.0 / GDOX_AUDIO_SAMPLE_RATE;
+
+    ImGui::TextColored(cyan, "%s", IsValidPointer(drive) ? "PLAYBACK" : "NO CD-ROM DRIVE");
+    ImGui::Separator();
+
+    if (!ImGui::BeginTable("##cdda_playback", 6, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX))
+        return;
+
+    setup_audio_columns();
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("OUTPUT");
+
+    if (active && (state->seek_samples > 0))
+        ImGui::TextColored(yellow, "SEEKING");
+    else if (!playing)
+        ImGui::TextColored(gray, "SILENT");
+    else if (media->IsPlayableAudioSector(state->current_lba))
+        ImGui::TextColored(green, "AUDIBLE");
+    else
+        ImGui::TextColored(orange, "NO AUDIO");
+
+    gui_debug_grid_label("SAMPLE");
+    ImGui::TextColored(playing ? white : gray, "%u/%d", state->current_sample, CDROM_AUDIO_SECTOR_SAMPLES);
+    gui_debug_grid_label("SEEK");
+    ImGui::TextColored(active && (state->seek_samples > 0) ? yellow : gray, "%.1f ms", seek);
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("STATUS");
+
+    if (IsValidPointer(drive))
+    {
+        u8 status = drive->PeekAudioStatus();
+        ImGui::TextColored(status != IDE_CDROM_AUDIO_NONE ? white : gray, "%s", GetCdRomAudioStatusName(status));
+    }
+    else
+        ImGui::TextColored(gray, "--");
+
+    gui_debug_grid_label("SOTC");
+
+    if (IsValidPointer(drive))
+        draw_switch(drive->GetState()->sotc);
+    else
+        ImGui::TextColored(gray, "--");
+
+    gui_debug_grid_label("LOOP");
+    ImGui::TextColored(active && state->repeat ? white : gray, "%.1f ms", loop);
+
+    ImGui::EndTable();
+}
+
+static void draw_cdda_position(GeardoxCore* core, IdeCdRom* drive)
+{
+    static const char* const k_rows[3] = { "START", "STOP", "CURRENT" };
+    CdRomMedia* media = core->GetCDROMMedia();
+    CdRomAudio::CdRomAudio_State* state = core->GetCDROMAudio()->GetState();
+    SoundBlaster* blaster = core->GetAudio()->GetSoundBlaster();
+    bool active = state->play_state != CdRomAudio::CDROM_AUDIO_IDLE;
+    u32 values[3] = { state->start_lba, state->end_lba, state->current_lba };
+    s32 track = get_cdda_track(core);
+    u32 track_start = track >= 0 ? media->GetTracks()[track].start_lba : 0;
+    float character = ImGui::CalcTextSize("0").x;
+    float offset = ImGui::GetCursorPosX() + (character * 24.0f) + (ImGui::GetStyle().CellPadding.x * 6.0f) + 24.0f;
+    ImGuiTableFlags flags = ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX;
+    s32 gains[4] = { 0, 0, 0, 0 };
+
+    if (IsValidPointer(drive))
+        drive->GetAudioGains(gains);
+
+    ImGui::NewLine();
+    ImGui::TextColored(cyan, "POSITION");
+    ImGui::SameLine(offset);
+    ImGui::TextColored(cyan, "DRIVE PORTS");
+    ImGui::Separator();
 
     if (ImGui::BeginTable("##cdda_position", 3, flags))
     {
-        static const char* rows[3] = { "START", "STOP", "CURRENT" };
-        u32 values[3] = { state->start_lba, state->end_lba, state->current_lba };
-
         ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, character * 9);
         ImGui::TableSetupColumn("LBA", ImGuiTableColumnFlags_WidthFixed, character * 7);
         ImGui::TableSetupColumn("MSF", ImGuiTableColumnFlags_WidthFixed, character * 8);
@@ -1591,11 +1723,9 @@ void gui_debug_window_cdrom_audio(void)
         for (int i = 0; i < 3; i++)
         {
             ImGui::TableNextRow();
-            gui_debug_grid_label(rows[i]);
+            gui_debug_grid_label(k_rows[i]);
             gui_debug_draw_cd_position(values[i], 150, active);
         }
-
-        u32 track_start = track >= 0 ? media->GetTracks()[track].start_lba : 0;
 
         ImGui::TableNextRow();
         gui_debug_grid_label("TRACK POS");
@@ -1604,41 +1734,40 @@ void gui_debug_window_cdrom_audio(void)
         ImGui::EndTable();
     }
 
-    IdeCdRom* drive = core->GetCDROM();
+    ImGui::SameLine(offset);
 
-    if (IsValidPointer(drive) && drive->IsAttached())
+    if (ImGui::BeginTable("##cdda_ports", 4, flags))
     {
-        s32 gains[4];
-        drive->GetAudioGains(gains);
+        ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, character * 7);
+        ImGui::TableSetupColumn("DISC L", ImGuiTableColumnFlags_WidthFixed, character * 6);
+        ImGui::TableSetupColumn("DISC R", ImGuiTableColumnFlags_WidthFixed, character * 6);
+        ImGui::TableSetupColumn("CARD", ImGuiTableColumnFlags_WidthFixed, character * 5);
+        ImGui::TableHeadersRow();
 
-        ImGui::NewLine(); ImGui::TextColored(cyan, "DRIVE GAINS"); ImGui::Separator();
-
-        if (ImGui::BeginTable("##cdda_gains", 3, flags))
+        for (int i = 0; i < 2; i++)
         {
-            ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, character * 9);
-            ImGui::TableSetupColumn("LEFT", ImGuiTableColumnFlags_WidthFixed, character * 7);
-            ImGui::TableSetupColumn("RIGHT", ImGuiTableColumnFlags_WidthFixed, character * 7);
-            ImGui::TableHeadersRow();
+            char label[8];
+            snprintf(label, sizeof(label), "PORT %d", i);
 
-            for (int i = 0; i < 2; i++)
-            {
-                char label[8];
-                snprintf(label, sizeof(label), "PORT %d", i);
-                ImGui::TableNextRow();
-                gui_debug_grid_label(label);
-                ImGui::TextColored(gains[i * 2] != 0 ? white : gray, "%d", gains[i * 2]);
-                ImGui::TableNextColumn();
-                ImGui::TextColored(gains[(i * 2) + 1] != 0 ? white : gray, "%d", gains[(i * 2) + 1]);
-            }
-
-            ImGui::EndTable();
+            ImGui::TableNextRow();
+            gui_debug_grid_label(label);
+            draw_cdda_gain(IsValidPointer(drive), gains[i * 2]);
+            ImGui::TableNextColumn();
+            draw_cdda_gain(IsValidPointer(drive), gains[(i * 2) + 1]);
+            ImGui::TableNextColumn();
+            draw_cdda_gain(true, blaster->GetGain(SoundBlaster::SOUND_BLASTER_SOURCE_CD, i == 1));
         }
+
+        ImGui::EndTable();
     }
+}
 
-    ImGui::PopFont();
-
-    ImGui::End();
-    ImGui::PopStyleVar();
+static void draw_cdda_gain(bool present, s32 gain)
+{
+    if (present)
+        ImGui::TextColored(gain != 0 ? white : gray, "%.2f", (double)gain / 32768.0);
+    else
+        ImGui::TextColored(gray, "--");
 }
 
 static void draw_scope(const char* id, const s16* data, int stride, int count, float scale, ImVec2 size, const ImVec4& color)
