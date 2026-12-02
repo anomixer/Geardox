@@ -27,7 +27,11 @@
 #endif
 
 EXTERN void gui_debug_window_vga(void);
+EXTERN void gui_debug_window_cga(void);
+EXTERN void gui_debug_window_cirrus(void);
 EXTERN void gui_debug_window_vga_registers(void);
+EXTERN void gui_debug_window_cga_registers(void);
+EXTERN void gui_debug_window_cirrus_registers(void);
 EXTERN void gui_debug_window_palettes(void);
 EXTERN void gui_debug_window_voodoo(void);
 EXTERN void gui_debug_window_voodoo_pipeline(void);

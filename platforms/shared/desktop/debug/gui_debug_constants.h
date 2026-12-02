@@ -431,7 +431,7 @@ static const char* const k_debug_cirrus_blt_register_names[26] =
 {
     "BLT W LO", "BLT W HI", "BLT H LO", "BLT H HI", "DST PITCH L", "DST PITCH H", "SRC PITCH L", "SRC PITCH H",
     "DST ADDR L", "DST ADDR M", "DST ADDR H", "RESERVED", "SRC ADDR L", "SRC ADDR M", "SRC ADDR H", "DST MASK",
-    "BLT MODE", "BLT STATUS", "BLT ROP", "RESERVED", "TRANS CLR L", "TRANS CLR H", "RESERVED", "RESERVED",
+    "BLT MODE", "BLT STATUS", "BLT ROP", "BLT EXT", "TRANS CLR L", "TRANS CLR H", "RESERVED", "RESERVED",
     "TRANS MSK L", "TRANS MSK H"
 };
 

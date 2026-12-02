@@ -3808,8 +3808,12 @@ static void menu_debug(void)
 
         if (ImGui::BeginMenu("Video", config_debug.debug))
         {
+            ImGui::MenuItem("Show CGA", "", &config_debug.show_cga);
+            ImGui::MenuItem("Show CGA Registers", "", &config_debug.show_cga_registers);
             ImGui::MenuItem("Show VGA", "", &config_debug.show_vga);
             ImGui::MenuItem("Show VGA Registers", "", &config_debug.show_vga_registers);
+            ImGui::MenuItem("Show Cirrus Logic", "", &config_debug.show_cirrus);
+            ImGui::MenuItem("Show Cirrus Registers", "", &config_debug.show_cirrus_registers);
             ImGui::MenuItem("Show Palettes", "", &config_debug.show_palettes);
             ImGui::MenuItem("Show VRAM Viewer", "", &config_debug.show_vram_viewer);
             ImGui::MenuItem("Show Voodoo", "", &config_debug.show_voodoo);

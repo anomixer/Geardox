@@ -67,6 +67,10 @@ static inline void process(config_Operation operation)
     CONFIG_BOOL("Debug", "NetworkCard", config_debug.show_network_card, false);
     CONFIG_BOOL("Debug", "Keyboard", config_debug.show_keyboard, false);
     CONFIG_BOOL("Debug", "VGA", config_debug.show_vga, false);
+    CONFIG_BOOL("Debug", "CGA", config_debug.show_cga, false);
+    CONFIG_BOOL("Debug", "Cirrus", config_debug.show_cirrus, false);
+    CONFIG_BOOL("Debug", "CGARegisters", config_debug.show_cga_registers, false);
+    CONFIG_BOOL("Debug", "CirrusRegisters", config_debug.show_cirrus_registers, false);
     CONFIG_BOOL("Debug", "VGARegisters", config_debug.show_vga_registers, false);
     CONFIG_BOOL("Debug", "Palettes", config_debug.show_palettes, false);
     CONFIG_BOOL("Debug", "VRAMViewer", config_debug.show_vram_viewer, false);

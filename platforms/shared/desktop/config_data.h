@@ -407,6 +407,10 @@ struct config_Debug
     bool show_network_card;
     bool show_keyboard;
     bool show_vga;
+    bool show_cga;
+    bool show_cirrus;
+    bool show_cga_registers;
+    bool show_cirrus_registers;
     bool show_vga_registers;
     bool show_palettes;
     bool show_vram_viewer;

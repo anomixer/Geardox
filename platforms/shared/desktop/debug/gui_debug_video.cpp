@@ -37,20 +37,35 @@
 #include "gui_debug_constants.h"
 #include "gui_debug_widgets.h"
 
-static void setup_grid_columns(void);
 static void draw_flag(bool on);
 static void sequencer_write_callback(u16 address, u8 value, void* user_data);
 static void graphics_write_callback(u16 address, u8 value, void* user_data);
 static void attribute_write_callback(u16 address, u8 value, void* user_data);
 static void crtc_write_callback(u16 address, u8 value, void* user_data);
 static void misc_write_callback(u16 address, u8 value, void* user_data);
-static void draw_register_file(const char* title, const char* prefix, const char* const* names, const u8* values, int count,
-    RegisterWriteCallback8 callback, Video* video, int first = 0);
-static void draw_cirrus(Video* video);
+static void draw_register_title(const char* title, int index, const char* extra);
+static bool begin_register_table(const char* id);
+static void draw_register_row(const char* reg, const char* name, u16 address, u8 value, bool current,
+    RegisterWriteCallback8 callback, Video* video);
+static void draw_register_file(const char* id, const char* prefix, const char* const* names, const u8* values, int first,
+    int count, int index, RegisterWriteCallback8 callback, Video* video);
+static const char* cga_mode_name(Video* video);
+static double get_refresh(Video* video);
+static const char* cirrus_mode_name(Video* video, char* buffer, size_t size);
+static void setup_video_columns(void);
+static void draw_video_card(Video* video, const char* mode);
+static void draw_vga_display(Video* video, bool present);
+static void draw_vga_beam(Video* video);
+static void draw_vga_scanout(Video* video);
+static void draw_vga_memory(Video* video);
+static void draw_ega(Video* video);
+static void draw_cga_display(Video* video, bool present);
+static void draw_cga_beam(Video* video);
+static void draw_cga_6845(Video* video);
+static void draw_cga_registers(Video* video);
+static void draw_cirrus(Video* video, bool present);
 static void draw_cirrus_blt(Video* video);
 static void draw_cirrus_cursor(Video* video);
-static void draw_ega(Video* video);
-static void draw_cga(Video* video);
 static void mc6845_write_callback(u16 address, u8 value, void* user_data);
 static void cga_write_callback(u16 address, u8 value, void* user_data);
 static void draw_palette_indices(void);
@@ -96,205 +111,125 @@ void gui_debug_window_vga(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(156, 172), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(387, 470), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(500, 570), ImGuiCond_FirstUseEver);
     ImGui::Begin("VGA", &config_debug.show_vga);
 
     ImGui::PushFont(gui_default_font);
 
-    GeardoxCore* core = emu_get_core();
-    Video* video = core->GetVideo();
+    Video* video = emu_get_core()->GetVideo();
+    bool present = !video->IsCGA();
 
-    if (video->IsCGA())
-    {
-        draw_cga(video);
-        ImGui::PopFont();
-        ImGui::End();
-        ImGui::PopStyleVar();
-        return;
-    }
+    draw_video_card(video, present ? mode_name(video) : NULL);
+    ImGui::BeginDisabled(!present);
+    draw_vga_display(video, present);
+    draw_vga_beam(video);
+    draw_vga_scanout(video);
+    draw_vga_memory(video);
+    ImGui::EndDisabled();
+    ImGui::BeginDisabled(!video->IsEGA());
+    draw_ega(video);
+    ImGui::EndDisabled();
 
+    ImGui::PopFont();
+
+    ImGui::End();
+    ImGui::PopStyleVar();
+}
+
+void gui_debug_window_cga(void)
+{
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
+    ImGui::SetNextWindowPos(ImVec2(170, 186), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(500, 520), ImGuiCond_FirstUseEver);
+    ImGui::Begin("CGA", &config_debug.show_cga);
+
+    ImGui::PushFont(gui_default_font);
+
+    Video* video = emu_get_core()->GetVideo();
+    bool present = video->IsCGA();
+
+    draw_video_card(video, present ? cga_mode_name(video) : NULL);
+    ImGui::BeginDisabled(!present);
+    draw_cga_display(video, present);
+    draw_cga_beam(video);
+    draw_cga_6845(video);
+    draw_cga_registers(video);
+    ImGui::EndDisabled();
+
+    ImGui::PopFont();
+
+    ImGui::End();
+    ImGui::PopStyleVar();
+}
+
+void gui_debug_window_cirrus(void)
+{
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
+    ImGui::SetNextWindowPos(ImVec2(184, 200), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(500, 590), ImGuiCond_FirstUseEver);
+    ImGui::Begin("Cirrus Logic", &config_debug.show_cirrus);
+
+    ImGui::PushFont(gui_default_font);
+
+    Video* video = emu_get_core()->GetVideo();
+    bool present = video->IsCirrus();
+    char mode[96];
+
+    draw_video_card(video, cirrus_mode_name(video, mode, sizeof(mode)));
+    ImGui::BeginDisabled(!present);
+    draw_cirrus(video, present);
+    draw_cirrus_blt(video);
+    draw_cirrus_cursor(video);
+    ImGui::EndDisabled();
+
+    ImGui::PopFont();
+
+    ImGui::End();
+    ImGui::PopStyleVar();
+}
+
+void gui_debug_window_cga_registers(void)
+{
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
+    ImGui::SetNextWindowPos(ImVec2(211, 153), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(470, 480), ImGuiCond_FirstUseEver);
+    ImGui::Begin("CGA Registers", &config_debug.show_cga_registers);
+
+    ImGui::PushFont(gui_default_font);
+
+    Video* video = emu_get_core()->GetVideo();
     Video::Video_State* state = video->GetState();
-    const u8* crtc = state->crtc;
-    bool running = state->running;
-    u64 clocks = core->GetScheduler()->GetClocks();
-    double dot_clock = state->frame_dot_clock / 1000000.0;
-    ImGuiTableFlags flags = ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX;
+    MC6845::MC6845_State* crtc = video->GetMC6845()->GetState();
+    bool present = video->IsCGA();
+    u8 status = video->Peek(0x3DA, emu_get_core()->GetScheduler()->GetClocks());
+    ImGuiTableFlags flags = ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX;
 
-    ImGui::TextColored(cyan, "DISPLAY"); ImGui::Separator();
+    draw_video_card(video, present ? cga_mode_name(video) : NULL);
+    ImGui::BeginDisabled(!present);
 
-    if (ImGui::BeginTable("##vga_display", 4, flags))
+    if (ImGui::BeginTable("##cga_register_files", 2, flags))
     {
-        setup_grid_columns();
-
         ImGui::TableNextRow();
-        gui_debug_grid_label("RUNNING");
-        ImGui::TextColored(running ? green : gray, "%s", running ? "ON" : "OFF");
-        gui_debug_grid_label("BLANK");
-        ImGui::TextColored(video->IsScreenBlank() ? yellow : gray, "%s", video->IsScreenBlank() ? "YES" : "NO");
+        ImGui::TableNextColumn();
+        draw_register_title("6845 3D4h", crtc->index, "");
+        draw_register_file("##cga_6845", "R", k_debug_mc6845_register_names, crtc->registers, 0, MC6845_REGISTER_COUNT,
+            crtc->index, mc6845_write_callback, video);
 
-        ImGui::TableNextRow();
-        gui_debug_grid_label("MODE");
-        ImGui::TextColored(blue, "%s", mode_name(video));
-        gui_debug_grid_label("BLOCK");
-        ImGui::TextColored(white, "%s", (state->misc & 0x01) != 0 ? "3Dx COLOR" : "3Bx MONO");
+        ImGui::TableNextColumn();
+        draw_register_title("CARD", -1, "");
 
-        ImGui::TableNextRow();
-        gui_debug_grid_label("FRAME");
-        ImGui::TextColored(white, "%dx%d", video->GetFrameWidth(), video->GetFrameHeight());
-        gui_debug_grid_label("DISPLAY");
-        ImGui::TextColored(white, "%dx%d", video->GetDisplayWidth(), video->GetDisplayHeight());
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("DOT CLOCK");
-
-        if (running)
-            ImGui::TextColored(orange, "%.3f MHz", dot_clock);
-        else
-            ImGui::TextColored(gray, "--");
-
-        gui_debug_grid_label("LINE RATE");
-
-        if (running)
-            ImGui::TextColored(orange, "%.2f kHz", dot_clock * 1000.0 / state->frame_line_dots);
-        else
-            ImGui::TextColored(gray, "--");
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("LINE");
-        ImGui::TextColored(white, "%u DOTS", state->frame_line_dots);
-        gui_debug_grid_label("REFRESH");
-
-        if (running)
-            ImGui::TextColored(orange, "%.2f Hz", 1000.0 / video->GetFrameTime());
-        else
-            ImGui::TextColored(gray, "--");
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("LINES");
-        ImGui::TextColored(white, "%u", state->frame_lines);
-        gui_debug_grid_label("ACTIVE");
-        ImGui::TextColored(white, "%u", state->display_lines);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("RETRACE");
-        ImGui::TextColored(white, "%u-%u", state->retrace_start, state->retrace_end);
-        gui_debug_grid_label("OVERSCAN");
-        ImGui::ColorButton("##overscan", to_imgui_color(video->GetOverscanColor()), ImGuiColorEditFlags_NoTooltip |
-            ImGuiColorEditFlags_NoDragDrop, ImVec2(ImGui::GetTextLineHeight(), ImGui::GetTextLineHeight()));
+        if (begin_register_table("##cga_card"))
+        {
+            draw_register_row("3D8h", "MODE", 0, state->cga_mode, false, cga_write_callback, video);
+            draw_register_row("3D9h", "COLOR", 1, state->cga_color, false, cga_write_callback, video);
+            draw_register_row("3DAh", "STATUS", 2, status, false, NULL, video);
+            ImGui::EndTable();
+        }
 
         ImGui::EndTable();
     }
 
-    ImGui::NewLine(); ImGui::TextColored(cyan, "BEAM"); ImGui::Separator();
-
-    if (ImGui::BeginTable("##vga_beam", 4, flags))
-    {
-        setup_grid_columns();
-        u8 status = video->GetSyncStatus(clocks);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("LINE");
-        ImGui::TextColored(white, "%u", video->GetBeamLine(clocks));
-        gui_debug_grid_label("DOT");
-        ImGui::TextColored(white, "%u", video->GetBeamDot(clocks));
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("DISPLAY EN");
-        draw_flag((status & 0x01) == 0);
-        gui_debug_grid_label("RETRACE");
-        draw_flag((status & 0x08) != 0);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("VERT IRQ");
-        ImGui::TextColored(state->vertical_interrupt ? yellow : gray, "%s", state->vertical_interrupt ? "PENDING" : "CLEAR");
-        gui_debug_grid_label("IRQ OUT");
-        draw_flag((crtc[k_video_cr_retrace_end] & 0x20) == 0);
-
-        ImGui::EndTable();
-    }
-
-    ImGui::NewLine(); ImGui::TextColored(cyan, "SCANOUT"); ImGui::Separator();
-
-    if (ImGui::BeginTable("##vga_scanout", 4, flags))
-    {
-        setup_grid_columns();
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("START");
-        ImGui::TextColored(white, "$%04X", video->GetStartAddress());
-        gui_debug_grid_label("LATCHED");
-        ImGui::TextColored(white, "$%04X", state->start_address);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("ADDRESS");
-        ImGui::TextColored(white, "$%04X", state->row_address & 0xFFFF);
-        gui_debug_grid_label("ROW SCAN");
-        ImGui::TextColored(white, "%u", state->row_scan);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("LINE CMP");
-        ImGui::TextColored(white, "%u", video->GetLineCompare());
-        gui_debug_grid_label("OFFSET");
-        ImGui::TextColored(white, "%u", crtc[k_video_cr_offset]);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("PIXEL PAN");
-        ImGui::TextColored(white, "%u", state->attribute[k_video_ar_panning]);
-        gui_debug_grid_label("BYTE PAN");
-        ImGui::TextColored(white, "%u", (crtc[k_video_cr_preset_row] >> 5) & 0x03);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("CURSOR");
-        ImGui::TextColored(white, "$%04X", video->GetCursorAddress());
-        gui_debug_grid_label("SCANS");
-        ImGui::TextColored(white, "%u-%u", crtc[k_video_cr_cursor_start] & 0x1F, crtc[k_video_cr_cursor_end] & 0x1F);
-
-        ImGui::EndTable();
-    }
-
-    ImGui::NewLine(); ImGui::TextColored(cyan, "VIDEO MEMORY"); ImGui::Separator();
-
-    if (ImGui::BeginTable("##vga_memory", 4, flags))
-    {
-        static const char* const k_windows[4] = { "A0000 128K", "A0000 64K", "B0000 32K", "B8000 32K" };
-
-        setup_grid_columns();
-        u8 memory_mode = state->sequencer[k_video_sr_memory_mode];
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("WINDOW");
-        ImGui::TextColored((state->misc & 0x02) != 0 ? white : gray, "%s",
-            k_windows[(state->graphics[k_video_gr_misc] >> 2) & 0x03]);
-        gui_debug_grid_label("LATCH");
-        ImGui::TextColored(white, "$%08X", state->latch);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("CHAIN-4");
-        draw_flag((memory_mode & 0x08) != 0);
-        gui_debug_grid_label("ODD/EVEN");
-        draw_flag((memory_mode & 0x04) == 0);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("WRITE MODE");
-        ImGui::TextColored(white, "%u", state->graphics[k_video_gr_mode] & 0x03);
-        gui_debug_grid_label("READ MODE");
-        ImGui::TextColored(white, "%u", (state->graphics[k_video_gr_mode] >> 3) & 0x01);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("MAP MASK");
-        ImGui::TextColored(white, "$%X", state->sequencer[k_video_sr_map_mask]);
-        gui_debug_grid_label("DIRECT");
-        draw_flag(video->IsDirectMapped());
-
-        ImGui::EndTable();
-    }
-
-    if (video->IsCirrus())
-        draw_cirrus(video);
-
-    if (video->IsEGA())
-        draw_ega(video);
-
+    ImGui::EndDisabled();
     ImGui::PopFont();
 
     ImGui::End();
@@ -305,92 +240,114 @@ void gui_debug_window_vga_registers(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(197, 139), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(760, 470), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(700, 600), ImGuiCond_FirstUseEver);
     ImGui::Begin("VGA Registers", &config_debug.show_vga_registers);
 
     ImGui::PushFont(gui_default_font);
 
     Video* video = emu_get_core()->GetVideo();
     Video::Video_State* state = video->GetState();
+    bool present = !video->IsCGA();
+    bool color = (state->misc & 0x01) != 0;
+    u8 status = video->Peek(color ? 0x3DA : 0x3BA, emu_get_core()->GetScheduler()->GetClocks());
+    ImGuiTableFlags flags = ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX;
 
-    if (video->IsCGA())
+    draw_video_card(video, present ? mode_name(video) : NULL);
+    ImGui::BeginDisabled(!present);
+
+    if (ImGui::BeginTable("##vga_register_files", 3, flags))
     {
-        MC6845::MC6845_State* crtc = video->GetMC6845()->GetState();
-        u8 cga[2] = { state->cga_mode, state->cga_color };
+        ImGui::TableNextRow();
+        ImGui::TableNextColumn();
+        draw_register_title("GENERAL", -1, "");
 
-        ImGui::TextColored(violet, "6845 INDEX"); ImGui::SameLine();
-        ImGui::TextColored(white, "$%02X", crtc->index);
-        ImGui::Separator();
-
-        if (ImGui::BeginTable("##cga_register_files", 2, ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingFixedFit |
-            ImGuiTableFlags_NoHostExtendX))
+        if (begin_register_table("##vga_general"))
         {
-            ImGui::TableNextRow();
-            ImGui::TableNextColumn();
-            draw_register_file("6845", "R", k_debug_mc6845_register_names, crtc->registers, MC6845_REGISTER_COUNT,
-                mc6845_write_callback, video);
-            ImGui::TableNextColumn();
-            draw_register_file("CARD (3D8h, 3D9h)", "P", k_debug_cga_register_names, cga, 2, cga_write_callback, video);
+            draw_register_row("3C2h", "MISC OUTPUT", 0, state->misc, false, misc_write_callback, video);
+            draw_register_row(color ? "3DAh" : "3BAh", "INPUT STAT1", 1, status, false, NULL, video);
             ImGui::EndTable();
         }
 
-        ImGui::PopFont();
-        ImGui::End();
-        ImGui::PopStyleVar();
-        return;
-    }
-
-    ImGui::TextColored(violet, "MISC"); ImGui::SameLine();
-    EditableRegister8(NULL, NULL, 0, state->misc, misc_write_callback, video, EditableRegisterFlags_ShowBinary);
-    ImGui::TextColored(violet, "INDEX"); ImGui::SameLine();
-    ImGui::TextColored(gray, "SR"); ImGui::SameLine();
-    ImGui::TextColored(white, "$%02X", state->sequencer_index); ImGui::SameLine();
-    ImGui::TextColored(gray, " GR"); ImGui::SameLine();
-    ImGui::TextColored(white, "$%02X", state->graphics_index); ImGui::SameLine();
-    ImGui::TextColored(gray, " CR"); ImGui::SameLine();
-    ImGui::TextColored(white, "$%02X", state->crtc_index); ImGui::SameLine();
-    ImGui::TextColored(gray, " AR"); ImGui::SameLine();
-    ImGui::TextColored(white, "$%02X %s", state->attribute_index, state->attribute_data ? "DATA" : "INDEX");
-    ImGui::Separator();
-
-    if (ImGui::BeginTable("##vga_register_files", 3, ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingFixedFit |
-        ImGuiTableFlags_NoHostExtendX))
-    {
-        ImGui::TableNextRow();
-        ImGui::TableNextColumn();
-        draw_register_file("SEQUENCER", "SR", k_debug_sequencer_register_names, state->sequencer, VIDEO_SEQUENCER_COUNT,
-            sequencer_write_callback, video);
         ImGui::NewLine();
-        draw_register_file("GRAPHICS", "GR", k_debug_graphics_register_names, state->graphics, VIDEO_GRAPHICS_COUNT,
-            graphics_write_callback, video);
+        draw_register_title("SEQUENCER 3C4h", state->sequencer_index, "");
+        draw_register_file("##vga_sr", "SR", k_debug_sequencer_register_names, state->sequencer, 0, VIDEO_SEQUENCER_COUNT,
+            state->sequencer_index & 0x1F, sequencer_write_callback, video);
+        ImGui::NewLine();
+        draw_register_title("GRAPHICS 3CEh", state->graphics_index, "");
+        draw_register_file("##vga_gr", "GR", k_debug_graphics_register_names, state->graphics, 0, VIDEO_GRAPHICS_COUNT,
+            state->graphics_index, graphics_write_callback, video);
+
         ImGui::TableNextColumn();
-        draw_register_file("CRTC", "CR", k_debug_crtc_register_names, state->crtc, VIDEO_CRTC_COUNT, crtc_write_callback, video);
+        draw_register_title(color ? "CRTC 3D4h" : "CRTC 3B4h", state->crtc_index, "");
+        draw_register_file("##vga_cr", "CR", k_debug_crtc_register_names, state->crtc, 0, VIDEO_CRTC_COUNT,
+            state->crtc_index, crtc_write_callback, video);
+
         ImGui::TableNextColumn();
-        draw_register_file("ATTRIBUTE", "AR", k_debug_attribute_register_names, state->attribute, VIDEO_ATTRIBUTE_COUNT,
-            attribute_write_callback, video);
+        draw_register_title("ATTRIBUTE 3C0h", state->attribute_index, state->attribute_data ? " DATA" : " INDEX");
+        draw_register_file("##vga_ar", "AR", k_debug_attribute_register_names, state->attribute, 0,
+            VIDEO_ATTRIBUTE_COUNT, state->attribute_index & 0x1F, attribute_write_callback, video);
+
         ImGui::EndTable();
     }
 
-    if (video->IsCirrus() && ImGui::BeginTable("##vga_cirrus_register_files", 3, ImGuiTableFlags_BordersInnerV |
-        ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX))
+    ImGui::EndDisabled();
+    ImGui::PopFont();
+
+    ImGui::End();
+    ImGui::PopStyleVar();
+}
+
+void gui_debug_window_cirrus_registers(void)
+{
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
+    ImGui::SetNextWindowPos(ImVec2(225, 167), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(700, 640), ImGuiCond_FirstUseEver);
+    ImGui::Begin("Cirrus Registers", &config_debug.show_cirrus_registers);
+
+    ImGui::PushFont(gui_default_font);
+
+    Video* video = emu_get_core()->GetVideo();
+    Video::Video_State* state = video->GetState();
+    bool present = video->IsCirrus();
+    bool color = (state->misc & 0x01) != 0;
+    char mode[96];
+    u8 crtc[VIDEO_CRTC_EXT_COUNT];
+    ImGuiTableFlags flags = ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX;
+
+    memcpy(crtc, state->crtc, sizeof(crtc));
+    crtc[k_video_cr_index_readback] = state->attribute_index;
+
+    draw_video_card(video, cirrus_mode_name(video, mode, sizeof(mode)));
+    ImGui::BeginDisabled(!present);
+
+    if (ImGui::BeginTable("##cirrus_register_files", 3, flags))
     {
         ImGui::TableNextRow();
         ImGui::TableNextColumn();
-        draw_register_file("CIRRUS SEQUENCER", "SR", k_debug_cirrus_sequencer_register_names, state->sequencer, 27,
-            sequencer_write_callback, video, 0x05);
+        draw_register_title("SEQUENCER 3C4h", state->sequencer_index, "");
+        draw_register_file("##cirrus_sr", "SR", k_debug_cirrus_sequencer_register_names, state->sequencer, 0x05, 27,
+            state->sequencer_index & 0x1F, sequencer_write_callback, video);
+
         ImGui::TableNextColumn();
-        draw_register_file("CIRRUS GRAPHICS", "GR", k_debug_cirrus_graphics_register_names, state->graphics, 9,
-            graphics_write_callback, video, 0x09);
+        draw_register_title("GRAPHICS 3CEh", state->graphics_index, "");
+        draw_register_file("##cirrus_gr", "GR", k_debug_cirrus_graphics_register_names, state->graphics, 0x09, 9,
+            state->graphics_index, graphics_write_callback, video);
         ImGui::NewLine();
-        draw_register_file("CIRRUS CRTC", "CR", k_debug_cirrus_crtc_register_names, state->crtc, 5, crtc_write_callback,
-            video, 0x19);
-        draw_register_file(NULL, "CR", k_debug_cirrus_id_register_names, state->crtc, 3, crtc_write_callback, video, 0x25);
+        draw_register_title(color ? "CRTC 3D4h" : "CRTC 3B4h", state->crtc_index, "");
+        draw_register_file("##cirrus_cr", "CR", k_debug_cirrus_crtc_register_names, state->crtc, 0x19, 5,
+            state->crtc_index, crtc_write_callback, video);
+        draw_register_file("##cirrus_id", "CR", k_debug_cirrus_id_register_names, crtc, 0x25, 3,
+            state->crtc_index, crtc_write_callback, video);
+
         ImGui::TableNextColumn();
-        draw_register_file("CIRRUS BITBLT", "GR", k_debug_cirrus_blt_register_names, state->graphics, 26,
-            graphics_write_callback, video, 0x20);
+        draw_register_title("BITBLT 3CEh", state->graphics_index, "");
+        draw_register_file("##cirrus_blt", "GR", k_debug_cirrus_blt_register_names, state->graphics, 0x20, 26,
+            state->graphics_index, graphics_write_callback, video);
+
         ImGui::EndTable();
     }
 
+    ImGui::EndDisabled();
     ImGui::PopFont();
 
     ImGui::End();
@@ -552,12 +509,6 @@ void gui_debug_window_palettes(void)
     ImGui::PopStyleVar();
 }
 
-static void setup_grid_columns(void)
-{
-    static const int k_widths[4] = { 11, 16, 10, 14 };
-    gui_debug_fixed_columns(k_widths, 4);
-}
-
 static void draw_flag(bool on)
 {
     ImGui::TextColored(on ? green : gray, "%s", on ? "ON" : "OFF");
@@ -566,10 +517,15 @@ static void draw_flag(bool on)
 static void sequencer_write_callback(u16 address, u8 value, void* user_data)
 {
     Video* video = (Video*)user_data;
+    Video::Video_State* state = video->GetState();
     u64 clocks = emu_get_core()->GetScheduler()->GetClocks();
-    u8 saved = video->GetState()->sequencer_index;
+    u8 saved = state->sequencer_index;
+    u8 index = (u8)address;
 
-    video->Write(0x3C4, (u8)address, clocks);
+    if (video->IsCirrus() && ((address == k_video_sr_cursor_x) || (address == k_video_sr_cursor_y)))
+        index |= (u8)(((address == k_video_sr_cursor_x ? state->cursor_x : state->cursor_y) & 0x07) << 5);
+
+    video->Write(0x3C4, index, clocks);
     video->Write(0x3C5, value, clocks);
     video->Write(0x3C4, saved, clocks);
 }
@@ -636,115 +592,580 @@ static void misc_write_callback(u16 address, u8 value, void* user_data)
     ((Video*)user_data)->Write(0x3C2, value, emu_get_core()->GetScheduler()->GetClocks());
 }
 
-static void draw_register_file(const char* title, const char* prefix, const char* const* names, const u8* values, int count,
-    RegisterWriteCallback8 callback, Video* video, int first)
+static void draw_register_title(const char* title, int index, const char* extra)
 {
-    if (IsValidPointer(title))
-        ImGui::TextColored(cyan, "%s", title);
+    ImGui::TextColored(cyan, "%s", title);
+
+    if (index >= 0)
+    {
+        ImGui::SameLine();
+        ImGui::TextColored(gray, "INDEX $%02X%s", index, extra);
+    }
+
+    ImGui::Separator();
+}
+
+static bool begin_register_table(const char* id)
+{
+    static const int k_widths[4] = { 4, 11, 3, 9 };
+
+    if (!ImGui::BeginTable(id, 4, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX | ImGuiTableFlags_RowBg))
+        return false;
+
+    gui_debug_fixed_columns(k_widths, 4);
+    return true;
+}
+
+static void draw_register_row(const char* reg, const char* name, u16 address, u8 value, bool current,
+    RegisterWriteCallback8 callback, Video* video)
+{
+    ImGui::TableNextRow();
+
+    if (current)
+        ImGui::TableSetBgColor(ImGuiTableBgTarget_RowBg0, ImGui::GetColorU32(dark_blue));
+
+    ImGui::TableNextColumn();
+    ImGui::TextColored(cyan, "%s", reg);
+    ImGui::TableNextColumn();
+    ImGui::TextColored(violet, "%s", name);
+    ImGui::TableNextColumn();
+    ImGui::PushID(reg);
+    EditableRegister8(NULL, NULL, address, value, callback, video, EditableRegisterFlags_None);
+    ImGui::PopID();
+    ImGui::TableNextColumn();
+    gui_debug_draw_binary(value, 1, gray, false);
+}
+
+static void draw_register_file(const char* id, const char* prefix, const char* const* names, const u8* values, int first,
+    int count, int index, RegisterWriteCallback8 callback, Video* video)
+{
+    if (!begin_register_table(id))
+        return;
 
     for (int i = 0; i < count; i++)
     {
-        ImGui::PushID(prefix);
-        ImGui::TextColored(cyan, "%s%02X", prefix, first + i); ImGui::SameLine();
-        ImGui::TextColored(violet, "%-11s", names[i]); ImGui::SameLine();
-        EditableRegister8(NULL, NULL, (u16)(first + i), values[first + i], callback, video, EditableRegisterFlags_None);
-        ImGui::PopID();
+        char reg[8];
+        snprintf(reg, sizeof(reg), "%s%02X", prefix, first + i);
+        draw_register_row(reg, names[i], (u16)(first + i), values[first + i], (first + i) == index, callback, video);
     }
+
+    ImGui::EndTable();
 }
 
-static void draw_cirrus(Video* video)
+static const char* cga_mode_name(Video* video)
+{
+    u8 mode = video->GetState()->cga_mode;
+
+    if ((mode & 0x02) == 0)
+        return (mode & 0x01) != 0 ? "80X25 TEXT" : "40X25 TEXT";
+
+    return (mode & 0x10) != 0 ? "640X200" : "320X200";
+}
+
+static const char* cirrus_mode_name(Video* video, char* buffer, size_t size)
+{
+    if (!video->IsCirrus() || !video->GetState()->running)
+        return NULL;
+
+    if (video->IsExtendedMode())
+        snprintf(buffer, size, "%dx%d, %u BPP, %u BYTES PER ROW, %.2f Hz", video->GetFrameWidth(),
+            video->GetFrameHeight(), video->GetExtendedBytesPerPixel() * 8, video->GetOffsetRegister() * 8,
+            get_refresh(video));
+    else
+        snprintf(buffer, size, "%dx%d, %s, %.2f Hz", video->GetFrameWidth(), video->GetFrameHeight(), mode_name(video),
+            get_refresh(video));
+
+    return buffer;
+}
+
+static double get_refresh(Video* video)
+{
+    Video::Video_State* state = video->GetState();
+    double dots = (double)state->frame_lines * state->frame_line_dots;
+
+    return dots > 0.0 ? state->frame_dot_clock / dots : 0.0;
+}
+
+static void setup_video_columns(void)
+{
+    static const int k_widths[6] = { 10, 12, 10, 11, 10, 11 };
+    gui_debug_fixed_columns(k_widths, 6);
+}
+
+static void draw_video_card(Video* video, const char* mode)
+{
+    float character = ImGui::CalcTextSize("0").x;
+
+    if (!ImGui::BeginTable("##video_card", 2, ImGuiTableFlags_SizingFixedFit))
+        return;
+
+    ImGui::TableSetupColumn(NULL, ImGuiTableColumnFlags_WidthFixed, character * 10);
+    ImGui::TableSetupColumn(NULL, ImGuiTableColumnFlags_WidthStretch);
+
+    gui_debug_grid_label("CARD");
+    ImGui::TextColored(white, "%s, %u KB", k_video_cards[video->GetCard()].name, video->GetVRAMSize() / 1024);
+    gui_debug_grid_label("MODE");
+
+    if (IsValidPointer(mode))
+        ImGui::TextColored(blue, "%s", mode);
+    else
+        ImGui::TextColored(gray, "--");
+
+    ImGui::EndTable();
+}
+
+static void draw_vga_display(Video* video, bool present)
+{
+    Video::Video_State* state = video->GetState();
+    bool running = state->running;
+    double dot_clock = state->frame_dot_clock / 1000000.0;
+
+    ImGui::TextColored(cyan, "%s", present ? "DISPLAY" : "NO VGA"); ImGui::Separator();
+
+    if (!ImGui::BeginTable("##vga_display", 6, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX))
+        return;
+
+    setup_video_columns();
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("RUNNING");
+    draw_flag(running);
+    gui_debug_grid_label("BLANK");
+    ImGui::TextColored(video->IsScreenBlank() ? yellow : gray, "%s", video->IsScreenBlank() ? "YES" : "NO");
+    gui_debug_grid_label("BLOCK");
+    ImGui::TextColored(white, "%s", (state->misc & 0x01) != 0 ? "3Dx COLOR" : "3Bx MONO");
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("FRAME");
+    ImGui::TextColored(white, "%dx%d", video->GetFrameWidth(), video->GetFrameHeight());
+    gui_debug_grid_label("DISPLAY");
+    ImGui::TextColored(white, "%dx%d", video->GetDisplayWidth(), video->GetDisplayHeight());
+    gui_debug_grid_label("OVERSCAN");
+    ImGui::ColorButton("##overscan", to_imgui_color(video->GetOverscanColor()), ImGuiColorEditFlags_NoTooltip |
+        ImGuiColorEditFlags_NoDragDrop, ImVec2(ImGui::GetTextLineHeight(), ImGui::GetTextLineHeight()));
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("DOT CLOCK");
+
+    if (running)
+        ImGui::TextColored(orange, "%.3f MHz", dot_clock);
+    else
+        ImGui::TextColored(gray, "--");
+
+    gui_debug_grid_label("LINE RATE");
+
+    if (running)
+        ImGui::TextColored(orange, "%.2f kHz", dot_clock * 1000.0 / state->frame_line_dots);
+    else
+        ImGui::TextColored(gray, "--");
+
+    gui_debug_grid_label("REFRESH");
+
+    if (running)
+        ImGui::TextColored(orange, "%.2f Hz", get_refresh(video));
+    else
+        ImGui::TextColored(gray, "--");
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("LINE");
+    ImGui::TextColored(white, "%u DOTS", state->frame_line_dots);
+    gui_debug_grid_label("LINES");
+    ImGui::TextColored(white, "%u", state->frame_lines);
+    gui_debug_grid_label("ACTIVE");
+    ImGui::TextColored(white, "%u", state->display_lines);
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("RETRACE");
+    ImGui::TextColored(white, "%u-%u", state->retrace_start, state->retrace_end);
+
+    ImGui::EndTable();
+}
+
+static void draw_vga_beam(Video* video)
+{
+    Video::Video_State* state = video->GetState();
+    u64 clocks = emu_get_core()->GetScheduler()->GetClocks();
+    u8 status = video->GetSyncStatus(clocks);
+
+    ImGui::NewLine(); ImGui::TextColored(cyan, "BEAM"); ImGui::Separator();
+
+    if (!ImGui::BeginTable("##vga_beam", 6, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX))
+        return;
+
+    setup_video_columns();
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("LINE");
+    ImGui::TextColored(white, "%u", video->GetBeamLine(clocks));
+    gui_debug_grid_label("DOT");
+    ImGui::TextColored(white, "%u", video->GetBeamDot(clocks));
+    gui_debug_grid_label("VERT IRQ");
+    ImGui::TextColored(state->vertical_interrupt ? yellow : gray, "%s", state->vertical_interrupt ? "PENDING" : "CLEAR");
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("DISPLAY EN");
+    draw_flag((status & 0x01) == 0);
+    gui_debug_grid_label("RETRACE");
+    draw_flag((status & 0x08) != 0);
+    gui_debug_grid_label("IRQ OUT");
+    draw_flag((state->crtc[k_video_cr_retrace_end] & 0x20) == 0);
+
+    ImGui::EndTable();
+}
+
+static void draw_vga_scanout(Video* video)
+{
+    Video::Video_State* state = video->GetState();
+    const u8* crtc = state->crtc;
+
+    ImGui::NewLine(); ImGui::TextColored(cyan, "SCANOUT"); ImGui::Separator();
+
+    if (!ImGui::BeginTable("##vga_scanout", 6, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX))
+        return;
+
+    setup_video_columns();
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("START");
+    ImGui::TextColored(white, "$%04X", video->GetStartAddress());
+    gui_debug_grid_label("LATCHED");
+    ImGui::TextColored(white, "$%04X", state->start_address);
+    gui_debug_grid_label("OFFSET");
+    ImGui::TextColored(white, "%u", crtc[k_video_cr_offset]);
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("ADDRESS");
+    ImGui::TextColored(white, "$%04X", state->row_address & 0xFFFF);
+    gui_debug_grid_label("ROW SCAN");
+    ImGui::TextColored(white, "%u", state->row_scan);
+    gui_debug_grid_label("LINE CMP");
+    ImGui::TextColored(white, "%u", video->GetLineCompare());
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("PIXEL PAN");
+    ImGui::TextColored(white, "%u", state->attribute[k_video_ar_panning]);
+    gui_debug_grid_label("BYTE PAN");
+    ImGui::TextColored(white, "%u", (crtc[k_video_cr_preset_row] >> 5) & 0x03);
+    gui_debug_grid_label("CURSOR");
+    ImGui::TextColored(white, "$%04X %u-%u", video->GetCursorAddress(), crtc[k_video_cr_cursor_start] & 0x1F,
+        crtc[k_video_cr_cursor_end] & 0x1F);
+
+    ImGui::EndTable();
+}
+
+static void draw_vga_memory(Video* video)
+{
+    static const char* const k_windows[4] = { "A0000 128K", "A0000 64K", "B0000 32K", "B8000 32K" };
+    Video::Video_State* state = video->GetState();
+    u8 memory_mode = state->sequencer[k_video_sr_memory_mode];
+
+    ImGui::NewLine(); ImGui::TextColored(cyan, "VIDEO MEMORY"); ImGui::Separator();
+
+    if (!ImGui::BeginTable("##vga_memory", 6, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX))
+        return;
+
+    setup_video_columns();
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("WINDOW");
+    ImGui::TextColored((state->misc & 0x02) != 0 ? white : gray, "%s",
+        k_windows[(state->graphics[k_video_gr_misc] >> 2) & 0x03]);
+    gui_debug_grid_label("LATCH");
+    ImGui::TextColored(white, "$%08X", state->latch);
+    gui_debug_grid_label("MAP MASK");
+    ImGui::TextColored(white, "$%X", state->sequencer[k_video_sr_map_mask]);
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("CHAIN-4");
+    draw_flag((memory_mode & 0x08) != 0);
+    gui_debug_grid_label("ODD/EVEN");
+    draw_flag((memory_mode & 0x04) == 0);
+    gui_debug_grid_label("DIRECT");
+    draw_flag(video->IsDirectMapped());
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("WRITE MODE");
+    ImGui::TextColored(white, "%u", state->graphics[k_video_gr_mode] & 0x03);
+    gui_debug_grid_label("READ MODE");
+    ImGui::TextColored(white, "%u", (state->graphics[k_video_gr_mode] >> 3) & 0x01);
+
+    ImGui::EndTable();
+}
+
+static void draw_ega(Video* video)
+{
+    static const char* const k_mux[4] = { "R, B", "b, G", "r, g", "NONE" };
+    Video::Video_State* state = video->GetState();
+    u8 switches = video->GetEGASwitches();
+
+    ImGui::NewLine(); ImGui::TextColored(cyan, "%s", video->IsEGA() ? "EGA" : "NO EGA"); ImGui::Separator();
+
+    if (!ImGui::BeginTable("##vga_ega", 6, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX))
+        return;
+
+    setup_video_columns();
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("MONITOR");
+    ImGui::TextColored(white, "%s", video->IsEGA350Lines() ? "350 LINES" : "200 LINES");
+    gui_debug_grid_label("SWITCHES");
+    ImGui::TextColored(white, "%X (%d%d%d%d)", switches, (switches >> 3) & 1, (switches >> 2) & 1, (switches >> 1) & 1,
+        switches & 1);
+    gui_debug_grid_label("SENSE");
+    ImGui::TextColored(white, "SWITCH %d", 4 - ((state->misc >> 2) & 0x03));
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("STATUS MUX");
+    ImGui::TextColored(white, "%s", k_mux[(state->attribute[k_video_ar_plane_enable] >> 4) & 0x03]);
+    gui_debug_grid_label("GR POS 1");
+    ImGui::TextColored(white, "%u", state->ega_position[0]);
+    gui_debug_grid_label("GR POS 2");
+    ImGui::TextColored(white, "%u", state->ega_position[1]);
+
+    ImGui::EndTable();
+}
+
+static void draw_cga_display(Video* video, bool present)
+{
+    Video::Video_State* state = video->GetState();
+    u8 mode = state->cga_mode;
+    bool running = state->running;
+    double dot_clock = state->frame_dot_clock / 1000000.0;
+
+    ImGui::TextColored(cyan, "%s", present ? "DISPLAY" : "NO CGA"); ImGui::Separator();
+
+    if (!ImGui::BeginTable("##cga_display", 6, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX))
+        return;
+
+    setup_video_columns();
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("RUNNING");
+    draw_flag(running);
+    gui_debug_grid_label("VIDEO");
+    draw_flag((mode & 0x08) != 0);
+    gui_debug_grid_label("OUTPUT");
+    ImGui::TextColored(white, "%s", video->IsCGAComposite() ? "COMPOSITE" : "RGB");
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("FRAME");
+    ImGui::TextColored(white, "%dx%d", video->GetFrameWidth(), video->GetFrameHeight());
+    gui_debug_grid_label("DISPLAY");
+    ImGui::TextColored(white, "%dx%d", video->GetDisplayWidth(), video->GetDisplayHeight());
+    gui_debug_grid_label("REFRESH");
+
+    if (running)
+        ImGui::TextColored(orange, "%.2f Hz", get_refresh(video));
+    else
+        ImGui::TextColored(gray, "--");
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("LINE RATE");
+
+    if (running)
+        ImGui::TextColored(orange, "%.2f kHz", dot_clock * 1000.0 / state->frame_line_dots);
+    else
+        ImGui::TextColored(gray, "--");
+
+    gui_debug_grid_label("LINE");
+    ImGui::TextColored(white, "%u DOTS", state->frame_line_dots);
+    gui_debug_grid_label("RETRACE");
+    ImGui::TextColored(white, "%u-%u", state->retrace_start, state->retrace_end);
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("LINES");
+    ImGui::TextColored(white, "%u", state->frame_lines);
+    gui_debug_grid_label("ACTIVE");
+    ImGui::TextColored(white, "%u", state->display_lines);
+
+    ImGui::EndTable();
+}
+
+static void draw_cga_beam(Video* video)
+{
+    Video::Video_State* state = video->GetState();
+    u64 clocks = emu_get_core()->GetScheduler()->GetClocks();
+    u8 status = video->GetSyncStatus(clocks);
+
+    ImGui::NewLine(); ImGui::TextColored(cyan, "BEAM"); ImGui::Separator();
+
+    if (!ImGui::BeginTable("##cga_beam", 6, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX))
+        return;
+
+    setup_video_columns();
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("LINE");
+    ImGui::TextColored(white, "%u", video->GetBeamLine(clocks));
+    gui_debug_grid_label("DOT");
+    ImGui::TextColored(white, "%u", video->GetBeamDot(clocks));
+    gui_debug_grid_label("ADDRESS");
+    ImGui::TextColored(white, "$%04X", state->row_address & 0x3FFF);
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("DISPLAY EN");
+    draw_flag((status & 0x01) == 0);
+    gui_debug_grid_label("RETRACE");
+    draw_flag((status & 0x08) != 0);
+    gui_debug_grid_label("ROW SCAN");
+    ImGui::TextColored(white, "%u", state->row_scan);
+
+    ImGui::EndTable();
+}
+
+static void draw_cga_6845(Video* video)
+{
+    static const char* const k_cursor_modes[4] = { "BLINK", "OFF", "BLINK", "BLINK" };
+    MC6845* mc6845 = video->GetMC6845();
+    const u8* r = mc6845->GetState()->registers;
+
+    ImGui::NewLine(); ImGui::TextColored(cyan, "6845"); ImGui::Separator();
+
+    if (!ImGui::BeginTable("##cga_6845", 6, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX))
+        return;
+
+    setup_video_columns();
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("H TOTAL");
+    ImGui::TextColored(white, "%u CHARS", r[k_mc6845_horizontal_total] + 1);
+    gui_debug_grid_label("H DISPLAY");
+    ImGui::TextColored(white, "%u CHARS", r[k_mc6845_horizontal_displayed]);
+    gui_debug_grid_label("H SYNC");
+    ImGui::TextColored(white, "%u, %u WIDE", r[k_mc6845_horizontal_sync], r[k_mc6845_sync_width]);
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("V TOTAL");
+    ImGui::TextColored(white, "%u ROWS + %u", r[k_mc6845_vertical_total] + 1, r[k_mc6845_vertical_adjust]);
+    gui_debug_grid_label("V DISPLAY");
+    ImGui::TextColored(white, "%u ROWS", r[k_mc6845_vertical_displayed]);
+    gui_debug_grid_label("V SYNC");
+    ImGui::TextColored(white, "ROW %u", r[k_mc6845_vertical_sync]);
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("ROW");
+    ImGui::TextColored(white, "%u LINES", r[k_mc6845_max_scan] + 1);
+    gui_debug_grid_label("START");
+    ImGui::TextColored(white, "$%04X", mc6845->GetStartAddress());
+    gui_debug_grid_label("CURSOR");
+    ImGui::TextColored(white, "$%04X", mc6845->GetCursorAddress());
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("SCANS");
+    ImGui::TextColored(white, "%u-%u %s", r[k_mc6845_cursor_start] & 0x1F, r[k_mc6845_cursor_end],
+        k_cursor_modes[(r[k_mc6845_cursor_start] >> 5) & 0x03]);
+
+    ImGui::EndTable();
+}
+
+static void draw_cga_registers(Video* video)
+{
+    Video::Video_State* state = video->GetState();
+    u8 mode = state->cga_mode;
+    u8 color = state->cga_color;
+
+    ImGui::NewLine(); ImGui::TextColored(cyan, "MODE $%02X, COLOR $%02X", mode, color); ImGui::Separator();
+
+    if (!ImGui::BeginTable("##cga_registers", 6, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX))
+        return;
+
+    setup_video_columns();
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("80 COLUMNS");
+    draw_flag((mode & 0x01) != 0);
+    gui_debug_grid_label("GRAPHICS");
+    draw_flag((mode & 0x02) != 0);
+    gui_debug_grid_label("640X200");
+    draw_flag((mode & 0x10) != 0);
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("B&W");
+    draw_flag((mode & 0x04) != 0);
+    gui_debug_grid_label("BLINK");
+    draw_flag((mode & 0x20) != 0);
+    gui_debug_grid_label("INTENSE");
+    draw_flag((color & 0x10) != 0);
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("COLOR");
+    ImGui::ColorButton("##cga_color", to_imgui_color(video->GetCGAColor(color & 0x0F)), ImGuiColorEditFlags_NoTooltip |
+        ImGuiColorEditFlags_NoDragDrop, ImVec2(ImGui::GetTextLineHeight(), ImGui::GetTextLineHeight()));
+    gui_debug_grid_label("PALETTE");
+    ImGui::TextColored(white, "%u", (color >> 5) & 0x01);
+
+    ImGui::EndTable();
+}
+
+static void draw_cirrus(Video* video, bool present)
 {
     Video::Video_State* state = video->GetState();
     u8 extended = state->sequencer[k_video_sr_extended];
     u32 aperture = video->GetApertureBase();
     int selected = (state->misc >> 2) & 0x03;
-    u32 pitch = video->GetOffsetRegister() * 8;
-    ImGuiTableFlags flags = ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX;
 
-    ImGui::NewLine(); ImGui::TextColored(cyan, "CIRRUS"); ImGui::Separator();
-    ImGui::TextColored(violet, "CARD"); ImGui::SameLine();
-    ImGui::TextColored(white, "%s, %u KB", k_video_cards[video->GetCard()].name, video->GetVRAMSize() / 1024);
+    ImGui::TextColored(cyan, "%s", present ? "CIRRUS" : "NO CIRRUS"); ImGui::Separator();
 
-    if (ImGui::BeginTable("##vga_cirrus", 4, flags))
+    if (!ImGui::BeginTable("##vga_cirrus", 6, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX))
+        return;
+
+    setup_video_columns();
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("EXTENSIONS");
+    ImGui::TextColored(video->IsUnlocked() ? green : gray, "%s", video->IsUnlocked() ? "UNLOCKED" : "LOCKED");
+    gui_debug_grid_label("EXT MODE");
+    draw_flag(video->IsExtendedMode());
+    gui_debug_grid_label("SR07");
+    ImGui::TextColored(white, "$%02X", extended);
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("PIXEL PATH");
+    ImGui::TextColored(white, "%u", (extended >> 1) & 0x07);
+    gui_debug_grid_label("APERTURE");
+
+    if (aperture != 0)
+        ImGui::TextColored(white, "$%08X", aperture);
+    else
+        ImGui::TextColored(gray, "OFF");
+
+    gui_debug_grid_label("APERT MB");
+    ImGui::TextColored(white, "%u", extended >> 4);
+
+    for (int i = 0; i < 4; i++)
     {
-        setup_grid_columns();
+        char name[16];
+        snprintf(name, sizeof(name), "VCLK%d", i);
 
-        ImGui::TableNextRow();
-        gui_debug_grid_label("EXTENSIONS");
-        ImGui::TextColored(video->IsUnlocked() ? green : gray, "%s", video->IsUnlocked() ? "UNLOCKED" : "LOCKED");
-        gui_debug_grid_label("EXT MODE");
-        draw_flag(video->IsExtendedMode());
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("SR07");
-        ImGui::TextColored(white, "$%02X", extended);
-        gui_debug_grid_label("PIXEL PATH");
-        ImGui::TextColored(white, "%u", (extended >> 1) & 0x07);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("APERTURE");
-
-        if (aperture != 0)
-            ImGui::TextColored(white, "$%08X", aperture);
-        else
-            ImGui::TextColored(gray, "OFF");
-
-        gui_debug_grid_label("APERT MB");
-        ImGui::TextColored(white, "%u", extended >> 4);
-
-        for (int i = 0; i < 4; i += 2)
-        {
-            char name[16];
-
+        if ((i % 3) == 0)
             ImGui::TableNextRow();
-            snprintf(name, sizeof(name), "VCLK%d", i);
-            gui_debug_grid_label(name);
-            ImGui::TextColored(selected == i ? orange : white, "%.3f MHz", video->GetVideoClock(i) / 1000000.0);
-            snprintf(name, sizeof(name), "VCLK%d", i + 1);
-            gui_debug_grid_label(name);
-            ImGui::TextColored(selected == i + 1 ? orange : white, "%.3f MHz", video->GetVideoClock(i + 1) / 1000000.0);
-        }
 
-        ImGui::TableNextRow();
-        gui_debug_grid_label("BANK 0");
-        ImGui::TextColored(white, "$%05X", video->GetBankOffset(0));
-        gui_debug_grid_label("BANK 1");
-        ImGui::TextColored(video->IsDualPage() ? white : gray, "$%05X", video->GetBankOffset(1));
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("DUAL PAGE");
-        draw_flag(video->IsDualPage());
-        gui_debug_grid_label("WIDE COUNT");
-        draw_flag(video->GetCounterMask() != 0xFFFF);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("HIDDEN DAC");
-        ImGui::TextColored(white, "$%02X", state->hidden_dac);
-        gui_debug_grid_label("FORMAT");
-        ImGui::TextColored(blue, "%s", k_debug_extended_format_names[video->GetExtendedFormat()]);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("EXT START");
-        ImGui::TextColored(white, "$%05X", video->GetStartAddress());
-        gui_debug_grid_label("EXT OFFSET");
-        ImGui::TextColored(white, "%u (%u B)", video->GetOffsetRegister(), pitch);
-
-        ImGui::EndTable();
+        gui_debug_grid_label(name);
+        ImGui::TextColored(selected == i ? orange : white, "%.3f MHz", video->GetVideoClock(i) / 1000000.0);
     }
 
-    ImGui::TextColored(violet, "MODE"); ImGui::SameLine();
+    gui_debug_grid_label("BANK 0");
+    ImGui::TextColored(white, "$%05X", video->GetBankOffset(0));
+    gui_debug_grid_label("BANK 1");
+    ImGui::TextColored(video->IsDualPage() ? white : gray, "$%05X", video->GetBankOffset(1));
 
-    if (!state->running)
-        ImGui::TextColored(gray, "--");
-    else if (video->IsExtendedMode())
-        ImGui::TextColored(white, "%dx%d, %u BPP, %u BYTES PER ROW, %.2f Hz", video->GetFrameWidth(),
-            video->GetFrameHeight(), video->GetExtendedBytesPerPixel() * 8, pitch, 1000.0 / video->GetFrameTime());
-    else
-        ImGui::TextColored(white, "%dx%d, %s, %.2f Hz", video->GetFrameWidth(), video->GetFrameHeight(), mode_name(video),
-            1000.0 / video->GetFrameTime());
+    ImGui::TableNextRow();
+    gui_debug_grid_label("DUAL PAGE");
+    draw_flag(video->IsDualPage());
+    gui_debug_grid_label("WIDE COUNT");
+    draw_flag(video->GetCounterMask() != 0xFFFF);
+    gui_debug_grid_label("HIDDEN DAC");
+    ImGui::TextColored(white, "$%02X", state->hidden_dac);
 
-    draw_cirrus_blt(video);
-    draw_cirrus_cursor(video);
+    ImGui::TableNextRow();
+    gui_debug_grid_label("EXT OFFSET");
+    ImGui::TextColored(white, "%u (%u B)", video->GetOffsetRegister(), video->GetOffsetRegister() * 8);
+    gui_debug_grid_label("FORMAT");
+    ImGui::TextColored(blue, "%s", k_debug_extended_format_names[video->GetExtendedFormat()]);
+    gui_debug_grid_label("EXT START");
+    ImGui::TextColored(white, "$%05X", video->GetStartAddress());
+
+    ImGui::EndTable();
 }
 
 static void draw_cirrus_blt(Video* video)
@@ -752,19 +1173,19 @@ static void draw_cirrus_blt(Video* video)
     Video::Video_State* state = video->GetState();
     const u8* graphics = state->graphics;
     u8 status = graphics[k_video_gr_blt_status];
-    ImGuiTableFlags flags = ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX;
+    bool waiting = video->IsBltWaiting();
 
     ImGui::NewLine(); ImGui::TextColored(cyan, "BITBLT"); ImGui::Separator();
 
-    if (!ImGui::BeginTable("##vga_cirrus_blt", 4, flags))
+    if (!ImGui::BeginTable("##vga_cirrus_blt", 6, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX))
         return;
 
-    setup_grid_columns();
+    setup_video_columns();
 
     ImGui::TableNextRow();
     gui_debug_grid_label("STATE");
 
-    if (video->IsBltWaiting())
+    if (waiting)
         ImGui::TextColored(yellow, "WAITING CPU");
     else if ((status & 0x01) != 0)
         ImGui::TextColored(orange, "BUSY");
@@ -773,14 +1194,12 @@ static void draw_cirrus_blt(Video* video)
 
     gui_debug_grid_label("GR31");
     ImGui::TextColored(white, "$%02X", status);
-
-    ImGui::TableNextRow();
     gui_debug_grid_label("MODE");
     ImGui::TextColored(white, "$%02X", graphics[k_video_gr_blt_mode]);
-    gui_debug_grid_label("ROP");
-    ImGui::TextColored(white, "$%02X", graphics[k_video_gr_blt_rop]);
 
     ImGui::TableNextRow();
+    gui_debug_grid_label("ROP");
+    ImGui::TextColored(white, "$%02X", graphics[k_video_gr_blt_rop]);
     gui_debug_grid_label("SIZE");
     ImGui::TextColored(white, "%ux%u", video->GetBltWidth(), video->GetBltHeight());
     gui_debug_grid_label("PIXEL");
@@ -789,60 +1208,57 @@ static void draw_cirrus_blt(Video* video)
     ImGui::TableNextRow();
     gui_debug_grid_label("SOURCE");
     ImGui::TextColored(white, "$%06X", video->GetBltAddress(k_video_gr_blt_src));
-    gui_debug_grid_label("DEST");
-    ImGui::TextColored(white, "$%06X", video->GetBltAddress(k_video_gr_blt_dst));
-
-    ImGui::TableNextRow();
     gui_debug_grid_label("SRC PITCH");
     ImGui::TextColored(white, "%u", video->GetBltPitch(k_video_gr_blt_src_pitch));
-    gui_debug_grid_label("DST PITCH");
-    ImGui::TextColored(white, "%u", video->GetBltPitch(k_video_gr_blt_dst_pitch));
+    gui_debug_grid_label("LINE");
+    ImGui::TextColored(waiting ? white : gray, "%u", state->blt_line);
 
     ImGui::TableNextRow();
-    gui_debug_grid_label("LINE");
-    ImGui::TextColored(video->IsBltWaiting() ? white : gray, "%u", state->blt_line);
+    gui_debug_grid_label("DEST");
+    ImGui::TextColored(white, "$%06X", video->GetBltAddress(k_video_gr_blt_dst));
+    gui_debug_grid_label("DST PITCH");
+    ImGui::TextColored(white, "%u", video->GetBltPitch(k_video_gr_blt_dst_pitch));
     gui_debug_grid_label("BYTES FED");
-    ImGui::TextColored(video->IsBltWaiting() ? white : gray, "%u/%u", state->blt_fed, state->blt_count);
+    ImGui::TextColored(waiting ? white : gray, "%u/%u", state->blt_fed, state->blt_count);
 
     ImGui::TableNextRow();
     gui_debug_grid_label("STARTED");
     ImGui::TextColored(white, "%u", video->GetBltCount());
     gui_debug_grid_label("HANDLERS");
     draw_flag(video->IsBltMapped());
+    gui_debug_grid_label("REMAPS");
+    ImGui::TextColored(white, "%u", video->GetBltFrameRemaps());
 
     ImGui::TableNextRow();
     gui_debug_grid_label("FRAME COPY");
     ImGui::TextColored(white, "%u", video->GetBltFrameCount(Video::VIDEO_BLT_SCREEN));
     gui_debug_grid_label("FRAME PAT");
     ImGui::TextColored(white, "%u", video->GetBltFrameCount(Video::VIDEO_BLT_PATTERN));
-
-    ImGui::TableNextRow();
     gui_debug_grid_label("FRAME EXP");
     ImGui::TextColored(white, "%u", video->GetBltFrameCount(Video::VIDEO_BLT_EXPAND));
-    gui_debug_grid_label("FRAME CPU");
-    ImGui::TextColored(white, "%u", video->GetBltFrameCount(Video::VIDEO_BLT_SYSTEM));
 
     ImGui::TableNextRow();
-    gui_debug_grid_label("REMAPS");
-    ImGui::TextColored(white, "%u", video->GetBltFrameRemaps());
+    gui_debug_grid_label("FRAME CPU");
+    ImGui::TextColored(white, "%u", video->GetBltFrameCount(Video::VIDEO_BLT_SYSTEM));
 
     ImGui::EndTable();
 }
 
 static void draw_cirrus_cursor(Video* video)
 {
+    static const int k_widths[4] = { 10, 12, 10, 11 };
     Video::Video_State* state = video->GetState();
     u8 attributes = state->sequencer[k_video_sr_cursor_attributes];
     u32 size = video->GetCursorSize();
     u32 base = video->GetCursorPatternAddress();
     u32 mask = video->GetVRAMSize() - 1;
-    ImGuiTableFlags flags = ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX;
+    bool present = video->IsCirrus();
 
     ImGui::NewLine(); ImGui::TextColored(cyan, "HARDWARE CURSOR"); ImGui::Separator();
 
-    if (ImGui::BeginTable("##vga_cirrus_cursor", 4, flags))
+    if (ImGui::BeginTable("##vga_cirrus_cursor", 4, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX))
     {
-        setup_grid_columns();
+        gui_debug_fixed_columns(k_widths, 4);
 
         ImGui::TableNextRow();
         gui_debug_grid_label("ENABLED");
@@ -876,6 +1292,8 @@ static void draw_cirrus_cursor(Video* video)
         ImGui::EndTable();
     }
 
+    ImGui::SameLine(0.0f, 16.0f);
+
     float scale = size == 64 ? 2.0f : 4.0f;
     ImVec2 origin = ImGui::GetCursorScreenPos();
     ImDrawList* draw_list = ImGui::GetWindowDrawList();
@@ -894,225 +1312,13 @@ static void draw_cirrus_cursor(Video* video)
             u8 bit = (u8)(0x80 >> (pixel & 0x07));
             bool b0 = (state->vram[(plane0 + (pixel >> 3)) & mask] & bit) != 0;
             bool b1 = (state->vram[(plane1 + (pixel >> 3)) & mask] & bit) != 0;
-            ImU32 color = b0 && b1 ? color1 : (b1 ? color0 : (b0 ? invert : transparent));
+            ImU32 color = !present ? transparent : b0 && b1 ? color1 : (b1 ? color0 : (b0 ? invert : transparent));
             ImVec2 p0(origin.x + (pixel * scale), origin.y + (line * scale));
             draw_list->AddRectFilled(p0, ImVec2(p0.x + scale, p0.y + scale), color);
         }
     }
 
     ImGui::Dummy(ImVec2(size * scale, size * scale));
-}
-
-static void draw_ega(Video* video)
-{
-    static const char* const k_mux[4] = { "R, B", "b, G", "r, g", "NONE" };
-    Video::Video_State* state = video->GetState();
-    u8 switches = video->GetEGASwitches();
-    ImGuiTableFlags flags = ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX;
-
-    ImGui::NewLine(); ImGui::TextColored(cyan, "EGA"); ImGui::Separator();
-    ImGui::TextColored(violet, "CARD"); ImGui::SameLine();
-    ImGui::TextColored(white, "%s, %u KB", k_video_cards[video->GetCard()].name, video->GetVRAMSize() / 1024);
-
-    if (ImGui::BeginTable("##vga_ega", 4, flags))
-    {
-        setup_grid_columns();
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("MONITOR");
-        ImGui::TextColored(white, "%s", video->IsEGA350Lines() ? "350 LINES" : "200 LINES");
-        gui_debug_grid_label("SWITCHES");
-        ImGui::TextColored(white, "%X (%d%d%d%d)", switches, (switches >> 3) & 1, (switches >> 2) & 1, (switches >> 1) & 1,
-            switches & 1);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("SENSE");
-        ImGui::TextColored(white, "SWITCH %d", 4 - ((state->misc >> 2) & 0x03));
-        gui_debug_grid_label("STATUS MUX");
-        ImGui::TextColored(white, "%s", k_mux[(state->attribute[k_video_ar_plane_enable] >> 4) & 0x03]);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("GR POS 1");
-        ImGui::TextColored(white, "%u", state->ega_position[0]);
-        gui_debug_grid_label("GR POS 2");
-        ImGui::TextColored(white, "%u", state->ega_position[1]);
-
-        ImGui::EndTable();
-    }
-}
-
-static void draw_cga(Video* video)
-{
-    static const char* const k_cursor_modes[4] = { "BLINK", "OFF", "BLINK", "BLINK" };
-    Video::Video_State* state = video->GetState();
-    MC6845* mc6845 = video->GetMC6845();
-    const u8* r = mc6845->GetState()->registers;
-    u8 mode = state->cga_mode;
-    u8 color = state->cga_color;
-    bool running = state->running;
-    u64 clocks = emu_get_core()->GetScheduler()->GetClocks();
-    double dot_clock = state->frame_dot_clock / 1000000.0;
-    const char* name = (mode & 0x02) == 0 ? ((mode & 0x01) != 0 ? "80X25 TEXT" : "40X25 TEXT") :
-        ((mode & 0x10) != 0 ? "640X200" : "320X200");
-    ImGuiTableFlags flags = ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX;
-
-    ImGui::TextColored(violet, "CARD"); ImGui::SameLine();
-    ImGui::TextColored(white, "%s, %u KB", k_video_cards[video->GetCard()].name, video->GetVRAMSize() / 1024);
-    ImGui::NewLine(); ImGui::TextColored(cyan, "DISPLAY"); ImGui::Separator();
-
-    if (ImGui::BeginTable("##cga_display", 4, flags))
-    {
-        setup_grid_columns();
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("RUNNING");
-        ImGui::TextColored(running ? green : gray, "%s", running ? "ON" : "OFF");
-        gui_debug_grid_label("VIDEO");
-        draw_flag((mode & 0x08) != 0);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("MODE");
-        ImGui::TextColored(blue, "%s", name);
-        gui_debug_grid_label("OUTPUT");
-        ImGui::TextColored(white, "%s", video->IsCGAComposite() ? "COMPOSITE" : "RGB");
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("FRAME");
-        ImGui::TextColored(white, "%dx%d", video->GetFrameWidth(), video->GetFrameHeight());
-        gui_debug_grid_label("DISPLAY");
-        ImGui::TextColored(white, "%dx%d", video->GetDisplayWidth(), video->GetDisplayHeight());
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("LINE RATE");
-
-        if (running)
-            ImGui::TextColored(orange, "%.2f kHz", dot_clock * 1000.0 / state->frame_line_dots);
-        else
-            ImGui::TextColored(gray, "--");
-
-        gui_debug_grid_label("REFRESH");
-
-        if (running)
-            ImGui::TextColored(orange, "%.2f Hz", 1000.0 / video->GetFrameTime());
-        else
-            ImGui::TextColored(gray, "--");
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("LINES");
-        ImGui::TextColored(white, "%u", state->frame_lines);
-        gui_debug_grid_label("ACTIVE");
-        ImGui::TextColored(white, "%u", state->display_lines);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("LINE");
-        ImGui::TextColored(white, "%u DOTS", state->frame_line_dots);
-        gui_debug_grid_label("RETRACE");
-        ImGui::TextColored(white, "%u-%u", state->retrace_start, state->retrace_end);
-
-        ImGui::EndTable();
-    }
-
-    ImGui::NewLine(); ImGui::TextColored(cyan, "BEAM"); ImGui::Separator();
-
-    if (ImGui::BeginTable("##cga_beam", 4, flags))
-    {
-        setup_grid_columns();
-        u8 status = video->GetSyncStatus(clocks);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("LINE");
-        ImGui::TextColored(white, "%u", video->GetBeamLine(clocks));
-        gui_debug_grid_label("DOT");
-        ImGui::TextColored(white, "%u", video->GetBeamDot(clocks));
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("DISPLAY EN");
-        draw_flag((status & 0x01) == 0);
-        gui_debug_grid_label("RETRACE");
-        draw_flag((status & 0x08) != 0);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("ADDRESS");
-        ImGui::TextColored(white, "$%04X", state->row_address & 0x3FFF);
-        gui_debug_grid_label("ROW SCAN");
-        ImGui::TextColored(white, "%u", state->row_scan);
-
-        ImGui::EndTable();
-    }
-
-    ImGui::NewLine(); ImGui::TextColored(cyan, "6845"); ImGui::Separator();
-
-    if (ImGui::BeginTable("##cga_6845", 4, flags))
-    {
-        setup_grid_columns();
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("H TOTAL");
-        ImGui::TextColored(white, "%u CHARS", r[k_mc6845_horizontal_total] + 1);
-        gui_debug_grid_label("H DISPLAY");
-        ImGui::TextColored(white, "%u CHARS", r[k_mc6845_horizontal_displayed]);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("H SYNC");
-        ImGui::TextColored(white, "%u, %u WIDE", r[k_mc6845_horizontal_sync], r[k_mc6845_sync_width]);
-        gui_debug_grid_label("ROW");
-        ImGui::TextColored(white, "%u LINES", r[k_mc6845_max_scan] + 1);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("V TOTAL");
-        ImGui::TextColored(white, "%u ROWS + %u", r[k_mc6845_vertical_total] + 1, r[k_mc6845_vertical_adjust]);
-        gui_debug_grid_label("V DISPLAY");
-        ImGui::TextColored(white, "%u ROWS", r[k_mc6845_vertical_displayed]);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("V SYNC");
-        ImGui::TextColored(white, "ROW %u", r[k_mc6845_vertical_sync]);
-        gui_debug_grid_label("START");
-        ImGui::TextColored(white, "$%04X", mc6845->GetStartAddress());
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("CURSOR");
-        ImGui::TextColored(white, "$%04X", mc6845->GetCursorAddress());
-        gui_debug_grid_label("SCANS");
-        ImGui::TextColored(white, "%u-%u %s", r[k_mc6845_cursor_start] & 0x1F, r[k_mc6845_cursor_end],
-            k_cursor_modes[(r[k_mc6845_cursor_start] >> 5) & 0x03]);
-
-        ImGui::EndTable();
-    }
-
-    ImGui::NewLine(); ImGui::TextColored(cyan, "MODE $%02X, COLOR $%02X", mode, color); ImGui::Separator();
-
-    if (ImGui::BeginTable("##cga_registers", 4, flags))
-    {
-        setup_grid_columns();
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("80 COLUMNS");
-        draw_flag((mode & 0x01) != 0);
-        gui_debug_grid_label("GRAPHICS");
-        draw_flag((mode & 0x02) != 0);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("B&W");
-        draw_flag((mode & 0x04) != 0);
-        gui_debug_grid_label("640X200");
-        draw_flag((mode & 0x10) != 0);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("BLINK");
-        draw_flag((mode & 0x20) != 0);
-        gui_debug_grid_label("COLOR");
-        ImGui::ColorButton("##cga_color", to_imgui_color(video->GetCGAColor(color & 0x0F)), ImGuiColorEditFlags_NoTooltip |
-            ImGuiColorEditFlags_NoDragDrop, ImVec2(ImGui::GetTextLineHeight(), ImGui::GetTextLineHeight()));
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("INTENSE");
-        draw_flag((color & 0x10) != 0);
-        gui_debug_grid_label("PALETTE");
-        ImGui::TextColored(white, "%u", (color >> 5) & 0x01);
-
-        ImGui::EndTable();
-    }
 }
 
 static void draw_palette_indices(void)

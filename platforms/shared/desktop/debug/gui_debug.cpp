@@ -173,8 +173,20 @@ void gui_debug_windows(void)
         if (config_debug.show_vga)
             gui_debug_window_vga();
 
+        if (config_debug.show_cga)
+            gui_debug_window_cga();
+
+        if (config_debug.show_cirrus)
+            gui_debug_window_cirrus();
+
         if (config_debug.show_vga_registers)
             gui_debug_window_vga_registers();
+
+        if (config_debug.show_cga_registers)
+            gui_debug_window_cga_registers();
+
+        if (config_debug.show_cirrus_registers)
+            gui_debug_window_cirrus_registers();
 
         if (config_debug.show_palettes)
             gui_debug_window_palettes();
