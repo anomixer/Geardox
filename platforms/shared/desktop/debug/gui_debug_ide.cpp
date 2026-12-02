@@ -254,10 +254,12 @@ static void draw_ide_register(u8 value, const char* const* names, bool present)
 
 static void draw_ide_disk_row(int id)
 {
-    IdeDisk* disk = emu_get_core()->GetIDE()->GetDisk(id);
+    IdeController* ide = emu_get_core()->GetIDE();
+    IdeDisk* disk = ide->GetDisk(id);
     IdeDisk::IdeDisk_State* state = disk->GetState();
     HardDiskImage* image = disk->GetImage();
-    bool attached = disk->IsAttached();
+    bool is_cdrom = id == ide->GetCdRomSlot();
+    bool attached = !is_cdrom && disk->IsAttached();
 
     ImGui::TableNextRow();
     ImGui::TableNextColumn();
@@ -271,6 +273,8 @@ static void draw_ide_disk_row(int id)
 
         gui_debug_tooltip(image->GetPath());
     }
+    else if (is_cdrom)
+        ImGui::TextColored(brown, "CD-ROM");
     else
         ImGui::TextColored(gray, "--");
 
