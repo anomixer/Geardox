@@ -34,28 +34,52 @@
 static const char* const k_error_bits[8] = { NULL, NULL, "ABRT", NULL, "IDNF", NULL, "UNC", NULL };
 static const char* const k_atapi_error_bits[8] = { "ILI", "EOM", "ABRT", "MCR", NULL, NULL, NULL, NULL };
 static const char* const k_atapi_reason_bits[8] = { "COD", "IO", NULL, NULL, NULL, NULL, NULL, NULL };
+static const int k_ide_rows = 14;
+static const char* const k_ide_row_names[k_ide_rows] =
+{
+    "DEVICE", "STATUS 1X7", "ERROR 1X1", "CONTROL 3X6", "COUNT 1X2", "SECTOR 1X3", "CYL 1X4", "HEAD 1X6",
+    "COMMAND 1X7", "PACKET", "PHASE", "DATA", "LEFT", "LINES"
+};
 
-static void setup_ide_columns(void);
-static void draw_ide_channel(int channel);
-static void draw_ide_register(const char* label, u8 value, bool present);
-static void draw_ide_port(const char* port);
-static void draw_ide_detail(void);
-static void draw_ide_bits(u8 value, const char* const* names, bool present);
+static void draw_ide_cell(int channel, int row);
+static void draw_ide_register(u8 value, const char* const* names, bool present);
 static void draw_ide_disk_row(int id);
-static void draw_ide_cdrom_registers(IdeCdRom* cdrom, u16 base, u8 control, bool present, bool attached);
 
 void gui_debug_window_ide(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(289, 243), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(295, 620), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(490, 310), ImGuiCond_FirstUseEver);
     ImGui::Begin("IDE", &config_debug.show_ide);
 
     ImGui::PushFont(gui_default_font);
 
-    draw_ide_channel(0);
-    ImGui::NewLine();
-    draw_ide_channel(1);
+    ImGuiTableFlags flags = ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX;
+
+    if (ImGui::BeginTable("##ide_channels", 3, flags))
+    {
+        float character = ImGui::CalcTextSize("0").x;
+
+        ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, character * 11);
+        ImGui::TableSetupColumn("PRIMARY 1F0", ImGuiTableColumnFlags_WidthFixed, character * 26);
+        ImGui::TableSetupColumn("SECONDARY 170", ImGuiTableColumnFlags_WidthFixed, character * 26);
+        ImGui::TableHeadersRow();
+
+        for (int row = 0; row < k_ide_rows; row++)
+        {
+            ImGui::TableNextRow();
+            ImGui::TableNextColumn();
+            ImGui::TextColored(violet, "%s", k_ide_row_names[row]);
+
+            for (int channel = 0; channel < IDE_CHANNELS; channel++)
+            {
+                ImGui::TableNextColumn();
+                draw_ide_cell(channel, row);
+            }
+        }
+
+        ImGui::EndTable();
+    }
 
     ImGui::PopFont();
 
@@ -101,225 +125,130 @@ void gui_debug_window_ide_disks(void)
     ImGui::PopStyleVar();
 }
 
-static void setup_ide_columns(void)
-{
-    static const int k_widths[3] = { 7, 24, 6 };
-    gui_debug_fixed_columns(k_widths, 3);
-}
-
-static void draw_ide_channel(int channel)
+static void draw_ide_cell(int channel, int row)
 {
     IdeController* ide = emu_get_core()->GetIDE();
     IdeController::IdeController_State* state = ide->GetState();
     int selected = (channel * IDE_CHANNEL_DISKS) + state->selected[channel];
-    IdeDisk* disk = ide->GetDisk(selected);
-    IdeDisk::IdeDisk_State* registers = disk->GetState();
+    IdeDisk::IdeDisk_State* disk = ide->GetDisk(selected)->GetState();
+    IdeCdRom* cdrom = ide->GetCdRom();
+    IdeCdRom::IdeCdRom_State* atapi = cdrom->GetState();
     bool present = ide->Decodes(channel == 0 ? 0x01F0 : 0x0170);
     bool is_cdrom = selected == ide->GetCdRomSlot();
-    bool attached = is_cdrom ? ide->GetCdRom()->IsAttached() : disk->IsAttached();
-    u8 status = is_cdrom ? ide->GetCdRom()->GetStatus() : registers->status;
+    bool attached = is_cdrom ? cdrom->IsAttached() : ide->GetDisk(selected)->IsAttached();
     float space = ImGui::CalcTextSize(" ").x;
-    ImGuiTableFlags flags = ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX;
-    u16 base = channel == 0 ? 0x01F0 : 0x0170;
-    char port[8];
 
-    ImGui::TextColored(cyan, "%s", channel == 0 ? "PRIMARY CHANNEL" : "SECONDARY CHANNEL"); ImGui::Separator();
-
-    ImGui::PushID(channel);
-
-    if (ImGui::BeginTable("##ide_registers", 3, flags))
+    if (!attached && (row != 0) && (row != 3) && (row != 13))
     {
-        setup_ide_columns();
-
-        gui_debug_row_label("DISK");
-
-        if (attached)
-            ImGui::TextColored(orange, "ID %d  %s%s", selected, k_debug_ide_slot_names[selected], is_cdrom ? " (CD-ROM)" : "");
-        else
-            ImGui::TextColored(gray, "--");
-
-        if (is_cdrom)
-            draw_ide_cdrom_registers(ide->GetCdRom(), base, state->control[channel], present, attached);
-        else
-        {
-            draw_ide_register("STATUS", registers->status, attached);
-            snprintf(port, sizeof(port), "%04X", base + 7);
-            draw_ide_port(port);
-            draw_ide_detail();
-            draw_ide_bits(registers->status, k_debug_ide_status_bits, attached);
-
-            draw_ide_register("ERROR", registers->error, attached);
-            snprintf(port, sizeof(port), "%04X", base + 1);
-            draw_ide_port(port);
-            draw_ide_detail();
-            draw_ide_bits(registers->error, k_error_bits, attached);
-
-            draw_ide_register("CONTROL", state->control[channel], present);
-            snprintf(port, sizeof(port), "%04X", base + 0x206);
-            draw_ide_port(port);
-            draw_ide_detail();
-            draw_ide_bits(state->control[channel], k_debug_ide_control_bits, present);
-
-            draw_ide_register("COUNT", registers->sector_count, attached);
-            snprintf(port, sizeof(port), "%04X", base + 2);
-            draw_ide_port(port);
-
-            draw_ide_register("SECTOR", registers->sector_number, attached);
-            snprintf(port, sizeof(port), "%04X", base + 3);
-            draw_ide_port(port);
-
-            gui_debug_row_label("CYL");
-
-            if (attached)
-                ImGui::TextColored(white, "$%02X%02X", registers->cylinder_high, registers->cylinder_low);
-            else
-                ImGui::TextColored(gray, "--");
-
-            snprintf(port, sizeof(port), "%04X", base + 4);
-            draw_ide_port(port);
-
-            draw_ide_register("HEAD", registers->device_head, attached);
-            snprintf(port, sizeof(port), "%04X", base + 6);
-            draw_ide_port(port);
-
-            gui_debug_row_label("COMMAND");
-
-            if (attached)
-                ImGui::TextColored(white, "$%02X %s", registers->command, gui_debug_ide_command_name(registers->command));
-            else
-                ImGui::TextColored(gray, "--");
-
-            gui_debug_row_label("PHASE");
-
-            if (attached)
-                ImGui::TextColored(blue, "%s", k_debug_ide_phase_names[registers->phase % IDE_PHASE_COUNT]);
-            else
-                ImGui::TextColored(gray, "--");
-
-            gui_debug_row_label("DATA");
-
-            if (attached)
-                ImGui::TextColored(white, "%u / %u BYTES", registers->position, registers->length);
-            else
-                ImGui::TextColored(gray, "--");
-
-            gui_debug_row_label("LEFT");
-
-            if (attached)
-                ImGui::TextColored(white, "%u SECTORS", registers->remaining);
-            else
-                ImGui::TextColored(gray, "--");
-        }
-
-        ImGui::EndTable();
+        ImGui::TextColored(gray, "--");
+        return;
     }
 
-    ImGui::PopID();
+    switch (row)
+    {
+        case 0:
+            ImGui::TextColored(attached ? orange : gray, "ID %d %s", selected, (selected & 1) != 0 ? "SLAVE" : "MASTER");
+            ImGui::SameLine(0.0f, space);
+            ImGui::TextColored(attached ? brown : gray, "%s", !attached ? "NONE" : is_cdrom ? "CD-ROM" : "DISK");
+            break;
+        case 1:
+            draw_ide_register(is_cdrom ? atapi->status : disk->status, k_debug_ide_status_bits, true);
+            break;
+        case 2:
+            draw_ide_register(is_cdrom ? atapi->error : disk->error, is_cdrom ? k_atapi_error_bits : k_error_bits, true);
 
-    ImGui::TextColored(attached && (status & k_ide_status_drq) != 0 ? green : gray, "DRQ");
-    ImGui::SameLine(0.0f, space);
-    ImGui::TextColored(ide->IsInterruptOut(channel) ? yellow : gray, "IRQ%d", k_ide_irq[channel]);
+            if (is_cdrom)
+            {
+                ImGui::SameLine(0.0f, space);
+                ImGui::TextColored(atapi->error >> 4 != 0 ? orange : gray, "KEY %X", atapi->error >> 4);
+            }
+
+            break;
+        case 3:
+            draw_ide_register(state->control[channel], k_debug_ide_control_bits, present);
+            break;
+        case 4:
+            if (is_cdrom)
+                draw_ide_register(atapi->reason, k_atapi_reason_bits, true);
+            else
+                ImGui::TextColored(white, "$%02X", disk->sector_count);
+
+            break;
+        case 5:
+            ImGui::TextColored(white, "$%02X", is_cdrom ? atapi->sector_number : disk->sector_number);
+            break;
+        case 6:
+            if (is_cdrom)
+            {
+                ImGui::TextColored(white, "$%02X%02X", atapi->byte_count_high, atapi->byte_count_low);
+                ImGui::SameLine(0.0f, space);
+                ImGui::TextColored(gray, "BYTES");
+            }
+            else
+                ImGui::TextColored(white, "$%02X%02X", disk->cylinder_high, disk->cylinder_low);
+
+            break;
+        case 7:
+            ImGui::TextColored(white, "$%02X", is_cdrom ? atapi->device_head : disk->device_head);
+            break;
+        case 8:
+            if (is_cdrom)
+                ImGui::TextColored(white, "$%02X %s", atapi->command, GetCdRomAtaName(atapi->command));
+            else
+                ImGui::TextColored(white, "$%02X %s", disk->command, gui_debug_ide_command_name(disk->command));
+
+            break;
+        case 9:
+            if (is_cdrom)
+                ImGui::TextColored(white, "$%02X %s", atapi->packet[0], GetCdRomPacketName(atapi->packet[0]));
+            else
+                ImGui::TextColored(gray, "--");
+
+            break;
+        case 10:
+            if (is_cdrom)
+                ImGui::TextColored(blue, "%s", k_debug_cdrom_phase_names[atapi->phase % IDE_CDROM_PHASE_COUNT]);
+            else
+                ImGui::TextColored(blue, "%s", k_debug_ide_phase_names[disk->phase % IDE_PHASE_COUNT]);
+
+            break;
+        case 11:
+            ImGui::TextColored(white, "%u / %u BYTES", is_cdrom ? atapi->position : disk->position,
+                is_cdrom ? atapi->length : disk->length);
+            break;
+        case 12:
+            ImGui::TextColored(white, "%u SECTORS", is_cdrom ? atapi->remaining : disk->remaining);
+            break;
+        default:
+        {
+            u8 status = is_cdrom ? cdrom->GetStatus() : disk->status;
+            ImGui::TextColored(attached && (status & k_ide_status_drq) != 0 ? green : gray, "DRQ");
+            ImGui::SameLine(0.0f, space);
+            ImGui::TextColored(ide->IsInterruptOut(channel) ? yellow : gray, "IRQ%d", k_ide_irq[channel]);
+            break;
+        }
+    }
 }
 
-static void draw_ide_cdrom_registers(IdeCdRom* cdrom, u16 base, u8 control, bool present, bool attached)
+static void draw_ide_register(u8 value, const char* const* names, bool present)
 {
-    IdeCdRom::IdeCdRom_State* registers = cdrom->GetState();
     float space = ImGui::CalcTextSize(" ").x;
-    char port[8];
 
-    draw_ide_register("STATUS", registers->status, attached);
-    snprintf(port, sizeof(port), "%04X", base + 7);
-    draw_ide_port(port);
-    draw_ide_detail();
-    draw_ide_bits(registers->status, k_debug_ide_status_bits, attached);
-
-    draw_ide_register("ERROR", registers->error, attached);
-    snprintf(port, sizeof(port), "%04X", base + 1);
-    draw_ide_port(port);
-    draw_ide_detail();
-    draw_ide_bits(registers->error, k_atapi_error_bits, attached);
-    ImGui::SameLine(0.0f, space);
-    ImGui::TextColored(registers->error >> 4 != 0 ? orange : gray, "KEY %X", registers->error >> 4);
-
-    draw_ide_register("CONTROL", control, present);
-    snprintf(port, sizeof(port), "%04X", base + 0x206);
-    draw_ide_port(port);
-    draw_ide_detail();
-    draw_ide_bits(control, k_debug_ide_control_bits, present);
-
-    draw_ide_register("REASON", registers->reason, attached);
-    snprintf(port, sizeof(port), "%04X", base + 2);
-    draw_ide_port(port);
-    draw_ide_detail();
-    draw_ide_bits(registers->reason, k_atapi_reason_bits, attached);
-
-    draw_ide_register("SECTOR", registers->sector_number, attached);
-    snprintf(port, sizeof(port), "%04X", base + 3);
-    draw_ide_port(port);
-
-    gui_debug_row_label("BYTES");
-    ImGui::TextColored(white, "$%02X%02X", registers->byte_count_high, registers->byte_count_low);
-    snprintf(port, sizeof(port), "%04X", base + 4);
-    draw_ide_port(port);
-
-    draw_ide_register("HEAD", registers->device_head, attached);
-    snprintf(port, sizeof(port), "%04X", base + 6);
-    draw_ide_port(port);
-
-    gui_debug_row_label("COMMAND");
-    ImGui::TextColored(white, "$%02X %s", registers->command, GetCdRomAtaName(registers->command));
-
-    gui_debug_row_label("PACKET");
-    ImGui::TextColored(white, "$%02X %s", registers->packet[0], GetCdRomPacketName(registers->packet[0]));
-
-    gui_debug_row_label("PHASE");
-    ImGui::TextColored(blue, "%s", k_debug_cdrom_phase_names[registers->phase % IDE_CDROM_PHASE_COUNT]);
-
-    gui_debug_row_label("DATA");
-    ImGui::TextColored(white, "%u / %u BYTES", registers->position, registers->length);
-
-    gui_debug_row_label("LEFT");
-    ImGui::TextColored(white, "%u SECTORS", registers->remaining);
-}
-
-static void draw_ide_register(const char* label, u8 value, bool present)
-{
-    gui_debug_row_label(label);
-
-    if (present)
-        ImGui::TextColored(white, "$%02X", value);
-    else
+    if (!present)
+    {
         ImGui::TextColored(gray, "--");
-}
+        return;
+    }
 
-static void draw_ide_port(const char* port)
-{
-    ImGui::TableNextColumn();
-    ImGui::TextColored(gray, "(%s)", port);
-}
-
-static void draw_ide_detail(void)
-{
-    ImGui::TableNextRow();
-    ImGui::TableNextColumn();
-    ImGui::TableNextColumn();
-}
-
-static void draw_ide_bits(u8 value, const char* const* names, bool present)
-{
-    float space = ImGui::CalcTextSize(" ").x;
-    bool first = true;
+    ImGui::TextColored(white, "$%02X", value);
 
     for (int bit = 7; bit >= 0; bit--)
     {
         if (!IsValidPointer(names[bit]))
             continue;
 
-        if (!first)
-            ImGui::SameLine(0.0f, space);
-
-        ImGui::TextColored(present && IS_SET_BIT(value, bit) ? green : gray, "%s", names[bit]);
-        first = false;
+        ImGui::SameLine(0.0f, space);
+        ImGui::TextColored(IS_SET_BIT(value, bit) ? green : gray, "%s", names[bit]);
     }
 }
 
