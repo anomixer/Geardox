@@ -170,7 +170,7 @@ The mapper's **This Game** and **All Games** buttons choose where your changes g
 - **Multi-viewport**: On Windows and macOS, enable it in the Debug menu and restart to drag debugger windows outside the main window.
 - **Single Instance**: With it on in the `Emulator` menu, files opened while Geardox runs go to the running instance.
 - **Dynarec**: Breakpoints, CPU tracing and the profiler run on the interpreter. **Emulator → Machine → CPU Dynarec** turns the recompiler off.
-- **BIOS Messages**: **Debug → System → Show BIOS Log** shows the SeaBIOS log. **BIOS Debug Console** fits port 402h, where the BIOS writes it, and **Log BIOS Messages** copies it to the emulator log.
+- **BIOS Messages**: **Debug → System → Show BIOS Log** shows the SeaBIOS log. In its **Settings** menu, **BIOS Debug Console** fits port 402h, where the BIOS writes it, and **Log BIOS Messages** copies it to the emulator log.
 - **Debug Symbols**: Loaded with a CD-ROM or floppy image from the `.sym` file of the same name (`game.cue` → `game.sym`), or from the GUI or the CLI.
   - Lines are `address name`, `name = address`, `name EQU address` or GNU `nm` output (`address type name`, as in `nm -n program.elf > program.sym`).
   - Addresses are linear or `selector:offset`, and comments start with `;` or `#`.

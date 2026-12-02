@@ -601,7 +601,7 @@ void gui_debug_window_bios_log(void)
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(180, 120), ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowSize(ImVec2(560, 360), ImGuiCond_FirstUseEver);
-    ImGui::Begin("BIOS Log", &config_debug.show_bios_log);
+    ImGui::Begin("BIOS Log", &config_debug.show_bios_log, ImGuiWindowFlags_MenuBar);
 
     static char text[DEBUG_CONSOLE_SIZE + 1];
     static u64 written = (u64)-1;
@@ -615,16 +615,40 @@ void gui_debug_window_bios_log(void)
         written = console->GetWrittenCount();
     }
 
+    if (ImGui::BeginMenuBar())
+    {
+        if (ImGui::BeginMenu("File"))
+        {
+            if (ImGui::MenuItem("Copy Log", NULL, false, console->GetLength() > 0))
+                ImGui::SetClipboardText(text);
+
+            ImGui::EndMenu();
+        }
+
+        if (ImGui::BeginMenu("Settings"))
+        {
+            ImGui::MenuItem("Follow Output", NULL, &follow);
+            ImGui::Separator();
+
+            if (ImGui::MenuItem("BIOS Debug Console", NULL, &config_emulator.bios_debug_console))
+                emu_apply_bios_settings();
+
+            gui_debug_tooltip("Port 402h, where the BIOS writes its messages.");
+
+            if (ImGui::MenuItem("Log BIOS Messages", NULL, &config_emulator.bios_log))
+                emu_apply_bios_settings();
+
+            gui_debug_tooltip("Copies each line of the BIOS log to the emulator log.");
+
+            ImGui::EndMenu();
+        }
+
+        ImGui::EndMenuBar();
+    }
+
     ImGui::TextColored(console->IsEnabled() ? green : gray, "%s", console->IsEnabled() ? "PORT 402h ON" : "PORT 402h OFF");
     ImGui::SameLine();
     ImGui::TextColored(gray, "%u bytes", console->GetLength());
-    ImGui::SameLine();
-    ImGui::Checkbox("Follow", &follow);
-    ImGui::SameLine();
-
-    if (ImGui::Button("Copy"))
-        ImGui::SetClipboardText(text);
-
     ImGui::Separator();
     ImGui::PushFont(gui_default_font);
     ImGui::BeginChild("##bios_log", ImVec2(0, 0), false, ImGuiWindowFlags_HorizontalScrollbar);

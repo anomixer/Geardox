@@ -3792,17 +3792,6 @@ static void menu_debug(void)
             if (ImGui::IsItemHovered())
                 ImGui::SetTooltip("Rebuilds the game's disk from its folder and runs its program through GDXDBG.");
 
-            ImGui::Separator();
-            ImGui::MenuItem("E9h Console", "", &config_debug.dev_e9_console);
-
-            if (ImGui::IsItemHovered())
-                ImGui::SetTooltip("Port E9h, where a program writes characters to the program console.");
-
-            ImGui::MenuItem("Magic Breakpoint", "", &config_debug.dev_magic_breakpoint);
-
-            if (ImGui::IsItemHovered())
-                ImGui::SetTooltip("XCHG BX,BX stops in the debugger.");
-
             ImGui::EndMenu();
         }
 
@@ -3814,20 +3803,6 @@ static void menu_debug(void)
             ImGui::MenuItem("Show System Control", "", &config_debug.show_system_control);
             ImGui::MenuItem("Show RTC", "", &config_debug.show_rtc);
             ImGui::MenuItem("Show BIOS Log", "", &config_debug.show_bios_log);
-            ImGui::Separator();
-
-            if (ImGui::MenuItem("BIOS Debug Console", "", &config_emulator.bios_debug_console))
-                emu_apply_bios_settings();
-
-            if (ImGui::IsItemHovered())
-                ImGui::SetTooltip("Port 402h, where the BIOS writes its messages.");
-
-            if (ImGui::MenuItem("Log BIOS Messages", "", &config_emulator.bios_log))
-                emu_apply_bios_settings();
-
-            if (ImGui::IsItemHovered())
-                ImGui::SetTooltip("Copies each line of the BIOS log to the emulator log.");
-
             ImGui::EndMenu();
         }
 
