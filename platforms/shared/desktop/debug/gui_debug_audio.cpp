@@ -1074,10 +1074,11 @@ static void draw_mpu(Audio* audio)
     MPU401* mpu = audio->GetMPU401();
     MPU401::MPU401_State* state = mpu->GetState();
     bool present = audio->HasMPU();
-    bool intelligent = present && mpu->IsIntelligent();
+    bool capable = present && mpu->IsIntelligent();
+    bool intelligent = capable && !state->uart;
     bool clock_to_host = (state->switches & k_mpu401_switch_clock_to_host) != 0;
     float space = ImGui::CalcTextSize(" ").x;
-    int irq = audio->IsMPUStandalone() ? 9 : emu_get_core()->GetMachineConfig().sound_irq;
+    int irq = audio->IsMPUStandalone() ? 9 : audio->GetSoundBlaster()->GetState()->irq_line;
 
     if (present)
         ImGui::TextColored(cyan, "MPU-401 AT %03Xh, IRQ %d", k_mpu401_port, irq);
@@ -1093,7 +1094,7 @@ static void draw_mpu(Audio* audio)
 
         ImGui::TableNextRow();
         gui_debug_grid_label("MODE");
-        ImGui::TextColored(blue, "%s", intelligent ? "INTELLIGENT" : "UART ONLY");
+        ImGui::TextColored(blue, "%s", capable ? "INTELLIGENT" : "UART ONLY");
         gui_debug_grid_label("UART");
         draw_switch(state->uart);
         gui_debug_grid_label("FIFO");
