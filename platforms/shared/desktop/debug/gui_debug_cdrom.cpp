@@ -203,8 +203,8 @@ static void draw_drive_state(GeardoxCore* core, IdeCdRom* drive)
 {
     static const int widths[6] = { 9, 16, 5, 6, 7, 11 };
     IdeCdRom::IdeCdRom_State* state = drive->GetState();
-    bool has_disc = drive->HasDisc();
-    bool ready = drive->IsReady(core->GetScheduler()->GetClocks());
+    bool has_disc = drive->IsAttached() && drive->HasDisc();
+    bool ready = has_disc && drive->IsReady(core->GetScheduler()->GetClocks());
     int position = core->GetIDE()->GetCdRomSlot() + 1;
 
     ImGui::TextColored(cyan, "%s", drive->IsAttached() ? "DRIVE" : "NO CD-ROM DRIVE");
@@ -262,7 +262,7 @@ static void draw_drive_titles(const char* left, const char* right, float offset)
 static void draw_drive_head(GeardoxCore* core, IdeCdRom* drive)
 {
     IdeCdRom::IdeCdRom_State* state = drive->GetState();
-    bool has_disc = drive->HasDisc();
+    bool has_disc = drive->IsAttached() && drive->HasDisc();
     bool ahead = has_disc && (state->ahead_end > state->ahead_lba);
     s32 track = has_disc ? core->GetCDROMMedia()->FindTrackFromLBA(state->head_lba, true) : -1;
     float character = ImGui::CalcTextSize("0").x;
