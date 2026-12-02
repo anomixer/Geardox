@@ -147,7 +147,9 @@ static void draw_midi_synth(const MidiSynth::MidiSynth_Status* status);
 static void draw_midi_data(const MidiSynth::MidiSynth_Status* status);
 static void draw_mpu(Audio* audio);
 static void draw_mpu_tracks(MPU401::MPU401_State* state);
-static void draw_gus_global(UltraSound* gus);
+static void draw_gus_summary(UltraSound* gus);
+static void draw_gus_global(UltraSound* gus, bool present);
+static void draw_gus_channel(const char* label, int channel);
 static void draw_gus_voices(UltraSound* gus);
 static void draw_gus_flag(const char* label, bool on);
 static void draw_gus_irq_flag(bool enabled, bool pending);
@@ -1193,168 +1195,190 @@ void gui_debug_window_ultrasound(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(240, 160), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(700, 760), ImGuiCond_FirstUseEver);
-    ImGui::Begin("UltraSound", &config_debug.show_ultrasound);
+    ImGui::SetNextWindowSize(ImVec2(800, 640), ImGuiCond_FirstUseEver);
+    ImGui::Begin("Gravis UltraSound", &config_debug.show_ultrasound);
 
     Audio* audio = emu_get_core()->GetAudio();
-
-    if (!audio->HasGUS())
-    {
-        ImGui::TextColored(gray, "The Gravis UltraSound is off");
-        ImGui::End();
-        ImGui::PopStyleVar();
-        return;
-    }
-
     UltraSound* gus = audio->GetUltraSound();
+    bool present = audio->HasGUS();
     bool muted = audio->IsSourceMuted(Audio::AUDIO_SOURCE_GUS);
 
     if (draw_mute_button("##gus_mute", muted, "Mute GUS"))
         audio->SetSourceMute(Audio::AUDIO_SOURCE_GUS, !muted);
 
     ImGui::SameLine();
-    draw_stereo_scope("##gus_mix", Audio::AUDIO_SOURCE_GUS, 1.0f / 32768.0f, ImVec2(200, 50));
+    draw_stereo_scope("##gus_mix", Audio::AUDIO_SOURCE_GUS, 1.0f / 32768.0f, ImVec2(100, 50));
 
     for (int i = 0; i < ULTRASOUND_VOICES; i++)
-        gus_history[i][gus_history_position] = CLAMP((float)gus->GetVoiceOutput(i) / 16384.0f, -1.0f, 1.0f);
+    {
+        float output = present ? (float)gus->GetVoiceOutput(i) / 16384.0f : 0.0f;
+        gus_history[i][gus_history_position] = CLAMP(output, -1.0f, 1.0f);
+    }
 
     gus_history_position = (gus_history_position + 1) % k_gus_history;
 
     ImGui::PushFont(gui_default_font);
-    draw_gus_global(gus);
+    ImGui::BeginDisabled(!present);
+    ImGui::SameLine(0.0f, 16.0f);
+    draw_gus_summary(gus);
+    draw_gus_global(gus, present);
     draw_gus_voices(gus);
+    ImGui::EndDisabled();
     ImGui::PopFont();
 
     ImGui::End();
     ImGui::PopStyleVar();
 }
 
-static void draw_gus_global(UltraSound* gus)
+static void draw_gus_summary(UltraSound* gus)
 {
     UltraSound::UltraSound_State* state = gus->GetState();
-    float space = ImGui::CalcTextSize(" ").x;
+    float character = ImGui::CalcTextSize("0").x;
     u8 status = gus->GetIRQStatus();
+
+    if (!begin_audio_panel("##gus_summary", 4))
+        return;
+
+    ImGui::TableSetupColumn(NULL, ImGuiTableColumnFlags_WidthFixed, character * 9);
+    ImGui::TableSetupColumn(NULL, ImGuiTableColumnFlags_WidthFixed, character * 20);
+    ImGui::TableSetupColumn(NULL, ImGuiTableColumnFlags_WidthFixed, character * 13);
+    ImGui::TableSetupColumn(NULL, ImGuiTableColumnFlags_WidthStretch);
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("VOICES");
+    ImGui::TextColored(white, "%d", gus->GetActiveVoices());
+    ImGui::SameLine(0.0f, ImGui::CalcTextSize(" ").x);
+    ImGui::TextColored(white, "%u Hz", gus->GetFrameRate());
+    gui_debug_grid_label("STATUS 2X6");
+    ImGui::TextColored(white, "$%02X", status);
+    draw_audio_flag("DMA", (status & 0x80) != 0, yellow);
+    draw_audio_flag("VOL", (status & 0x40) != 0, yellow);
+    draw_audio_flag("WAVE", (status & 0x20) != 0, yellow);
+    draw_audio_flag("TMR", (status & 0x0C) != 0, yellow);
+    draw_audio_flag("MIDI", (status & 0x03) != 0, yellow);
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("RESET 4Ch");
+    ImGui::TextColored(white, "$%02X", state->reset);
+    draw_audio_flag("RUN", (state->reset & 0x01) != 0, green);
+    draw_audio_flag("DAC", (state->reset & 0x02) != 0, green);
+    draw_audio_flag("IRQ", (state->reset & 0x04) != 0, green);
+    gui_debug_grid_label("VOICE IRQ 8Fh");
+    ImGui::TextColored(state->voice_irq_latched ? yellow : gray, "$%02X", state->voice_irq);
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("MIX 2X0");
+    ImGui::TextColored(white, "$%02X", state->mix_control);
+    draw_audio_flag("OUT", gus->IsOutputEnabled(), green);
+    draw_audio_flag("LATCH", (state->mix_control & 0x08) != 0, green);
+    draw_audio_flag("IRQSEL", (state->mix_control & 0x40) != 0, yellow);
+    gui_debug_grid_label("SELECT");
+    ImGui::TextColored(white, "V%02d R$%02X", state->voice_select, state->register_select);
+
+    end_audio_panel();
+}
+
+static void draw_gus_global(UltraSound* gus, bool present)
+{
+    static const int widths[6] = { 12, 30, 9, 26, 8, 15 };
+    UltraSound::UltraSound_State* state = gus->GetState();
+    float space = ImGui::CalcTextSize(" ").x;
     GDOX_Machine_Config config = emu_get_core()->GetMachineConfig();
-    int dram_channel = gus->GetDRAMChannel();
-    int adc_channel = gus->GetADCChannel();
     int midi_irq = (state->irq_latch & 0x40) != 0 ? gus->GetIRQ(0) : gus->GetIRQ(1);
     u32 dram_address = state->dram_address & (ULTRASOUND_DRAM_SIZE - 1);
 
-    ImGui::NewLine();
-    ImGui::TextColored(cyan, "GF1 AT 240h, IRQ %d, DMA %d", get_gus_irq(config), get_gus_dma(config));
+    if (present)
+        ImGui::TextColored(cyan, "GF1 AT 240h, IRQ %d, DMA %d", get_gus_irq(config), get_gus_dma(config));
+    else
+        ImGui::TextColored(cyan, "NO ULTRASOUND");
+
     ImGui::Separator();
 
-    if (ImGui::BeginTable("##gus_global", 4, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX))
+    if (!ImGui::BeginTable("##gus_global", 6, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX))
+        return;
+
+    gui_debug_fixed_columns(widths, 6);
+
+    for (int i = 0; i < 2; i++)
     {
-        ImGui::TableNextRow();
-        gui_debug_grid_label("RESET 4Ch");
-        ImGui::TextColored(white, "$%02X", state->reset); ImGui::SameLine(0.0f, space);
-        ImGui::TextColored((state->reset & 0x01) != 0 ? green : gray, "RUN"); ImGui::SameLine(0.0f, space);
-        ImGui::TextColored((state->reset & 0x02) != 0 ? green : gray, "DAC"); ImGui::SameLine(0.0f, space);
-        ImGui::TextColored((state->reset & 0x04) != 0 ? green : gray, "IRQ");
-        gui_debug_grid_label("VOICES");
-        ImGui::TextColored(white, "%d", gus->GetActiveVoices()); ImGui::SameLine(0.0f, space);
-        ImGui::TextColored(white, "%u Hz", gus->GetFrameRate());
+        char label[16];
+        snprintf(label, sizeof(label), "TIMER %d", i + 1);
 
         ImGui::TableNextRow();
-        gui_debug_grid_label("MIX 2X0");
-        ImGui::TextColored(white, "$%02X", state->mix_control); ImGui::SameLine(0.0f, space);
-        ImGui::TextColored(gus->IsOutputEnabled() ? green : gray, "OUT"); ImGui::SameLine(0.0f, space);
-        ImGui::TextColored((state->mix_control & 0x08) != 0 ? green : gray, "LATCH"); ImGui::SameLine(0.0f, space);
-        ImGui::TextColored((state->mix_control & 0x40) != 0 ? yellow : gray, "IRQSEL");
-        gui_debug_grid_label("STATUS 2X6");
-        ImGui::TextColored(white, "$%02X", status); ImGui::SameLine(0.0f, space);
-        ImGui::TextColored((status & 0x80) != 0 ? yellow : gray, "DMA"); ImGui::SameLine(0.0f, space);
-        ImGui::TextColored((status & 0x40) != 0 ? yellow : gray, "VOL"); ImGui::SameLine(0.0f, space);
-        ImGui::TextColored((status & 0x20) != 0 ? yellow : gray, "WAVE"); ImGui::SameLine(0.0f, space);
-        ImGui::TextColored((status & 0x0C) != 0 ? yellow : gray, "TMR"); ImGui::SameLine(0.0f, space);
-        ImGui::TextColored((status & 0x03) != 0 ? yellow : gray, "MIDI");
+        gui_debug_grid_label(label);
+        ImGui::TextColored(white, "$%02X/$%02X", state->timer_count[i], state->timer_preload[i]);
+        draw_audio_flag("RUN", (state->adlib_control & (1 << i)) != 0, green);
+        draw_audio_flag("MASK", (state->adlib_control & (i == 0 ? 0x40 : 0x20)) != 0, yellow);
+        draw_audio_flag("FLAG", (state->adlib_status & (i == 0 ? 0x40 : 0x20)) != 0, yellow);
+        draw_audio_flag("IRQ", (state->timer_control & (i == 0 ? 0x04 : 0x08)) != 0, green);
+        draw_audio_flag("PEND", state->timer_irq[i], yellow);
 
-        ImGui::TableNextRow();
-        gui_debug_grid_label("IRQ LATCH");
-        ImGui::TextColored(white, "$%02X", state->irq_latch); ImGui::SameLine(0.0f, space);
-        ImGui::TextColored(white, "GF1 %d", gus->GetIRQ(0)); ImGui::SameLine(0.0f, space);
-        ImGui::TextColored(white, "MIDI %d", midi_irq); ImGui::SameLine(0.0f, space);
-        ImGui::TextColored((state->irq_latch & 0x40) != 0 ? green : gray, "COMBINE");
-        gui_debug_grid_label("DMA LATCH");
-        ImGui::TextColored(white, "$%02X", state->dma_latch); ImGui::SameLine(0.0f, space);
-        ImGui::TextColored(white, "DRAM %d", dram_channel); ImGui::SameLine(0.0f, space);
-        ImGui::TextColored(white, "ADC %d", adc_channel); ImGui::SameLine(0.0f, space);
-        ImGui::TextColored((state->dma_latch & 0x40) != 0 ? green : gray, "COMBINE");
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("VOICE IRQ 8Fh");
-        ImGui::TextColored(state->voice_irq_latched ? yellow : gray, "$%02X", state->voice_irq);
-        gui_debug_grid_label("SELECT");
-        ImGui::TextColored(white, "V%02d R$%02X", state->voice_select, state->register_select);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("DRAM DMA 41h");
-        ImGui::TextColored(white, "$%02X", state->dma_control); ImGui::SameLine(0.0f, space);
-        ImGui::TextColored((state->dma_control & 0x01) != 0 ? green : gray, "RUN"); ImGui::SameLine(0.0f, space);
-        ImGui::TextColored((state->dma_control & 0x02) != 0 ? blue : gray, "READ"); ImGui::SameLine(0.0f, space);
-        ImGui::TextColored((state->dma_control & 0x04) != 0 ? blue : gray, "16"); ImGui::SameLine(0.0f, space);
-        ImGui::TextColored((state->dma_control & 0x20) != 0 ? green : gray, "IRQ"); ImGui::SameLine(0.0f, space);
-        ImGui::TextColored((state->dma_control & 0x80) != 0 ? green : gray, "INV"); ImGui::SameLine(0.0f, space);
-        ImGui::TextColored(state->dma_tc ? yellow : gray, "TC");
-        gui_debug_grid_label("DMA 42h");
-        ImGui::TextColored(white, "$%04X0", state->dma_address); ImGui::SameLine(0.0f, space);
-        ImGui::TextColored(white, "PTR $%05X", state->dma_pointer & (ULTRASOUND_DRAM_SIZE - 1));
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("DRAM 43h/44h");
-        ImGui::TextColored(white, "$%05X", dram_address);
-        gui_debug_grid_label("SAMPLING 49h");
-        ImGui::TextColored(white, "$%02X", state->sample_control); ImGui::SameLine(0.0f, space);
-        ImGui::TextColored((state->sample_control & 0x01) != 0 ? green : gray, "RUN"); ImGui::SameLine(0.0f, space);
-        ImGui::TextColored((state->sample_control & 0x20) != 0 ? green : gray, "IRQ"); ImGui::SameLine(0.0f, space);
-        ImGui::TextColored(state->sample_tc ? yellow : gray, "TC"); ImGui::SameLine(0.0f, space);
-        ImGui::TextColored(white, "RATE $%02X", state->sample_rate);
-
-        for (int i = 0; i < 2; i++)
+        if (i == 0)
         {
-            char label[16];
-            snprintf(label, sizeof(label), "TIMER %d", i + 1);
-
-            ImGui::TableNextRow();
-            gui_debug_grid_label(label);
-            ImGui::TextColored(white, "$%02X/$%02X", state->timer_count[i], state->timer_preload[i]);
-            ImGui::SameLine(0.0f, space);
-            ImGui::TextColored((state->adlib_control & (1 << i)) != 0 ? green : gray, "RUN");
-            ImGui::SameLine(0.0f, space);
-            ImGui::TextColored((state->adlib_control & (i == 0 ? 0x40 : 0x20)) != 0 ? yellow : gray, "MASK");
-            ImGui::SameLine(0.0f, space);
-            ImGui::TextColored((state->adlib_status & (i == 0 ? 0x40 : 0x20)) != 0 ? yellow : gray, "FLAG");
-            ImGui::SameLine(0.0f, space);
-            ImGui::TextColored((state->timer_control & (i == 0 ? 0x04 : 0x08)) != 0 ? green : gray, "IRQ");
-            ImGui::SameLine(0.0f, space);
-            ImGui::TextColored(state->timer_irq[i] ? yellow : gray, "PEND");
-
-            if (i == 0)
-            {
-                gui_debug_grid_label("45h");
-                ImGui::TextColored(white, "$%02X", state->timer_control);
-            }
-            else
-            {
-                gui_debug_grid_label("ADLIB");
-                ImGui::TextColored(white, "S$%02X C$%02X ST$%02X", state->adlib_select, state->adlib_control,
-                    state->adlib_status);
-            }
+            gui_debug_grid_label("IRQ LATCH");
+            ImGui::TextColored(white, "$%02X", state->irq_latch);
+            draw_gus_channel("GF1", gus->GetIRQ(0));
+            draw_gus_channel("MIDI", midi_irq);
+            draw_audio_flag("COMBINE", (state->irq_latch & 0x40) != 0, green);
+            gui_debug_grid_label("45h");
+            ImGui::TextColored(white, "$%02X", state->timer_control);
         }
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("MIDI");
-        ImGui::TextColored(white, "$%02X", state->midi_control); ImGui::SameLine(0.0f, space);
-        ImGui::TextColored((state->midi_control & 0x03) == 0x03 ? yellow : gray, "RESET"); ImGui::SameLine(0.0f, space);
-        ImGui::TextColored((state->midi_control & 0x60) == 0x20 ? green : gray, "TXIRQ"); ImGui::SameLine(0.0f, space);
-        ImGui::TextColored((state->midi_control & 0x80) != 0 ? green : gray, "RXIRQ");
-        gui_debug_grid_label("FIFO");
-        ImGui::TextColored(state->midi_tx_clocks != 0 ? yellow : gray, "TX"); ImGui::SameLine(0.0f, space);
-        ImGui::TextColored(state->midi_rx_full ? yellow : gray, "RX $%02X", state->midi_rx);
-
-        ImGui::EndTable();
+        else
+        {
+            gui_debug_grid_label("DMA LATCH");
+            ImGui::TextColored(white, "$%02X", state->dma_latch);
+            draw_gus_channel("DRAM", gus->GetDRAMChannel());
+            draw_gus_channel("ADC", gus->GetADCChannel());
+            draw_audio_flag("COMBINE", (state->dma_latch & 0x40) != 0, green);
+            gui_debug_grid_label("ADLIB");
+            ImGui::TextColored(white, "S$%02X C$%02X ST$%02X", state->adlib_select, state->adlib_control,
+                state->adlib_status);
+        }
     }
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("DRAM DMA 41h");
+    ImGui::TextColored(white, "$%02X", state->dma_control);
+    draw_audio_flag("RUN", (state->dma_control & 0x01) != 0, green);
+    draw_audio_flag("READ", (state->dma_control & 0x02) != 0, blue);
+    draw_audio_flag("16", (state->dma_control & 0x04) != 0, blue);
+    draw_audio_flag("IRQ", (state->dma_control & 0x20) != 0, green);
+    draw_audio_flag("INV", (state->dma_control & 0x80) != 0, green);
+    draw_audio_flag("TC", state->dma_tc, yellow);
+    gui_debug_grid_label("DMA 42h");
+    ImGui::TextColored(white, "$%04X0", state->dma_address); ImGui::SameLine(0.0f, space);
+    ImGui::TextColored(white, "PTR $%05X", state->dma_pointer & (ULTRASOUND_DRAM_SIZE - 1));
+    gui_debug_grid_label("DRAM 43h");
+    ImGui::TextColored(white, "$%05X", dram_address);
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("SAMPLING 49h");
+    ImGui::TextColored(white, "$%02X", state->sample_control);
+    draw_audio_flag("RUN", (state->sample_control & 0x01) != 0, green);
+    draw_audio_flag("IRQ", (state->sample_control & 0x20) != 0, green);
+    draw_audio_flag("TC", state->sample_tc, yellow);
+    ImGui::SameLine(0.0f, space);
+    ImGui::TextColored(white, "RATE $%02X", state->sample_rate);
+    gui_debug_grid_label("MIDI");
+    ImGui::TextColored(white, "$%02X", state->midi_control);
+    draw_audio_flag("RESET", (state->midi_control & 0x03) == 0x03, yellow);
+    draw_audio_flag("TXIRQ", (state->midi_control & 0x60) == 0x20, green);
+    draw_audio_flag("RXIRQ", (state->midi_control & 0x80) != 0, green);
+    gui_debug_grid_label("FIFO");
+    ImGui::TextColored(state->midi_tx_clocks != 0 ? yellow : gray, "TX"); ImGui::SameLine(0.0f, space);
+    ImGui::TextColored(state->midi_rx_full ? yellow : gray, "RX $%02X", state->midi_rx);
+
+    ImGui::EndTable();
+}
+
+static void draw_gus_channel(const char* label, int channel)
+{
+    ImGui::SameLine(0.0f, ImGui::CalcTextSize(" ").x);
+
+    if (channel > 0)
+        ImGui::TextColored(white, "%s %d", label, channel);
+    else
+        ImGui::TextColored(gray, "%s --", label);
 }
 
 static void draw_gus_flag(const char* label, bool on)
@@ -1376,8 +1400,7 @@ static void draw_gus_voices(UltraSound* gus)
     float character = ImGui::CalcTextSize("0").x;
     int active = gus->GetActiveVoices();
     double frame_rate = (double)gus->GetFrameRate();
-    ImGuiTableFlags flags = ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX | ImGuiTableFlags_RowBg |
-        ImGuiTableFlags_ScrollX;
+    ImGuiTableFlags flags = ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY;
 
     ImGui::NewLine();
     ImGui::TextColored(cyan, "VOICES");
@@ -1386,6 +1409,7 @@ static void draw_gus_voices(UltraSound* gus)
     if (!ImGui::BeginTable("##gus_voices", 10, flags))
         return;
 
+    ImGui::TableSetupScrollFreeze(0, 1);
     ImGui::TableSetupColumn("V", ImGuiTableColumnFlags_WidthFixed, character * 3);
     ImGui::TableSetupColumn("ADDRESS", ImGuiTableColumnFlags_WidthFixed, character * 10);
     ImGui::TableSetupColumn("START", ImGuiTableColumnFlags_WidthFixed, character * 10);
@@ -1393,9 +1417,9 @@ static void draw_gus_voices(UltraSound* gus)
     ImGui::TableSetupColumn("RATE", ImGuiTableColumnFlags_WidthFixed, character * 10);
     ImGui::TableSetupColumn("VOLUME", ImGuiTableColumnFlags_WidthFixed, character * 9);
     ImGui::TableSetupColumn("PAN", ImGuiTableColumnFlags_WidthFixed, character * 3);
-    ImGui::TableSetupColumn("WAVE", ImGuiTableColumnFlags_WidthFixed, character * 16);
+    ImGui::TableSetupColumn("WAVE", ImGuiTableColumnFlags_WidthFixed, character * 18);
     ImGui::TableSetupColumn("RAMP", ImGuiTableColumnFlags_WidthFixed, character * 15);
-    ImGui::TableSetupColumn("SCOPE", ImGuiTableColumnFlags_WidthFixed, 96.0f);
+    ImGui::TableSetupColumn("SCOPE", ImGuiTableColumnFlags_WidthStretch);
     ImGui::TableHeadersRow();
 
     for (int i = 0; i < ULTRASOUND_VOICES; i++)
@@ -1453,7 +1477,7 @@ static void draw_gus_voices(UltraSound* gus)
         snprintf(id, sizeof(id), "##gus_scope%d", i);
         ImGui::PushStyleColor(ImGuiCol_PlotLines, in_use ? accent : gray);
         ImGui::PlotLines(id, gus_history[i], k_gus_history, gus_history_position, NULL, -1.0f, 1.0f,
-            ImVec2(96.0f, character * 1.4f));
+            ImVec2(-FLT_MIN, character * 1.4f));
         ImGui::PopStyleColor();
     }
 
