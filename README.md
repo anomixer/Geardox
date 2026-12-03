@@ -12,6 +12,9 @@ Geardox is a gaming oriented, cross-platform, MS-DOS PC emulator that runs on Wi
 
 It emulates 386, 486 and Pentium PCs, and runs MS-DOS 5.0-6.22, Windows 3.1, and Windows 95 games.
 
+<img width="2032" height="1088" alt="image" src="https://github.com/user-attachments/assets/7be85d0d-b542-4704-b97c-80e88a9b3abb" />
+
+
 This is an open source project with its ongoing development made possible thanks to the support by these awesome [backers](backers.md). If you find it useful, please consider [sponsoring](https://github.com/sponsors/drhelius).
 
 Don't hesitate to report bugs or ask for new features by [opening an issue](https://github.com/drhelius/Geardox/issues).
