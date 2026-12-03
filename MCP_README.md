@@ -21,29 +21,29 @@ Claude Code and Codex use a regular Geardox build instead, see [Quick Start](#qu
     <tr>
       <td rowspan="2"><strong>Windows</strong></td>
       <td>x64</td>
-      <td><a href="https://github.com/drhelius/Geardox/releases/download/0.0.4/Geardox-0.0.4-mcpb-windows-x64.mcpb">Geardox-0.0.4-mcpb-windows-x64.mcpb</a></td>
+      <td><a href="https://github.com/drhelius/Geardox/releases/download/0.0.5/Geardox-0.0.5-mcpb-windows-x64.mcpb">Geardox-0.0.5-mcpb-windows-x64.mcpb</a></td>
     </tr>
     <tr>
       <td>ARM64</td>
-      <td><a href="https://github.com/drhelius/Geardox/releases/download/0.0.4/Geardox-0.0.4-mcpb-windows-arm64.mcpb">Geardox-0.0.4-mcpb-windows-arm64.mcpb</a></td>
+      <td><a href="https://github.com/drhelius/Geardox/releases/download/0.0.5/Geardox-0.0.5-mcpb-windows-arm64.mcpb">Geardox-0.0.5-mcpb-windows-arm64.mcpb</a></td>
     </tr>
     <tr>
       <td rowspan="2"><strong>macOS</strong></td>
       <td>x64</td>
-      <td><a href="https://github.com/drhelius/Geardox/releases/download/0.0.4/Geardox-0.0.4-mcpb-macos-x64.mcpb">Geardox-0.0.4-mcpb-macos-x64.mcpb</a></td>
+      <td><a href="https://github.com/drhelius/Geardox/releases/download/0.0.5/Geardox-0.0.5-mcpb-macos-x64.mcpb">Geardox-0.0.5-mcpb-macos-x64.mcpb</a></td>
     </tr>
     <tr>
       <td>ARM64</td>
-      <td><a href="https://github.com/drhelius/Geardox/releases/download/0.0.4/Geardox-0.0.4-mcpb-macos-arm64.mcpb">Geardox-0.0.4-mcpb-macos-arm64.mcpb</a></td>
+      <td><a href="https://github.com/drhelius/Geardox/releases/download/0.0.5/Geardox-0.0.5-mcpb-macos-arm64.mcpb">Geardox-0.0.5-mcpb-macos-arm64.mcpb</a></td>
     </tr>
     <tr>
       <td rowspan="2"><strong>Linux</strong></td>
       <td>x64</td>
-      <td><a href="https://github.com/drhelius/Geardox/releases/download/0.0.4/Geardox-0.0.4-mcpb-linux-x64.mcpb">Geardox-0.0.4-mcpb-linux-x64.mcpb</a></td>
+      <td><a href="https://github.com/drhelius/Geardox/releases/download/0.0.5/Geardox-0.0.5-mcpb-linux-x64.mcpb">Geardox-0.0.5-mcpb-linux-x64.mcpb</a></td>
     </tr>
     <tr>
       <td>ARM64</td>
-      <td><a href="https://github.com/drhelius/Geardox/releases/download/0.0.4/Geardox-0.0.4-mcpb-linux-arm64.mcpb">Geardox-0.0.4-mcpb-linux-arm64.mcpb</a></td>
+      <td><a href="https://github.com/drhelius/Geardox/releases/download/0.0.5/Geardox-0.0.5-mcpb-linux-arm64.mcpb">Geardox-0.0.5-mcpb-linux-arm64.mcpb</a></td>
     </tr>
   </tbody>
 </table>
