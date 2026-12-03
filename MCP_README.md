@@ -154,6 +154,34 @@ path to the executable:
 - **Linux:** `/path/to/geardox`
 - **Windows:** `C:/path/to/geardox.exe`
 
+### Plugin
+
+The Geardox plugin sets up the MCP server and installs the [Agent Skills](skills/README.md) in one step. It finds
+Geardox by itself, see the [plugin requirements](https://github.com/drhelius/agent-plugins#requirements).
+
+- **Claude Code:**
+
+  ```bash
+  claude plugin marketplace add drhelius/agent-plugins
+  claude plugin install geardox@drhelius
+  ```
+
+- **Codex:**
+
+  ```bash
+  codex plugin marketplace add drhelius/agent-plugins
+  codex plugin add geardox@drhelius
+  ```
+
+- **GitHub Copilot CLI:**
+
+  ```bash
+  copilot plugin marketplace add drhelius/agent-plugins
+  copilot plugin install geardox@drhelius
+  ```
+
+Use the manual setup below for HTTP mode, options such as `--headless` or `--mcp-router`, or other clients.
+
 ### STDIO Mode with Claude Code
 
 1. **Add the Geardox MCP server** using the CLI:

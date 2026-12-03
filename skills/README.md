@@ -30,6 +30,9 @@ npx skills add drhelius/geardox --skill geardox-dosdev
 
 This downloads and configures the skills for use with your AI agent. See the [skills CLI reference](https://skills.sh/docs/cli) for more details.
 
+Claude Code, Codex and GitHub Copilot CLI can also install the [Geardox plugin](../MCP_README.md#plugin), which adds these
+skills and sets up the MCP server in one step.
+
 ## Available Skills
 
 ### geardox-debugging
