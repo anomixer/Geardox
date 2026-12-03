@@ -553,6 +553,7 @@ void CdRomCueBinImage::InitImgFile(ImgFile* img_file)
     img_file->chunk_cache_count = 0;
     img_file->chunks = NULL;
     img_file->cached_chunk_indices = NULL;
+    img_file->chunk_buffer = NULL;
     InitPointer(img_file->file);
     InitPointer(img_file->audio_decoder);
     img_file->decoded_pcm_size = 0;
@@ -600,6 +601,7 @@ void CdRomCueBinImage::DestroyImgFile(ImgFile* img_file)
     }
 
     SafeDeleteArray(img_file->cached_chunk_indices);
+    SafeDeleteArray(img_file->chunk_buffer);
     SafeDelete(img_file);
 }
 
@@ -1414,18 +1416,30 @@ bool CdRomCueBinImage::ReadFromImgFile(ImgFile* img_file, u64 offset, u8* buffer
 
     {
 #if defined(GDOX_ENABLE_CDROM_CUEBIN_READAHEAD)
-        std::lock_guard<std::mutex> lock(m_chunk_mutex);
+        std::unique_lock<std::mutex> io_lock(img_file->io_mutex, std::defer_lock);
+        std::unique_lock<std::mutex> cache_lock(m_chunk_mutex);
 #endif
 
-        if (!LoadChunkUnlocked(img_file, chunk_index))
+        if (!IsChunkLoaded(img_file, chunk_index) ||
+            (crosses_chunk && !IsChunkLoaded(img_file, chunk_index + 1)))
         {
-            Error("Failed to load chunk %llu", (unsigned long long)chunk_index);
-            return false;
-        }
-        if (crosses_chunk && !LoadChunkUnlocked(img_file, chunk_index + 1))
-        {
-            Error("Failed to load chunk %llu", (unsigned long long)(chunk_index + 1));
-            return false;
+#if defined(GDOX_ENABLE_CDROM_CUEBIN_READAHEAD)
+            cache_lock.unlock();
+            io_lock.lock();
+#endif
+            if (!LoadChunkUnlocked(img_file, chunk_index))
+            {
+                Error("Failed to load chunk %llu", (unsigned long long)chunk_index);
+                return false;
+            }
+            if (crosses_chunk && !LoadChunkUnlocked(img_file, chunk_index + 1))
+            {
+                Error("Failed to load chunk %llu", (unsigned long long)(chunk_index + 1));
+                return false;
+            }
+#if defined(GDOX_ENABLE_CDROM_CUEBIN_READAHEAD)
+            cache_lock.lock();
+#endif
         }
 
         u8* first_chunk = GetChunkData(img_file, chunk_index);
@@ -1471,7 +1485,7 @@ bool CdRomCueBinImage::LoadChunk(ImgFile* img_file, u64 chunk_index)
     }
 
 #if defined(GDOX_ENABLE_CDROM_CUEBIN_READAHEAD)
-    std::lock_guard<std::mutex> lock(m_chunk_mutex);
+    std::lock_guard<std::mutex> lock(img_file->io_mutex);
 #endif
 
     return LoadChunkUnlocked(img_file, chunk_index);
@@ -1482,54 +1496,52 @@ bool CdRomCueBinImage::LoadChunkUnlocked(ImgFile* img_file, u64 chunk_index)
     if (!IsValidPointer(img_file) || (chunk_index >= img_file->chunk_count))
         return false;
 
-    u64 slot = GetChunkSlot(img_file, chunk_index);
-
-    if (!IsChunkLoaded(img_file, chunk_index))
     {
-        if (!IsValidPointer(img_file->file))
+#if defined(GDOX_ENABLE_CDROM_CUEBIN_READAHEAD)
+        std::lock_guard<std::mutex> lock(m_chunk_mutex);
+#endif
+        if (IsChunkLoaded(img_file, chunk_index))
+            return true;
+    }
+
+    if (!IsValidPointer(img_file->file))
+    {
+        Error("Cannot load chunk - File is not open %s", img_file->file_path);
+        return false;
+    }
+
+    u64 file_offset = CalculateFileOffset(img_file, chunk_index);
+    if (!img_file->chunk_buffer)
+        img_file->chunk_buffer = new u8[img_file->chunk_size];
+
+    if (img_file->is_decoded)
+    {
+        if (!IsValidPointer(img_file->audio_decoder))
         {
-            Error("Cannot load chunk - File is not open %s", img_file->file_path);
+            Error("Cannot load decoded audio chunk - Decoder is not open for %s", img_file->file_path);
             return false;
         }
 
-        u64 file_offset = CalculateFileOffset(img_file, chunk_index);
+        memset(img_file->chunk_buffer, 0, img_file->chunk_size);
+        u32 to_read = CalculateReadSize(img_file, file_offset);
+        u32 decode_size = 0;
 
-        if (img_file->is_decoded)
+        if (file_offset < img_file->decoded_pcm_size)
         {
-            if (!IsValidPointer(img_file->audio_decoder))
-            {
-                Error("Cannot load decoded audio chunk - Decoder is not open for %s", img_file->file_path);
-                SafeDeleteArray(img_file->chunks[slot]);
-                return false;
-            }
-
-            SafeDeleteArray(img_file->chunks[slot]);
-            img_file->cached_chunk_indices[slot] = UINT64_MAX;
-            img_file->chunks[slot] = new u8[img_file->chunk_size];
-            memset(img_file->chunks[slot], 0, img_file->chunk_size);
-
-            u32 to_read = CalculateReadSize(img_file, file_offset);
-            u32 decode_size = 0;
-
-            if ((u64)file_offset < img_file->decoded_pcm_size)
-            {
-                u64 remaining = img_file->decoded_pcm_size - file_offset;
-                decode_size = (remaining < to_read) ? (u32)remaining : to_read;
-            }
-
-            Debug("Decoding chunk %llu from %s", (unsigned long long)chunk_index, img_file->file_path);
-
-            if ((decode_size != 0) && !img_file->audio_decoder->ReadPcm(file_offset, img_file->chunks[slot], decode_size))
-            {
-                Error("Failed to decode audio chunk %llu from %s", (unsigned long long)chunk_index, img_file->file_path);
-                SafeDeleteArray(img_file->chunks[slot]);
-                return false;
-            }
-
-            img_file->cached_chunk_indices[slot] = chunk_index;
-            return true;
+            u64 remaining = img_file->decoded_pcm_size - file_offset;
+            decode_size = (remaining < to_read) ? (u32)remaining : to_read;
         }
 
+        Debug("Decoding chunk %llu from %s", (unsigned long long)chunk_index, img_file->file_path);
+
+        if ((decode_size != 0) && !img_file->audio_decoder->ReadPcm(file_offset, img_file->chunk_buffer, decode_size))
+        {
+            Error("Failed to decode audio chunk %llu from %s", (unsigned long long)chunk_index, img_file->file_path);
+            return false;
+        }
+    }
+    else
+    {
         if ((file_offset == UINT64_MAX) || (file_offset > (u64)INT64_MAX) || !img_file->file->Seek((s64)file_offset))
         {
             Error("Cannot load chunk - Failed to seek to offset %llu in file %s (tell after failure: %lld)",
@@ -1537,29 +1549,30 @@ bool CdRomCueBinImage::LoadChunkUnlocked(ImgFile* img_file, u64 chunk_index)
             return false;
         }
 
-        SafeDeleteArray(img_file->chunks[slot]);
-        img_file->cached_chunk_indices[slot] = UINT64_MAX;
-        img_file->chunks[slot] = new u8[img_file->chunk_size];
-
         u32 to_read = CalculateReadSize(img_file, file_offset);
 
         Debug("Loading chunk %llu from %s", (unsigned long long)chunk_index, img_file->file_path);
-        bool read = (to_read != 0) && img_file->file->ReadExact(img_file->chunks[slot], to_read);
+        bool read = (to_read != 0) && img_file->file->ReadExact(img_file->chunk_buffer, to_read);
 
         if (!read)
         {
             Error("Failed to read chunk %llu from %s. Expected %u bytes",
                 (unsigned long long)chunk_index, img_file->file_path, to_read);
-            SafeDeleteArray(img_file->chunks[slot]);
             return false;
         }
-
-        img_file->cached_chunk_indices[slot] = chunk_index;
+    }
 
 #if defined(GDOX_ENABLE_CDROM_CUEBIN_READAHEAD)
+    std::lock_guard<std::mutex> lock(m_chunk_mutex);
+#endif
+    u64 slot = GetChunkSlot(img_file, chunk_index);
+    std::swap(img_file->chunks[slot], img_file->chunk_buffer);
+    img_file->cached_chunk_indices[slot] = chunk_index;
+
+#if defined(GDOX_ENABLE_CDROM_CUEBIN_READAHEAD)
+    if (!img_file->is_decoded)
         m_keep_alive_file = img_file;
 #endif
-    }
 
     return true;
 }
@@ -1747,9 +1760,11 @@ void CdRomCueBinImage::ReadAheadThread()
 
 bool CdRomCueBinImage::KeepAliveFile()
 {
-    std::lock_guard<std::mutex> lock(m_chunk_mutex);
-
-    ImgFile* img_file = m_keep_alive_file;
+    ImgFile* img_file;
+    {
+        std::lock_guard<std::mutex> lock(m_chunk_mutex);
+        img_file = m_keep_alive_file;
+    }
 
     if (IsValidPointer(img_file) && img_file->is_decoded)
         img_file = NULL;
@@ -1769,7 +1784,8 @@ bool CdRomCueBinImage::KeepAliveFile()
     if (!IsValidPointer(img_file))
         return true;
 
-    if (!IsValidPointer(img_file) || !IsValidPointer(img_file->file) || (img_file->file_size == 0))
+    std::lock_guard<std::mutex> io_lock(img_file->io_mutex);
+    if (!IsValidPointer(img_file->file) || (img_file->file_size == 0))
         return false;
 
     u64 file_end_u64 = img_file->file_size;
@@ -1795,15 +1811,7 @@ bool CdRomCueBinImage::KeepAliveFile()
         return false;
 
     u8 buffer[GDOX_CDROM_CUEBIN_KEEPALIVE_SIZE];
-    s64 read = img_file->file->Read(buffer, read_size);
-
-    if (read > 0)
-    {
-        m_keep_alive_file = img_file;
-        return true;
-    }
-
-    return false;
+    return img_file->file->Read(buffer, read_size) > 0;
 }
 
 void CdRomCueBinImage::ResetReadAheadQueue()
