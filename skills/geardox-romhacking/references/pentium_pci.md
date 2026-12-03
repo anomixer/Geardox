@@ -253,7 +253,7 @@ No tool decodes PCI configuration space (the System Control window of the deskto
 **Trace filters** (`set_trace_log`):
 
 - `io.reads`, `io.writes`: every port access with size and value, so 32-bit CF8h and CFCh accesses show whole. A
-  `set_breakpoint` with `space` `io` on CF8h–CFFh, 4D0h, 4D1h or CF9h stops on them.
+  `breakpoints` `set` with `space` `io` on CF8h–CFFh, 4D0h, 4D1h or CF9h stops on them.
 - `system.reset`: CPU resets (CF9h, port 92h, triple fault) with the cause. `system.control`: system control port writes,
   including the shadow lock at 404h–407h. `system.post`: POST codes.
 - `cpu.exceptions`: the #GP of a bad MSR index, of reserved CR4 bits and of RDTSC under TSD, and the #UD of MOV TRn and of

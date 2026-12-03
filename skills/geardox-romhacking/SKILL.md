@@ -16,7 +16,7 @@ description: >-
 compatibility: >-
   Requires the Geardox MCP server. Direct tool mode is the default. Before
   installing or configuring, call debug_get_status to check if the server is
-  already connected. If --mcp-router is enabled, use get_tool_info and
+  already connected. If --mcp-router is enabled, use search_tools and
   execute_tool for routed tools.
 metadata:
   author: drhelius
@@ -31,7 +31,7 @@ Hack, modify, and translate MS-DOS PC games using the Geardox emulator as an MCP
 
 ## MCP Server Prerequisite
 
-**IMPORTANT — Check before installing:** Before attempting any installation or configuration, you MUST first verify if the Geardox MCP server is already connected in your current session. In the default mode, call `debug_get_status` directly. If Geardox was intentionally started with `--mcp-router`, call `get_tool_info` with `{"name":"debug_get_status"}`, then call `execute_tool` with `{"name":"debug_get_status","arguments":{}}`. A valid response from either workflow means the server is active and ready.
+**IMPORTANT — Check before installing:** Before attempting any installation or configuration, you MUST first verify if the Geardox MCP server is already connected in your current session. In the default mode, call `debug_get_status` directly. If Geardox was intentionally started with `--mcp-router`, `debug_get_status` is a direct tool too: call it the same way. A valid response means the server is active and ready.
 
 Only if neither workflow is available or the call fails, you need to help install and configure the Geardox MCP server:
 
@@ -191,7 +191,7 @@ DOS games store text as single bytes: ASCII, or code page 437 for the box-drawin
 1. `get_text_screen` for a text-mode screen, or `get_screenshot` for a graphics screen, and note the visible text
 2. Search for the text with `memory_find` and `text` (ASCII, up to 512 bytes, optional `case_sensitive`), or with `hex_bytes` when it contains CP437 bytes or the game stores it in another form. Search Main RAM, and the media image areas for a CD or floppy
 3. If nothing matches, the text may be compressed, shifted by a per-character offset, packed in 5 or 6 bits, or drawn from a different table; trace the text routine instead (see the Translation Workflow)
-4. Set read breakpoints on suspected text addresses with `set_breakpoint` (type: read) to confirm they're used for rendering
+4. Set read breakpoints on suspected text addresses with `breakpoints` `set` (type: read) to confirm they're used for rendering
 5. `read_memory` around a hit to see the surrounding strings, and `get_text_screen` or `get_screenshot` to correlate displayed text with memory contents
 
 For a game opened from a folder, the text files are on the host: search them there with host tools (a hex editor, `grep -a`, `strings`) and use the emulator to confirm which file and offset the game actually reads, with a read breakpoint on the loaded copy or an INT 21h trace (`cpu.software_ints`). To look at the media itself, `read_cdrom_sector` (by `lba`, `user` mode for the 2048-byte payload), `read_floppy_sector` and `read_hard_disk_sector` return raw sector data as hex; `list_cdrom_tracks` and `read_floppy_sector` without `sector` describe the layout.
@@ -213,8 +213,8 @@ Reference the video doc ([references/pc_video.md](references/pc_video.md)) for p
 1. `debug_pause` → `get_disassembly` around code that loads data
 2. Look for MOV/LEA instructions with absolute or indexed addressing (`[SI+BX]`, `[ESI+EAX*4]`, `[table+EBX]`, `ES:[DI]`) — these point to data tables
 3. `read_memory` at the target addresses to dump the table contents (use `translate_address` if the address is linear or segmented)
-4. `add_memory_bookmark` to mark discovered data regions
-5. `add_symbol` to label data table entry points for future reference
+4. `memory_bookmarks` (`add`) to mark discovered data regions
+5. `symbols` `add` to label data table entry points for future reference
 
 ---
 
@@ -224,10 +224,10 @@ Reference the video doc ([references/pc_video.md](references/pc_video.md)) for p
 
 ```
 1. Find the address using the search loop (above)
-2. Set a write breakpoint: set_breakpoint (type: write) on the address
+2. Set a write breakpoint: `breakpoints` `set` (type: write) on the address
 3. debug_continue → when it hits, get_disassembly to see the decrement code
 4. Note the instruction (e.g., DEC BYTE PTR [1234] or MOV [ESI+0C], EAX)
-5. Option A: add_memory_watch with freeze: true (a poke every frame, no patching)
+5. Option A: memory_watches (add) with freeze: true (a poke every frame, no patching)
 6. Option B: Identify the decrement routine for a NOP patch (90 per byte)
 ```
 
@@ -235,14 +235,14 @@ Write breakpoints stop after the instruction that wrote, so look at the instruct
 
 ### Freezing and Watching Values
 
-`add_memory_watch` on a discovered address (`size` of 8, 16, 32 or 64 bits) tracks it in the emulator's GUI memory editor. With `freeze: true` it holds the value it reads now and writes it back every frame, like a cheat, until `remove_memory_watch`. Set the value you want first with `write_memory` (lives to 99), then add the frozen watch. `list_memory_watches` shows the values and which are frozen. Watches are useful for verifying cheats work across different game situations.
+`memory_watches` with `action` `add` on a discovered address (`size` of 8, 16, 32 or 64 bits) tracks it in the emulator's GUI memory editor. With `freeze: true` it holds the value it reads now and writes it back every frame, like a cheat, until the watch is removed (`action` `remove`). Set the value you want first with `write_memory` (lives to 99), then add the frozen watch. `action` `list` shows the values and which are frozen. Watches are useful for verifying cheats work across different game situations.
 
 ### Write Breakpoint Technique
 
 The most powerful cheat-finding technique:
 
 1. Find the variable address via memory search
-2. `set_breakpoint` (type: write) on that address
+2. `breakpoints` `set` (type: write) on that address
 3. `debug_continue` — the emulator stops when the game writes to that address
 4. `get_i386_status` + `get_disassembly` reveals the exact code modifying the value
 5. `get_call_stack` shows what triggered the write
@@ -255,17 +255,17 @@ The most powerful cheat-finding technique:
 ### 1. Identify the Text System
 
 1. `get_text_screen` or `get_screenshot` of a screen with text
-2. Find text rendering code by setting write breakpoints on video memory (`B800:0000` in text modes, the VGA window in graphics modes), or breakpoints on INT 21h function 09h and INT 10h teletype calls (`set_breakpoint_on_interrupt`, `source: software`) when the game prints through DOS or the BIOS
+2. Find text rendering code by setting write breakpoints on video memory (`B800:0000` in text modes, the VGA window in graphics modes), or breakpoints on INT 21h function 09h and INT 10h teletype calls (`breakpoints` `set`, `source: software`) when the game prints through DOS or the BIOS
 3. Trace back to find the character code and the routine that converts it to a glyph or a font table entry
 4. `get_frame_buffer` and `read_memory` to inspect the glyph bitmaps the game draws or keeps in RAM
-5. `add_symbol` to label the font routine and the text drawing routine
+5. `symbols` `add` to label the font routine and the text drawing routine
 
 ### 2. Find String Data
 
 1. `memory_find` with `text` for ASCII strings, or `hex_bytes` with the CP437 or game-specific encoding of known text
 2. Check whether the game loads text from a file: trace the DOS file calls with `set_trace_log` (`filters: ["cpu.software_ints"]`) and read the file name at `DS:DX` of each open (INT 21h function 3Dh), or for CD and floppy games trace the media (`filters: ["cpu", "cdrom", "fdc", "dma"]`) while the text appears
 3. Use `read_cdrom_sector`, `read_floppy_sector` or `read_hard_disk_sector` to inspect the source data
-4. `add_memory_bookmark` to mark each string location
+4. `memory_bookmarks` (`add`) to mark each string location
 
 ### 3. Measure Space Constraints
 
@@ -305,7 +305,7 @@ A `.COM` program has no header and loads at offset 100h of its segment, so file 
 
 ### DOS Extender Executables
 
-DOS/4GW and similar extenders load a 32-bit program (an `LE` or `LX` image behind an `MZ` stub) into protected-mode memory at their own addresses. Use `get_i386_status` and `get_i386_descriptors` (`table: gdt`) to find the code and data selectors, `translate_address` to find the physical address, and read the object table of the LE/LX header in the file to map an object's offset to a file position (page tables, with the data pages stored in order and possibly compressed). DJGPP programs are COFF with a flat layout, and a stub that loads the program, so the symbols and the layout are simpler. `load_symbols` with a GNU `nm` or map file names the code.
+DOS/4GW and similar extenders load a 32-bit program (an `LE` or `LX` image behind an `MZ` stub) into protected-mode memory at their own addresses. Use `get_i386_status` and `get_i386_descriptors` (`table: gdt`) to find the code and data selectors, `translate_address` to find the physical address, and read the object table of the LE/LX header in the file to map an object's offset to a file position (page tables, with the data pages stored in order and possibly compressed). DJGPP programs are COFF with a flat layout, and a stub that loads the program, so the symbols and the layout are simpler. `symbols` `load` with a GNU `nm` or map file names the code.
 
 ### Packed and Encrypted Code
 
@@ -337,12 +337,12 @@ Low memory has fixed structures worth knowing: the interrupt vector table at 000
 
 Keep your hacking session organized:
 
-- `add_memory_bookmark` — mark discovered data regions, variable locations, string tables
-- `add_memory_watch` — track values that change during gameplay
-- `add_symbol` — label addresses in disassembly for readability
-- `add_disassembler_bookmark` — mark code routines you've identified
+- `memory_bookmarks` — mark discovered data regions, variable locations, string tables
+- `memory_watches` — track values that change during gameplay
+- `symbols` `add` — label addresses in disassembly for readability
+- `disassembler_bookmarks` — mark code routines you've identified
 
-Use `list_memory_bookmarks`, `list_memory_watches`, `list_symbols`, `list_disassembler_bookmarks` to review.
+Use `list` in `memory_bookmarks`, `memory_watches`, `disassembler_bookmarks` and `symbols`, to review.
 
 ---
 

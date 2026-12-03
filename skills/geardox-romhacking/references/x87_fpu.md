@@ -225,7 +225,7 @@ The FPU is synchronous: the CPU is charged the whole instruction and nothing ove
 - **`write_io_port`:** an OUT as the CPU does it, between instructions, with `port` (hex), `value` (hex) and `size`
   8, 16 or 32 (default 8). `port` F0 clears the IRQ13 latch, `port` F1 resets a 387. The `io.writes` trace logs it,
   breakpoints do not stop it.
-- **`set_breakpoint_on_interrupt`:** `vector` 7 with `source` exception stops on #NM, `vector` 16 on #MF, and `irq` 13
+- **`breakpoints` `set`:** `vector` 7 with `source` exception stops on #NM, `vector` 16 on #MF, and `irq` 13
   on the coprocessor interrupt, delivered at 75h while the PICs keep their BIOS bases. The tool's own text lists
   other IRQ names; on the PC IRQ13 is the math coprocessor.
 - **`get_pic_status`:** IRQ13 on the slave: request, in-service, mask and vector. An IRQ13 that never arrives is

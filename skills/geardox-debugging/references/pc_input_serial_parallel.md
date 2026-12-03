@@ -161,7 +161,7 @@ their bases at 40:00h. It also probes 3E8h and 2E8h and finds nothing.
   counts and the IRQ line.
 - Trace `serial.writes` (every register write), `serial.data` (bytes received and sent) and `serial.control` (modem
   line and IRQ changes). The default is data plus control.
-- Break on the IRQ with `set_breakpoint_on_interrupt` for IRQ 4 or 3, and on the ports with I/O breakpoints at
+- Break on the IRQ with `breakpoints` `set` for IRQ 4 or 3, and on the ports with I/O breakpoints at
   03F8h–03FFh and 02F8h–02FFh.
 
 ---

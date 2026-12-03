@@ -138,6 +138,7 @@ public:
     const char* GetPendingHardDiskPath(int id) const;
     bool IsPendingHardDiskWriteProtected(int id) const;
     u32 GetHardDiskStateChanges() const;
+    const char* GetStateError() const;
     void SetBootDevice(GDOX_Boot_Device device);
     GDOX_Boot_Device GetBootDevice() const;
     void LockRAMSize(bool locked);
@@ -280,6 +281,7 @@ private:
     void SerializeMedia(StateSerializer& serializer, GDOX_SaveState_Media& media, u32 version);
     void SanitizeMachineConfig(GDOX_Machine_Config& config);
     std::string GetSaveStatePath(const char* path, int index);
+    bool FailState(const char* format, ...);
     bool ReadSaveStateHeader(std::istream& stream, size_t size, GDOX_SaveState_Header* header);
 
 private:
@@ -343,6 +345,7 @@ private:
     HardDiskImage* m_pending_images[GDOX_MAX_HARD_DISKS];
     FolderDisk_Result* m_hard_disk_results[GDOX_MAX_HARD_DISKS];
     u32 m_hard_disk_state_changes;
+    char m_state_error[160];
     u32 m_closed_hard_disks;
     GDOX_Boot_Device m_boot_device;
     bool m_ram_size_locked;

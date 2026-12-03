@@ -27,6 +27,12 @@
 #include "common/log.h"
 
 bool g_mcp_router_enabled = false;
+bool g_mcp_pretty_json = false;
+
+static std::string mcp_result_text(const json& result)
+{
+    return result.dump(g_mcp_pretty_json ? 2 : -1, ' ', false, json::error_handler_t::replace);
+}
 
 static bool parse_trace_filter(const std::string& filter, u32* flags, u32* event_filters)
 {
@@ -101,12 +107,9 @@ void McpServer::Run()
             }
             else
             {
-                std::ostringstream result_ss;
-                result_ss << resp->result.dump(2, ' ', false, json::error_handler_t::replace);
-
                 mcpResult["content"].push_back({
                     {"type", "text"},
-                    {"text", result_ss.str()}
+                    {"text", mcp_result_text(resp->result)}
                 });
             }
 
@@ -344,8 +347,9 @@ void McpServer::HandleInitialize(const json& request)
             {"name", "geardox-mcp-server"},
             {"title", GDOX_TITLE " MCP Server"},
             {"description", "Debug/control " GDOX_TITLE " MS-DOS PC: execution, breakpoints, memory, Intel 80386 CPU, "
-                "descriptor tables, paging, disassembly, symbols, call stack, trace logger, profiler, system, "
-                "audio, CD-ROM, floppy and hard disk hardware, media, save states, rewind, input, keyboard, screenshots, video recording."},
+                "descriptor tables, paging, disassembly, symbols, call stack, trace logger, profiler, DOS programs, system, "
+                "network, video, 3dfx Voodoo, audio, CD-ROM, floppy and hard disk hardware, media, save states, rewind, "
+                "input, keyboard, screenshots, video recording."},
             {"version", GDOX_VERSION}
         }}
     };
@@ -353,8 +357,9 @@ void McpServer::HandleInitialize(const json& request)
     response["result"]["instructions"] =
         "Use this server for MS-DOS PC game and software debugging, reverse engineering, ROM hacking, translation, "
         "memory inspection, Intel 80386 debugging in real, protected and VM86 mode, execute, data, I/O and interrupt "
-        "breakpoints, disassembly, symbols, trace logging, profiling, inspecting the audio, CD-ROM, floppy, hard disk and "
-        "system hardware, save states, rewind, mouse, joystick and keyboard input, screenshots, and video recording. "
+        "breakpoints, disassembly, symbols, trace logging, profiling, running DOS programs through GDXDBG, inspecting "
+        "the video, 3dfx Voodoo, audio, network, CD-ROM, floppy, hard disk and system hardware, save states, rewind, "
+        "mouse, joystick and keyboard input, screenshots, and video recording. "
         "Addresses take linear hex (1234ABCD, 0x1234ABCD, $1234ABCD), SR:offset with a segment register (CS:1234) or "
         "SSSS:offset with a selector or real-mode segment (0008:00001234).";
 
@@ -362,9 +367,8 @@ void McpServer::HandleInitialize(const json& request)
     {
         response["result"]["instructions"] =
             response["result"]["instructions"].get<std::string>() +
-            " The tool router is enabled. Common tools are directly callable. Other generic tools are routed: "
-            "call search_tools to find a tool, call get_tool_info to obtain its exact input schema, then "
-            "call execute_tool with the returned tool name and arguments. Never call a routed tool directly.";
+            " The tool router is enabled: common tools are called directly; find the others with search_tools and "
+            "call them through execute_tool.";
     }
 
     m_initialized = true;
@@ -425,16 +429,17 @@ json McpServer::BuildToolList()
         "Resume execution from a pause or breakpoint.", k_mcp_tool_destructive_idempotent, empty_schema()));
 
     tools.push_back(make_tool("debug_step_into", "Debug Step Into",
-        "Step one instruction, entering calls and interrupts; a REP instruction runs all its elements.",
-        k_mcp_tool_destructive, empty_schema()));
+        "Step one instruction, entering calls and interrupts; a REP instruction runs all its elements. Answers at "
+        "once; poll debug_get_status.", k_mcp_tool_destructive, empty_schema()));
 
     tools.push_back(make_tool("debug_step_over", "Debug Step Over",
-        "Step one instruction, running through CALLs, INT n handlers and IRQs.", k_mcp_tool_destructive,
-        empty_schema()));
+        "Step one instruction, running through CALLs, INT n handlers and IRQs. Answers at once; poll "
+        "debug_get_status, and debug_pause stops a call that doesn't return.", k_mcp_tool_destructive, empty_schema()));
 
     tools.push_back(make_tool("debug_step_out", "Debug Step Out",
         "Run until the current subroutine or interrupt handler returns; with an empty call stack it steps "
-        "one instruction.", k_mcp_tool_destructive, empty_schema()));
+        "one instruction. Answers at once; poll debug_get_status, and debug_pause stops a routine that doesn't "
+        "return.", k_mcp_tool_destructive, empty_schema()));
 
     tools.push_back(make_tool("debug_step_frame", "Debug Step Frame",
         "Run frames with breakpoints active, then pause. By default it answers when they finish or a "
@@ -474,7 +479,7 @@ json McpServer::BuildToolList()
 
     tools.push_back(make_tool("debug_get_status", "Debug Get Status",
         "Read the debugger state: paused, breakpoint hit, linear and logical PC, CPU mode, halted, media "
-        "and frame.", k_mcp_tool_read, empty_schema()));
+        "and frames run since reset.", k_mcp_tool_read, empty_schema()));
 
     tools.push_back(make_tool("debug_run_to_cursor", "Debug Run To Cursor",
         "Run until the CPU reaches an address.", k_mcp_tool_destructive,
@@ -509,26 +514,21 @@ json McpServer::BuildToolList()
         }));
 
     // Breakpoint tools
-    json breakpoint_type = {
-        {"type", "string"},
-        {"description", "Default execute for linear, read for physical and io; access is read or write."},
-        {"enum", json::array({"execute", "read", "write", "access"})}
-    };
-
-    json breakpoint_space = {
-        {"type", "string"},
-        {"description", "Default linear."},
-        {"enum", json::array({"linear", "physical", "io"})}
-    };
-
-    tools.push_back(make_tool("set_breakpoint", "Set Breakpoint",
-        "Add or update a breakpoint, over a range with end_address. Execute stops before the instruction, "
-        "read, write and access after it. linear and physical match CPU data accesses, physical (and linear without "
-        "paging) also DMA, io matches IN/OUT/INS/OUTS. Descriptor table, TSS and page table accesses don't trigger.",
-        k_mcp_tool_write_idempotent,
+    tools.push_back(make_tool("breakpoints", "Breakpoints",
+        "Manage breakpoints: set adds or updates one, remove deletes it, list shows them all, disable_all and "
+        "enable_all turn them all off or back on, each keeping its own enabled state. An address breakpoint takes "
+        "address, a range with end_address: execute stops before the instruction, read, write and access after it; "
+        "linear and physical match CPU data accesses, physical (and linear without paging) also DMA, io matches "
+        "IN/OUT/INS/OUTS; descriptor table, TSS and page table accesses don't trigger. An interrupt breakpoint takes "
+        "vector, or irq for a line the PIC delivers wherever the program moves its vectors, and stops before the "
+        "handler's first instruction.", k_mcp_tool_destructive_idempotent,
         {
             {"type", "object"},
             {"properties", {
+                {"action", {
+                    {"type", "string"},
+                    {"enum", json::array({"set", "remove", "list", "disable_all", "enable_all"})}
+                }},
                 {"address", {
                     {"type", "string"},
                     {"description", "Address or range start. linear: linear hex, SR:offset or SSSS:offset; physical and "
@@ -538,104 +538,56 @@ json McpServer::BuildToolList()
                     {"type", "string"},
                     {"description", "Range end, inclusive, in the same form."}
                 }},
-                {"type", breakpoint_type},
-                {"space", breakpoint_space},
+                {"type", {
+                    {"type", "string"},
+                    {"description", "Default execute for linear, read for physical and io; access is read or write."},
+                    {"enum", json::array({"execute", "read", "write", "access"})}
+                }},
+                {"space", {
+                    {"type", "string"},
+                    {"description", "Default linear."},
+                    {"enum", json::array({"linear", "physical", "io"})}
+                }},
+                {"vector", {
+                    {"type", "integer"},
+                    {"description", "Vector 0-255 (exceptions 0-31, BIOS IRQs at 08h-0Fh and 70h-77h)."},
+                    {"minimum", 0},
+                    {"maximum", 255}
+                }},
+                {"source", {
+                    {"type", "string"},
+                    {"enum", json::array({"any", "exception", "hardware", "software"})},
+                    {"description", "With vector: what raised it, hardware for a PIC IRQ, software for INT n. Default any."}
+                }},
+                {"irq", {
+                    {"type", "integer"},
+                    {"minimum", 0},
+                    {"maximum", 15},
+                    {"description", "IRQ line: 0 timer, 1 keyboard, 4 COM1, 5 or 7 sound card, 6 floppy, 12 PS/2 mouse, 13 "
+                        "FPU, 14 and 15 IDE."}
+                }},
                 {"enabled", {
                     {"type", "boolean"},
-                    {"description", "false keeps it in the list, disabled. Default true."}
+                    {"description", "set: false keeps it in the list, disabled. Default true."}
                 }}
             }},
-            {"required", json::array({"address"})}
-        }));
-
-    tools.push_back(make_tool("remove_breakpoint", "Remove Breakpoint",
-        "Remove the breakpoint matching address, end_address, type and space.", k_mcp_tool_destructive_idempotent,
-        {
-            {"type", "object"},
-            {"properties", {
-                {"address", {
-                    {"type", "string"},
-                    {"description", "Address or range start, as given to set_breakpoint."}
-                }},
-                {"end_address", {
-                    {"type", "string"},
-                    {"description", "Range end, for range breakpoints."}
-                }},
-                {"type", breakpoint_type},
-                {"space", breakpoint_space}
-            }},
-            {"required", json::array({"address"})}
-        }));
-
-    tools.push_back(make_tool("set_breakpoints_active", "Set Breakpoints Active",
-        "Turn all breakpoints on or off at once, like Disable All; each keeps its own enabled state.",
-        k_mcp_tool_write_idempotent,
-        {
-            {"type", "object"},
-            {"properties", {
-                {"active", {
-                    {"type", "boolean"},
-                    {"description", "false: none stops; true: the enabled ones stop."}
-                }}
-            }},
-            {"required", json::array({"active"})},
-            {"additionalProperties", false}
-        }));
-
-    tools.push_back(make_tool("list_breakpoints", "List Breakpoints",
-        "List address, interrupt and IRQ breakpoints with their enabled state, and whether all are off.",
-        k_mcp_tool_read, empty_schema()));
-
-    json interrupt_properties = {
-        {"vector", {
-            {"type", "integer"},
-            {"description", "Vector 0-255 (exceptions 0-31, BIOS IRQs at 08h-0Fh and 70h-77h). Give vector or irq."},
-            {"minimum", 0},
-            {"maximum", 255}
-        }},
-        {"source", {
-            {"type", "string"},
-            {"enum", json::array({"any", "exception", "hardware", "software"})},
-            {"description", "With vector: what raised it, hardware for a PIC IRQ, software for INT n. Default any."}
-        }},
-        {"irq", {
-            {"type", "integer"},
-            {"minimum", 0},
-            {"maximum", 15},
-            {"description", "IRQ line: 0 timer, 1 keyboard, 4 COM1, 5 or 7 sound card, 6 floppy, 12 PS/2 mouse, 13 FPU, "
-                "14 and 15 IDE."}
-        }}
-    };
-
-    json set_interrupt_properties = interrupt_properties;
-    set_interrupt_properties["enabled"] = {{"type", "boolean"}, {"description", "false keeps it disabled. Default true."}};
-
-    tools.push_back(make_tool("set_breakpoint_on_interrupt", "Set Breakpoint On Interrupt",
-        "Add or update a break on entering an interrupt vector, or on an IRQ line the PIC delivers (it "
-        "follows the line if the program moves the vector bases), before the handler's first instruction.",
-        k_mcp_tool_write_idempotent,
-        {
-            {"type", "object"},
-            {"properties", set_interrupt_properties}
-        }));
-
-    tools.push_back(make_tool("clear_breakpoint_on_interrupt", "Clear Breakpoint On Interrupt",
-        "Remove an interrupt breakpoint by vector and source, or an IRQ breakpoint by irq.",
-        k_mcp_tool_destructive_idempotent,
-        {
-            {"type", "object"},
-            {"properties", interrupt_properties}
+            {"required", json::array({"action"})}
         }));
 
     // Memory tools
     json memory_area = {
         {"type", "integer"},
-        {"description", "Area ID from list_memory_areas."}
+        {"description", "Area ID: 0 LINEAR, 1 PHYSICAL, 2 I/O PORTS, others from list_memory_areas."}
+    };
+
+    json bookmark_action = {
+        {"type", "string"},
+        {"enum", json::array({"add", "remove", "list"})}
     };
 
     json memory_offset = {
         {"type", "string"},
-        {"description", "Hex offset in the area."}
+        {"description", "Hex offset in the area, for add and remove."}
     };
 
     tools.push_back(make_tool("list_memory_areas", "List Memory Areas",
@@ -725,8 +677,9 @@ json McpServer::BuildToolList()
             {"required", json::array({"address"})}
         }));
 
-    tools.push_back(make_tool("select_memory_range", "Select Memory Range",
-        "Select a range in the Memory Workspace.", k_mcp_tool_destructive_idempotent,
+    tools.push_back(make_tool("memory_selection", "Memory Selection",
+        "Read the Memory Workspace selection in an area, or select a range with start_address and end_address.",
+        k_mcp_tool_destructive_idempotent,
         {
             {"type", "object"},
             {"properties", {
@@ -740,99 +693,50 @@ json McpServer::BuildToolList()
                     {"description", "End hex offset, inclusive."}
                 }}
             }},
-            {"required", json::array({"area", "start_address", "end_address"})}
-        }));
-
-    tools.push_back(make_tool("get_memory_selection", "Get Memory Selection",
-        "Read the Memory Workspace selection in an area.", k_mcp_tool_read,
-        {
-            {"type", "object"},
-            {"properties", {
-                {"area", memory_area}
-            }},
             {"required", json::array({"area"})}
         }));
 
-    tools.push_back(make_tool("add_memory_bookmark", "Add Memory Bookmark",
-        "Add a memory bookmark.", k_mcp_tool_write,
+    tools.push_back(make_tool("memory_bookmarks", "Memory Bookmarks",
+        "Add, remove or list the memory bookmarks of an area.", k_mcp_tool_destructive,
         {
             {"type", "object"},
             {"properties", {
+                {"action", bookmark_action},
                 {"area", memory_area},
                 {"address", memory_offset},
                 {"name", {
                     {"type", "string"},
-                    {"description", "Optional name."}
+                    {"description", "Optional name, for add."}
                 }}
             }},
-            {"required", json::array({"area", "address"})}
+            {"required", json::array({"action", "area"})}
         }));
 
-    tools.push_back(make_tool("remove_memory_bookmark", "Remove Memory Bookmark",
-        "Remove a memory bookmark.", k_mcp_tool_destructive_idempotent,
+    tools.push_back(make_tool("memory_watches", "Memory Watches",
+        "Add, remove or list the memory watches of an area; list reads their values. freeze holds the value "
+        "read when the watch is added, written back every frame like a cheat, until it's removed.",
+        k_mcp_tool_destructive,
         {
             {"type", "object"},
             {"properties", {
-                {"area", memory_area},
-                {"address", memory_offset}
-            }},
-            {"required", json::array({"area", "address"})}
-        }));
-
-    tools.push_back(make_tool("list_memory_bookmarks", "List Memory Bookmarks",
-        "List the memory bookmarks of an area.", k_mcp_tool_read,
-        {
-            {"type", "object"},
-            {"properties", {
-                {"area", memory_area}
-            }},
-            {"required", json::array({"area"})}
-        }));
-
-    tools.push_back(make_tool("add_memory_watch", "Add Memory Watch",
-        "Add a memory watch, with optional notes and size. freeze holds the value it reads now, written "
-        "back every frame like a cheat, until remove_memory_watch.", k_mcp_tool_write,
-        {
-            {"type", "object"},
-            {"properties", {
+                {"action", bookmark_action},
                 {"area", memory_area},
                 {"address", memory_offset},
                 {"notes", {
                     {"type", "string"},
-                    {"description", "Optional notes."}
+                    {"description", "Optional notes, for add."}
                 }},
                 {"size", {
                     {"type", "integer"},
-                    {"description", "Bits, little endian. Default 8."},
+                    {"description", "Bits, little endian, for add. Default 8."},
                     {"enum", {8, 16, 32, 64}}
                 }},
                 {"freeze", {
                     {"type", "boolean"},
-                    {"description", "Hold the current value. Default false."}
+                    {"description", "For add: hold the current value. Default false."}
                 }}
             }},
-            {"required", json::array({"area", "address"})}
-        }));
-
-    tools.push_back(make_tool("remove_memory_watch", "Remove Memory Watch",
-        "Remove a memory watch.", k_mcp_tool_destructive_idempotent,
-        {
-            {"type", "object"},
-            {"properties", {
-                {"area", memory_area},
-                {"address", memory_offset}
-            }},
-            {"required", json::array({"area", "address"})}
-        }));
-
-    tools.push_back(make_tool("list_memory_watches", "List Memory Watches",
-        "List the memory watches of an area with their current values.", k_mcp_tool_read,
-        {
-            {"type", "object"},
-            {"properties", {
-                {"area", memory_area}
-            }},
-            {"required", json::array({"area"})}
+            {"required", json::array({"action", "area"})}
         }));
 
     tools.push_back(make_tool("memory_search_capture", "Memory Search Capture",
@@ -925,10 +829,9 @@ json McpServer::BuildToolList()
 
     // CPU tools
     tools.push_back(make_tool("get_i386_status", "Get Intel 80386 Status",
-        "Read the CPU: registers, EFLAGS, CS:EIP with linear and physical PC, CR0-CR3, mode, CPL, IOPL, "
-        "code and stack size, last exception, segment caches, GDTR/IDTR/LDTR/TR, debug and test registers, the 486's "
-        "AC, CR0 bits and TR3-TR5 on a 486, CR4, the TSC and the MSRs on a Pentium, and the x87 (stack, CW, SW, tags, "
-        "last instruction) when one is fitted.", k_mcp_tool_read, empty_schema()));
+        "Read the CPU: general, segment, control, debug and test registers, EFLAGS, CS:EIP with linear and "
+        "physical PC, mode, CPL, IOPL, last exception and GDTR/IDTR/LDTR/TR; the TSC and MSRs on a Pentium; the x87 "
+        "when fitted.", k_mcp_tool_read, empty_schema()));
 
     tools.push_back(make_tool("get_i386_descriptors", "Get i386 Descriptors",
         "Decode GDT, LDT or IDT entries, with gate targets and symbols; in real and VM86 mode the IDT is "
@@ -999,7 +902,7 @@ json McpServer::BuildToolList()
             {"properties", {
                 {"start_address", {
                     {"type", "string"},
-                    {"description", MCP_ADDRESS_DESCRIPTION}
+                    {"description", MCP_ADDRESS_DESCRIPTION " Default the current instruction."}
                 }},
                 {"end_address", {
                     {"type", "string"},
@@ -1025,97 +928,82 @@ json McpServer::BuildToolList()
                     {"description", "Add control flow and targets, port names for IN/OUT, vector names for INT and, at "
                         "the current instruction, the BIOS or DOS function in AX. Default false."}
                 }}
-            }},
-            {"required", json::array({"start_address"})}
+            }}
         }));
 
     tools.push_back(make_tool("get_call_stack", "Get Call Stack",
         "List the call stack: calls, interrupts and exceptions with source, destination and return "
         "addresses and symbols.", k_mcp_tool_read, empty_schema()));
 
-    tools.push_back(make_tool("add_disassembler_bookmark", "Add Disassembler Bookmark",
-        "Add a disassembler bookmark.", k_mcp_tool_write,
+    tools.push_back(make_tool("disassembler_bookmarks", "Disassembler Bookmarks",
+        "Add, remove or list disassembler bookmarks.", k_mcp_tool_destructive,
         {
             {"type", "object"},
             {"properties", {
+                {"action", bookmark_action},
                 {"address", {
                     {"type", "string"},
-                    {"description", MCP_ADDRESS_DESCRIPTION}
+                    {"description", MCP_ADDRESS_DESCRIPTION " For add and remove."}
                 }},
                 {"name", {
                     {"type", "string"},
-                    {"description", "Optional name."}
+                    {"description", "Optional name, for add."}
                 }}
             }},
-            {"required", json::array({"address"})}
+            {"required", json::array({"action"})}
         }));
-
-    tools.push_back(make_tool("remove_disassembler_bookmark", "Remove Disassembler Bookmark",
-        "Remove a disassembler bookmark.", k_mcp_tool_destructive_idempotent,
-        {
-            {"type", "object"},
-            {"properties", {
-                {"address", {
-                    {"type", "string"},
-                    {"description", MCP_ADDRESS_DESCRIPTION}
-                }}
-            }},
-            {"required", json::array({"address"})}
-        }));
-
-    tools.push_back(make_tool("list_disassembler_bookmarks", "List Disassembler Bookmarks",
-        "List disassembler bookmarks.", k_mcp_tool_read, empty_schema()));
 
     // Symbol tools
-    tools.push_back(make_tool("add_symbol", "Add Symbol",
-        "Add or rename a user symbol; user symbols win over automatic labels.", k_mcp_tool_write_idempotent,
+    tools.push_back(make_tool("symbols", "Symbols",
+        "Manage symbols: add sets or renames a user symbol, which wins over automatic labels; remove deletes the "
+        "one at address; list pages through user symbols and automatic labels (total and has_more tell what is left), "
+        "or looks up an exact name or an address; load reads user symbols from a file: 'ADDRESS NAME', 'NAME = "
+        "ADDRESS' or EQU, GNU nm output, GNU ld or NASM maps, ; and # starting comments, with linear hex or "
+        "SSSS:OOOOOOOO addresses. With program they are the running program's, dropped when it exits: SSSS:OOOO from "
+        "its load segment (TLINK, LINK and WLINK maps too), plain ones from its base.",
+        k_mcp_tool_destructive_idempotent_world,
         {
             {"type", "object"},
             {"properties", {
+                {"action", {
+                    {"type", "string"},
+                    {"enum", json::array({"add", "remove", "list", "load"})}
+                }},
                 {"address", {
                     {"type", "string"},
                     {"description", MCP_ADDRESS_DESCRIPTION}
                 }},
                 {"name", {
                     {"type", "string"},
-                    {"description", "Letters, digits, _ . @ ? $, not starting with a digit."}
-                }}
-            }},
-            {"required", json::array({"address", "name"})}
-        }));
-
-    tools.push_back(make_tool("remove_symbol", "Remove Symbol",
-        "Remove the user symbol at an address.", k_mcp_tool_destructive_idempotent,
-        {
-            {"type", "object"},
-            {"properties", {
-                {"address", {
+                    {"description", "add: letters, digits, _ . @ ? $, not starting with a digit. list: exact name, every "
+                        "match."}
+                }},
+                {"filter", {
                     {"type", "string"},
-                    {"description", MCP_ADDRESS_DESCRIPTION}
-                }}
-            }},
-            {"required", json::array({"address"})}
-        }));
-
-    tools.push_back(make_tool("load_symbols", "Load Symbols",
-        "Load user symbols from a file: 'ADDRESS NAME', 'NAME = ADDRESS' (or EQU), GNU nm output, or GNU "
-        "ld and NASM maps; ; and # start comments. Addresses are linear hex or SSSS:OOOOOOOO. With program, the "
-        "file's addresses are the running program's: SSSS:OOOO relative to its load segment (Borland TLINK, "
-        "Microsoft LINK and Watcom WLINK maps too) and plain addresses relative to its base, dropped when it exits.",
-        k_mcp_tool_write_idempotent_world,
-        {
-            {"type", "object"},
-            {"properties", {
+                    {"description", "list: case-insensitive part of the name."}
+                }},
+                {"start", {
+                    {"type", "integer"},
+                    {"minimum", 0},
+                    {"description", "list: first symbol. Default 0."}
+                }},
+                {"count", {
+                    {"type", "integer"},
+                    {"minimum", 1},
+                    {"maximum", 1000},
+                    {"description", "list: symbols per page. Default 200."}
+                }},
                 {"file_path", {
                     {"type", "string"},
-                    {"description", "Absolute path."}
+                    {"description", "load: absolute path."}
                 }},
                 {"program", {
                     {"type", "boolean"},
-                    {"description", "Load as the running program's symbols, rebased to where DOS loaded it. Default false."}
+                    {"description", "load: the running program's symbols, rebased to where DOS loaded it. Default false."}
                 }}
             }},
-            {"required", json::array({"file_path"})}
+            {"required", json::array({"action"})},
+            {"additionalProperties", false}
         }));
 
     tools.push_back(make_tool("run_program", "Run Program",
@@ -1157,39 +1045,6 @@ json McpServer::BuildToolList()
         "control block chain with owners, free conventional memory and the running program's PSP.", k_mcp_tool_read,
         empty_schema()));
 
-    tools.push_back(make_tool("list_symbols", "List Symbols",
-        "List user symbols and automatic labels a page at a time (total and has_more tell what is left), "
-        "or look up the symbols with an exact name or at an address.", k_mcp_tool_read,
-        {
-            {"type", "object"},
-            {"properties", {
-                {"filter", {
-                    {"type", "string"},
-                    {"description", "Case-insensitive part of the name."}
-                }},
-                {"name", {
-                    {"type", "string"},
-                    {"description", "Exact name; returns every match."}
-                }},
-                {"address", {
-                    {"type", "string"},
-                    {"description", "Symbol at this address: linear hex, SR:offset or SSSS:offset."}
-                }},
-                {"start", {
-                    {"type", "integer"},
-                    {"minimum", 0},
-                    {"description", "First symbol. Default 0."}
-                }},
-                {"count", {
-                    {"type", "integer"},
-                    {"minimum", 1},
-                    {"maximum", 1000},
-                    {"description", "Symbols per page. Default 200."}
-                }}
-            }},
-            {"additionalProperties", false}
-        }));
-
     // System hardware tools
     tools.push_back(make_tool("get_pic_status", "Get PIC Status",
         "Read both 8259A PICs: per IRQ source, level, request, in-service, mask and vector, and each "
@@ -1200,34 +1055,31 @@ json McpServer::BuildToolList()
         "and the speaker and refresh toggle bits of port 0061.", k_mcp_tool_read, empty_schema()));
 
     tools.push_back(make_tool("get_dma_status", "Get DMA Status",
-        "Read the two 8237 DMA controllers: command, status, mask, requests and flip-flop per chip, and "
-        "the eight channels' device, mode, page, physical address, base and current registers and counts.",
+        "Read the two 8237 DMA controllers and their eight channels: device, mode, page, addresses and "
+        "counts.",
         k_mcp_tool_read, empty_schema()));
 
     tools.push_back(make_tool("get_system_status", "Get System Status",
-        "Read the machine configuration: model, CPU, clock, RAM, FPU, video card, drives and where each "
-        "setting came from (user, game, model, media) with warnings, and the board state: A20, port 0061, "
-        "NMI mask, POST code, coprocessor IRQ13 and CPU resets, and the built-in BIOS: images "
-        "and the firmware config and debug console ports.", k_mcp_tool_read, empty_schema()));
+        "Read the machine configuration (model, CPU, clock, RAM, FPU, video card, drives) with where each "
+        "setting came from and warnings, the board state (A20, port 0061, NMI mask, POST code, turbo and the "
+        "effective clock) and the built-in BIOS.", k_mcp_tool_read, empty_schema()));
 
     tools.push_back(make_tool("get_rtc_status", "Get RTC Status",
         "Read the MC146818 clock: date, time, modes, alarm, periodic rate, interrupt enables and flags, "
         "and the registers.", k_mcp_tool_read, empty_schema()));
 
     tools.push_back(make_tool("get_keyboard_status", "Get Keyboard Status",
-        "Read the 8042 keyboard controller and the MF2 keyboard: status, command byte, input and output "
-        "ports, output buffer and its source, A20 sources, scan code set, translation, LEDs, typematic, queued bytes "
-        "and held keys.", k_mcp_tool_read, empty_schema()));
+        "Read the 8042 keyboard controller and the MF2 keyboard: status, command byte, ports, output buffer, "
+        "A20, scan code set, LEDs, typematic, queued bytes and held keys.", k_mcp_tool_read, empty_schema()));
 
     tools.push_back(make_tool("get_serial_status", "Get Serial Status",
-        "Read both 16550A serial ports (COM1 at 03F8 IRQ 4, COM2 at 02F8 IRQ 3): what is attached, "
-        "divisor and baud, IER, IIR, FCR, LCR, MCR, LSR, MSR and scratch registers with their bits decoded, FIFO "
-        "counts and the IRQ line.", k_mcp_tool_read, empty_schema()));
+        "Read the 16550A serial ports COM1 (03F8, IRQ 4) and COM2 (02F8, IRQ 3): what is attached, baud, "
+        "registers with their bits decoded and FIFOs.", k_mcp_tool_read, empty_schema()));
 
     tools.push_back(make_tool("get_network_status", "Get Network Status",
-        "Read the NE2000 network card and its session: port, IRQ and address, the DP8390's registers by page with "
-        "their bits decoded, the receive ring, remote DMA, tally counters, frame counters, queued frames and the last "
-        "frames sent and received.", k_mcp_tool_read, empty_schema()));
+        "Read the NE2000 network card and its session: port, IRQ, address, the DP8390's registers with their "
+        "bits decoded, receive ring, counters and the last frames sent and received.", k_mcp_tool_read,
+        empty_schema()));
 
     tools.push_back(make_tool("get_parallel_status", "Get Parallel Status",
         "Read LPT1 (0378 IRQ 7, nothing attached): data latch, status (7F with nothing attached) and "
@@ -1274,16 +1126,14 @@ json McpServer::BuildToolList()
         }));
 
     tools.push_back(make_tool("get_video_output_status", "Get Video Output Status",
-        "Read the VGA paths around the CRTC: memory window, chain-4, odd/even, direct writes, write pipeline, "
-        "attribute controller and DAC state. It names the video card and, with a Cirrus card, adds the extended mode, "
-        "pixel format, video clocks, banks, linear aperture, pitch and start. An ega object adds the monitor's lines and "
-        "colors, the switches and the status mux; a cga object the mode and color registers and the output.",
+        "Read the video card's paths around the CRTC: memory window, chain-4, odd/even, write pipeline, "
+        "attribute controller and DAC; a Cirrus card adds its extended mode, clocks, banks and linear aperture, an "
+        "EGA or CGA its own registers and output.",
         k_mcp_tool_read, empty_schema()));
 
     tools.push_back(make_tool("get_voodoo_status", "Get Voodoo Status",
-        "Read the 3dfx Voodoo Graphics: PCI window, status, FIFO and busy time, swaps and buffers, video "
-        "timing and refresh, graphics and video clocks, frame buffer layout, init and video registers, pixel pipeline "
-        "registers, the texture unit and the statistics counters.", k_mcp_tool_read, empty_schema()));
+        "Read the 3dfx Voodoo Graphics: PCI window, status, FIFO, swaps and buffers, video timing, clocks, "
+        "frame buffer layout, registers, texture unit and statistics.", k_mcp_tool_read, empty_schema()));
 
     tools.push_back(make_tool("get_voodoo_buffer", "Get Voodoo Buffer",
         "Image of a 3dfx Voodoo buffer: the front buffer as the monitor shows it, the back buffer, or the "
@@ -1301,17 +1151,13 @@ json McpServer::BuildToolList()
         }));
 
     tools.push_back(make_tool("get_vga_registers", "Get VGA Registers",
-        "Read the miscellaneous, feature, sequencer, graphics, CRTC and attribute registers as hex arrays. "
-        "With a Cirrus card a cirrus object adds the lock, SR00-SR1F, GR00-GR3F, CR19-CR27 (crtc, from crtc_first) and "
-        "the hidden DAC, a blt object the BitBLT engine (state, mode, ROP, size, addresses, pitches, bytes fed and needed, "
-        "blits started and per frame by kind) and a cursor object the hardware cursor (enabled, size, position, pattern "
-        "address, colors). With a CGA, crtc6845 and the mode and color registers instead.", k_mcp_tool_read,
-        empty_schema()));
+        "Read the miscellaneous, feature, sequencer, graphics, CRTC and attribute registers as hex arrays. A "
+        "Cirrus card adds its extended registers, BitBLT engine and hardware cursor; a CGA has its 6845, mode and "
+        "color registers instead.", k_mcp_tool_read, empty_schema()));
 
     tools.push_back(make_tool("get_palettes", "Get Palettes",
-        "Read the palettes with RGB888 colors: the 16 attribute colors as they reach the screen and the 256 "
-        "DAC entries with their 6-bit components. An EGA has the monitor's 64 colors instead of a DAC; a CGA its 16 "
-        "RGB colors.", k_mcp_tool_read,
+        "Read the 16 attribute colors as they reach the screen and the 256 DAC entries, in RGB888 and 6-bit "
+        "components; an EGA gives its monitor's 64 colors, a CGA its 16.", k_mcp_tool_read,
         {
             {"type", "object"},
             {"properties", {
@@ -1324,10 +1170,9 @@ json McpServer::BuildToolList()
         }));
 
     tools.push_back(make_tool("get_frame_buffer", "Get Frame Buffer",
-        "Decode the whole video memory as PNG from CRTC address 0: one plane, planar, 256 colors or text, "
-        "to find off-screen graphics. A CGA's 16 KB decode in its current mode whatever the buffer. With a Cirrus "
-        "card, linear decodes it byte by byte from start in 8, 15 (5:5:5), 16 (5:6:5) or 24 (8:8:8) bits per pixel; "
-        "format, pitch and start default to the current mode.", k_mcp_tool_read,
+        "Decode all video memory from CRTC address 0 as a PNG, to find off-screen graphics: one plane, "
+        "planar, 256 colors or text; a CGA decodes in its current mode. linear decodes a Cirrus card's memory byte by "
+        "byte from start; format, pitch and start default to the current mode.", k_mcp_tool_read,
         {
             {"type", "object"},
             {"properties", {
@@ -1372,14 +1217,9 @@ json McpServer::BuildToolList()
 
     // Audio tools
     tools.push_back(make_tool("get_sound_status", "Get Sound Status",
-        "Report the sound card: OPL status, timers and channels, the DSP's transfer, IRQ and DMA, "
-        "the mixer's levels, the MPU-401, the Gravis UltraSound, and MIDI out: capture, messages sent, the SysEx log, "
-        "the kind of music (detected from what the game sends unless the game sets it), the external port, the built-in MT-32 or General MIDI synth: its ROMs or sound bank, voices and render "
-        "time, and the volume and mute settings of each source, the game's or yours.", k_mcp_tool_read,
-        {
-            {"type", "object"},
-            {"properties", json::object()}
-        }));
+        "Read the sound card: OPL, the DSP's transfer, IRQ and DMA, mixer, MPU-401, Gravis UltraSound, MIDI "
+        "out with its synth and the detected kind of music, and each source's volume and mute.", k_mcp_tool_read,
+        empty_schema()));
 
     tools.push_back(make_tool("get_opl_status", "Get OPL Status",
         "Read the OPL FM chips: status, address latch, mode, rhythm, timers, and each channel's frequency, "
@@ -1426,9 +1266,8 @@ json McpServer::BuildToolList()
         }));
 
     tools.push_back(make_tool("get_gus_voices", "Get GUS Voices",
-        "Read the Gravis UltraSound's voices: current, start and end address in sample memory with "
-        "their fractions, frequency control and the rate in Hz, volume and its level in dB, pan, the output, and "
-        "the wave and volume ramp controls with loop, direction and IRQ flags. Default the active voices.",
+        "Read the Gravis UltraSound's voices: sample addresses, frequency and rate, volume in dB, pan, "
+        "output, and the wave and volume ramp controls. Default the active voices.",
         k_mcp_tool_read,
         {
             {"type", "object"},
@@ -1487,9 +1326,8 @@ json McpServer::BuildToolList()
 
     // CD-ROM tools
     tools.push_back(make_tool("get_cdrom_status", "Get CD-ROM Status",
-        "Read the ATAPI CD-ROM drive (fitted, position, speed, tray, disc, ready or spinning up, motor, "
-        "unit attention, prevent, head, read-ahead window, last packet, sense, audio status, page 0Eh channels and "
-        "volumes), the disc, CD audio playback and the .m3u playlist.", k_mcp_tool_read, empty_schema()));
+        "Read the ATAPI CD-ROM drive (tray, disc, motor, head, read-ahead, last packet, sense, audio and "
+        "volumes), CD audio playback and the .m3u playlist.", k_mcp_tool_read, empty_schema()));
 
     tools.push_back(make_tool("list_cdrom_tracks", "List CD-ROM Tracks",
         "List the disc TOC: track type, absolute MSF and LBA ranges, length, pregap, and the track under "
@@ -1523,18 +1361,14 @@ json McpServer::BuildToolList()
     };
 
     tools.push_back(make_tool("get_fdc_status", "Get FDC Status",
-        "Read the 82077 floppy controller: DOR, MSR, the change line, data rate, phase, command and result "
-        "bytes, PCN per drive, the Sense Interrupt Status queue, Specify and Configure values, and the INT and DRQ lines.",
+        "Read the 82077 floppy controller: DOR, MSR, change line, data rate, phase, command and result "
+        "bytes, PCN per drive, Specify and Configure, and the INT and DRQ lines.",
         k_mcp_tool_read, empty_schema()));
 
     tools.push_back(make_tool("get_ide_status", "Get IDE Status",
         "Read both IDE channels: task file registers, device control, command, phase, transfer position, "
         "and per device status, error, pending interrupt, geometry, translation, head position and read-ahead.",
         k_mcp_tool_read, empty_schema()));
-
-    tools.push_back(make_tool("list_floppy_drives", "List Floppy Drives",
-        "List the floppy drives: image, media, geometry, RPM, write protect, modified, head cylinder, "
-        "motor, ready and selected.", k_mcp_tool_read, empty_schema()));
 
     tools.push_back(make_tool("read_floppy_sector", "Read Floppy Sector",
         "Read the first sector with ID R on a track (IDs, density, deleted mark, status, hex data), or "
@@ -1565,19 +1399,20 @@ json McpServer::BuildToolList()
 
     // Media tools
     tools.push_back(make_tool("get_media_info", "Get Media Info",
-        "Read the loaded media, the built-in BIOS images, the floppy drives and the hard disks.", k_mcp_tool_read,
-        empty_schema()));
+        "Read the loaded media, the built-in BIOS images, the floppy drives (image, media, geometry, write "
+        "protect, head, changes) and hard disk slots 0-3 (image, geometry, translation, write protect, unwritten "
+        "blocks).", k_mcp_tool_read, empty_schema()));
 
     tools.push_back(make_tool("list_recent_media", "List Recent Media",
         "List recent CD images with file_path values for load_media, recent floppies and hard disks.", k_mcp_tool_read,
         empty_schema()));
 
     tools.push_back(make_tool("load_media", "Load Media",
-        "Load media from a local file; a hard disk image (.hdd, .h0-.h3, .img or .hdm over 8 MB, fixed .vhd, hard disk .chd) "
-        "attaches to its slot or the first free one, powering on an empty machine. A game descriptor (.gdox), or a folder "
-        "or ZIP with one in its root, opens its game: C: made from DOS and the game's folder, read in place, and the "
-        "machine powered on; any other folder or ZIP opens at the DOS prompt in its folder. "
-        "The answer is get_game_info's.", k_mcp_tool_destructive_world,
+        "Load media from a local file. A hard disk image (.hdd, .h0-.h3, .img or .hdm over 8 MB, fixed .vhd, "
+        "hard disk .chd) attaches to its slot or the first free one, powering on an empty machine. A .gdox, or a "
+        "folder or ZIP with one in its root, opens its game on a C: made from DOS and the game's folder, read in "
+        "place; any other folder or ZIP opens at the DOS prompt in it. The answer is get_game_info's.",
+        k_mcp_tool_destructive_world,
         {
             {"type", "object"},
             {"properties", {
@@ -1590,27 +1425,25 @@ json McpServer::BuildToolList()
             {"additionalProperties", false}
         }));
 
-    tools.push_back(make_tool("eject_cdrom", "Eject CD-ROM",
-        "Open the CD-ROM tray and eject the CD, even when software prevented removal; the machine keeps "
-        "running and load_media inserts another.", k_mcp_tool_write_idempotent, empty_schema()));
-
-    tools.push_back(make_tool("close_cdrom_tray", "Close CD-ROM Tray",
-        "Close the CD-ROM drive's tray, as the drive's own button does. With a disc inside it spins up "
-        "and reports a disc change; the machine keeps running.", k_mcp_tool_write_idempotent, empty_schema()));
-
-    tools.push_back(make_tool("insert_playlist_disc", "Insert Playlist Disc",
-        "Insert a playlist disc into the empty drive, keeping the machine running; eject_cdrom first.",
-        k_mcp_tool_write_world,
+    tools.push_back(make_tool("cdrom_tray", "CD-ROM Tray",
+        "Work the CD-ROM tray: eject the CD, even when software locked it; close the tray, so a disc inside "
+        "spins up and reports a change; or insert a disc of the .m3u playlist into the empty drive. The machine keeps "
+        "running; load_media inserts other images.", k_mcp_tool_write_world,
         {
             {"type", "object"},
             {"properties", {
+                {"action", {
+                    {"type", "string"},
+                    {"enum", json::array({"eject", "close", "insert"})}
+                }},
                 {"index", {
                     {"type", "integer"},
-                    {"description", "Disc index from the get_cdrom_status playlist."},
-                    {"minimum", 0}
+                    {"description", "insert: disc index from the get_cdrom_status playlist."},
+                    {"minimum", 0},
+                    {"maximum", 255}
                 }}
             }},
-            {"required", json::array({"index"})},
+            {"required", json::array({"action"})},
             {"additionalProperties", false}
         }));
 
@@ -1627,7 +1460,7 @@ json McpServer::BuildToolList()
                 }},
                 {"write_protected", {
                     {"type", "boolean"},
-                    {"description", "Default keeps the drive's setting."}
+                    {"description", "For this insert only. Default keeps the drive's setting."}
                 }}
             }},
             {"required", json::array({"drive", "file_path"})}
@@ -1676,23 +1509,16 @@ json McpServer::BuildToolList()
     };
 
     tools.push_back(make_tool("get_game_info", "Get Game Info",
-        "The game open from a .gdox descriptor: the descriptor with its overrides, each key set and its layer "
-        "(descriptor or override), the machine in use and where each value came from, the target (game, setup or prompt), "
-        "the program (which runs, which is chosen, whether the game has a 3dfx program and whether that needs the imported 3dfx driver), "
-        "the DOS it boots (FreeDOS or the user's imported MS-DOS) and its layer, the game's save folder, where saves go, "
-        "whether the last session was recovered, whether a loaded state didn't match its disk, and the last write-back "
-        "with its conflicts. open is false with no game.", k_mcp_tool_read, empty_schema()));
-
-    tools.push_back(make_tool("list_hard_disks", "List Hard Disks",
-        "List hard disk slots 0-3: position on the IDE channels, image, size, geometry, BIOS translation, "
-        "write protect, blocks not yet written to the file, and changes waiting for the next reset.", k_mcp_tool_read,
+        "Read the game open from a .gdox descriptor: each key and its layer (descriptor or override), the "
+        "machine and where each value came from, target, program and 3dfx program, the DOS it boots, save folder, "
+        "session recovery and the last write-back with its conflicts. open is false with no game.", k_mcp_tool_read,
         empty_schema()));
 
     tools.push_back(make_tool("attach_hard_disk", "Attach Hard Disk",
-        "Attach a raw image of 512-byte sectors, a folder or a ZIP to a slot; a running machine "
-        "takes it at the next reset. A folder or ZIP becomes a FAT16 disk read in place, its changes written back into the "
-        "folder when it's detached, a ZIP's into its save folder. create_size_mb first "
-        "creates a blank image, never replacing a file.", k_mcp_tool_write_world,
+        "Attach a raw image of 512-byte sectors, a folder or a ZIP to a slot; a running machine takes it at "
+        "the next reset. A folder or ZIP becomes a FAT16 disk read in place, its changes written back on detach (a "
+        "ZIP's to its save folder). create_size_mb first creates a blank image, never replacing a file.",
+        k_mcp_tool_write_world,
         {
             {"type", "object"},
             {"properties", {
@@ -1907,78 +1733,75 @@ json McpServer::BuildToolList()
 
     // Input tools
     tools.push_back(make_tool("joystick_set", "Set Joystick",
-        "Drive the emulated game port joystick, which the host gamepad also drives. ax, ay, bx, by are "
-        "axis positions (0 is centre) that replace the host's axes until reset; buttons 1-4 and hat add to the "
-        "host's. device plugs in another joystick. reset clears everything injected.", k_mcp_tool_destructive,
+        "Drive the game port joystick alongside the host gamepad: ax, ay, bx, by (0 is centre) replace the "
+        "host's axes until reset; buttons and hat add to the host's. device plugs in another joystick.",
+        k_mcp_tool_destructive,
         {
             {"type", "object"},
             {"properties", {
                 {"ax", {
                     {"type", "integer"},
-                    {"description", "A-X, -32768 left to 32767 right."},
+                    {"description", "-32768 left to 32767 right."},
                     {"minimum", -32768},
                     {"maximum", 32767}
                 }},
                 {"ay", {
                     {"type", "integer"},
-                    {"description", "A-Y, -32768 up to 32767 down."},
+                    {"description", "-32768 up to 32767 down."},
                     {"minimum", -32768},
                     {"maximum", 32767}
                 }},
                 {"bx", {
                     {"type", "integer"},
-                    {"description", "B-X, only wired on the joystick-type devices that have it."},
+                    {"description", "Second stick X, not wired on any device."},
                     {"minimum", -32768},
                     {"maximum", 32767}
                 }},
                 {"by", {
                     {"type", "integer"},
-                    {"description", "B-Y, the flightstick's throttle."},
+                    {"description", "Second stick Y, the flightstick's throttle."},
                     {"minimum", -32768},
                     {"maximum", 32767}
                 }},
                 {"buttons", {
                     {"type", "array"},
-                    {"description", "Buttons to act on, with action. The joystick has 1-2, the gamepad and the "
-                        "flightstick 1-4."},
+                    {"description", "1-2 on the standard joystick, 1-4 on the gamepad and flightstick."},
                     {"items", {{"type", "integer"}, {"minimum", 1}, {"maximum", 4}}}
                 }},
                 {"hat", {
                     {"type", "string"},
-                    {"description", "Hat direction, with action; none clears it. The flightstick's hat."},
+                    {"description", "The flightstick's hat; none clears it."},
                     {"enum", json::array({"none", "up", "down", "left", "right", "up_left", "up_right", "down_left",
                         "down_right"})}
                 }},
                 {"action", {
                     {"type", "string"},
-                    {"description", "For buttons and hat. Default press. press_and_release releases after some frames."},
+                    {"description", "For buttons and hat. Default press."},
                     {"enum", json::array({"press", "release", "press_and_release"})}
                 }},
                 {"device", {
                     {"type", "string"},
-                    {"description", "Plug in a joystick: none, standard (IBM, 2 buttons), gamepad (Gravis, 4 buttons, "
-                        "nine positions) or flightstick (CH FlightStick Pro). Takes effect at once."},
+                    {"description", "standard (IBM, 2 buttons), gamepad (Gravis, 4 buttons) or flightstick (CH "
+                        "FlightStick Pro)."},
                     {"enum", json::array({"none", "standard", "gamepad", "flightstick"})}
                 }},
                 {"reset", {
                     {"type", "boolean"},
-                    {"description", "Clear the injected axes, buttons and hat first, giving the host's input back."}
+                    {"description", "Clear the injected axes, buttons and hat first."}
                 }}
             }},
             {"additionalProperties", false}
         }));
 
     tools.push_back(make_tool("get_input_state", "Get Input State",
-        "Read the mouse (type, host pending counts and buttons, the PS/2 mouse's mode, reporting, "
-        "rate, resolution, scaling and queued bytes, or the serial mouse's RTS and queue) and the joystick (type, "
-        "axes, buttons, hat, injected state, the game port byte at 0201 and each axis pulse in microseconds or "
-        "open), and pending tap releases.", k_mcp_tool_read, empty_schema()));
+        "Read the mouse (type, host and injected buttons, PS/2 or serial state, and cursor: where mouse_move "
+        "or mouse_click last measured the pointer, in screenshot pixels), the joystick (axes, buttons, hat, injected "
+        "state, port 0201 and axis pulses) and pending tap releases.", k_mcp_tool_read, empty_schema()));
 
     tools.push_back(make_tool("keyboard_key", "Keyboard Key",
-        "Press, release or tap a PC keyboard key by name, e.g. RETURN, SPACE, A, 1, F1, LEFT SHIFT, "
-        "LEFT CTRL, ESCAPE, UP, KP ENTER, alone or with modifiers for a combination such as Alt+Enter or "
-        "Ctrl+Alt+Del. A press the keyboard doesn't take (not scanning, or its buffer full) returns dropped true "
-        "with the reason. Keys stay held until released, even when the window loses focus.", k_mcp_tool_destructive,
+        "Press, release or tap a PC key by name (RETURN, SPACE, A, 1, F1, LEFT SHIFT, ESCAPE, UP, KP ENTER), "
+        "alone or with modifiers such as Alt+Enter or Ctrl+Alt+Del. Keys stay held until released. dropped true says "
+        "the keyboard didn't take the press, and why.", k_mcp_tool_destructive,
         {
             {"type", "object"},
             {"properties", {
@@ -2003,9 +1826,9 @@ json McpServer::BuildToolList()
         }));
 
     tools.push_back(make_tool("get_key_map", "Get Key Map",
-        "The host key map of the running content: whether mapping is on, whether the keyboard mapper "
-        "is open, the per-game file, the game descriptor's [keys] and the user's bindings, every host key that "
-        "doesn't drive its built-in key, and the PC keys no host key reaches. Host keys are USB HID key names.",
+        "Read the host key map: whether mapping is on and the mapper open, the per-game file, the "
+        "descriptor's [keys] and the user's bindings, remapped host keys and the PC keys no host key reaches. Host "
+        "keys are USB HID names.",
         k_mcp_tool_read, empty_schema()));
 
     tools.push_back(make_tool("set_key_binding", "Set Key Binding",
@@ -2086,11 +1909,10 @@ json McpServer::BuildToolList()
         }));
 
     tools.push_back(make_tool("controller_macro", "Controller Macro",
-        "Run a frame-timed input script of tap, press, release and wait commands on the PC keyboard "
-        "(key names as keyboard_key), the mouse buttons (left, right, middle) and the joystick (buttons 1-4, up, "
-        "down, left, right on stick A, hat_up, hat_down, hat_left, hat_right). A tap holds tap_frames and leaves "
-        "the same gap. Runs frames, kept in rewind; breakpoints stop it and release what it holds. dropped counts "
-        "the key presses the keyboard didn't take.", k_mcp_tool_destructive,
+        "Run a frame-timed script of tap, press, release and wait commands on the PC keyboard (keyboard_key "
+        "names), the mouse buttons (left, right, middle) and the joystick (buttons 1-4, up, down, left, right, "
+        "hat_up, hat_down, hat_left, hat_right). Runs frames, kept in rewind; breakpoints stop it and release what it "
+        "holds. dropped counts the key presses the keyboard didn't take.", k_mcp_tool_destructive,
         {
             {"type", "object"},
             {"properties", {
@@ -2118,17 +1940,11 @@ json McpServer::BuildToolList()
             {"additionalProperties", false}
         }));
 
-    tools.push_back(make_tool("mouse_get_cursor", "Get Mouse Cursor",
-        "Read where mouse_move or mouse_click last measured the pointer (screenshot pixels, top-left of "
-        "its image), its box, pixels per count and whether it's still drawn there; estimated after count moves "
-        "or drags. Read-only, so unknown before the first move.", k_mcp_tool_read, empty_schema()));
-
     tools.push_back(make_tool("mouse_move", "Mouse Move",
-        "Move the pointer to screenshot pixel x, y (top-left of its image) or by dx, dy counts. x, y finds "
-        "the pointer by its image when it was seen before, or with a move out and back (32 counts, up to 1024 for "
-        "software that turns many counts into a pixel), then moves about 4 pixels per frame (4 to 64 counts) and "
-        "checks again until it's there; with a button held it moves straight from the last known position instead. "
-        "dx, dy use the same pace once the pointer was measured. Runs frames, kept in rewind; breakpoints stop it.",
+        "Move the pointer to screenshot pixel x, y (the top-left of its image) or by dx, dy counts. It finds "
+        "the pointer, measuring it with a small move first if needed, then moves a few pixels per frame until it's "
+        "there; with a button held it moves straight from the last known position. Runs frames, kept in rewind; "
+        "breakpoints stop it.",
         k_mcp_tool_destructive,
         {
             {"type", "object"},
@@ -2213,33 +2029,29 @@ json McpServer::BuildToolList()
         }));
 
     // Trace and profiler tools
-    std::string trace_filters = "Event streams, or a whole group:";
+    std::string trace_filters = "Groups or group.stream:";
     std::string trace_group;
 
     for (int i = 0; i < k_mcp_trace_filter_count; i++)
     {
         std::string name = k_mcp_trace_filters[i].name;
-        size_t dot = name.find('.');
-        std::string group = name.substr(0, dot);
+        std::string group = name.substr(0, name.find('.'));
 
-        if (group != trace_group)
-        {
-            trace_filters += (trace_group.empty() ? " " : "), ") + group + " (";
-            trace_group = group;
-        }
-        else
-            trace_filters += ", ";
+        if (group == trace_group)
+            continue;
 
-        trace_filters += name.substr(dot + 1);
+        trace_filters += (trace_group.empty() ? " " : ", ") + group;
+        trace_group = group;
     }
 
-    trace_filters += "). Default cpu.instructions, cpu.irqs and cpu.exceptions.";
+    trace_filters += ". An unknown name's error lists every stream. Default cpu.instructions, cpu.irqs and "
+        "cpu.exceptions.";
 
     tools.push_back(make_tool("get_trace_log", "Get Trace Log",
         "Read trace entries: instructions and hardware events, each line starting with the machine clock "
-        "(28.636 MHz) and its signed delta. With types, contains or pc_range up to 500000 entries are scanned from "
-        "start; sequences gives each line's sequence and next_sequence where to go on. overwritten counts entries the "
-        "ring dropped. enabled says whether it records; stopped_by says what stopped it.", k_mcp_tool_read,
+        "(28.636 MHz) and its delta. With types, contains or pc_range up to 500000 entries are scanned from start; "
+        "sequences and next_sequence say where to go on. overwritten counts dropped entries; enabled and stopped_by "
+        "say whether it records.", k_mcp_tool_read,
         {
             {"type", "object"},
             {"properties", {
@@ -2277,10 +2089,10 @@ json McpServer::BuildToolList()
         }));
 
     tools.push_back(make_tool("set_trace_log", "Set Trace Logger",
-        "Start or stop the trace logger, to memory or disk, with event filters and capture filters. It "
-        "records while the debugger runs the machine, so starting it turns the debugger on. Only the CPU instruction "
-        "stream makes the debugger step instruction by instruction; device and I/O streams record with the dynarec. "
-        "A reset, power or media change writes a marker and recording goes on, unless keep_across_resets is false.",
+        "Start or stop the trace logger, to memory or disk, with event and capture filters. Starting turns "
+        "the debugger on; only the CPU instruction stream makes it step instruction by instruction, device and I/O "
+        "streams record with the dynarec. Resets, power and media changes write a marker and recording goes on, "
+        "unless keep_across_resets is false.",
         k_mcp_tool_destructive_idempotent,
         {
             {"type", "object"},
@@ -2366,8 +2178,8 @@ json McpServer::BuildToolList()
         }));
 
     tools.push_back(make_tool("get_profiler_data", "Get Profiler Data",
-        "Read profiler results: totals and per function symbol, address, vector, calls, calls per frame, "
-        "inclusive and exclusive cycles and percentages, and average, minimum and maximum cycles.", k_mcp_tool_read,
+        "Read profiler results, totals and per function or vector: calls, calls per frame, inclusive and "
+        "exclusive cycles and percentages, and average, minimum and maximum cycles.", k_mcp_tool_read,
         {
             {"type", "object"},
             {"properties", {
@@ -2439,62 +2251,17 @@ void McpServer::EnsureToolRegistry()
 void McpServer::AddRouterTools(json& tools)
 {
     tools.push_back({
-        {"name", "list_tool_categories"},
-        {"title", "List Tool Categories"},
-        {"description", "List routed MCP tool categories with descriptions and tool counts."},
-        {"annotations", {{"readOnlyHint", true}, {"destructiveHint", false}, {"idempotentHint", true}, {"openWorldHint", false}}},
-        {"inputSchema", {
-            {"type", "object"},
-            {"additionalProperties", false}
-        }}
-    });
-
-    tools.push_back({
-        {"name", "get_category_tools"},
-        {"title", "Get Category Tools"},
-        {"description", "List routed tools in a category with compact descriptions. "
-            "Use category names returned by list_tool_categories, "
-            "then call get_tool_info for one tool's input schema."},
-        {"annotations", {{"readOnlyHint", true}, {"destructiveHint", false}, {"idempotentHint", true}, {"openWorldHint", false}}},
-        {"inputSchema", {
-            {"type", "object"},
-            {"properties", {
-                {"category", {{"type", "string"}}}
-            }},
-            {"required", json::array({"category"})},
-            {"additionalProperties", false}
-        }}
-    });
-
-    tools.push_back({
-        {"name", "get_tool_info"},
-        {"title", "Get Tool Info"},
-        {"description", "Return one MCP tool's title, description, category, direct/routed status, "
-            "and real input schema. "
-            "Use this after search_tools or get_category_tools before execute_tool."},
-        {"annotations", {{"readOnlyHint", true}, {"destructiveHint", false}, {"idempotentHint", true}, {"openWorldHint", false}}},
-        {"inputSchema", {
-            {"type", "object"},
-            {"properties", {
-                {"name", {{"type", "string"}}}
-            }},
-            {"required", json::array({"name"})},
-            {"additionalProperties", false}
-        }}
-    });
-
-    tools.push_back({
         {"name", "search_tools"},
         {"title", "Search Tools"},
-        {"description", "Search direct and routed MCP tools by keyword, category, title, description, and aliases. "
-            "Use this when you know what you want to do but not the tool name."},
+        {"description", "Find tools by words, by category or by exact name. With 5 matches or fewer each comes with "
+            "its inputSchema; call the routed ones through execute_tool."},
         {"annotations", {{"readOnlyHint", true}, {"destructiveHint", false}, {"idempotentHint", true}, {"openWorldHint", false}}},
         {"inputSchema", {
             {"type", "object"},
             {"properties", {
-                {"query", {{"type", "string"}}}
+                {"query", {{"type", "string"}, {"description", "Words that must all match, or an exact tool name."}}},
+                {"category", {{"type", "string"}, {"enum", m_toolRegistry.GetCategoryNames()}}}
             }},
-            {"required", json::array({"query"})},
             {"additionalProperties", false}
         }}
     });
@@ -2502,7 +2269,8 @@ void McpServer::AddRouterTools(json& tools)
     tools.push_back({
         {"name", "execute_tool"},
         {"title", "Execute Routed Tool"},
-        {"description", "Execute a routed MCP tool by name. First use search_tools or get_category_tools to discover the tool, then call get_tool_info to obtain its exact input schema."},
+        {"description", "Run a routed tool with its arguments. A wrong name answers with a hint, arguments that don't "
+            "fit the tool's inputSchema with that schema."},
         {"annotations", {{"readOnlyHint", false}, {"destructiveHint", true}, {"idempotentHint", false}, {"openWorldHint", true}}},
         {"inputSchema", {
             {"type", "object"},
@@ -2517,41 +2285,6 @@ void McpServer::AddRouterTools(json& tools)
             {"additionalProperties", false}
         }}
     });
-
-}
-
-json McpServer::HandleRouterListCategories()
-{
-    EnsureToolRegistry();
-
-    json stats = m_toolRegistry.GetStats();
-    stats["categories"] = m_toolRegistry.GetCategories();
-
-    return stats;
-}
-
-json McpServer::HandleRouterGetCategoryTools(const json& arguments)
-{
-    EnsureToolRegistry();
-
-    std::string category = arguments.value("category", "");
-
-    if (!m_toolRegistry.HasCategory(category))
-    {
-        return {
-            {"error", "Unknown category"},
-            {"category", category},
-            {"available_categories", m_toolRegistry.GetCategoryNames()}
-        };
-    }
-
-    return {
-        {"category", category},
-        {"title", m_toolRegistry.GetCategoryTitle(category)},
-        {"description", m_toolRegistry.GetCategoryDescription(category)},
-        {"tool_count", m_toolRegistry.GetCategoryToolCount(category)},
-        {"tools", m_toolRegistry.GetToolsInCategory(category)}
-    };
 }
 
 json McpServer::HandleRouterSearchTools(const json& arguments)
@@ -2559,33 +2292,18 @@ json McpServer::HandleRouterSearchTools(const json& arguments)
     EnsureToolRegistry();
 
     std::string query = arguments.value("query", "");
-    json tools = m_toolRegistry.SearchTools(query);
+    std::string category = arguments.value("category", "");
 
-    return {
-        {"query", query},
-        {"count", tools.size()},
-        {"limit", m_toolRegistry.GetSearchToolLimit()},
-        {"matches", tools}
-    };
-}
+    if (query.find_first_not_of(" \t\r\n") == std::string::npos)
+        query.clear();
 
-json McpServer::HandleRouterGetToolInfo(const json& arguments)
-{
-    EnsureToolRegistry();
+    if (query.empty() && !arguments.contains("category"))
+        return {{"error", "Give query, category or both"}};
 
-    std::string tool_name = arguments.value("name", "");
-    json tool = m_toolRegistry.GetToolInfo(tool_name);
+    if (arguments.contains("category") && !m_toolRegistry.HasCategory(category))
+        return {{"error", "Unknown category"}, {"categories", m_toolRegistry.GetCategoryNames()}};
 
-    if (tool.empty())
-    {
-        return {
-            {"error", "Unknown tool"},
-            {"name", tool_name},
-            {"hint", "Use search_tools or get_category_tools to discover available tool names."}
-        };
-    }
-
-    return tool;
+    return m_toolRegistry.SearchTools(query, category);
 }
 
 void McpServer::SendToolResult(const json& id, const json& result)
@@ -2597,7 +2315,7 @@ void McpServer::SendToolResult(const json& id, const json& result)
         {"content", json::array({
             {
                 {"type", "text"},
-                {"text", result.dump(2, ' ', false, json::error_handler_t::replace)}
+                {"text", mcp_result_text(result)}
             }
         })}
     };
@@ -2628,48 +2346,17 @@ void McpServer::HandleToolsCall(const json& request)
 
     EnsureToolRegistry();
 
-    if (g_mcp_router_enabled && m_toolRegistry.IsRouterTool(toolName, "list_tool_categories"))
-    {
-        if (!arguments.empty())
-        {
-            SendError(id, MCP_ERROR_INVALID_PARAMS, "Invalid params: list_tool_categories takes no arguments");
-            return;
-        }
-
-        SendToolResult(id, HandleRouterListCategories());
-        return;
-    }
-
-    if (g_mcp_router_enabled && m_toolRegistry.IsRouterTool(toolName, "get_category_tools"))
-    {
-        if (arguments.size() != 1 || !arguments.contains("category") || !arguments["category"].is_string())
-        {
-            SendError(id, MCP_ERROR_INVALID_PARAMS, "Invalid params: category must be a string");
-            return;
-        }
-
-        SendToolResult(id, HandleRouterGetCategoryTools(arguments));
-        return;
-    }
-
-    if (g_mcp_router_enabled && m_toolRegistry.IsRouterTool(toolName, "get_tool_info"))
-    {
-        if (arguments.size() != 1 || !arguments.contains("name") || !arguments["name"].is_string())
-        {
-            SendError(id, MCP_ERROR_INVALID_PARAMS, "Invalid params: name must be a string");
-            return;
-        }
-
-        SendToolResult(id, HandleRouterGetToolInfo(arguments));
-        return;
-    }
+    bool routed = false;
 
     if (g_mcp_router_enabled && m_toolRegistry.IsRouterTool(toolName, "search_tools"))
     {
-        if (arguments.size() != 1 || !arguments.contains("query") || !arguments["query"].is_string())
+        for (json::const_iterator it = arguments.begin(); it != arguments.end(); ++it)
         {
-            SendError(id, MCP_ERROR_INVALID_PARAMS, "Invalid params: query must be a string");
-            return;
+            if (((it.key() != "query") && (it.key() != "category")) || !it->is_string())
+            {
+                SendError(id, MCP_ERROR_INVALID_PARAMS, "Invalid params: search_tools takes query and category strings");
+                return;
+            }
         }
 
         SendToolResult(id, HandleRouterSearchTools(arguments));
@@ -2678,8 +2365,13 @@ void McpServer::HandleToolsCall(const json& request)
 
     if (g_mcp_router_enabled && m_toolRegistry.IsRouterTool(toolName, "execute_tool"))
     {
-        if (arguments.size() > 2 || !arguments.contains("name") || !arguments["name"].is_string() ||
-            (arguments.size() == 2 && !arguments.contains("arguments")))
+        if (!arguments.contains("name") || !arguments["name"].is_string())
+        {
+            SendError(id, MCP_ERROR_INVALID_PARAMS, "Invalid params: execute_tool needs name, a tool name string");
+            return;
+        }
+
+        if (arguments.size() > 2 || (arguments.size() == 2 && !arguments.contains("arguments")))
         {
             SendError(id, MCP_ERROR_INVALID_PARAMS, "Invalid params: execute_tool accepts only name and arguments");
             return;
@@ -2689,13 +2381,14 @@ void McpServer::HandleToolsCall(const json& request)
 
         if (!m_toolRegistry.HasTool(toolName))
         {
-            SendError(id, MCP_ERROR_INVALID_PARAMS, "Invalid params: unknown routed tool '" + toolName + "'");
+            SendToolResult(id, {{"error", "Unknown tool '" + toolName + "'"}, {"hint", "search_tools finds tool names"}});
             return;
         }
 
         if (arguments.contains("arguments") && !arguments["arguments"].is_object())
         {
-            SendError(id, MCP_ERROR_INVALID_PARAMS, "Invalid params: routed arguments must be an object");
+            SendToolResult(id, {{"error", "Invalid params: arguments must be an object"},
+                {"inputSchema", m_toolRegistry.GetToolSchema(toolName)}});
             return;
         }
 
@@ -2703,13 +2396,20 @@ void McpServer::HandleToolsCall(const json& request)
             arguments = arguments["arguments"];
         else
             arguments = json::object();
+
+        routed = true;
     }
 
     std::string validation_error;
 
     if (!m_toolRegistry.ValidateArguments(toolName, arguments, validation_error))
     {
-        SendError(id, MCP_ERROR_INVALID_PARAMS, "Invalid params: " + validation_error);
+        if (routed)
+            SendToolResult(id, {{"error", "Invalid params: " + validation_error},
+                {"inputSchema", m_toolRegistry.GetToolSchema(toolName)}});
+        else
+            SendError(id, MCP_ERROR_INVALID_PARAMS, "Invalid params: " + validation_error);
+
         return;
     }
 
@@ -2871,8 +2571,61 @@ json McpServer::ExecuteCommand(const std::string& toolName, const json& argument
         return m_debugAdapter.ToggleFastForward(arguments["enabled"]);
     }
     // Breakpoints
-    else if (normalizedTool == "set_breakpoint")
+    else if (normalizedTool == "breakpoints")
     {
+        std::string action = arguments["action"];
+
+        if (action == "list")
+        {
+            json result = m_debugAdapter.ListBreakpoints();
+            result["interrupt_breakpoints"] = m_debugAdapter.ListInterruptBreakpoints()["interrupt_breakpoints"];
+            result["irq_breakpoints"] = m_debugAdapter.ListIRQBreakpoints()["irq_breakpoints"];
+            return result;
+        }
+
+        if ((action == "disable_all") || (action == "enable_all"))
+            return m_debugAdapter.SetBreakpointsActive(action == "enable_all");
+
+        bool set = action == "set";
+        bool irq = arguments.contains("irq");
+        bool vector = arguments.contains("vector");
+
+        if ((int)arguments.contains("address") + (int)irq + (int)vector != 1)
+            return {{"error", "Give exactly one of address, vector or irq"}};
+
+        if (irq || vector)
+        {
+            if (irq && arguments.contains("source"))
+                return {{"error", "source goes with vector, not irq"}};
+
+            if (arguments.contains("end_address") || arguments.contains("type") || arguments.contains("space"))
+                return {{"error", "end_address, type and space go with address"}};
+
+            int line = arguments.value("irq", -1);
+            int number = arguments.value("vector", -1);
+            std::string source = arguments.value("source", "any");
+            bool enabled = arguments.value("enabled", true);
+
+            if (!set)
+                return irq ? m_debugAdapter.ClearIRQBreakpoint(line) : m_debugAdapter.ClearInterruptBreakpoint(number, source);
+
+            json result = irq ? m_debugAdapter.SetIRQBreakpoint(line) : m_debugAdapter.SetInterruptBreakpoint(number, source);
+
+            if (result.contains("error"))
+                return result;
+
+            if (irq)
+                m_debugAdapter.EnableIRQBreakpoint(line, enabled);
+            else
+                m_debugAdapter.EnableInterruptBreakpoint(number, source, enabled);
+
+            result["enabled"] = enabled;
+            return result;
+        }
+
+        if (arguments.contains("source"))
+            return {{"error", "source goes with vector"}};
+
         u8 type = 0;
         u8 space = 0;
         u32 start = 0;
@@ -2880,9 +2633,12 @@ json McpServer::ExecuteCommand(const std::string& toolName, const json& argument
         bool has_end = arguments.contains("end_address");
 
         if (!ParseBreakpointType(arguments, type, space, error) ||
-            !ParseBreakpointAddress(m_debugAdapter, arguments.value("address", json()), space, start, error) ||
+            !ParseBreakpointAddress(m_debugAdapter, arguments["address"], space, start, error) ||
             (has_end && !ParseBreakpointAddress(m_debugAdapter, arguments["end_address"], space, end, error)))
             return {{"error", error}};
+
+        if (!set)
+            return m_debugAdapter.RemoveBreakpoint(start, end, has_end, type, space);
 
         if (!has_end)
             end = start;
@@ -2902,64 +2658,6 @@ json McpServer::ExecuteCommand(const std::string& toolName, const json& argument
 
         result["enabled"] = enabled;
         return result;
-    }
-    else if (normalizedTool == "remove_breakpoint")
-    {
-        u8 type = 0;
-        u8 space = 0;
-        u32 start = 0;
-        u32 end = 0;
-        bool range = arguments.contains("end_address");
-
-        if (!ParseBreakpointType(arguments, type, space, error) ||
-            !ParseBreakpointAddress(m_debugAdapter, arguments.value("address", json()), space, start, error) ||
-            (range && !ParseBreakpointAddress(m_debugAdapter, arguments["end_address"], space, end, error)))
-            return {{"error", error}};
-
-        return m_debugAdapter.RemoveBreakpoint(start, end, range, type, space);
-    }
-    else if ((normalizedTool == "set_breakpoint_on_interrupt") || (normalizedTool == "clear_breakpoint_on_interrupt"))
-    {
-        bool irq = arguments.contains("irq");
-        bool set = normalizedTool == "set_breakpoint_on_interrupt";
-
-        if (irq == arguments.contains("vector"))
-            return {{"error", "Give vector (with an optional source) or irq"}};
-
-        if (irq && arguments.contains("source"))
-            return {{"error", "source goes with vector, not irq"}};
-
-        int line = arguments.value("irq", -1);
-        int vector = arguments.value("vector", -1);
-        std::string source = arguments.value("source", "any");
-        bool enabled = arguments.value("enabled", true);
-
-        if (!set)
-            return irq ? m_debugAdapter.ClearIRQBreakpoint(line) : m_debugAdapter.ClearInterruptBreakpoint(vector, source);
-
-        json result = irq ? m_debugAdapter.SetIRQBreakpoint(line) : m_debugAdapter.SetInterruptBreakpoint(vector, source);
-
-        if (result.contains("error"))
-            return result;
-
-        if (irq)
-            m_debugAdapter.EnableIRQBreakpoint(line, enabled);
-        else
-            m_debugAdapter.EnableInterruptBreakpoint(vector, source, enabled);
-
-        result["enabled"] = enabled;
-        return result;
-    }
-    else if (normalizedTool == "list_breakpoints")
-    {
-        json result = m_debugAdapter.ListBreakpoints();
-        result["interrupt_breakpoints"] = m_debugAdapter.ListInterruptBreakpoints()["interrupt_breakpoints"];
-        result["irq_breakpoints"] = m_debugAdapter.ListIRQBreakpoints()["irq_breakpoints"];
-        return result;
-    }
-    else if (normalizedTool == "set_breakpoints_active")
-    {
-        return m_debugAdapter.SetBreakpointsActive(arguments.value("active", true));
     }
     // Memory
     else if (normalizedTool == "list_memory_areas")
@@ -3012,8 +2710,16 @@ json McpServer::ExecuteCommand(const std::string& toolName, const json& argument
     {
         return m_debugAdapter.TranslateAddress(arguments["address"]);
     }
-    else if (normalizedTool == "select_memory_range")
+    else if (normalizedTool == "memory_selection")
     {
+        bool has_range = arguments.contains("start_address");
+
+        if (has_range != arguments.contains("end_address"))
+            return {{"error", "Give start_address and end_address together"}};
+
+        if (!has_range)
+            return m_debugAdapter.GetMemorySelection(arguments["area"]);
+
         u32 start_address = 0;
         u32 end_address = 0;
 
@@ -3023,56 +2729,34 @@ json McpServer::ExecuteCommand(const std::string& toolName, const json& argument
         if (!ParseHexArgument(arguments, "end_address", &end_address))
             return {{"error", "Invalid end_address format"}};
 
-        return m_debugAdapter.SelectMemoryRange(arguments["area"], start_address, end_address);
+        json result = m_debugAdapter.SelectMemoryRange(arguments["area"], start_address, end_address);
+        return result.contains("error") ? result : m_debugAdapter.GetMemorySelection(arguments["area"]);
     }
-    else if (normalizedTool == "get_memory_selection")
+    else if ((normalizedTool == "memory_bookmarks") || (normalizedTool == "memory_watches"))
     {
-        return m_debugAdapter.GetMemorySelection(arguments["area"]);
-    }
-    else if (normalizedTool == "add_memory_bookmark")
-    {
+        bool watch = normalizedTool == "memory_watches";
+        std::string action = arguments["action"];
         u32 offset = 0;
+
+        if (action == "list")
+            return watch ? m_debugAdapter.ListMemoryWatches(arguments["area"]) :
+                m_debugAdapter.ListMemoryBookmarks(arguments["area"]);
+
+        if (!arguments.contains("address"))
+            return {{"error", "address is required to " + action}};
 
         if (!ParseHexArgument(arguments, "address", &offset))
             return {{"error", "Invalid address format"}};
+
+        if (action == "remove")
+            return watch ? m_debugAdapter.RemoveMemoryWatch(arguments["area"], offset) :
+                m_debugAdapter.RemoveMemoryBookmark(arguments["area"], offset);
+
+        if (watch)
+            return m_debugAdapter.AddMemoryWatch(arguments["area"], offset, arguments.value("notes", ""),
+                arguments.value("size", 8), arguments.value("freeze", false));
 
         return m_debugAdapter.AddMemoryBookmark(arguments["area"], offset, arguments.value("name", ""));
-    }
-    else if (normalizedTool == "remove_memory_bookmark")
-    {
-        u32 offset = 0;
-
-        if (!ParseHexArgument(arguments, "address", &offset))
-            return {{"error", "Invalid address format"}};
-
-        return m_debugAdapter.RemoveMemoryBookmark(arguments["area"], offset);
-    }
-    else if (normalizedTool == "list_memory_bookmarks")
-    {
-        return m_debugAdapter.ListMemoryBookmarks(arguments["area"]);
-    }
-    else if (normalizedTool == "add_memory_watch")
-    {
-        u32 offset = 0;
-
-        if (!ParseHexArgument(arguments, "address", &offset))
-            return {{"error", "Invalid address format"}};
-
-        return m_debugAdapter.AddMemoryWatch(arguments["area"], offset, arguments.value("notes", ""),
-            arguments.value("size", 8), arguments.value("freeze", false));
-    }
-    else if (normalizedTool == "remove_memory_watch")
-    {
-        u32 offset = 0;
-
-        if (!ParseHexArgument(arguments, "address", &offset))
-            return {{"error", "Invalid address format"}};
-
-        return m_debugAdapter.RemoveMemoryWatch(arguments["area"], offset);
-    }
-    else if (normalizedTool == "list_memory_watches")
-    {
-        return m_debugAdapter.ListMemoryWatches(arguments["area"]);
     }
     else if (normalizedTool == "memory_search_capture")
     {
@@ -3129,7 +2813,9 @@ json McpServer::ExecuteCommand(const std::string& toolName, const json& argument
         int count = arguments.value("count", 0);
         std::string code_size = arguments.value("code_size", "auto");
 
-        if (!m_debugAdapter.ParseAddress(arguments["start_address"], address, error))
+        if (!arguments.contains("start_address"))
+            address.linear = m_debugAdapter.GetCurrentLinearPC();
+        else if (!m_debugAdapter.ParseAddress(arguments["start_address"], address, error))
             return {{"error", error}};
 
         if (count == 0 && !arguments.contains("end_address"))
@@ -3157,42 +2843,70 @@ json McpServer::ExecuteCommand(const std::string& toolName, const json& argument
     {
         return m_debugAdapter.ListCallStack();
     }
-    else if (normalizedTool == "add_disassembler_bookmark")
+    else if (normalizedTool == "disassembler_bookmarks")
     {
+        std::string action = arguments["action"];
+
+        if (action == "list")
+            return m_debugAdapter.ListDisassemblerBookmarks();
+
+        if (!arguments.contains("address"))
+            return {{"error", "address is required to " + action}};
+
         if (!m_debugAdapter.ParseAddress(arguments["address"], address, error))
             return {{"error", error}};
+
+        if (action == "remove")
+            return m_debugAdapter.RemoveDisassemblerBookmark(address.linear);
 
         return m_debugAdapter.AddDisassemblerBookmark(address.linear, arguments.value("name", ""));
     }
-    else if (normalizedTool == "remove_disassembler_bookmark")
+    // Symbols
+    else if (normalizedTool == "symbols")
     {
+        std::string action = arguments["action"];
+
+        if (action == "load")
+        {
+            if (!arguments.contains("file_path"))
+                return {{"error", "file_path is required to load"}};
+
+            return m_debugAdapter.LoadSymbols(arguments["file_path"], arguments.value("program", false));
+        }
+
+        if (action == "list")
+        {
+            if ((int)arguments.contains("filter") + (int)arguments.contains("name") + (int)arguments.contains("address") > 1)
+                return {{"error", "Give one of filter, name or address"}};
+
+            if (arguments.contains("address"))
+            {
+                if (!m_debugAdapter.ParseAddress(arguments["address"], address, error))
+                    return {{"error", error}};
+
+                return m_debugAdapter.LookupSymbolAtAddress(address.linear);
+            }
+
+            if (arguments.contains("name"))
+                return m_debugAdapter.LookupSymbolByName(arguments["name"], false);
+
+            return m_debugAdapter.ListSymbols(arguments.value("filter", ""), arguments.value("start", 0),
+                arguments.value("count", 200));
+        }
+
+        if (!arguments.contains("address"))
+            return {{"error", "address is required to " + action}};
+
         if (!m_debugAdapter.ParseAddress(arguments["address"], address, error))
             return {{"error", error}};
 
-        return m_debugAdapter.RemoveDisassemblerBookmark(address.linear);
-    }
-    else if (normalizedTool == "list_disassembler_bookmarks")
-    {
-        return m_debugAdapter.ListDisassemblerBookmarks();
-    }
-    // Symbols
-    else if (normalizedTool == "add_symbol")
-    {
-        if (!m_debugAdapter.ParseAddress(arguments.value("address", json()), address, error))
-            return {{"error", error}};
+        if (action == "remove")
+            return m_debugAdapter.RemoveSymbol(address.linear);
 
-        return m_debugAdapter.AddSymbol(address.linear, arguments.value("name", ""));
-    }
-    else if (normalizedTool == "remove_symbol")
-    {
-        if (!m_debugAdapter.ParseAddress(arguments.value("address", json()), address, error))
-            return {{"error", error}};
+        if (!arguments.contains("name"))
+            return {{"error", "name is required to add"}};
 
-        return m_debugAdapter.RemoveSymbol(address.linear);
-    }
-    else if (normalizedTool == "load_symbols")
-    {
-        return m_debugAdapter.LoadSymbols(arguments.value("file_path", ""), arguments.value("program", false));
+        return m_debugAdapter.AddSymbol(address.linear, arguments["name"]);
     }
     // Program
     else if (normalizedTool == "run_program")
@@ -3216,25 +2930,6 @@ json McpServer::ExecuteCommand(const std::string& toolName, const json& argument
     else if (normalizedTool == "get_dos_status")
     {
         return m_debugAdapter.GetDosStatus();
-    }
-    else if (normalizedTool == "list_symbols")
-    {
-        if ((int)arguments.contains("filter") + (int)arguments.contains("name") + (int)arguments.contains("address") > 1)
-            return {{"error", "Give one of filter, name or address"}};
-
-        if (arguments.contains("address"))
-        {
-            if (!m_debugAdapter.ParseAddress(arguments["address"], address, error))
-                return {{"error", error}};
-
-            return m_debugAdapter.LookupSymbolAtAddress(address.linear);
-        }
-
-        if (arguments.contains("name"))
-            return m_debugAdapter.LookupSymbolByName(arguments["name"], false);
-
-        return m_debugAdapter.ListSymbols(arguments.value("filter", ""), arguments.value("start", 0),
-            arguments.value("count", 200));
     }
     // System hardware
     else if (normalizedTool == "get_pic_status")
@@ -3386,10 +3081,6 @@ json McpServer::ExecuteCommand(const std::string& toolName, const json& argument
 
         return m_debugAdapter.ReadCDROMSector((u32)arguments["lba"].get<s64>(), arguments.value("mode", "user"));
     }
-    else if (normalizedTool == "list_floppy_drives")
-    {
-        return m_debugAdapter.ListFloppyDrives();
-    }
     else if (normalizedTool == "read_floppy_sector")
     {
         if (!arguments.contains("sector"))
@@ -3416,10 +3107,6 @@ json McpServer::ExecuteCommand(const std::string& toolName, const json& argument
     else if (normalizedTool == "swap_floppies")
     {
         return m_debugAdapter.SwapFloppies();
-    }
-    else if (normalizedTool == "list_hard_disks")
-    {
-        return m_debugAdapter.ListHardDisks();
     }
     else if (normalizedTool == "get_game_info")
     {
@@ -3469,17 +3156,20 @@ json McpServer::ExecuteCommand(const std::string& toolName, const json& argument
     {
         return {{"error", "load_media must be handled by the MCP manager"}};
     }
-    else if (normalizedTool == "eject_cdrom")
+    else if (normalizedTool == "cdrom_tray")
     {
-        return m_debugAdapter.EjectCdrom();
-    }
-    else if (normalizedTool == "close_cdrom_tray")
-    {
-        return m_debugAdapter.CloseCdromTray();
-    }
-    else if (normalizedTool == "insert_playlist_disc")
-    {
-        return {{"error", "insert_playlist_disc must be handled by the MCP manager"}};
+        std::string action = arguments["action"];
+
+        if (arguments.contains("index"))
+            return {{"error", "index goes with insert"}};
+
+        if (action == "eject")
+            return m_debugAdapter.EjectCdrom();
+
+        if (action == "close")
+            return m_debugAdapter.CloseCdromTray();
+
+        return {{"error", "cdrom_tray insert must be handled by the MCP manager"}};
     }
     // Trace and profiler
     else if (normalizedTool == "get_trace_log")
@@ -3566,8 +3256,15 @@ json McpServer::ExecuteCommand(const std::string& toolName, const json& argument
                 std::string filter = it->get<std::string>();
 
                 if (!parse_trace_filter(filter, &flags, event_filters))
-                    return {{"error", "Unknown trace filter: " + filter + ", use a group or group.stream from the "
-                        "set_trace_log filters description"}};
+                {
+                    json streams = json::array();
+
+                    for (int i = 0; i < k_mcp_trace_filter_count; i++)
+                        streams.push_back(k_mcp_trace_filters[i].name);
+
+                    return {{"error", "Unknown trace filter: " + filter + ", use a group or one of streams"},
+                        {"streams", streams}};
+                }
             }
 
             if (flags == 0)
@@ -3670,10 +3367,6 @@ json McpServer::ExecuteCommand(const std::string& toolName, const json& argument
         (normalizedTool == "controller_macro"))
     {
         return {{"error", normalizedTool + " must be handled by the MCP manager"}};
-    }
-    else if (normalizedTool == "mouse_get_cursor")
-    {
-        return m_debugAdapter.MouseGetCursor();
     }
     else if (normalizedTool == "get_input_state")
     {

@@ -3,8 +3,8 @@
 ## 1. Overview
 
 The machine has two IDE channels with two positions each. Hard disks and one ATAPI CD-ROM drive share them. Read the
-channels with `get_ide_status` and `list_hard_disks`, the drive with `get_cdrom_status`, and put discs in and out with
-`load_media`, `eject_cdrom`, `close_cdrom_tray` and `insert_playlist_disc`.
+channels with `get_ide_status` and `get_media_info`, the drive with `get_cdrom_status`, and put discs in and out with
+`load_media` and `cdrom_tray`.
 
 | Channel | Registers | Control | IRQ (vector) | Positions |
 |---|---|---|---|---|
@@ -15,7 +15,7 @@ channels with `get_ide_status` and `list_hard_disks`, the drive with `get_cdrom_
   Secondary Slave, and a speed of 1x, 2x, 4x (default) or 8x. Both apply at reset. On the command line, `--cdrom
   none|pm|ps|sm|ss`. Libretro has `geardox_cdrom_drive` and `geardox_cdrom_speed`.
 - **The position it takes is closed to hard disks.** The Hard Disks menu shows it as taken and attaching a disk there
-  fails. `list_hard_disks` ids 0-3 are the same positions.
+  fails. The `get_media_info` hard disk ids 0-3 are the same positions.
 - **An empty position reads 00h** from Status, which is what SeaBIOS needs to skip it. A channel with no device does
   not decode its ports.
 - **Boot:** SeaBIOS lists the drive in its Esc menu as "DVD/CD [ata1-0: GEARDOX CD-ROM ATAPI-0 DVD/CD]". `debug_reset`
@@ -132,12 +132,12 @@ runs without clearing it, and every other command gets CHECK CONDITION with it f
 Three states: tray open, closed with no disc, closed with a disc. MODE SENSE's medium type is 71h, 70h or the disc type
 (01h data, 02h audio, 03h mixed). Everything else sees 02/3A/00 for the first two.
 
-- **Insert** (menu, playlist, `load_media`, `insert_playlist_disc`, libretro or `--cd`): the tray closes on the disc, the
+- **Insert** (menu, playlist, `load_media`, `cdrom_tray` `insert`, libretro or `--cd`): the tray closes on the disc, the
   drive spins up with 02/04/01 for 0.9 s, then reports 06/28/00 once.
-- **Eject from the host** (menu or `eject_cdrom`) opens the tray at once, stops audio and reports no disc. It works even
-  when software has prevented removal, as the emergency eject hole does.
+- **Eject from the host** (menu or `cdrom_tray` `eject`) opens the tray at once, stops audio and reports no disc. It works
+  even when software has prevented removal, as the emergency eject hole does.
 - **Eject from software** (START STOP UNIT with LoEj) obeys the prevent bit and gets 02/53/02.
-- **Close** is `close_cdrom_tray`, or START STOP UNIT with LoEj=1 and Start=1. With a disc inside the drive spins up.
+- **Close** is `cdrom_tray` `close`, or START STOP UNIT with LoEj=1 and Start=1. With a disc inside the drive spins up.
 - **Power-on with a disc** (`--cd` or a disc already in the drive) is ready at once, with 06/29/00 pending.
 - **A disc change is never a reset.** The machine keeps running; the OS sees the unit attention.
 - `get_cdrom_status` shows `tray_open`, `disc`, `ready`, `spinning_up`, `motor_on`, `unit_attention`, `prevent_removal`.
@@ -200,8 +200,7 @@ a spinning-up disc.
   `audio_status`, `page_0e`), the media, `audio` playback and the playlist.
 - `get_ide_status` shows the drive in its position with the task file: status, error, interrupt reason, byte count,
   device, command, last packet, phase.
-- `eject_cdrom`, `close_cdrom_tray`, `load_media` (a `.cue`, `.chd`, `.iso` or `.m3u`) and `insert_playlist_disc` move
-  the tray without a reset. `debug_reset` with `boot: cdrom` is the way to boot a disc.
+- `cdrom_tray` and `load_media` (a `.cue`, `.chd`, `.iso` or `.m3u`) move the tray without a reset. `debug_reset` with `boot: cdrom` is the way to boot a disc.
 - `list_cdrom_tracks` and `read_cdrom_sector` read the image and do not move the head.
 - Trace `cdrom.packets` (each packet with its 12 bytes and name), `cdrom.status` (completion, sense), `cdrom.data`
   (LBA and count), `cdrom.media` (tray and ready events) and `cdrom.cdda` (audio play events). The drive's ATA commands

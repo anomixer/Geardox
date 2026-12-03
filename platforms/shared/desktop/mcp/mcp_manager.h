@@ -392,7 +392,7 @@ public:
         {
             std::string tool = NormalizeToolName(command->toolName);
 
-            if ((tool == "load_media") || (tool == "insert_playlist_disc"))
+            if ((tool == "load_media") || ((tool == "cdrom_tray") && (command->arguments.value("action", "") == "insert")))
             {
                 DebugResponse* response = new DebugResponse();
                 response->requestId = command->requestId;

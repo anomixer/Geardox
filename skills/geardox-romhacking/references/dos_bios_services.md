@@ -256,14 +256,14 @@ SeaBIOS writes its log to port 402h, which reads back E9h so firmware knows it i
 
 ### 7.1 Stopping on a Service
 
-- **`set_breakpoint_on_interrupt`** takes `vector` and `source` (`software` for an INT n, `hardware` for a PIC IRQ,
+- **`breakpoints` `set`** takes `vector` and `source` (`software` for an INT n, `hardware` for a PIC IRQ,
   `exception` or `any`, the default), or `irq`, which follows the line if a program moves the PIC base. It stops before the
   handler's first instruction. Use `source: software` for INT 10h to 1Fh: vectors below 20h are named as CPU exceptions,
   so with `any` INT 10h also matches exception 16, and IRQ0–7's vectors 08h–0Fh want `hardware` or `irq`.
-  `clear_breakpoint_on_interrupt` and `list_breakpoints` manage them.
+  `breakpoints` `remove` and `list` manage them.
 - **A stop:** `debug_get_status` has `breakpoint` with `kind: interrupt`, `vector`, `source` and, for INT 21h and MSCDEX's
   INT 2Fh, a `function` such as "Open file". For the BIOS read AH from `get_i386_status`.
-- **`set_breakpoint`** takes `address`, `end_address`, `type` (`execute`, `read`, `write`, `access`) and `space` (`linear`,
+- **`breakpoints` `set`** takes `address`, `end_address`, `type` (`execute`, `read`, `write`, `access`) and `space` (`linear`,
   `physical`, `io`). Useful ones:
   - `write` at 84h–87h: whoever hooks INT 21h; at CCh–CFh, INT 33h. `write` at 400h–4FFh: whoever changes the BIOS data.
   - `read` at 46Ch: the game's tick waits; at 41Ah–41Dh, its keyboard polling. `io` at 402h: the BIOS log.
@@ -284,8 +284,8 @@ SeaBIOS writes its log to port 402h, which reads back E9h so firmware knows it i
   PDE and PTE.
 - **`get_call_stack`** lists calls, interrupts and exceptions with `from`, `to` and `return`, the interrupts with
   `vector` and `source`: `return` is where the game resumes after the DOS or BIOS call.
-- **`list_symbols`** lists user symbols and the debugger's `SUB_` and `LOC_` labels, not DOS's or the BIOS's. Name a
-  game's entries with `add_symbol` or `load_symbols`. `get_disassembly` adds `vector` and, for the next INT 21h or 2Fh
+- **`symbols` `list`** lists user symbols and the debugger's `SUB_` and `LOC_` labels, not DOS's or the BIOS's. Name a
+  game's entries with `symbols` `add` or `load`. `get_disassembly` adds `vector` and, for the next INT 21h or 2Fh
   instruction, its `function`.
 - **`get_game_info`** shows `system` (`freedos` or `msdos`), the descriptor `keys` such as `dos.memory` and `dos.files`, the
   `target`, the disk `image` and whether it was `built`: which CONFIG.SYS the game ran. `get_text_screen` reads a DOS prompt.
@@ -296,8 +296,8 @@ SeaBIOS writes its log to port 402h, which reads back E9h so firmware knows it i
   the game's folder. It builds or reuses the disk and powers on.
 - **`keyboard_type`** types ASCII text, at most 256 characters, `frames_per_key` frames a key (default 3), newline as RETURN:
   the way to use the prompt. `keyboard_key` presses a named key with `press`, `release` or `press_and_release`.
-- **`add_memory_watch`** takes `area`, `address`, `size` in bits and `notes`; `list_memory_watches` shows values. With `freeze`
-  it holds the byte, word or dword at the value it had, like a cheat, and the debugger writes it back each frame: a game's
+- **`memory_watches`** `add` takes `area`, `address`, `size` in bits and `notes`; `list` shows values. With `freeze` it
+  holds the byte, word or dword at the value it had, like a cheat, and the debugger writes it back each frame: a game's
   lives or energy at a known address stays put.
 - **`controller_macro`** runs a frame-timed script of tap, press, release and wait over PC keys, mouse buttons and joystick
   controls, for input a game needs on a schedule. The keyboard buffer at 0040:001E shows what arrived.

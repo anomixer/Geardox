@@ -49,7 +49,7 @@ This downloads and configures the skills for use with your AI agent. See the [sk
 - Call stack analysis and CPU profiling
 - Organizing debug sessions with symbols, bookmarks, and watches
 
-**Key MCP tools used**: `debug_pause`, `debug_step_into`, `debug_step_over`, `debug_step_out`, `set_breakpoint`, `set_breakpoint_on_interrupt`, `get_i386_status`, `get_i386_descriptors`, `translate_address`, `get_disassembly`, `get_call_stack`, `set_trace_log`, `get_trace_log`, `get_text_screen`, `get_vga_registers`, `get_pic_status`, `get_opl_status`, `get_sound_status`, `get_bios_log`, `add_symbol`, `get_screenshot`
+**Key MCP tools used**: `debug_pause`, `debug_step_into`, `debug_step_over`, `debug_step_out`, `breakpoints`, `get_i386_status`, `get_i386_descriptors`, `translate_address`, `get_disassembly`, `get_call_stack`, `set_trace_log`, `get_trace_log`, `get_text_screen`, `get_vga_registers`, `get_pic_status`, `get_opl_status`, `get_sound_status`, `get_bios_log`, `symbols` `add`, `get_screenshot`
 
 **Example prompts**:
 - "Find the keyboard interrupt handler and analyze what it does"
@@ -76,7 +76,7 @@ This downloads and configures the skills for use with your AI agent. See the [sk
 - Save state management for safe experimentation
 - Fast forwarding to reach specific game states
 
-**Key MCP tools used**: `memory_search_capture`, `memory_search`, `memory_find`, `read_memory`, `write_memory`, `translate_address`, `set_breakpoint` (write type), `add_memory_watch` (freeze), `add_memory_bookmark`, `save_state`, `load_state`, `toggle_fast_forward`, `get_screenshot`, `get_text_screen`, `get_frame_buffer`, `read_cdrom_sector`, `relaunch_game`, `keyboard_key`, `joystick_set`
+**Key MCP tools used**: `memory_search_capture`, `memory_search`, `memory_find`, `read_memory`, `write_memory`, `translate_address`, `breakpoints` (write type), `memory_watches` (freeze), `memory_bookmarks`, `save_state`, `load_state`, `toggle_fast_forward`, `get_screenshot`, `get_text_screen`, `get_frame_buffer`, `read_cdrom_sector`, `relaunch_game`, `keyboard_key`, `joystick_set`
 
 **Example prompts**:
 - "Find the lives counter and give me infinite lives"
@@ -99,7 +99,7 @@ This downloads and configures the skills for use with your AI agent. See the [sk
 - Map and symbol files rebased to where DOS loaded the program, stopping at its entry, the magic breakpoint
 - Source-level debugging of DJGPP and NASM programs in gdb and VS Code, through the GDB remote server
 
-**Key MCP tools used**: `run_program`, `relaunch_game`, `get_program_status`, `get_program_output`, `get_dos_status`, `load_symbols`, `load_media`, `get_game_info`, `set_breakpoint`, `debug_continue`, `get_i386_status`, `get_text_screen`
+**Key MCP tools used**: `run_program`, `relaunch_game`, `get_program_status`, `get_program_output`, `get_dos_status`, `symbols`, `load_media`, `get_game_info`, `breakpoints`, `debug_continue`, `get_i386_status`, `get_text_screen`
 
 **Example prompts**:
 - "Build this program, run it in Geardox and tell me its exit code and what it printed"

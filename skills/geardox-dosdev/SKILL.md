@@ -14,7 +14,7 @@ description: >-
 compatibility: >-
   Requires the Geardox MCP server. Direct tool mode is the default. Before
   installing or configuring, call debug_get_status to check if the server is
-  already connected. If --mcp-router is enabled, use get_tool_info and
+  already connected. If --mcp-router is enabled, use search_tools and
   execute_tool for routed tools. Building needs the program's own toolchain on
   the host.
 metadata:
@@ -36,9 +36,8 @@ misbehaves. The [references/dos_development.md](references/dos_development.md) p
 
 **IMPORTANT — Check before installing:** Before attempting any installation or configuration, you MUST first verify
 if the Geardox MCP server is already connected in your current session. In the default mode, call `debug_get_status`
-directly. If Geardox was intentionally started with `--mcp-router`, call `get_tool_info` with
-`{"name":"debug_get_status"}`, then call `execute_tool` with `{"name":"debug_get_status","arguments":{}}`. A valid
-response from either workflow means the server is active and ready.
+directly. If Geardox was intentionally started with `--mcp-router`, `debug_get_status` is a direct tool too: call it
+the same way. A valid response means the server is active and ready.
 
 Only if neither workflow is available or the call fails, install and configure Geardox:
 
@@ -121,9 +120,9 @@ geardox --headless --run "BUILD\TEST.EXE --fast" --exit-on-exit --timeout 60 --n
 - **Stop at entry:** `run_program` with `stop_at_entry: true`. `debug_get_status` then shows `breakpoint.kind`
   `run_to` at the entry point. A DJGPP program stops when `gdxdbg.c` reports its base, before `main`.
 - **Symbols:** `NAME.map`, `NAME.sym` or `NAME.nm` next to the program loads by itself, rebased to where DOS loaded
-  it. `get_program_status` shows `symbol_file` and `symbols`, and `list_symbols` finds a function. Load another file
-  with `load_symbols` and `program: true`.
-- **Breakpoints:** `set_breakpoint` at a symbol's linear address, or at `SR:offset` (`CS:1234`). Data watches use
+  it. `get_program_status` shows `symbol_file` and how many it loaded, and `symbols` `list` finds a function. Load
+  another file with `symbols` `load` and `program: true`.
+- **Breakpoints:** `breakpoints` `set` at a symbol's linear address, or at `SR:offset` (`CS:1234`). Data watches use
   `type` `write`, `read` or `access`.
 - **Breaks in code:** `GDX_MAGIC_BREAK()` (`XCHG BX,BX`) stops when **Magic Breakpoint** or `--magic-break` is on,
   reported as `kind: magic`. `gdx_break()` always stops, reported as `kind: program`.
@@ -166,6 +165,6 @@ continue
 | `state` stays `none` | `get_text_screen`: DOS may show an error before GDXDBG runs, or the descriptor's `folder` doesn't match |
 | `termination` is `not_loaded` | The command's path: it is relative to the game's folder and needs no `C:` |
 | DJGPP: "Load error: no DPMI" | `CWSDPMI.EXE` must be in the program's folder or on `PATH` |
-| No symbols | The map must sit next to the program with the same name; `program` mode in `load_symbols` loads it by hand |
+| No symbols | The map must sit next to the program with the same name; `program` mode in `symbols` `load` loads it by hand |
 | gdb shows wrong code | The address mode: `monitor program` shows the base; `monitor mode linear` for code outside the program |
 | Output missing | Programs that write video memory bypass the console: `get_text_screen` |

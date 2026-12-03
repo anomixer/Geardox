@@ -132,6 +132,7 @@ GeardoxCore::GeardoxCore()
     }
 
     m_hard_disk_state_changes = 0;
+    m_state_error[0] = 0;
     m_closed_hard_disks = 0;
     m_boot_device = GDOX_BOOT_DEVICE_AUTO;
     m_ram_size_locked = false;
@@ -1512,6 +1513,21 @@ u32 GeardoxCore::GetHardDiskStateChanges() const
     return m_hard_disk_state_changes;
 }
 
+const char* GeardoxCore::GetStateError() const
+{
+    return m_state_error;
+}
+
+bool GeardoxCore::FailState(const char* format, ...)
+{
+    va_list args;
+    va_start(args, format);
+    vsnprintf(m_state_error, sizeof(m_state_error), format, args);
+    va_end(args);
+    Error("%s", m_state_error);
+    return false;
+}
+
 void GeardoxCore::SetBootDevice(GDOX_Boot_Device device)
 {
     m_boot_device = ((device >= GDOX_BOOT_DEVICE_AUTO) && (device < GDOX_BOOT_DEVICE_COUNT)) ? device : GDOX_BOOT_DEVICE_AUTO;
@@ -2018,6 +2034,7 @@ bool GeardoxCore::LoadState(const char* path, int index)
     using namespace std;
 
     bool ret = false;
+    m_state_error[0] = 0;
     string full_path = GetSaveStatePath(path, index);
     Debug("Loading state from %s...", full_path.c_str());
 
@@ -2034,7 +2051,7 @@ bool GeardoxCore::LoadState(const char* path, int index)
             Error("Failed to load state from %s", full_path.c_str());
     }
     else
-        Error("Load state file doesn't exist: %s", full_path.c_str());
+        FailState("Save state file doesn't exist: %s", full_path.c_str());
 
     stream.close();
     return ret;
@@ -2045,16 +2062,10 @@ bool GeardoxCore::LoadState(const u8* buffer, size_t size, GDOX_SaveState_Media*
     Debug("Loading state from buffer [%zu bytes]...", size);
 
     if (!m_powered)
-    {
-        Error("Machine is not powered on when trying to load state");
-        return false;
-    }
+        return FailState("Machine is not powered on when trying to load state");
 
     if (!IsValidPointer(buffer) || size == 0)
-    {
-        Error("Invalid load state buffer");
-        return false;
-    }
+        return FailState("Invalid load state buffer");
 
     memory_input_stream direct_stream(reinterpret_cast<const char*>(buffer), size);
     return LoadState(direct_stream, media);
@@ -2063,12 +2074,10 @@ bool GeardoxCore::LoadState(const u8* buffer, size_t size, GDOX_SaveState_Media*
 bool GeardoxCore::LoadState(std::istream& stream, GDOX_SaveState_Media* media)
 {
     using namespace std;
+    m_state_error[0] = 0;
 
     if (!m_powered)
-    {
-        Error("Machine is not powered on when trying to load state");
-        return false;
-    }
+        return FailState("Machine is not powered on when trying to load state");
 
     GDOX_SaveState_Header_Libretro header = {};
 
@@ -2101,16 +2110,10 @@ bool GeardoxCore::LoadState(std::istream& stream, GDOX_SaveState_Media* media)
     Debug("Load state header version: %u", header.version);
 
     if (header.magic != GDOX_SAVESTATE_MAGIC)
-    {
-        Log("Invalid save state: 0x%08X", header.magic);
-        return false;
-    }
+        return FailState("Not a save state file");
 
     if ((header.version < GDOX_SAVESTATE_MIN_VERSION) || (header.version > GDOX_SAVESTATE_VERSION))
-    {
-        Error("Invalid save state version: %u", header.version);
-        return false;
-    }
+        return FailState("Invalid save state version: %u", header.version);
 
 #if !defined(__LIBRETRO__)
     if (is_desktop_savestate)
@@ -2125,16 +2128,10 @@ bool GeardoxCore::LoadState(std::istream& stream, GDOX_SaveState_Media* media)
         Debug("Load state header emu build: %s", desktop_header.emu_build);
 
         if (desktop_header.size != size)
-        {
-            Error("Invalid save state size: %u", desktop_header.size);
-            return false;
-        }
+            return FailState("Invalid save state size: %u", desktop_header.size);
 
         if (desktop_header.rom_crc != m_media->GetCRC())
-        {
-            Error("Invalid save state media crc: 0x%08X", desktop_header.rom_crc);
-            return false;
-        }
+            return FailState("Invalid save state media crc: 0x%08X", desktop_header.rom_crc);
     }
 #endif
 
@@ -2166,19 +2163,13 @@ bool GeardoxCore::LoadState(std::istream& stream, GDOX_SaveState_Media* media)
         (m_machine_config.com_link[1] == machine_config.com_link[1]);
 
     if (!same_machine)
-    {
-        Error("Save state is for another machine configuration");
-        return false;
-    }
+        return FailState("Save state is for another machine configuration");
 
     GDOX_SaveState_Media state_media = {};
     SerializeMedia(serializer, state_media, header.version);
 
     if (stream.fail())
-    {
-        Error("Failed to unserialize save state");
-        return false;
-    }
+        return FailState("Failed to unserialize save state");
 
     state_media.valid = true;
 
@@ -2189,8 +2180,7 @@ bool GeardoxCore::LoadState(std::istream& stream, GDOX_SaveState_Media* media)
         if ((state_media.hard_disk_attached[i] != image->IsOpen()) ||
             (image->IsOpen() && (state_media.hard_disk_blocks[i] != image->GetBlocks())))
         {
-            Error("Save state is for another hard disk in slot %d", i);
-            return false;
+            return FailState("Save state is for another hard disk in slot %d", i);
         }
     }
 
@@ -2207,20 +2197,14 @@ bool GeardoxCore::LoadState(std::istream& stream, GDOX_SaveState_Media* media)
             (mount && disk->IsInserted());
 
         if (other_disk)
-        {
-            Error("Save state is for another disk in floppy drive %d", i + 1);
-            return false;
-        }
+            return FailState("Save state is for another disk in floppy drive %d", i + 1);
     }
 
     bool other_disc = state_media.cdrom_inserted ?
         (m_media->IsReady() ? state_media.cdrom_crc != m_media->GetCRC() : mount) : (mount && m_media->IsReady());
 
     if (other_disc)
-    {
-        Error("Save state is for another CD-ROM disc");
-        return false;
-    }
+        return FailState("Save state is for another CD-ROM disc");
 
     // Turbo is the board's button: the state keeps it. The scheduler's remainder belongs to the state's clock rate
     m_machine_config.speed_mode = machine_config.speed_mode;
@@ -2259,10 +2243,7 @@ bool GeardoxCore::LoadState(std::istream& stream, GDOX_SaveState_Media* media)
     }
 
     if (stream.fail())
-    {
-        Error("Failed to unserialize save state");
-        return false;
-    }
+        return FailState("Failed to unserialize save state");
 
     m_hard_disk_state_changes = 0;
 

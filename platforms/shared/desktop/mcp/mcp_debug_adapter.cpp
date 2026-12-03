@@ -27,7 +27,9 @@
 #include "mcp_debug_adapter.h"
 #include "drive/folder_disk.h"
 #include "common/log.h"
+#include "drive/content.h"
 #include "drive/floppy_disk.h"
+#include "media/media.h"
 #include "drive/hard_disk_image.h"
 #include "system/dma.h"
 #include "system/pic.h"
@@ -401,6 +403,11 @@ bool DebugAdapter::ParseAddress(const std::string& text, McpAddress& address, st
     UNUSED(limit);
     address.linear = base + parsed.address;
     return true;
+}
+
+u32 DebugAdapter::GetCurrentLinearPC()
+{
+    return m_core->GetI386()->GetCurrentLinearPC();
 }
 
 static const char* const k_mcp_breakpoint_spaces[I386_BREAKPOINT_SPACE_COUNT] = { "linear", "physical", "io" };
@@ -1026,8 +1033,17 @@ json DebugAdapter::AddMemoryBookmark(int area, u32 address, const std::string& n
     bookmark.address = address;
     gui_debug_memory_add_bookmark(bookmark, address, name.c_str());
 
-    return {{"success", true}, {"area", area}, {"address", FormatAreaOffset(info, address)},
-        {"name", name.empty() ? "auto-generated" : name}};
+    std::vector<GuiDebugMemoryBookmark> bookmarks;
+    gui_debug_memory_get_bookmarks(info.source, bookmarks);
+    std::string stored = name;
+
+    for (size_t i = 0; i < bookmarks.size(); i++)
+    {
+        if (bookmarks[i].address.address == address)
+            stored = bookmarks[i].name;
+    }
+
+    return {{"success", true}, {"area", area}, {"address", FormatAreaOffset(info, address)}, {"name", stored}};
 }
 
 json DebugAdapter::RemoveMemoryBookmark(int area, u32 address)
@@ -1088,7 +1104,17 @@ json DebugAdapter::AddMemoryWatch(int area, u32 address, const std::string& note
     if (freeze)
         config_debug.debug = true;
 
-    return {{"success", true}, {"area", area}, {"address", FormatAreaOffset(info, address)}, {"notes", notes},
+    std::vector<GuiDebugMemoryWatch> watches;
+    gui_debug_memory_get_watches(info.source, watches);
+    std::string stored = notes;
+
+    for (size_t i = 0; i < watches.size(); i++)
+    {
+        if (watches[i].address.address == address)
+            stored = watches[i].name;
+    }
+
+    return {{"success", true}, {"area", area}, {"address", FormatAreaOffset(info, address)}, {"notes", stored},
         {"size", size}, {"frozen", freeze}};
 }
 
@@ -1741,7 +1767,16 @@ json DebugAdapter::ListCallStack()
 json DebugAdapter::AddDisassemblerBookmark(u32 address, const std::string& name)
 {
     gui_debug_add_disassembler_bookmark(address, name.c_str());
-    return {{"success", true}, {"address", Hex32(address)}, {"name", gui_debug_get_disassembler_bookmarks()->back().name}};
+    std::vector<DisassemblerBookmark>* bookmarks = gui_debug_get_disassembler_bookmarks();
+    std::string stored = name;
+
+    for (size_t i = 0; i < bookmarks->size(); i++)
+    {
+        if ((*bookmarks)[i].address == address)
+            stored = (*bookmarks)[i].name;
+    }
+
+    return {{"success", true}, {"address", Hex32(address)}, {"name", stored}};
 }
 
 json DebugAdapter::RemoveDisassemblerBookmark(u32 address)
@@ -4522,18 +4557,14 @@ json DebugAdapter::ListFloppyDrives()
     for (int drive = 0; drive < FDC_DRIVES; drive++)
     {
         FloppyDisk* disk = fdc->GetDisk(drive);
-        json entry = {{"drive", drive}, {"present", drive < present}};
+        json entry = {{"drive", drive}, {"present", drive < present}, {"inserted", disk->IsInserted()}};
 
-        if (drive >= present)
+        if (drive < present)
         {
-            drives.push_back(entry);
-            continue;
+            entry["drive_type"] = k_debug_floppy_type_names[fdc->GetDriveType(drive)];
+            entry["head_cylinder"] = fdc->GetState()->cylinders[drive];
+            entry["disk_changed"] = fdc->GetState()->disk_changed[drive];
         }
-
-        entry["drive_type"] = k_debug_floppy_type_names[fdc->GetDriveType(drive)];
-        entry["inserted"] = disk->IsInserted();
-        entry["head_cylinder"] = fdc->GetState()->cylinders[drive];
-        entry["disk_changed"] = fdc->GetState()->disk_changed[drive];
 
         if (disk->IsInserted())
         {
@@ -4547,10 +4578,15 @@ json DebugAdapter::ListFloppyDrives()
 
             char name[64] = { };
             gui_debug_floppy_disk_name(disk, name, sizeof(name));
-            entry["disk_name"] = name;
+            entry["header_name"] = name;
 
             if (emu_floppy_get_info(drive, &info))
-                entry["image"] = info.path;
+            {
+                entry["file_path"] = info.path;
+                entry["disk_name"] = emu_floppy_get_disk_name(drive, info.disk_index);
+                entry["disk_index"] = info.disk_index;
+                entry["disk_count"] = info.disk_count;
+            }
 
             entry["media"] = k_debug_floppy_media_names[disk->GetMedia() % 4];
             entry["rpm"] = disk->GetRPM();
@@ -4671,7 +4707,7 @@ json DebugAdapter::ReadFloppySector(int drive, int cylinder, int head, int secto
         };
     }
 
-    return {{"error", "Sector R=" + hex_text(sector, 2) + " not found on that track"}};
+    return {{"error", "Sector " + std::to_string(sector) + " (R=0x" + hex_text(sector, 2) + ") not found on that track"}};
 }
 
 json DebugAdapter::InsertFloppy(int drive, const std::string& file_path, const json& write_protected)
@@ -4683,7 +4719,11 @@ json DebugAdapter::InsertFloppy(int drive, const std::string& file_path, const j
         return {{"error", "Failed to insert the floppy image"}};
 
     if (write_protected.is_boolean())
+    {
+        int drive_setting = config_emulator.floppy_write_protected[drive];
         emu_floppy_set_write_protected(drive, write_protected.get<bool>());
+        config_emulator.floppy_write_protected[drive] = drive_setting;
+    }
 
     return {{"success", true}, {"drive", drive}, {"file_path", file_path},
         {"write_protected", m_core->GetFDC()->GetDisk(drive)->IsWriteProtected()}};
@@ -4749,6 +4789,9 @@ static json hard_disk_json(int id)
     emu_hard_disk_get_info(id, &info);
     json disk = {{"id", id}, {"attached", info.attached}};
 
+    if (emu_hard_disk_is_cdrom_position(id))
+        disk["cdrom_drive"] = true;
+
     if (info.attached)
     {
         disk["file_path"] = info.path;
@@ -4766,11 +4809,18 @@ static json hard_disk_json(int id)
 
     if (info.attached || info.pending_attached)
     {
-        bool zip = ends_with_no_case(info.source, ".zip");
-        disk["source"] = info.game ? "game" : info.builtin ? (info.builtin_system == GDOX_GAME_SYSTEM_MSDOS ? "msdos" : "freedos") : (info.source[0] == 0 ? "image" : (zip ? "zip" : "folder"));
+        const char* source = info.source;
 
-        if (info.source[0] != 0)
-            disk["source_path"] = info.source;
+        if ((source[0] == 0) && info.pending && info.attached && IsValidPointer(emu_get_core()->GetFolderDisk(id)))
+            source = info.path;
+        else if ((source[0] == 0) && info.pending && !info.attached && emu_hard_disk_is_source(info.pending_path))
+            source = info.pending_path;
+
+        bool zip = ends_with_no_case(source, ".zip");
+        disk["source"] = info.game ? "game" : info.builtin ? (info.builtin_system == GDOX_GAME_SYSTEM_MSDOS ? "msdos" : "freedos") : (source[0] == 0 ? "image" : (zip ? "zip" : "folder"));
+
+        if (source[0] != 0)
+            disk["source_path"] = source;
     }
 
     if (info.pending)
@@ -4802,6 +4852,10 @@ json DebugAdapter::AttachHardDisk(int id, const std::string& file_path, const js
 
     if (!is_absolute_path(path))
         return {{"error", "file_path must be an absolute path"}};
+
+    if (emu_hard_disk_is_cdrom_position(id))
+        return {{"error", std::string("The CD-ROM drive is in position ") + k_debug_ide_slot_names[id] + " (id " +
+            std::to_string(id) + "), attach to another id"}};
 
     if (create_size_mb.is_number_integer())
     {
@@ -5533,6 +5587,12 @@ json DebugAdapter::StartVideoRecording(const std::string& file_path, int scale, 
         return result;
     }
 
+    if (!file_path.empty() && !is_absolute_path(file_path))
+    {
+        result["error"] = "file_path must be an absolute path";
+        return result;
+    }
+
     int ratio = aspect_ratio.empty() ? config_video.recording_ratio :
         find_video_recording_option(aspect_ratio, k_video_recording_ratios, k_video_recording_ratio_count);
     int quality_index = quality.empty() ? config_video.recording_quality :
@@ -5626,33 +5686,7 @@ json DebugAdapter::GetMediaInfo()
         });
     }
 
-    json drives = json::array();
-
-    for (int i = 0; i < config_floppy_drives; i++)
-    {
-        Emu_FloppyInfo info;
-        json drive = {{"drive", i}, {"present", i < m_core->GetMachineConfig().floppy_drives}};
-
-        if (emu_floppy_get_info(i, &info) && info.inserted)
-        {
-            FloppyDisk* disk = m_core->GetFloppy(i);
-            drive["inserted"] = true;
-            drive["file_path"] = info.path;
-            drive["disk_name"] = IsValidPointer(emu_floppy_get_disk_name(i, info.disk_index)) ?
-                emu_floppy_get_disk_name(i, info.disk_index) : "";
-            drive["disk_index"] = info.disk_index;
-            drive["disk_count"] = info.disk_count;
-            drive["media"] = IsValidPointer(disk) ? k_debug_floppy_media_names[disk->GetMedia() % 4] : "";
-            drive["write_protected"] = info.write_protected;
-            drive["modified"] = info.dirty;
-        }
-        else
-            drive["inserted"] = false;
-
-        drives.push_back(drive);
-    }
-
-    result["floppy_drives"] = drives;
+    result["floppy_drives"] = ListFloppyDrives()["drives"];
     result["hard_disks"] = ListHardDisks()["disks"];
     return result;
 }
@@ -5769,7 +5803,10 @@ json DebugAdapter::ListCdromPlaylist()
 
 json DebugAdapter::StartInsertPlaylistDisc(int index)
 {
-    if ((index < 0) || (index >= emu_cdrom_playlist_get_count()))
+    if (index < 0)
+        return {{"error", "insert needs index, a disc of the get_cdrom_status playlist"}};
+
+    if (index >= emu_cdrom_playlist_get_count())
         return {{"error", "No disc " + std::to_string(index) + " in the playlist"}};
 
     if (gui_is_rom_loading() || emu_is_media_loading())
@@ -5789,6 +5826,15 @@ json DebugAdapter::StartLoadMedia(const std::string& file_path, const std::strin
 {
     if (file_path.empty())
         return {{"error", "File path is required"}};
+
+    if (!IsCdRomUri(file_path.c_str()))
+    {
+        if (!is_absolute_path(file_path))
+            return {{"error", "file_path must be an absolute path"}};
+
+        if (!path_exists(file_path.c_str()))
+            return {{"error", "File not found: " + file_path}};
+    }
 
     if (gui_is_rom_loading())
         return {{"error", "Another media load is already in progress"}};
@@ -5813,6 +5859,11 @@ json DebugAdapter::StartLoadMedia(const std::string& file_path, const std::strin
 
     if (!target.empty())
         return {{"error", "target only applies to a game descriptor"}};
+
+    if ((Content::Classify(file_path.c_str()) == GDOX_CONTENT_MEDIA) && !IsCdRomUri(file_path.c_str()) &&
+        !Media::IsCdRomName(file_path.c_str()) && (CdRomMedia::ProbeFile(file_path.c_str()) == GDOX_CDROM_FILE_UNKNOWN))
+        return {{"error", "Not supported media: " + path_filename(file_path) + " is not a CD image, floppy or hard disk "
+            "image, game descriptor, folder, ZIP or DOS program"}};
 
     if (!gui_load_rom(file_path.c_str()))
         return {{"error", "Failed to load media file"}};
@@ -6099,7 +6150,8 @@ json DebugAdapter::LoadState()
 
     if (!emu_load_state_slot(slot))
     {
-        result["error"] = "Failed to load state";
+        result["error"] = m_core->GetStateError()[0] != 0 ? std::string("Failed to load state: ") +
+            m_core->GetStateError() : "Failed to load state";
         Log("[MCP] LoadState failed: Slot %d", slot);
         return result;
     }
@@ -6127,6 +6179,12 @@ json DebugAdapter::SaveStateFile(const std::string& file_path)
     {
         result["error"] = "Emulator is powered off";
         Log("[MCP] SaveStateFile failed: Emulator is powered off");
+        return result;
+    }
+
+    if (!is_absolute_path(file_path))
+    {
+        result["error"] = "file_path must be an absolute path";
         return result;
     }
 
@@ -6161,9 +6219,16 @@ json DebugAdapter::LoadStateFile(const std::string& file_path)
         return result;
     }
 
+    if (!is_absolute_path(file_path))
+    {
+        result["error"] = "file_path must be an absolute path";
+        return result;
+    }
+
     if (!emu_load_state_file(file_path.c_str()))
     {
-        result["error"] = "Failed to load state file";
+        result["error"] = m_core->GetStateError()[0] != 0 ? std::string("Failed to load state file: ") +
+            m_core->GetStateError() : "Failed to load state file";
         Log("[MCP] LoadStateFile failed: %s", file_path.c_str());
         return result;
     }
@@ -6314,6 +6379,30 @@ json DebugAdapter::JoystickSet(const json& arguments)
         if (device < 0)
             return {{"error", "Invalid device (must be: none, standard, gamepad, flightstick)"}};
     }
+
+    int plugged = device >= 0 ? device : (int)input->GetJoystickType();
+    std::string holder = plugged == GDOX_JOYSTICK_NONE ? "No joystick is plugged in, so there is no " :
+        std::string("The ") + k_joysticks[plugged].id + " joystick has no ";
+    int button_count = plugged == GDOX_JOYSTICK_STANDARD ? 2 : (plugged == GDOX_JOYSTICK_NONE ? 0 : 4);
+
+    for (int i = 0; i < GDOX_JOYSTICK_AXIS_COUNT; i++)
+    {
+        if (!arguments.contains(k_joystick_axis_names[i]))
+            continue;
+
+        bool wired = (i == GDOX_JOYSTICK_AXIS_BX) ? false : (i == GDOX_JOYSTICK_AXIS_BY ?
+            plugged == GDOX_JOYSTICK_FLIGHTSTICK : plugged != GDOX_JOYSTICK_NONE);
+
+        if (!wired)
+            return {{"error", holder + k_joystick_axis_names[i] + " axis"}};
+    }
+
+    if (has_buttons && ((buttons >> button_count) != 0))
+        return {{"error", plugged == GDOX_JOYSTICK_NONE ? std::string("No joystick is plugged in, so there are no buttons") :
+            std::string("The ") + k_joysticks[plugged].id + " joystick has only buttons 1-" + std::to_string(button_count)}};
+
+    if (has_hat && (hat != 0) && (plugged != GDOX_JOYSTICK_FLIGHTSTICK))
+        return {{"error", holder + "hat"}};
 
     json result = {{"success", true}};
 
@@ -6904,13 +6993,16 @@ json DebugAdapter::MouseGetCursor()
             for (int x = 0; x < pointer.width; x++)
             {
                 int offset = (y * pointer.width) + x;
+                int screen_x = pointer.x + x;
+                int screen_y = pointer.y + y;
 
-                if (!pointer.mask[offset])
+                if (!pointer.mask[offset] || (screen_x < 0) || (screen_y < 0) || (screen_x >= pointer.screen_width) ||
+                    (screen_y >= pointer.screen_height))
                     continue;
 
                 total++;
 
-                if (frame[((pointer.y + y) * pointer.screen_width) + pointer.x + x] == pointer.pixels[offset])
+                if (frame[(screen_y * pointer.screen_width) + screen_x] == pointer.pixels[offset])
                     matched++;
             }
         }
@@ -7346,8 +7438,12 @@ json DebugAdapter::HostKey(const std::string& key, const std::string& action)
     else
         return {{"error", "Invalid action"}};
 
-    json result = {{"success", true}, {"key", KeyMap::GetHostKeyName((u16)usage)}, {"action", action},
-        {"drives", KeyMap::FormatTargets(m_core->GetKeyMap()->GetEntry((u16)usage))}};
+    json result = {{"success", true}, {"key", KeyMap::GetHostKeyName((u16)usage)}, {"action", action}};
+
+    if (m_core->GetKeyMapper()->IsOpen())
+        result["to_mapper"] = true;
+    else
+        result["drives"] = KeyMap::FormatTargets(m_core->GetKeyMap()->GetEntry((u16)usage));
 
     if (delayed_release)
         result["__delayed_host_release"] = usage;
@@ -7368,7 +7464,18 @@ json DebugAdapter::SetKeyMapperOpen(bool open)
 
 json DebugAdapter::GetInputState()
 {
-    return {{"mouse", GetMouseState()}, {"joystick", GetJoystickState()}};
+    json result = {{"mouse", GetMouseState()}, {"joystick", GetJoystickState()}};
+    json cursor = MouseGetCursor();
+
+    if (!cursor.contains("error"))
+    {
+        cursor.erase("success");
+        result["mouse"]["cursor"] = cursor;
+    }
+    else if (HasMouse())
+        result["mouse"]["cursor"] = {{"known", false}};
+
+    return result;
 }
 
 json DebugAdapter::GetRewindStatus()

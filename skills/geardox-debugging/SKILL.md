@@ -17,7 +17,7 @@ description: >-
 compatibility: >-
   Requires the Geardox MCP server. Direct tool mode is the default. Before
   installing or configuring, call debug_get_status to check if the server is
-  already connected. If --mcp-router is enabled, use get_tool_info and
+  already connected. If --mcp-router is enabled, use search_tools and
   execute_tool for routed tools.
 metadata:
   author: drhelius
@@ -32,7 +32,7 @@ Debug MS-DOS PC games and software using the Geardox emulator as an MCP server. 
 
 ## MCP Server Prerequisite
 
-**IMPORTANT — Check before installing:** Before attempting any installation or configuration, you MUST first verify if the Geardox MCP server is already connected in your current session. In the default mode, call `debug_get_status` directly. If Geardox was intentionally started with `--mcp-router`, call `get_tool_info` with `{"name":"debug_get_status"}`, then call `execute_tool` with `{"name":"debug_get_status","arguments":{}}`. A valid response from either workflow means the server is active and ready.
+**IMPORTANT — Check before installing:** Before attempting any installation or configuration, you MUST first verify if the Geardox MCP server is already connected in your current session. In the default mode, call `debug_get_status` directly. If Geardox was intentionally started with `--mcp-router`, `debug_get_status` is a direct tool too: call it the same way. A valid response means the server is active and ready.
 
 Only if neither workflow is available or the call fails, you need to help install and configure the Geardox MCP server:
 
@@ -100,7 +100,7 @@ Start every session by checking `debug_get_status` (powered on, paused, mode) an
 
 `get_media_info` confirms what is loaded and `list_recent_media` lists recently opened images. `debug_reset` takes an optional `boot` (`floppy1`, `floppy2`, `hard_disk`, `cdrom`) to pick the boot device for one reset. The machine runs after a load or reset unless the emulator's Start Paused setting is on; pass `stop_at_start: true` to `debug_reset`, or to a `load_media` that starts the machine, to stop before the first instruction, and read `paused` in the answer.
 
-Load symbols with `load_symbols` (a text file with `ADDRESS NAME` or `NAME = ADDRESS` per line, GNU `nm` output, GNU ld and NASM maps) or add individual labels with `add_symbol`. A `.sym` file beside a CD or floppy image loads with it.
+Load symbols with `symbols` `load` (a text file with `ADDRESS NAME` or `NAME = ADDRESS` per line, GNU `nm` output, GNU ld and NASM maps) or add individual labels with `symbols` `add`. A `.sym` file beside a CD or floppy image loads with it.
 
 ### 2. Pause and Inspect
 
@@ -129,20 +129,20 @@ Use breakpoints to stop execution at points of interest:
 
 | Breakpoint Type | Tool | Use Case |
 |---|---|---|
-| Execution | `set_breakpoint` (type: execute) | Stop before the instruction at the address runs |
-| Read | `set_breakpoint` (type: read) | Stop when memory is read |
-| Write | `set_breakpoint` (type: write) | Stop when memory is written |
-| Access | `set_breakpoint` (type: access) | Stop on any read or write |
-| I/O port | `set_breakpoint` (space: io) | Stop on IN/OUT/INS/OUTS to a port |
-| Range | `set_breakpoint` (end_address) | Cover an address range (same type and space) |
-| Interrupt | `set_breakpoint_on_interrupt` (vector) | Stop on entry to an interrupt vector (0-255) |
-| IRQ | `set_breakpoint_on_interrupt` (irq) | Stop when the PIC delivers an IRQ line (0-15), whatever its vector |
+| Execution | `breakpoints` `set` (type: execute) | Stop before the instruction at the address runs |
+| Read | `breakpoints` `set` (type: read) | Stop when memory is read |
+| Write | `breakpoints` `set` (type: write) | Stop when memory is written |
+| Access | `breakpoints` `set` (type: access) | Stop on any read or write |
+| I/O port | `breakpoints` `set` (space: io) | Stop on IN/OUT/INS/OUTS to a port |
+| Range | `breakpoints` `set` (end_address) | Cover an address range (same type and space) |
+| Interrupt | `breakpoints` `set` (vector) | Stop on entry to an interrupt vector (0-255) |
+| IRQ | `breakpoints` `set` (irq) | Stop when the PIC delivers an IRQ line (0-15), whatever its vector |
 
-Breakpoints support three address spaces (`space`): `linear` (default), `physical` and `io`. Execute breakpoints are linear or physical. Physical read and write breakpoints also see DMA transfers. `enabled: false` adds or keeps a breakpoint disabled, and `set_breakpoints_active` turns all of them on or off at once. Interrupt breakpoints by `vector` take a `source` (`any`, `exception`, `hardware`, `software`) and stop before the handler's first instruction. Use `source: software` for INT 10h to 1Fh: vectors below 20h are also named as CPU exceptions.
+Breakpoints support three address spaces (`space`): `linear` (default), `physical` and `io`. Execute breakpoints are linear or physical. Physical read and write breakpoints also see DMA transfers. `enabled: false` adds or keeps a breakpoint disabled, and `breakpoints` `disable_all` and `enable_all` turn all of them off or on at once. Interrupt breakpoints by `vector` take a `source` (`any`, `exception`, `hardware`, `software`) and stop before the handler's first instruction. Use `source: software` for INT 10h to 1Fh: vectors below 20h are also named as CPU exceptions.
 
 **Important**: Read, write and access breakpoints stop *after* the instruction that made the memory access, so the PC is at the following instruction. Execute breakpoints stop before the instruction runs. `debug_get_status` reports in `breakpoint` what stopped execution (kind, space, address, size, `dma` when a transfer made it, `port_name` for an I/O port, or the vector, source and, for a known BIOS or DOS call, its `function`).
 
-Manage breakpoints with `list_breakpoints` (address, interrupt and IRQ breakpoints), `remove_breakpoint` and `clear_breakpoint_on_interrupt` (by `vector` and `source`, or by `irq`).
+Manage breakpoints with `breakpoints` `list` (address, interrupt and IRQ breakpoints) and `remove` (by address, by `vector` and `source`, or by `irq`).
 
 ### 4. Step Through Code
 
@@ -225,12 +225,11 @@ Tracing is essential for understanding timing-sensitive code, interrupt handlers
 
 - `get_cdrom_status` — ATAPI CD-ROM drive: tray, disc, ready or spinning up, last packet, sense, audio status and volumes, CD-DA playback (`audio`) and the `.m3u` `playlist`
 - `list_cdrom_tracks` — the disc TOC: track types, start and end MSF, LBA, length
-- `read_cdrom_sector` — read one sector of the image by `lba` (`mode`: `user` 2048 bytes or `raw` 2352 bytes). Does not move the drive head. `eject_cdrom`, `close_cdrom_tray` and `insert_playlist_disc` change discs as the user would
+- `read_cdrom_sector` — read one sector of the image by `lba` (`mode`: `user` 2048 bytes or `raw` 2352 bytes). Does not move the drive head. `cdrom_tray` (`eject`, `close`, `insert`) changes discs as the user would
 - `get_fdc_status` — 82077 floppy controller: DOR, MSR, change line, data rate, phase, command and result bytes, PCN per drive, INT and DRQ
-- `list_floppy_drives` — both drives: image, media, geometry, write protect, modified, head position, motor
 - `read_floppy_sector` — read a sector by ID (`drive`, `cylinder`, `head`, `sector`); without `sector` it lists the track's sector IDs
 - `get_ide_status` — both IDE channels: task file registers, command, phase, transfer position, per device status, error, geometry and translation; the CD-ROM slot shows its ATAPI command and packet
-- `list_hard_disks` — IDE slots 0-3: image, size, geometry, BIOS translation, write protect, unwritten changes and where the disk came from (`game`, `msdos`, `freedos`, `image`, `folder`, `zip`)
+- `get_media_info` — both floppy drives (image, media, geometry, write protect, modified, head position) and IDE slots 0-3 (image, size, geometry, BIOS translation, write protect, unwritten changes and where the disk came from: `game`, `msdos`, `freedos`, `image`, `folder`, `zip`)
 - `attach_hard_disk` / `detach_hard_disk` — change a slot's disk (at the next reset on a running machine); `create_size_mb` makes a blank image first
 - `read_hard_disk_sector` — read a 512-byte sector by `id` and `lba` as the machine sees it, without bus traffic
 - `flush_hard_disks` — write pending changes to the image files now
@@ -251,20 +250,20 @@ Use screenshots after stepping or continuing to see the visual impact of changes
 2. `get_bios_log` — SeaBIOS's POST messages and which devices it tried to boot, in order (floppy, hard disk, CD-ROM)
 3. `get_disassembly` at `CS:EIP`, and set an execution breakpoint at `0000:7C00` to catch the boot sector after SeaBIOS loads it through INT 19h
 4. `set_trace_log` with `filters: ["cpu.software_ints", "system.post", "fdc", "ide"]` to see the INT 13h reads and the controller commands behind them
-5. Once the DOS kernel and the game load, `get_call_stack` and `add_symbol` to label the entry points
+5. Once the DOS kernel and the game load, `get_call_stack` and `symbols` `add` to label the entry points
 
 ### Finding an Interrupt Handler
 
 1. `get_pic_status` to read the vectors programmed into the master and slave PICs (08h-0Fh and 70h-77h by default; a DOS extender may move them)
-2. `set_breakpoint_on_interrupt` with the `irq` line (it follows the line whatever vector the PIC uses: 0 timer, 1 keyboard, 4 COM1, 5 or 7 Sound Blaster, 6 floppy, 12 PS/2 mouse, 13 FPU, 14 and 15 IDE), or with that `vector` (`source`: `hardware`), or read the handler address with `get_i386_descriptors` (`table: idt`) and set an execution breakpoint there
+2. `breakpoints` `set` with the `irq` line (it follows the line whatever vector the PIC uses: 0 timer, 1 keyboard, 4 COM1, 5 or 7 Sound Blaster, 6 floppy, 12 PS/2 mouse, 13 FPU, 14 and 15 IDE), or with that `vector` (`source`: `hardware`), or read the handler address with `get_i386_descriptors` (`table: idt`) and set an execution breakpoint there
 3. `debug_continue` to run until the IRQ fires
 4. `get_i386_status` + `get_disassembly` to see the handler code
 5. `get_call_stack` to see how deep you are
-6. `add_symbol` to label the handler address and any subroutines it calls
+6. `symbols` `add` to label the handler address and any subroutines it calls
 
 ### Following INT 21h and BIOS Calls
 
-1. `set_breakpoint_on_interrupt` with `vector: 33` (21h) and `source: software`, or `vector: 16` (10h) for video, 19 (13h) for disks, 22 (16h) for the keyboard
+1. `breakpoints` `set` with `vector: 33` (21h) and `source: software`, or `vector: 16` (10h) for video, 19 (13h) for disks, 22 (16h) for the keyboard
 2. `debug_continue`; `debug_get_status` names the `function` ("Open file", "Allocate memory"...) of the call that stopped
 3. Read the parameters from `get_i386_status` (AH is the function, DS:DX often a file name) and `read_memory` on `DS:DX`
 4. `debug_step_out` or `get_call_stack` (`return` is where the game resumes) to see the result in AX and the carry flag
@@ -280,8 +279,8 @@ DOS runs in real mode, and a game built for DOS/4GW, DJGPP (CWSDPMI), PMODE/W or
 3. `translate_address` on an `0008:00001234` style address to get the linear and physical address
 4. `get_disassembly` with `code_size: 32` (or `auto`) for 32-bit code
 5. To catch the switch into protected mode, step until CR0 bit 0 becomes set (a `MOV CR0` or an `LMSW`), then read the GDT. In protected mode the IVT no longer answers: `get_i386_descriptors` with `table: idt` shows the IDT
-6. Extenders reach DOS through INT 21h and INT 31h (DPMI): `set_breakpoint_on_interrupt` on 49 (31h) shows the descriptor, memory and real-mode call services the game asks for
-7. For your own DJGPP or Watcom builds, `load_symbols` with a map or `nm` output in `SSSS:OOOOOOOO` or linear form names the code, see also the program tools below
+6. Extenders reach DOS through INT 21h and INT 31h (DPMI): `breakpoints` `set` on 49 (31h) shows the descriptor, memory and real-mode call services the game asks for
+7. For your own DJGPP or Watcom builds, `symbols` `load` with a map or `nm` output in `SSSS:OOOOOOOO` or linear form names the code, see also the program tools below
 
 ### EMS, XMS and Upper Memory
 
@@ -312,17 +311,17 @@ DOS runs in real mode, and a game built for DOS/4GW, DJGPP (CWSDPMI), PMODE/W or
 
 ### Analyzing a Subroutine
 
-1. `set_breakpoint` at the subroutine entry point
+1. `breakpoints` `set` at the subroutine entry point
 2. `debug_continue` → when hit, `get_i386_status`
 3. Step through with `debug_step_into` / `debug_step_over`
 4. After each step: check registers, read relevant memory
-5. `add_symbol` for the routine and any called subroutines
-6. `add_disassembler_bookmark` to mark interesting locations
+5. `symbols` `add` for the routine and any called subroutines
+6. `disassembler_bookmarks` (`add`) to mark interesting locations
 
 ### Tracking a Variable
 
-1. `add_memory_watch` on the variable's address (8, 16, 32 or 64 bits)
-2. Set a write breakpoint with `set_breakpoint` (type: write) on that address
+1. `memory_watches` (`add`) on the variable's address (8, 16, 32 or 64 bits)
+2. Set a write breakpoint with `breakpoints` `set` (type: write) on that address
 3. When hit, `get_disassembly` around the previous instructions reveals what code is modifying it
 4. `get_call_stack` shows the call chain leading to the write
 
@@ -347,7 +346,7 @@ DOS runs in real mode, and a game built for DOS/4GW, DJGPP (CWSDPMI), PMODE/W or
 ### Floppy Boot Debugging
 
 1. `insert_floppy` with the disk image in `drive` 0 (use `set_floppy_write_protect` to keep the image untouched, or `create_blank_floppy` for a scratch disk)
-2. `list_floppy_drives` and `read_floppy_sector` without `sector` to confirm the image geometry and sector IDs
+2. `get_media_info` and `read_floppy_sector` without `sector` to confirm the image geometry and sector IDs
 3. `debug_reset` with `boot: floppy1` and `set_trace_log` with `filters: ["cpu", "fdc", "dma"]` to trace controller commands and IRQ 6
 4. `get_fdc_status` to inspect the 82077 command and registers while paused, and `get_dma_status` for channel 2
 5. `read_floppy_sector` to compare what the game read with the image contents
@@ -355,7 +354,7 @@ DOS runs in real mode, and a game built for DOS/4GW, DJGPP (CWSDPMI), PMODE/W or
 
 ### Programs Run Through GDXDBG
 
-When you build and run your own DOS program from a game folder, the program tools do the loading and reporting: `run_program` (or `load_media` with `target: debug`) boots the game's disk and runs a program through GDXDBG, `get_program_status` reports where DOS loaded it and its exit code, `get_program_output` reads its console output, `get_dos_status` reads DOS's memory chain, and `relaunch_game` rebuilds the disk after a host rebuild while keeping your breakpoints. `load_symbols` with `program: true` rebases a map file to where DOS loaded the program. The geardox-dosdev skill covers that workflow.
+When you build and run your own DOS program from a game folder, the program tools do the loading and reporting: `run_program` (or `load_media` with `target: debug`) boots the game's disk and runs a program through GDXDBG, `get_program_status` reports where DOS loaded it and its exit code, `get_program_output` reads its console output, `get_dos_status` reads DOS's memory chain, and `relaunch_game` rebuilds the disk after a host rebuild while keeping your breakpoints. `symbols` `load` with `program: true` rebases a map file to where DOS loaded the program. The geardox-dosdev skill covers that workflow.
 
 ### Keyboard, Mouse and Joystick Input
 
@@ -366,7 +365,7 @@ When you build and run your own DOS program from a game folder, the program tool
 - `get_key_map` shows the per-game bindings and the PC keys no host key reaches; `set_key_binding` changes one (`none`, `default`) and `set_key_mapping` turns the game's bindings off
 - `open_key_mapper` and `close_key_mapper` show and hide the in-game keyboard mapper; the machine stops while it's open
 - `joystick_set` drives the game port joystick: axes `ax`, `ay`, `bx`, `by`, `buttons`, `hat`, `action` (`press`, `release`, `press_and_release`), and `device` (`none`, `standard`, `gamepad`, `flightstick`) to plug in another one; `reset` gives the host's input back
-- `mouse_click` with `x`, `y` clicks at a screen pixel from `get_screenshot` (`double_click`, `right` button, `press_frames`/`release_frames`); `drag` with `to_x`, `to_y` drags in one call. `mouse_move` places the pointer, by pixel or by `dx`, `dy` counts, and `mouse_get_cursor` reads where it was last measured. They need a mouse in the machine (PS/2 or serial) and a driver that reads it
+- `mouse_click` with `x`, `y` clicks at a screen pixel from `get_screenshot` (`double_click`, `right` button, `press_frames`/`release_frames`); `drag` with `to_x`, `to_y` drags in one call. `mouse_move` places the pointer, by pixel or by `dx`, `dy` counts, and `get_input_state` (`mouse.cursor`) reads where it was last measured. They need a mouse in the machine (PS/2 or serial) and a driver that reads it
 - `get_input_state` shows the mouse and joystick state, including the game port byte at 0201 and each axis pulse
 - `get_keyboard_status` shows what the 8042 holds and the keys still held; `get_serial_status` shows a serial mouse
 
@@ -399,9 +398,9 @@ Offsets in region areas are 0-based. ROMs, media images and I/O PORTS cannot be 
 
 ## Organizing Your Debug Session
 
-- **Symbols**: Use `add_symbol` liberally to label addresses you've identified — makes disassembly readable. Use `list_symbols` (with `filter`, an exact `name` or an `address`) to review
-- **Bookmarks**: Use `add_disassembler_bookmark` for code locations and `add_memory_bookmark` for data regions
-- **Watches**: Use `add_memory_watch` for variables you're tracking across steps (8, 16, 32 or 64 bits)
+- **Symbols**: Use `symbols` `add` liberally to label addresses you've identified — makes disassembly readable. Use `symbols` `list` (with `filter`, an exact `name` or an `address`) to review
+- **Bookmarks**: Use `disassembler_bookmarks` for code locations and `memory_bookmarks` for data regions
+- **Watches**: Use `memory_watches` for variables you're tracking across steps (8, 16, 32 or 64 bits)
 - **Save states**: Use `save_state` / `load_state` to snapshot and restore emulator state at interesting points; a load puts the saved frame back on screen (`frame_restored`) and undoes disk writes made since the state
 - **Rewind**: Use `get_rewind_status` + `rewind_seek` to scrub back through recent execution history without manual save states
 - **Screenshots**: Capture visual state with `get_screenshot` after significant changes, or read `get_text_screen` for a DOS text screen

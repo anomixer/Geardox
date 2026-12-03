@@ -214,7 +214,13 @@ static bool launch(void)
 
     booting = true;
     request_continue();
-    return gui_start_game(found, GDOX_GAME_TARGET_DEBUG);
+
+    if (gui_start_game(found, GDOX_GAME_TARGET_DEBUG))
+        return true;
+
+    auto_continue = false;
+    booting = false;
+    return false;
 }
 
 bool emu_dev_quit_requested(void)

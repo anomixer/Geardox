@@ -164,7 +164,7 @@ Real. Fast divides the step, head load and rotation waits by 16; byte times and 
 - **Writes never touch the image file.** They go to a working copy, `name.CRC32.geardox.d77` in the save files
   folder's `Disks`, flushed after a few idle seconds, on eject and on exit. Without floppy persistence the disk is write
   protected.
-  `modified` in `list_floppy_drives` means changes not yet flushed.
+  `modified` in `get_media_info`'s `floppy_drives` means changes not yet flushed.
 
 ---
 
@@ -238,8 +238,9 @@ The ports decode all 16 address lines; 10h–1Fh are not used.
   RESULT), `command` (name), `results` (hex bytes), `pcn[4]`, `sense_queue` (`st0`, `pcn`), `st0`–`st2` of the running
   command, `interrupt` and `dma_request` (the pins, after the DOR gate), `non_dma`, `srt`, `hut`, `hlt`, `implied_seek`,
   the FIFO and polling settings, `lock` and the command's `cylinder`, `head`, `sector`.
-- `list_floppy_drives`: per drive `present`, `drive_type`, `inserted`, `head_cylinder`, `disk_changed`, `disk_name`,
-  `image`, `media` (2D, 2DD, 2HD, ED), `rpm`, `write_protected`, `modified` and `geometry` (`mixed` for uneven tracks).
+- `get_media_info`'s `floppy_drives`: per drive `present`, `drive_type`, `inserted`, `head_cylinder`, `disk_changed`,
+  `file_path`, `disk_name`, `header_name`, `media` (2D, 2DD, 2HD, ED), `rpm`, `write_protected`, `modified` and
+  `geometry` (`mixed` for uneven tracks).
 - `read_floppy_sector` (`drive`, `cylinder` 0–81, `head`, optional `sector` R) lists the track in disk order without
   `sector` (`c`, `h`, `r`, `n`, `size`, `density`, `deleted`, `status`), or returns that sector with its hex `data`. It
   reads the image: the head, the chip and the change line are untouched.

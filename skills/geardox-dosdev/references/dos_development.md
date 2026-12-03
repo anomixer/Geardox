@@ -91,7 +91,7 @@ case, and loads it as program symbols, dropped when the program exits:
 | Borland TLINK `/m`, Microsoft LINK `/MAP`, Watcom WLINK `option map` | `SSSS:OOOO`, relative to the image | (SSSS + load segment) × 16 + OOOO |
 | NASM map, GNU ld map, `nm` output, `ADDRESS NAME` | plain | base + address |
 
-`load_symbols` with `program: true` loads another file the same way. The base is the code segment × 16 at load and
+`symbols` `load` with `program: true` loads another file the same way. The base is the code segment × 16 at load and
 the reported base once a DJGPP program sends it, which reloads the symbols.
 
 `get_dos_status` reads DOS without calling it, once GDXDBG has run: the version, the InDOS flag, the MCB chain from
