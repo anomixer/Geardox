@@ -256,7 +256,8 @@ public:
     json WriteI386Register(const std::string& name, u32 value);
 
     // Disassembly and symbols
-    json GetDisassembly(u32 start_address, u32 end_address, int count, int code_size, bool resolve_symbols, bool detailed);
+    json GetDisassembly(const McpAddress& start, u32 end_address, int count, int code_size, bool resolve_symbols,
+        bool detailed);
     json ListCallStack();
     json AddDisassemblerBookmark(u32 address, const std::string& name);
     json RemoveDisassemblerBookmark(u32 address);
