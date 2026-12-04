@@ -626,12 +626,6 @@ bool GameDisk::OpenFromDatabase(const GameDisk_Found& found)
     return true;
 }
 
-bool GameDisk::IsGameContent(const char* path)
-{
-    std::vector<GameDisk_Found> found;
-    return Find(path, &found);
-}
-
 bool GameDisk::Open(const GameDisk_Found& found, const char* save_directory, const char* temp_directory, bool settings,
     bool write_to_folder, const char* msdos_path, const char* ultrasnd_path, const char* glide_path,
     const char* disks_directory)

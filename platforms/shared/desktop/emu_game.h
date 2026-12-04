@@ -39,7 +39,6 @@ enum Emu_Game_Source
     Emu_Game_Source_Change
 };
 
-EXTERN bool emu_game_is_content(const char* path);
 EXTERN bool emu_game_find(const char* path, std::vector<GameDisk_Found>* found);
 EXTERN bool emu_game_open(const GameDisk_Found& found, int target, int program = -1);
 EXTERN void emu_game_prepare_thread(void);

@@ -155,6 +155,7 @@ DebugAdapter::DebugAdapter(GeardoxCore* core)
     m_mouse_pointer.valid = false;
     m_mouse_pointer.generation = 0;
     m_mouse_pointer.estimated = false;
+    m_load_media_game = false;
 }
 
 void DebugAdapter::Pause()
@@ -5904,6 +5905,7 @@ json DebugAdapter::StartLoadMedia(const std::string& file_path, const std::strin
         if (!gui_start_game(found[0], game_target, program))
             return {{"error", std::string("Unable to open the game: ") + emu_game_get_error()}};
 
+        m_load_media_game = true;
         return {{"file_path", file_path}};
     }
 
@@ -6024,8 +6026,22 @@ bool DebugAdapter::IsMediaLoading() const
 
 json DebugAdapter::FinishLoadMedia(const std::string& file_path)
 {
+    bool game = m_load_media_game;
+    m_load_media_game = false;
+
     if (gui_is_rom_loading() && !gui_finish_loading_rom())
         return {{"error", "Failed to load media file"}};
+
+    if (game)
+    {
+        if (!emu_game_is_open())
+            return {{"error", std::string("Unable to open the game: ") + emu_game_get_error()}};
+
+        json result = GetGameInfo();
+        result["success"] = true;
+        result["file_path"] = file_path;
+        return result;
+    }
 
     if (emu_hard_disk_is_image(file_path.c_str()))
     {
@@ -6078,18 +6094,6 @@ json DebugAdapter::FinishLoadMedia(const std::string& file_path)
 
         return {{"success", true}, {"file_path", file_path}, {"drive", 0}};
     }
-
-    if (emu_game_is_open() && (strcmp(emu_game_get_disk()->GetDescriptorPath(), file_path.c_str()) == 0 ||
-        emu_game_is_content(file_path.c_str())))
-    {
-        json result = GetGameInfo();
-        result["success"] = true;
-        result["file_path"] = file_path;
-        return result;
-    }
-
-    if (emu_game_is_content(file_path.c_str()))
-        return {{"error", std::string("Unable to open the game: ") + emu_game_get_error()}};
 
     if (!m_core->GetMedia()->IsReady())
         return {{"error", "Failed to load media file"}};

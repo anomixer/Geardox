@@ -64,7 +64,6 @@ public:
     GameDisk();
     ~GameDisk();
     static bool Find(const char* path, std::vector<GameDisk_Found>* found);
-    static bool IsGameContent(const char* path);
     static bool IsDosProgram(const char* path);
     static void SetDatabaseEnabled(bool enabled);
     static bool IsDatabaseEnabled();

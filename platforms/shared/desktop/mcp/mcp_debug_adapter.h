@@ -429,6 +429,7 @@ private:
     u8 m_joystick_directions;
     bool m_keys[GDOX_KEY_COUNT];
     McpMousePointer m_mouse_pointer;
+    bool m_load_media_game;
 };
 
 #endif /* MCP_DEBUG_ADAPTER_H */

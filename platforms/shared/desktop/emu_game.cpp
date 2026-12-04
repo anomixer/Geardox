@@ -94,12 +94,6 @@ static void merge_write_backs(void);
 static void notify_write_back(void);
 static void notify_message(const GameDisk_Message& message);
 
-bool emu_game_is_content(const char* path)
-{
-    GameDisk::SetDatabaseEnabled(config_game.database);
-    return GameDisk::IsGameContent(path);
-}
-
 bool emu_game_find(const char* path, std::vector<GameDisk_Found>* found)
 {
     GameDisk::SetDatabaseEnabled(config_game.database);
