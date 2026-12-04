@@ -6803,6 +6803,19 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[sound]\n"
         "midi = gm\n" },
+    { "zone_66", "Zone 66",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Zone 66\n"
+        "folder = C:\\ZONE66\n"
+        "\n"
+        "[dos]\n"
+        "memory = none\n"
+        "\n"
+        "[run]\n"
+        "exe = ZONE66.EXE\n" },
     { "zork_i_the_great_underground_empire", "Zork I: The Great Underground Empire",
         "[geardox]\n"
         "version = 1\n"
@@ -6893,7 +6906,7 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "model = 486sx_33\n" },
 };
 
-const int k_game_database_entry_count = 487;
+const int k_game_database_entry_count = 488;
 
 const GDOX_DB_Release k_game_database_releases[] =
 {
@@ -7640,9 +7653,10 @@ const GDOX_DB_Release k_game_database_releases[] =
     { 484, 1156, 2, 0, 0, NULL, NULL, NULL },
     { 485, 1158, 2, 0, 0, NULL, NULL, NULL },
     { 486, 1160, 2, 0, 0, NULL, NULL, NULL },
+    { 487, 1162, 2, 0, 0, NULL, NULL, NULL },
 };
 
-const int k_game_database_release_count = 531;
+const int k_game_database_release_count = 532;
 
 const GDOX_DB_File k_game_database_files[] =
 {
@@ -8794,6 +8808,8 @@ const GDOX_DB_File k_game_database_files[] =
     { 552289, 0x3B2225CE, "ZELDA.DAT" },
     { 741480, 0xF3F91B96, "ZELDA.EXE" },
     { 356911, 0xB3998C2A, "SFX.DAT" },
+    { 48336, 0x9FADCD4B, "ZONE66.EXE" },
+    { 712449, 0x6FBA475D, "OS.Z66" },
     { 11394, 0xF9EC2D4E, "ZORK1.COM" },
     { 84992, 0x83BD619D, "ZORK1.DAT" },
     { 11402, 0x036192BC, "_ZORK1.COM" },
@@ -8810,7 +8826,7 @@ const GDOX_DB_File k_game_database_files[] =
     { 333654, 0xDC4DEC33, "ZORK0.EG1" },
 };
 
-const int k_game_database_file_count = 1162;
+const int k_game_database_file_count = 1164;
 
 const GDOX_DB_Key k_game_database_keys[] =
 {
@@ -8882,16 +8898,16 @@ const GDOX_DB_Key k_game_database_keys[] =
     { 10427, 0xA21AD12C, 298 },
     { 10795, 0xBB1FA181, 136 },
     { 11030, 0x6CE96CA5, 354 },
-    { 11394, 0xC5A4687C, 526 },
-    { 11394, 0xD19C5492, 529 },
-    { 11394, 0xF9EC2D4E, 524 },
+    { 11394, 0xC5A4687C, 527 },
+    { 11394, 0xD19C5492, 530 },
+    { 11394, 0xF9EC2D4E, 525 },
     { 11398, 0x8C81B20A, 284 },
     { 11398, 0x90D1BC1A, 283 },
     { 11398, 0xBBC4788A, 282 },
-    { 11402, 0x036192BC, 525 },
-    { 11402, 0x290AED43, 528 },
+    { 11402, 0x036192BC, 526 },
+    { 11402, 0x290AED43, 529 },
     { 11402, 0x963D10E4, 185 },
-    { 11402, 0xD187D19C, 527 },
+    { 11402, 0xD187D19C, 528 },
     { 11411, 0xD176473D, 235 },
     { 11411, 0xD176473D, 318 },
     { 11744, 0x40265473, 171 },
@@ -9078,10 +9094,11 @@ const GDOX_DB_Key k_game_database_keys[] =
     { 47064, 0x6D9624EB, 142 },
     { 47466, 0xBE7AFE46, 512 },
     { 47466, 0xBE7AFE46, 513 },
-    { 47494, 0x4C164F13, 530 },
+    { 47494, 0x4C164F13, 531 },
     { 48282, 0x21D46C6B, 144 },
     { 48302, 0xFEBE3E37, 56 },
     { 48326, 0xA3BF475E, 96 },
+    { 48336, 0x9FADCD4B, 524 },
     { 48344, 0xF0F35BA2, 510 },
     { 48344, 0xF0F35BA2, 511 },
     { 48384, 0x371D64C3, 215 },
@@ -9217,9 +9234,9 @@ const GDOX_DB_Key k_game_database_keys[] =
     { 77999, 0x277E9CAD, 519 },
     { 80032, 0x57BA2A0F, 282 },
     { 80715, 0x3D0CD9ED, 68 },
-    { 82944, 0x49EE48F4, 529 },
+    { 82944, 0x49EE48F4, 530 },
     { 84959, 0x5C0995CE, 301 },
-    { 84992, 0x83BD619D, 524 },
+    { 84992, 0x83BD619D, 525 },
     { 85104, 0x7514AE22, 245 },
     { 86332, 0x18CED5BE, 93 },
     { 86810, 0x3796C8B4, 107 },
@@ -9231,13 +9248,13 @@ const GDOX_DB_Key k_game_database_keys[] =
     { 89943, 0x8DFFD856, 477 },
     { 89967, 0xF67E9301, 106 },
     { 90046, 0xD81D1F1F, 26 },
-    { 90112, 0xA21D9A81, 526 },
+    { 90112, 0xA21D9A81, 527 },
     { 90675, 0x0B3D84BE, 358 },
     { 91353, 0xEA6DB0EC, 347 },
     { 91536, 0xFD4D6528, 30 },
-    { 92160, 0x3DF200A4, 528 },
-    { 92160, 0x8C126869, 527 },
-    { 92160, 0xBF60EF9D, 525 },
+    { 92160, 0x3DF200A4, 529 },
+    { 92160, 0x8C126869, 528 },
+    { 92160, 0xBF60EF9D, 526 },
     { 92346, 0xDFDBC892, 156 },
     { 92618, 0x12E9E2CF, 448 },
     { 93400, 0x0396C609, 197 },
@@ -9471,7 +9488,7 @@ const GDOX_DB_Key k_game_database_keys[] =
     { 333296, 0xF0D50E98, 148 },
     { 333328, 0x8F6B81BD, 149 },
     { 333328, 0xD3A4D75F, 150 },
-    { 333654, 0xDC4DEC33, 530 },
+    { 333654, 0xDC4DEC33, 531 },
     { 340736, 0xA617DB89, 347 },
     { 342800, 0x0AD77AA8, 505 },
     { 342819, 0x126D0616, 385 },
@@ -9615,6 +9632,7 @@ const GDOX_DB_Key k_game_database_keys[] =
     { 709905, 0xBE91C727, 125 },
     { 709905, 0xC8A600AF, 123 },
     { 710310, 0x8262F686, 499 },
+    { 712449, 0x6FBA475D, 524 },
     { 713017, 0xDD3E1573, 59 },
     { 713017, 0xDD3E1573, 60 },
     { 715493, 0xB5CEB8AC, 116 },
@@ -9869,6 +9887,6 @@ const GDOX_DB_Key k_game_database_keys[] =
     { 1862948864, 0x1D642B10, 494 },
 };
 
-const int k_game_database_key_count = 1053;
+const int k_game_database_key_count = 1055;
 
 #endif /* GAME_DB_H */

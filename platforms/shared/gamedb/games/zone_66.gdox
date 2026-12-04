@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Zone 66
+folder = C:\ZONE66
+
+[dos]
+memory = none
+
+[run]
+exe = ZONE66.EXE
