@@ -624,6 +624,7 @@ bool FatImage::AddFreeDOS(bool hidden, const std::vector<std::string>& reserved)
         AddDosTool((u32)bin, "GDXDBG.COM", k_dos_gdxdbg, k_dos_gdxdbg_size) &&
         AddDosTool((u32)bin, "GDXGUS.COM", k_dos_gdxgus, k_dos_gdxgus_size) &&
         AddDosTool((u32)bin, "GDXIPX.COM", k_dos_gdxipx, k_dos_gdxipx_size) &&
+        AddDosTool((u32)bin, "GDXCD.COM", k_dos_gdxcd, k_dos_gdxcd_size) &&
         AddDosTool((u32)bin, "GDXPAD.COM", k_dos_gdxpad, k_dos_gdxpad_size) &&
         AddDosTool((u32)bin, "POWEROFF.COM", k_dos_poweroff, k_dos_poweroff_size);
 
@@ -710,7 +711,8 @@ bool FatImage::AddMSDOS(const u8* zip, size_t size, bool hidden, const std::vect
         ok = AddFreeDOSFile(&tools, (std::string("FREEDOS/BIN/") + k_tools[i]).c_str(), geardox, k_tools[i]);
 
     if (ok && shsucdx)
-        ok = AddFreeDOSFile(&tools, "FREEDOS/BIN/SHSUCDX.COM", geardox, "SHSUCDX.COM");
+        ok = AddFreeDOSFile(&tools, "FREEDOS/BIN/SHSUCDX.COM", geardox, "SHSUCDX.COM") &&
+            AddDosTool(geardox, "GDXCD.COM", k_dos_gdxcd, k_dos_gdxcd_size);
 
     tools.Close();
 
