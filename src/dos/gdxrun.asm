@@ -1,7 +1,25 @@
 ; GDXRUN.COM: exits with the byte of fw_cfg file opt/geardox/target as ERRORLEVEL, 0 game, 1 setup, 2 prompt
 ; With no fw_cfg or no such file it exits with 0
+; First it asks each CD drive for its status, which takes the drive's power on unit attention before the game's request
 org 100h
-    cld
+    mov ax, 1500h
+    xor bx, bx
+    int 2Fh
+    mov [request + 10h], cs
+.d: or bx, bx
+    jz .r
+    push bx
+    push cx
+    mov word [request + 3], 0
+    mov ax, 1510h
+    mov bx, request
+    int 2Fh
+    pop cx
+    pop bx
+    inc cx
+    dec bx
+    jmp .d
+.r: cld
     mov dx, 510h
     xor ax, ax
     out dx, ax
@@ -61,3 +79,9 @@ org 100h
 signature db 'QEMU'
 file db 'opt/geardox/target'
     times 56 - ($ - file) db 0
+request db 1Ah, 0, 3
+    times 0Eh - ($ - request) db 0
+    dw control, 0, 5
+    times 1Ah - ($ - request) db 0
+control db 6
+    dd 0
