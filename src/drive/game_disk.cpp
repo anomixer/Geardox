@@ -353,6 +353,7 @@ GameDisk::GameDisk()
     m_glide_loaded = false;
     m_voodoo_release = false;
     m_program = -1;
+    m_exit = -1;
     m_built_program = GDOX_GAME_PROGRAM_GAME;
     m_voodoo_program = false;
     m_voodoo_driver = false;
@@ -838,6 +839,7 @@ void GameDisk::Close()
     m_glide_loaded = false;
     m_voodoo_release = false;
     m_program = -1;
+    m_exit = -1;
     m_built_program = GDOX_GAME_PROGRAM_GAME;
     m_voodoo_program = false;
     m_voodoo_driver = false;
@@ -1510,13 +1512,13 @@ std::string GameDisk::GetBatch(const GDOX_Machine_Config& machine) const
     {
         add_run(&out, info.folder, exe, info.cwd, voodoo ? info.voodoo_args : info.args);
 
-        if (info.exit != GDOX_GAME_EXIT_PROMPT)
+        if (GetExit() != GDOX_GAME_EXIT_PROMPT)
             out += "POWEROFF\r\n";
     }
 
     out += "GOTO PROMPT\r\n:DEBUG\r\nGDXDBG\r\n";
 
-    if (info.exit != GDOX_GAME_EXIT_PROMPT)
+    if (GetExit() != GDOX_GAME_EXIT_PROMPT)
         out += "POWEROFF\r\n";
 
     out += "GOTO PROMPT\r\n:SETUP\r\n";
@@ -1582,6 +1584,16 @@ void GameDisk::SetProgram(int program)
 int GameDisk::GetProgram() const
 {
     return m_program >= 0 ? m_program : m_descriptor.GetInfo().program;
+}
+
+void GameDisk::SetExit(int exit)
+{
+    m_exit = (exit >= GDOX_GAME_EXIT_PROMPT) && (exit <= GDOX_GAME_EXIT_QUIT) ? exit : -1;
+}
+
+int GameDisk::GetExit() const
+{
+    return m_exit >= 0 ? m_exit : m_descriptor.GetInfo().exit;
 }
 
 bool GameDisk::IsVoodooOffered() const

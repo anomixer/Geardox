@@ -120,6 +120,7 @@ bool emu_game_open(const GameDisk_Found& found, int game_target, int program)
 
     disk.SetKeyboardLayout(config_input.keyboard_layout.c_str());
     disk.SetProgram(program);
+    emu_game_apply_exit();
     current_found = found;
     target = CLAMP(game_target, 0, GDOX_GAME_TARGET_COUNT - 1);
     saved_boot_device = emu_get_core()->GetBootDevice();
@@ -420,7 +421,7 @@ bool emu_game_update(void)
 
     if (emu_game_is_open())
     {
-        bool quit = config_game.close_on_power_off || (disk.GetDescriptor().GetInfo().exit == GDOX_GAME_EXIT_QUIT);
+        bool quit = disk.GetExit() == GDOX_GAME_EXIT_QUIT;
         gui_notify(gui_NotificationInfo, ICON_MD_POWER_SETTINGS_NEW, "The game powered the machine off", disk.GetName(), "power");
         emu_game_close();
 
@@ -999,6 +1000,11 @@ bool emu_game_has_setup(void)
 int emu_game_get_program(void)
 {
     return disk.IsOpen() ? disk.GetProgram() : (int)GDOX_GAME_PROGRAM_GAME;
+}
+
+void emu_game_apply_exit(void)
+{
+    disk.SetExit(config_game.on_exit - 1);
 }
 
 bool emu_game_set_program(int program)

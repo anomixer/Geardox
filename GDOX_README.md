@@ -239,8 +239,8 @@ Each **Boot To** choice restarts the emulated PC. A game with a 3dfx program als
 change between **Game** and **3dfx Voodoo** opens the game again.
 
 By default, quitting a game returns to DOS. To turn off the emulated PC when the game exits, add
-`on_exit = poweroff` under `[run]`. To close Geardox as well, use `on_exit = quit`, or enable **Game > Quit When a Game
-Powers Off** for every game that powers off.
+`on_exit = poweroff` under `[run]`. To close Geardox as well, use `on_exit = quit`. **Game > On Exit** sets one of
+these for every game, the DOS prompt included, or leaves it to each game's `on_exit` with **Auto**.
 
 ## Find Your Saves
 
@@ -693,7 +693,7 @@ run from their CD.
 | `program` | No | The program the game runs. **Game > Boot To** keeps its choice in the game's settings | `game`: `exe`. `voodoo`: `voodoo_exe`, with the 3dfx Voodoo fitted | `game` | `program = voodoo` |
 | `setup_exe` | No | The game's setup program. **Game > Boot To > Setup** runs it | A program path as in `exe`. Without `setup_args`, options can follow it after a space | None: **Boot To > Setup** is unavailable | `setup_exe = INSTALL.EXE` |
 | `setup_args` | No | Options passed to `setup_exe` | Text | None | `setup_args = -S` |
-| `on_exit` | No | What happens when the game quits | `prompt`: return to the DOS prompt. `poweroff`: power off the emulated PC. With **Game > Quit When a Game Powers Off**, Geardox closes too. `quit`: power off the emulated PC and close Geardox; in RetroArch, as `poweroff`. They act when Geardox starts `exe` from C:, not with `boot = a`, where the floppy starts the game | `prompt` | `on_exit = poweroff` |
+| `on_exit` | No | What happens when the game quits | `prompt`: return to the DOS prompt. `poweroff`: power off the emulated PC. `quit`: power off the emulated PC and close Geardox; in RetroArch, as `poweroff`. **Game > On Exit** can set any of them for every game. They act when Geardox starts `exe` from C:, not with `boot = a`, where the floppy starts the game | `prompt` | `on_exit = poweroff` |
 | `boot` | No | The drive the emulated PC starts from | `c`: the hard disk. `a`: the floppy in A:, for games that boot directly from a floppy | `c` | `boot = a` |
 
 ### `[drives]`

@@ -135,7 +135,7 @@ struct config_FileDialogs
 struct config_Game
 {
     int write_back;
-    bool close_on_power_off;
+    int on_exit;
     bool database;
     std::string recent[config_max_recent_games];
 };

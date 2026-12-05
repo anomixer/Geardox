@@ -122,6 +122,8 @@ public:
     bool HasWithheldSettings() const;
     void SetProgram(int program);
     int GetProgram() const;
+    void SetExit(int exit);
+    int GetExit() const;
     bool IsVoodooChosen() const;
     bool HasVoodooProgram() const;
     bool VoodooProgramNeedsDriver() const;
@@ -187,6 +189,7 @@ private:
     bool m_glide_loaded;
     bool m_voodoo_release;
     int m_program;
+    int m_exit;
     int m_built_program;
     bool m_voodoo_program;
     bool m_voodoo_driver;

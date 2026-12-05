@@ -331,10 +331,49 @@ static void menu_options(void)
     if (ImGui::IsItemHovered())
         ImGui::SetTooltip("Where games keep their changes.\nApplies from the next game opened.");
 
-    ImGui::MenuItem("Quit When a Game Powers Off", NULL, &config_game.close_on_power_off);
+    if (ImGui::BeginMenu("On Exit"))
+    {
+        static const char* const k_exits[4] = { "Auto", "DOS Prompt", "Power Off", "Quit" };
+        static const char* const k_tooltips[4] =
+        {
+            "Each game does what its .gdox says in on_exit:\nback to the DOS prompt unless it says otherwise.",
+            "Every game goes back to the DOS prompt when it quits.",
+            "Every game turns the PC off when it quits,\nand Geardox closes the game.",
+            "Every game closes Geardox when it quits."
+        };
+        int selected = CLAMP(config_game.on_exit, 0, 3);
+        float text_width = 0.0f;
+
+        for (int i = 0; i < 4; i++)
+            text_width = MAX(text_width, ImGui::CalcTextSize(k_exits[i]).x);
+
+        ImGui::PushItemWidth(gui_get_combo_width(text_width));
+
+        if (ImGui::BeginCombo("##on_exit", k_exits[selected]))
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                if (ImGui::Selectable(k_exits[i], selected == i))
+                {
+                    config_game.on_exit = i;
+                    emu_game_apply_exit();
+                }
+
+                if (ImGui::IsItemHovered())
+                    ImGui::SetTooltip("%s", k_tooltips[i]);
+            }
+
+            ImGui::EndCombo();
+        }
+        else if (ImGui::IsItemHovered())
+            ImGui::SetTooltip("%s", k_tooltips[selected]);
+
+        ImGui::PopItemWidth();
+        ImGui::EndMenu();
+    }
 
     if (ImGui::IsItemHovered())
-        ImGui::SetTooltip("Closes Geardox when a game with on_exit = poweroff quits.");
+        ImGui::SetTooltip("What happens when a game quits.\nA running game uses it from its next start.");
 
     ImGui::MenuItem("Use Game Database", NULL, &config_game.database);
 
