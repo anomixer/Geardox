@@ -1242,6 +1242,10 @@ bool GameDisk::Prepare(const GDOX_Machine_Config& machine)
     if ((GetSystem() == GDOX_GAME_SYSTEM_MSDOS) && !info.dos_version.empty())
         Log("%s: [dos] version is FreeDOS's, MS-DOS sets versions per program with SETVER: ignored", GetName());
 
+    if ((info.exit == GDOX_GAME_EXIT_POWEROFF) && (info.boot_floppy || (info.exe.empty() && info.voodoo_exe.empty())))
+        Log("%s: [run] on_exit acts when Geardox starts exe from C:, %s: ignored", GetName(),
+            info.boot_floppy ? "and this PC starts from the floppy" : "and there's no exe");
+
     std::vector<FolderDisk_Layer> layers;
     FolderDisk* disk = new FolderDisk();
     bool ok = true;

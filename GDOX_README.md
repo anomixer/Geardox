@@ -692,7 +692,7 @@ run from their CD.
 | `program` | No | The program the game runs. **Game > Boot To** keeps its choice in the game's settings | `game`: `exe`. `voodoo`: `voodoo_exe`, with the 3dfx Voodoo fitted | `game` | `program = voodoo` |
 | `setup_exe` | No | The game's setup program. **Game > Boot To > Setup** runs it | A program path as in `exe`. Without `setup_args`, options can follow it after a space | None: **Boot To > Setup** is unavailable | `setup_exe = INSTALL.EXE` |
 | `setup_args` | No | Options passed to `setup_exe` | Text | None | `setup_args = -S` |
-| `on_exit` | No | What happens when the game quits | `prompt`: return to the DOS prompt. `poweroff`: power off the emulated PC. With **Game > Quit When a Game Powers Off**, Geardox closes too | `prompt` | `on_exit = poweroff` |
+| `on_exit` | No | What happens when the game quits | `prompt`: return to the DOS prompt. `poweroff`: power off the emulated PC. With **Game > Quit When a Game Powers Off**, Geardox closes too. It acts when Geardox starts `exe` from C:, not with `boot = a`, where the floppy starts the game | `prompt` | `on_exit = poweroff` |
 | `boot` | No | The drive the emulated PC starts from | `c`: the hard disk. `a`: the floppy in A:, for games that boot directly from a floppy | `c` | `boot = a` |
 
 ### `[drives]`
