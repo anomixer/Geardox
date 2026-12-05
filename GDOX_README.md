@@ -902,8 +902,8 @@ memory below 32K, so games start above it as on a PC with a few more drivers in 
 
 | `memory` | FreeDOS | MS-DOS 6.22 | MS-DOS 5.0 |
 | --- | --- | --- | --- |
-| `none` | 498 KB | 567 KB | 568 KB |
-| `xms` | 597 KB | 576 KB | 598 KB |
+| `none` | 497 KB | 567 KB | 568 KB |
+| `xms` | 598 KB | 576 KB | 598 KB |
 | `umb` | 601 KB | 608 KB | 602 KB |
 | `ems` | 601 KB | 608 KB | 608 KB |
 

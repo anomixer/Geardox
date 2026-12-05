@@ -28,6 +28,7 @@ TOOLS = [
     ("k_dos_gdxgus", "gdxgus.asm"),
     ("k_dos_gdxipx", "gdxipx.asm"),
     ("k_dos_gdxcd", "gdxcd.asm"),
+    ("k_dos_gdxenv", "gdxenv.asm"),
 ]
 
 LICENSE = """/*
