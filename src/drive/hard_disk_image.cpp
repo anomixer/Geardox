@@ -17,6 +17,7 @@
  *
  */
 
+#include <algorithm>
 #include <chrono>
 #include <libchdr/chd.h>
 #include "hard_disk_image.h"
@@ -264,6 +265,7 @@ void HardDiskImage::Close()
     m_sectors = 0;
     m_write_protected = false;
     m_overlay_index.clear();
+    m_overlay_lbas.clear();
     m_overlay.clear();
     m_overlay_blocks = 0;
     m_flush_failed = false;
@@ -349,26 +351,30 @@ bool HardDiskImage::Flush()
         return true;
 
     bool copied = IsValidPointer(m_source) || (m_working_path.empty() ? IsValidPointer(m_file) : CreateWorkingCopy());
-    u32 lba = 0;
+    std::vector<u32> lbas;
     m_flushed_write = m_next_write - 1;
 
-    for (; copied && (lba < m_blocks); lba++)
+    for (u32 slot = 0; slot < m_overlay_blocks; slot++)
     {
-        u32 slot = m_overlay_index[lba];
+        if (m_overlay_index[m_overlay_lbas[slot]] == slot + 1)
+            lbas.push_back(m_overlay_lbas[slot]);
+    }
 
-        if (slot == 0)
-            continue;
+    std::sort(lbas.begin(), lbas.end());
+    size_t i = 0;
 
-        const u8* data = &m_overlay[(size_t)(slot - 1) * k_hard_disk_block_size];
+    for (; copied && (i < lbas.size()); i++)
+    {
+        const u8* data = &m_overlay[(size_t)(m_overlay_index[lbas[i]] - 1) * k_hard_disk_block_size];
 
-        if (IsValidPointer(m_source) ? !m_source->Store(lba, data) :
-            !m_file->WriteAt((u64)lba * k_hard_disk_block_size, data, k_hard_disk_block_size))
+        if (IsValidPointer(m_source) ? !m_source->Store(lbas[i], data) :
+            !m_file->WriteAt((u64)lbas[i] * k_hard_disk_block_size, data, k_hard_disk_block_size))
             break;
     }
 
     bool synced = copied && (IsValidPointer(m_source) ? m_source->Sync() : m_file->Flush());
 
-    if (!synced || (lba < m_blocks))
+    if (!synced || (i < lbas.size()))
     {
         if (!m_flush_failed)
             Error("Unable to write hard disk image %s, its changes stay in memory", m_path.c_str());
@@ -377,7 +383,10 @@ bool HardDiskImage::Flush()
         return false;
     }
 
-    m_overlay_index.clear();
+    for (u32 slot = 0; slot < m_overlay_blocks; slot++)
+        m_overlay_index[m_overlay_lbas[slot]] = 0;
+
+    m_overlay_lbas.clear();
     m_overlay.clear();
     m_overlay_blocks = 0;
     m_flush_failed = false;
@@ -621,6 +630,7 @@ void HardDiskImage::StoreBlock(u32 lba, const u8* buffer)
     if (m_overlay_index[lba] == 0)
     {
         m_overlay.resize(m_overlay.size() + k_hard_disk_block_size);
+        m_overlay_lbas.push_back(lba);
         m_overlay_index[lba] = ++m_overlay_blocks;
     }
 

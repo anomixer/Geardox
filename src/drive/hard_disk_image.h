@@ -110,6 +110,7 @@ private:
     u32 m_sectors;
     bool m_write_protected;
     std::vector<u32> m_overlay_index;
+    std::vector<u32> m_overlay_lbas;
     std::vector<u8> m_overlay;
     u32 m_overlay_blocks;
     u32 m_write_count;
