@@ -136,6 +136,10 @@ public:
     const FatImage_Entry& GetEntry(u32 index) const;
     u32 GetBaseIndex() const;
     const std::string& GetBase(u32 index) const;
+    bool GetEntryData(u32 index, std::string* data);
+    u32 AddRecorded(u32 directory, const FatImage_Entry& entry, const std::string* base);
+    void SetBaseIndex(u32 index);
+    void SetRootLayer(u8 layer);
     void ListEntries(std::vector<FatImage_Listed>* listed) const;
     bool ReadEntryAt(u32 index, u64 offset, u8* buffer, u32 size);
     bool Read(MediaFile* file);

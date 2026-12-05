@@ -165,14 +165,6 @@ void gui_hard_disks_update(void)
         ids += k_slot_names[i];
     }
 
-    for (int i = 0; i < GDOX_MAX_HARD_DISKS; i++)
-    {
-        FolderDisk* folder = emu_get_core()->GetFolderDisk(i);
-
-        if (IS_SET_BIT(changes, i) && IsValidPointer(folder) && folder->IsQuarantined())
-            ids += std::string(". ") + k_slot_names[i] + "'s changes go to " + folder->GetConflictsFolder() + " until it closes";
-    }
-
     gui_notify(gui_NotificationWarning, ICON_MD_STORAGE, "The hard disk changed since this state", ids.c_str());
 }
 
@@ -806,8 +798,6 @@ static void notify_write_back(const FolderDisk_Result& result)
     if (!result.done && (result.refused || (result.failed > 0)))
         gui_notify(gui_NotificationError, ICON_MD_STORAGE, (name + (result.kept ? "'s changes are kept for the next time it opens" :
             "'s changes weren't written back")).c_str(), detail.c_str());
-    else if (result.conflicts > 0)
-        gui_notify(gui_NotificationWarning, ICON_MD_STORAGE, message.c_str(), detail.c_str());
     else if ((result.written > 0) || (result.deleted > 0))
         gui_notify(gui_NotificationInfo, ICON_MD_STORAGE, message.c_str());
 }

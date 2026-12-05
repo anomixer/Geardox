@@ -1255,7 +1255,7 @@ bool GameDisk::Prepare(const GDOX_Machine_Config& machine)
             SafeDelete(tree);
             ok = false;
         }
-        else if (!disk->Recover(tree, layers, m_disk_folder))
+        else if (!disk->Recover(tree, layers, m_disk_folder, m_extracted))
             ok = Fail("%s", disk->GetError());
     }
 
@@ -1268,7 +1268,7 @@ bool GameDisk::Prepare(const GDOX_Machine_Config& machine)
             SafeDelete(tree);
             ok = false;
         }
-        else if (!disk->Open(tree, layers, m_disk_folder, (u64)info.free_mb * 1024 * 1024, m_source))
+        else if (!disk->Open(tree, layers, m_disk_folder, m_extracted, (u64)info.free_mb * 1024 * 1024, m_source))
             ok = Fail("%s", disk->GetError());
     }
 
@@ -1718,8 +1718,7 @@ void GameDisk::GetMessages(std::vector<GameDisk_Message>* messages) const
         message.title = title;
 
         if (r.done)
-            message.detail = r.conflicts != 0 ? format_string("%u files in Conflicts", r.conflicts) :
-                format_string("%u files written back", r.written);
+            message.detail = format_string("%u files written back", r.written);
         else
             message.detail = r.notes.empty() ? std::string() : r.notes[0];
 

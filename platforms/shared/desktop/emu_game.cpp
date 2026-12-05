@@ -1430,7 +1430,6 @@ static void merge_write_backs(void)
         last_result.written += r.written;
         last_result.deleted += r.deleted;
         last_result.directories += r.directories;
-        last_result.conflicts += r.conflicts;
         last_result.failed += r.failed;
 
         for (size_t n = 0; n < r.notes.size(); n++)
@@ -1463,7 +1462,7 @@ static void notify_write_back(void)
     for (size_t i = 0; i < r.notes.size() && i < 4; i++)
         detail += (i > 0 ? "\n" : "") + r.notes[i];
 
-    if ((r.conflicts > 0) || (r.failed > 0))
+    if (r.failed > 0)
         gui_notify(gui_NotificationWarning, ICON_MD_SAVE, message, detail.c_str());
     else if ((r.written > 0) || (r.deleted > 0))
         gui_notify(gui_NotificationInfo, ICON_MD_SAVE, message);

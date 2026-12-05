@@ -263,6 +263,7 @@ private:
     void ApplyHardDisks();
     bool AttachFolderDisk(int id, FolderDisk* disk);
     void CloseHardDisk(int id);
+    bool RebaseFolderDisk(int id, u64 session, u64 write);
     bool HasMemoryHole() const;
     u32 GetMemoryHoleStart() const;
     bool HasPCIBus() const;

@@ -272,8 +272,7 @@ In its `Games` folder, and in `geardox/Games` in RetroArch's save directory, eac
 | `C` | Files the game wrote elsewhere on C: |
 | `C.hdd` | A game's hard disk image with its changes, when the image isn't written; see [Use a hard disk image](#use-a-hard-disk-image) |
 | `FreeDOS`, `MS-DOS` | Changes to each DOS's own files, `AUTOEXEC.BAT` and `CONFIG.SYS` among them; see [Files on the DOS C: drive](#files-on-the-dos-c-drive) |
-| `Conflicts` | Changes that couldn't go back; see [Save recovery and file conflicts](#save-recovery-and-file-conflicts) |
-| `Disk` | Geardox's record of the drive, and what DOS has written so far while the game runs |
+| `Disk` | Geardox's record of the drive and its history for save states, and what DOS has written so far while the game runs |
 | `Settings.ini`, `Keys.ini` | Your settings and key map for the game, on desktop |
 
 On desktop, **Game > Game Files > Show Saves Folder** opens the place the current game's changed files go, and
@@ -281,10 +280,11 @@ On desktop, **Game > Game Files > Show Saves Folder** opens the place the curren
 kept and written the next time the game opens.
 
 Save states are kept apart from these files: in `Save States` in Geardox's own folder by default, or in the game's
-`<name>.<id>` folder with **Emulator > Directories > Save States > With the Game or Disk**. The record in `Disk` lets a
-save state taken at the end of a session load at the next launch as if the game had never closed. A save state the drive
-can't go back to, such as one taken before later saves, still loads, but for the rest of that session the game's folder
-stays as it was and its changes go to `Conflicts`.
+`<name>.<id>` folder with **Emulator > Directories > Save States > With the Game or Disk**. The record in `Disk` keeps
+the drive's history, so a save state loads with the drive exactly as it was when the state was taken, even one from
+before later saves. What the game writes after that goes back to its folder as usual, and files it doesn't touch keep
+their newest version. The history keeps the last 100 times the game ran; a save state older than that, or one whose
+files were changed outside Geardox, doesn't load, and Geardox says why.
 
 ## Adjust a Game's Settings
 
@@ -969,7 +969,7 @@ and its software imported, `C:\ULTRASND` is the software's, and a game's own `UL
 For a game designed to boot directly from a floppy, set `floppy_a = disk.img` under `[drives]` and `boot = a` under
 `[run]`.
 
-### Save Recovery and File Conflicts
+### Save Recovery
 
 Geardox reads the game's files from its folder while the game runs and keeps what DOS writes until the game closes.
 Then it writes each change where it belongs, all within the game's `<name>.<id>` folder except the first: files inside
@@ -989,9 +989,6 @@ game a disk error.
 
 If one of the changed files can't be read or written, Geardox writes none of them, says so and tries again the next
 time the game opens.
-
-`Conflicts` holds the changes Geardox can't write back: once a save state the drive couldn't go back to is loaded, the
-rest of that session goes there, under its DOS paths, and the game's folder stays as it was.
 
 While the game runs, `Disk` holds what DOS has written so far. If Geardox stops without closing the game, it writes
 those changes out the next time the game opens, and says so.

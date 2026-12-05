@@ -17,7 +17,7 @@
  *
  */
 
-#include <time.h>
+#include <chrono>
 #include <libchdr/chd.h>
 #include "hard_disk_image.h"
 #include "floppy_image.h"
@@ -25,10 +25,19 @@
 #include "../media/media_file.h"
 #include "../media/chd_file_adapter.h"
 
-static u64 s_sessions = 0;
+static u64 s_last_session = 0;
 static const u32 k_no_hunk = 0xFFFFFFFF;
 static const u32 k_vhd_type_fixed = 2;
 static const char k_vhd_cookie[] = "conectix";
+
+static u64 new_session(void)
+{
+    u64 now = (u64)std::chrono::duration_cast<std::chrono::microseconds>(
+        std::chrono::system_clock::now().time_since_epoch()).count();
+    u64 session = ((now / 1000000) << 20) | (now % 1000000);
+    s_last_session = MAX(session, s_last_session + 1);
+    return s_last_session;
+}
 
 static chd_file* OpenHardDiskChd(const char* path, ChdFileAdapter* adapter, u32* blocks, chd_error* error,
     u32* geometry_heads = NULL, u32* geometry_sectors = NULL)
@@ -218,7 +227,7 @@ bool HardDiskImage::Open(const char* path, bool write_protected, const char* wor
 
     m_write_protected = write_protected;
     m_path = path;
-    m_session = ((u64)time(NULL) << 20) + ++s_sessions;
+    m_session = new_session();
 
     m_file_name = path_filename(m_path);
     return true;
@@ -235,7 +244,7 @@ bool HardDiskImage::Open(HardDiskSource* source, const char* path)
     m_blocks = source->GetBlocks();
     m_path = path;
     m_file_name = path_filename(trim_trailing_separators(m_path));
-    m_session = ((u64)time(NULL) << 20) + ++s_sessions;
+    m_session = new_session();
     return true;
 }
 
@@ -435,6 +444,28 @@ bool HardDiskImage::Restore(u64 session, u64 write)
     return restored;
 }
 
+bool HardDiskImage::CanRestore(u64 session, u64 write) const
+{
+    if (!IsOpen())
+        return false;
+
+    if ((m_previous_session != 0) && (session == m_previous_session) && (write == m_previous_write))
+    {
+        session = m_session;
+        write = 0;
+    }
+
+    u32 newer = 0;
+    size_t older = 0;
+    return (session == m_session) && ((write == m_last_write) ||
+        ((write < m_last_write) ? FindUndo(write, &newer) : FindRedo(write, &older)));
+}
+
+u64 HardDiskImage::GetOpenSession() const
+{
+    return m_session;
+}
+
 bool HardDiskImage::IsResumed() const
 {
     return m_resumed;
@@ -597,14 +628,12 @@ void HardDiskImage::StoreBlock(u32 lba, const u8* buffer)
     m_write_count++;
 }
 
-bool HardDiskImage::Undo(u64 write)
+bool HardDiskImage::FindUndo(u64 write, u32* newer) const
 {
-    u32 newer = 0;
-
-    for (; newer < m_journal_count; newer++)
+    for (*newer = 0; *newer < m_journal_count; (*newer)++)
     {
         const HardDiskJournalEntry& entry =
-            m_journal[(m_journal_start + m_journal_count - 1 - newer) % k_hard_disk_journal_entries];
+            m_journal[(m_journal_start + m_journal_count - 1 - *newer) % k_hard_disk_journal_entries];
 
         if (entry.write <= write)
             break;
@@ -613,8 +642,26 @@ bool HardDiskImage::Undo(u64 write)
             return false;
     }
 
-    if (newer == m_journal_count ? write != m_journal_base :
-        m_journal[(m_journal_start + m_journal_count - 1 - newer) % k_hard_disk_journal_entries].write != write)
+    return *newer == m_journal_count ? write == m_journal_base :
+        m_journal[(m_journal_start + m_journal_count - 1 - *newer) % k_hard_disk_journal_entries].write == write;
+}
+
+bool HardDiskImage::FindRedo(u64 write, size_t* older) const
+{
+    size_t count = m_redo.size();
+    *older = 0;
+
+    while ((*older < count) && (m_redo[count - 1 - *older].write < write))
+        (*older)++;
+
+    return (*older < count) && (m_redo[count - 1 - *older].write == write);
+}
+
+bool HardDiskImage::Undo(u64 write)
+{
+    u32 newer = 0;
+
+    if (!FindUndo(write, &newer))
         return false;
 
     HardDiskJournalEntry redo;
@@ -645,13 +692,9 @@ bool HardDiskImage::Undo(u64 write)
 
 bool HardDiskImage::Redo(u64 write)
 {
-    size_t count = m_redo.size();
     size_t older = 0;
 
-    while ((older < count) && (m_redo[count - 1 - older].write < write))
-        older++;
-
-    if ((older == count) || (m_redo[count - 1 - older].write != write))
+    if (!FindRedo(write, &older))
         return false;
 
     u8 current[k_hard_disk_block_size] = { };

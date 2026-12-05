@@ -1435,11 +1435,13 @@ bool GeardoxCore::AttachFolderDisk(int id, FolderDisk* disk)
 
     u64 session = 0;
     u64 write = 0;
+    HardDiskImage* image = m_ide->GetDisk(id)->GetImage();
     m_folder_disks[id] = disk;
 
     if (disk->GetEndMark(&session, &write))
-        m_ide->GetDisk(id)->GetImage()->SetPrevious(session, write);
+        image->SetPrevious(session, write);
 
+    disk->Begin(image->GetOpenSession());
     return true;
 }
 
@@ -1456,6 +1458,50 @@ void GeardoxCore::CloseHardDisk(int id)
 
     m_ide->GetDisk(id)->Detach();
     SafeDelete(m_folder_disks[id]);
+}
+
+bool GeardoxCore::RebaseFolderDisk(int id, u64 session, u64 write)
+{
+    HardDiskImage* image = m_ide->GetDisk(id)->GetImage();
+    u64 current_session = image->GetSession();
+    u64 current_write = image->GetLastWrite();
+    u64 open_session = image->GetOpenSession();
+    FolderDisk_Rebase rebase;
+    std::string error;
+
+    if (!image->Flush())
+    {
+        Log("Unable to save the last writes of %s, its disk stays as it is", m_folder_disks[id]->GetPath());
+        return false;
+    }
+
+    m_folder_disks[id]->TakeRebase(&rebase);
+    CloseHardDisk(id);
+    bool saved = m_hard_disk_results[id]->done;
+    FolderDisk* disk = saved ? FolderDisk::Rebase(rebase, session, write, &error) : NULL;
+
+    if (IsValidPointer(disk))
+        return AttachFolderDisk(id, disk);
+
+    if (saved)
+        Log("Unable to bring back the disk of %s for the state: %s", rebase.path.c_str(), error.c_str());
+    else
+        Log("The changes of %s weren't saved, its disk stays as it is", rebase.path.c_str());
+
+    disk = saved ? FolderDisk::Rebase(rebase, current_session, current_write, &error) :
+        FolderDisk::Reopen(rebase, open_session, &error);
+
+    if (IsValidPointer(disk))
+        AttachFolderDisk(id, disk);
+    else
+    {
+        Error("Unable to reopen the disk of %s: %s", rebase.path.c_str(), error.c_str());
+
+        if (!rebase.temporary.empty())
+            MediaFile::RemoveTree(rebase.temporary.c_str());
+    }
+
+    return false;
 }
 
 void GeardoxCore::DetachHardDisk(int id)
@@ -1896,6 +1942,17 @@ bool GeardoxCore::SaveState(std::ostream& stream, size_t& size, bool screenshot,
         return false;
     }
 
+    for (int i = 0; i < GDOX_MAX_HARD_DISKS; i++)
+    {
+        if (!IsValidPointer(m_folder_disks[i]))
+            continue;
+
+        HardDiskImage* image = m_ide->GetDisk(i)->GetImage();
+
+        if (image->Flush())
+            m_folder_disks[i]->Mark(image->GetSession(), image->GetLastWrite());
+    }
+
     Debug("Serializing save state...");
 
     StateSerializer serializer(stream);
@@ -1916,6 +1973,7 @@ bool GeardoxCore::SaveState(std::ostream& stream, size_t& size, bool screenshot,
     {
         const HardDiskImage* image = m_ide->GetDisk(i)->GetImage();
         state_media.hard_disk_attached[i] = m_ide->GetDisk(i)->IsAttached();
+        state_media.hard_disk_folder[i] = IsValidPointer(m_folder_disks[i]);
         state_media.hard_disk_blocks[i] = image->GetBlocks();
         state_media.hard_disk_session[i] = image->GetSession();
         state_media.hard_disk_write[i] = image->GetLastWrite();
@@ -2172,13 +2230,30 @@ bool GeardoxCore::LoadState(std::istream& stream, GDOX_SaveState_Media* media)
         return FailState("Failed to unserialize save state");
 
     state_media.valid = true;
+    bool rebase[GDOX_MAX_HARD_DISKS] = { };
 
     for (int i = 0; i < GDOX_MAX_HARD_DISKS; i++)
     {
         HardDiskImage* image = m_ide->GetDisk(i)->GetImage();
+        u32 blocks = image->GetBlocks();
+        std::string reason;
+
+        if (state_media.hard_disk_attached[i] && image->IsOpen() &&
+            (state_media.hard_disk_folder[i] != IsValidPointer(m_folder_disks[i])))
+            return FailState("Save state is for another hard disk in slot %d", i);
+
+        if (state_media.hard_disk_attached[i] && image->IsOpen() && IsValidPointer(m_folder_disks[i]) &&
+            !image->CanRestore(state_media.hard_disk_session[i], state_media.hard_disk_write[i]))
+        {
+            if (!m_folder_disks[i]->CanRebase(state_media.hard_disk_session[i], state_media.hard_disk_write[i], &blocks,
+                &reason))
+                return FailState("The hard disk can't go back to this state: %s", reason.c_str());
+
+            rebase[i] = true;
+        }
 
         if ((state_media.hard_disk_attached[i] != image->IsOpen()) ||
-            (image->IsOpen() && (state_media.hard_disk_blocks[i] != image->GetBlocks())))
+            (image->IsOpen() && (state_media.hard_disk_blocks[i] != blocks)))
         {
             return FailState("Save state is for another hard disk in slot %d", i);
         }
@@ -2205,6 +2280,39 @@ bool GeardoxCore::LoadState(std::istream& stream, GDOX_SaveState_Media* media)
 
     if (other_disc)
         return FailState("Save state is for another CD-ROM disc");
+
+    u64 rebased_session[GDOX_MAX_HARD_DISKS] = { };
+    u64 rebased_write[GDOX_MAX_HARD_DISKS] = { };
+    std::stringstream ide_state;
+    m_ide->SaveState(ide_state);
+
+    for (int i = 0; i < GDOX_MAX_HARD_DISKS; i++)
+    {
+        if (!rebase[i])
+            continue;
+
+        HardDiskImage* image = m_ide->GetDisk(i)->GetImage();
+        rebased_session[i] = image->GetSession();
+        rebased_write[i] = image->GetLastWrite();
+
+        if (RebaseFolderDisk(i, state_media.hard_disk_session[i], state_media.hard_disk_write[i]))
+            continue;
+
+        int lost = -1;
+
+        for (int j = 0; j < i; j++)
+        {
+            if (rebase[j] && !RebaseFolderDisk(j, rebased_session[j], rebased_write[j]))
+                lost = j;
+        }
+
+        m_ide->LoadState(ide_state);
+
+        if (lost >= 0)
+            return FailState("The hard disk can't go back to this state, and slot %d didn't come back as it was", lost);
+
+        return FailState("The hard disk can't go back to this state, it stays as it was");
+    }
 
     // Turbo is the board's button: the state keeps it. The scheduler's remainder belongs to the state's clock rate
     m_machine_config.speed_mode = machine_config.speed_mode;
@@ -2253,12 +2361,7 @@ bool GeardoxCore::LoadState(std::istream& stream, GDOX_SaveState_Media* media)
 
         if (state_media.hard_disk_attached[i] &&
             !image->Restore(state_media.hard_disk_session[i], state_media.hard_disk_write[i]))
-        {
             m_hard_disk_state_changes = SET_BIT(m_hard_disk_state_changes, i);
-
-            if (IsValidPointer(m_folder_disks[i]))
-                m_folder_disks[i]->SetQuarantine();
-        }
     }
 
     ApplyBusTiming();
@@ -2426,6 +2529,7 @@ void GeardoxCore::SerializeMedia(StateSerializer& serializer, GDOX_SaveState_Med
     for (int i = 0; i < GDOX_MAX_HARD_DISKS; i++)
     {
         G_SERIALIZE(serializer, media.hard_disk_attached[i]);
+        G_SERIALIZE(serializer, media.hard_disk_folder[i]);
         G_SERIALIZE(serializer, media.hard_disk_blocks[i]);
         G_SERIALIZE(serializer, media.hard_disk_session[i]);
         G_SERIALIZE(serializer, media.hard_disk_write[i]);

@@ -818,6 +818,7 @@ struct GDOX_SaveState_Media
     bool cdrom_inserted;
     u32 cdrom_crc;
     bool hard_disk_attached[GDOX_MAX_HARD_DISKS];
+    bool hard_disk_folder[GDOX_MAX_HARD_DISKS];
     u32 hard_disk_blocks[GDOX_MAX_HARD_DISKS];
     u64 hard_disk_session[GDOX_MAX_HARD_DISKS];
     u64 hard_disk_write[GDOX_MAX_HARD_DISKS];

@@ -3829,7 +3829,7 @@ static void log_write_back(void)
         std::string name = game ? std::string(game_disk.GetName()) : path_filename(r.path);
 
         log_cb(r.done ? RETRO_LOG_INFO : RETRO_LOG_ERROR, "Write-back of %s: %u written, %u deleted, %u folders, "
-            "%u conflicts, %u failed\n", name.c_str(), r.written, r.deleted, r.directories, r.conflicts, r.failed);
+            "%u failed\n", name.c_str(), r.written, r.deleted, r.directories, r.failed);
 
         for (size_t i = 0; i < r.notes.size(); i++)
             log_cb(RETRO_LOG_WARN, "%s\n", r.notes[i].c_str());

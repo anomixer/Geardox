@@ -69,6 +69,8 @@ public:
     u64 GetSession() const;
     u64 GetLastWrite() const;
     bool Restore(u64 session, u64 write);
+    bool CanRestore(u64 session, u64 write) const;
+    u64 GetOpenSession() const;
     void SetPrevious(u64 session, u64 write);
     bool IsResumed() const;
     static bool Create(const char* path, u64 size, bool formatted);
@@ -86,6 +88,8 @@ private:
     bool WriteImage(const char* path);
     void StoreBlock(u32 lba, const u8* buffer);
     bool CreateWorkingCopy();
+    bool FindUndo(u64 write, u32* newer) const;
+    bool FindRedo(u64 write, size_t* older) const;
     bool Undo(u64 write);
     bool Redo(u64 write);
     void Journal(u32 lba, const u8* data, u64 write, bool readable);

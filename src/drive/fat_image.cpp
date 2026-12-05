@@ -975,6 +975,40 @@ const std::string& FatImage::GetBase(u32 index) const
     return m_entries[index].base >= 0 ? m_memory[m_entries[index].base] : k_none;
 }
 
+bool FatImage::GetEntryData(u32 index, std::string* data)
+{
+    return (index < m_entries.size()) && !m_entries[index].directory && ReadEntry(m_entries[index], data);
+}
+
+u32 FatImage::AddRecorded(u32 directory, const FatImage_Entry& entry, const std::string* base)
+{
+    u32 index = (u32)m_entries.size();
+    m_entries.push_back(entry);
+    FatImage_Entry& added = m_entries.back();
+    added.children.clear();
+    added.memory = -1;
+    added.base = -1;
+
+    if (IsValidPointer(base))
+    {
+        m_memory.push_back(*base);
+        added.base = (int)m_memory.size() - 1;
+    }
+
+    m_entries[directory].children.push_back(index);
+    return index;
+}
+
+void FatImage::SetBaseIndex(u32 index)
+{
+    m_base = index;
+}
+
+void FatImage::SetRootLayer(u8 layer)
+{
+    m_entries[0].layer = layer;
+}
+
 void FatImage::ListEntries(std::vector<FatImage_Listed>* listed) const
 {
     listed->clear();
