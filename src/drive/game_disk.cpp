@@ -1242,7 +1242,7 @@ bool GameDisk::Prepare(const GDOX_Machine_Config& machine)
     if ((GetSystem() == GDOX_GAME_SYSTEM_MSDOS) && !info.dos_version.empty())
         Log("%s: [dos] version is FreeDOS's, MS-DOS sets versions per program with SETVER: ignored", GetName());
 
-    if ((info.exit == GDOX_GAME_EXIT_POWEROFF) && (info.boot_floppy || (info.exe.empty() && info.voodoo_exe.empty())))
+    if ((info.exit != GDOX_GAME_EXIT_PROMPT) && (info.boot_floppy || (info.exe.empty() && info.voodoo_exe.empty())))
         Log("%s: [run] on_exit acts when Geardox starts exe from C:, %s: ignored", GetName(),
             info.boot_floppy ? "and this PC starts from the floppy" : "and there's no exe");
 
@@ -1510,13 +1510,13 @@ std::string GameDisk::GetBatch(const GDOX_Machine_Config& machine) const
     {
         add_run(&out, info.folder, exe, info.cwd, voodoo ? info.voodoo_args : info.args);
 
-        if (info.exit == GDOX_GAME_EXIT_POWEROFF)
+        if (info.exit != GDOX_GAME_EXIT_PROMPT)
             out += "POWEROFF\r\n";
     }
 
     out += "GOTO PROMPT\r\n:DEBUG\r\nGDXDBG\r\n";
 
-    if (info.exit == GDOX_GAME_EXIT_POWEROFF)
+    if (info.exit != GDOX_GAME_EXIT_PROMPT)
         out += "POWEROFF\r\n";
 
     out += "GOTO PROMPT\r\n:SETUP\r\n";

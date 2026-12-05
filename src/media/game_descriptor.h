@@ -40,7 +40,8 @@ enum GDOX_Game_Memory
 enum GDOX_Game_Exit
 {
     GDOX_GAME_EXIT_PROMPT = 0,
-    GDOX_GAME_EXIT_POWEROFF
+    GDOX_GAME_EXIT_POWEROFF,
+    GDOX_GAME_EXIT_QUIT
 };
 
 enum GDOX_Game_System

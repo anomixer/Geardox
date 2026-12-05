@@ -420,10 +420,11 @@ bool emu_game_update(void)
 
     if (emu_game_is_open())
     {
+        bool quit = config_game.close_on_power_off || (disk.GetDescriptor().GetInfo().exit == GDOX_GAME_EXIT_QUIT);
         gui_notify(gui_NotificationInfo, ICON_MD_POWER_SETTINGS_NEW, "The game powered the machine off", disk.GetName(), "power");
         emu_game_close();
 
-        if (config_game.close_on_power_off)
+        if (quit)
         {
             SDL_Event event;
             SDL_zero(event);

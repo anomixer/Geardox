@@ -136,7 +136,7 @@ static const Descriptor_Key k_descriptor_keys[] =
     { "run", "cwd", DESCRIPTOR_PATH, NULL, 0, 0 },
     { "run", "setup_exe", DESCRIPTOR_TEXT, NULL, 0, 0 },
     { "run", "setup_args", DESCRIPTOR_TEXT, NULL, 0, 0 },
-    { "run", "on_exit", DESCRIPTOR_CHOICE, "prompt,poweroff", 0, 0 },
+    { "run", "on_exit", DESCRIPTOR_CHOICE, "prompt,poweroff,quit", 0, 0 },
     { "run", "boot", DESCRIPTOR_CHOICE, "c,a", 0, 0 }
 };
 
@@ -1009,7 +1009,8 @@ void GameDescriptor::Build()
     info.cwd = Get("run", "cwd");
     info.setup_exe = Get("run", "setup_exe");
     info.setup_args = Get("run", "setup_args");
-    info.exit = Get("run", "on_exit") == "poweroff" ? GDOX_GAME_EXIT_POWEROFF : GDOX_GAME_EXIT_PROMPT;
+    info.exit = Has("run", "on_exit") ? choice_index("prompt,poweroff,quit", Get("run", "on_exit")) :
+        (int)GDOX_GAME_EXIT_PROMPT;
     info.boot_floppy = Get("run", "boot") == "a";
     info.joystick = Has("input", "joystick") ? find_joystick_type(Get("input", "joystick").c_str()) : -1;
     info.cga_output = Has("machine", "cga_output") ? find_cga_output(Get("machine", "cga_output").c_str()) : -1;
