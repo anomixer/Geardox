@@ -97,6 +97,7 @@ public:
     u32 GetMapGeneration() const;
     GDOX_Bus_Access_Context* GetAccessContext() const;
     u32 GetRegionGeneration() const;
+    u32 GetRAMGeneration() const;
 #if !defined(GDOX_DISABLE_DYNAREC)
     void SetCodeWriteCallback(void* context, GDOX_Memory_Code_Write_Fn callback);
     void SetCodePage(u32 page, bool code);
@@ -193,6 +194,7 @@ private:
     bool m_a20_enabled;
     u32 m_map_generation;
     u32 m_region_generation;
+    u32 m_ram_generation;
     u64 m_debug_snapshot_id;
 
     u8* m_working_ram;

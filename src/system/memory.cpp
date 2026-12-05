@@ -34,6 +34,7 @@ Memory::Memory()
     m_a20_enabled = true;
     m_map_generation = 1;
     m_region_generation = 1;
+    m_ram_generation = 1;
     m_debug_snapshot_id = 1;
     InitPointer(m_working_ram);
     m_working_ram_size = 0;
@@ -519,6 +520,7 @@ void Memory::ClearDebugRegions()
     m_video_ram_size = 0;
     m_map_generation++;
     m_region_generation++;
+    m_ram_generation++;
     m_debug_snapshot_id++;
 #if !defined(GDOX_DISABLE_DYNAREC)
     SafeDeleteArray(m_code_pages);
@@ -1110,6 +1112,11 @@ u32 Memory::GetRegionGeneration() const
     return m_region_generation;
 }
 
+u32 Memory::GetRAMGeneration() const
+{
+    return m_ram_generation;
+}
+
 #if !defined(GDOX_DISABLE_DYNAREC)
 void Memory::SetCodeWriteCallback(void* context, GDOX_Memory_Code_Write_Fn callback)
 {
@@ -1424,6 +1431,7 @@ u32 Memory::NormalizePhysicalAddress(u32 physical) const
 void Memory::UpdateRAMRegions()
 {
     DebugRegion* ram = FindRegion(GDOX_DEBUG_REGION_MAIN_RAM);
+    m_ram_generation++;
     m_working_ram = IsValidPointer(ram) ? ram->write_data : NULL;
     m_working_ram_size = IsValidPointer(ram) ? ram->info.size : 0;
     m_working_ram_base = IsValidPointer(ram) ? ram->info.physical_base : 0;
