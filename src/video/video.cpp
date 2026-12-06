@@ -1248,6 +1248,12 @@ void Video::LatchFrameTiming()
     m_state.retrace_start = retrace;
     m_state.retrace_end = MIN(retrace + (retrace_length != 0 ? retrace_length : 16), m_state.frame_lines);
     m_state.ready_line = MIN(MAX(retrace, m_state.display_lines), m_state.frame_lines);
+
+    u32 blank = GetVerticalBlankStart() + 1;
+    u32 blank_end = blank + ((m_state.crtc[k_video_cr_blank_end] - blank) & 0xFF);
+
+    m_state.blank_start = m_ega ? 0 : MIN(blank * scale, m_state.frame_lines);
+    m_state.blank_end = m_ega ? 0 : MIN(blank_end * scale, m_state.frame_lines);
 }
 
 void Video::StartFrame(u64 clocks)
@@ -2040,6 +2046,8 @@ void Video::Serialize(StateSerializer& serializer, int version)
     G_SERIALIZE(serializer, m_state.display_lines);
     G_SERIALIZE(serializer, m_state.retrace_start);
     G_SERIALIZE(serializer, m_state.retrace_end);
+    G_SERIALIZE(serializer, m_state.blank_start);
+    G_SERIALIZE(serializer, m_state.blank_end);
     G_SERIALIZE(serializer, m_state.ready_line);
     G_SERIALIZE(serializer, m_state.event_line);
     G_SERIALIZE(serializer, m_state.start_address);

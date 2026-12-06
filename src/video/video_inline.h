@@ -254,6 +254,13 @@ INLINE u32 Video::GetVerticalRetraceStart() const
     return m_state.crtc[k_video_cr_retrace_start] | ((overflow & 0x04) << 6) | ((overflow & 0x80) << 2);
 }
 
+INLINE u32 Video::GetVerticalBlankStart() const
+{
+    u8 overflow = m_state.crtc[k_video_cr_overflow];
+    return m_state.crtc[k_video_cr_blank_start] | ((overflow & 0x08) << 5) |
+        ((m_state.crtc[k_video_cr_max_scan] & 0x20) << 4);
+}
+
 INLINE u32 Video::GetLineCompare() const
 {
     return m_state.crtc[k_video_cr_line_compare] | ((m_state.crtc[k_video_cr_overflow] & 0x10) << 4) |

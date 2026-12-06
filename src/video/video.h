@@ -122,6 +122,8 @@ public:
         u32 display_lines;
         u32 retrace_start;
         u32 retrace_end;
+        u32 blank_start;
+        u32 blank_end;
         u32 ready_line;
         u32 event_line;
         u32 start_address;
@@ -199,6 +201,7 @@ public:
     u32 GetVerticalDisplayEnd() const;
     u32 GetVerticalRetraceStart() const;
     u32 GetLineCompare() const;
+    u32 GetVerticalBlankStart() const;
     u32 GetStartAddress() const;
     u32 GetCursorAddress() const;
     u32 GetCRTCOffset(u32 address, u32 row) const;
@@ -599,6 +602,8 @@ static const int k_video_cr_retrace_end = 0x11;
 static const int k_video_cr_display_end = 0x12;
 static const int k_video_cr_offset = 0x13;
 static const int k_video_cr_underline = 0x14;
+static const int k_video_cr_blank_start = 0x15;
+static const int k_video_cr_blank_end = 0x16;
 static const int k_video_cr_mode = 0x17;
 static const int k_video_cr_line_compare = 0x18;
 static const int k_video_cr_latch_readback = 0x22;
