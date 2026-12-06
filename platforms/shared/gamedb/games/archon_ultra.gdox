@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Archon Ultra
+folder = C:\ARCHONUL
+
+[run]
+exe = ARCHON.EXE

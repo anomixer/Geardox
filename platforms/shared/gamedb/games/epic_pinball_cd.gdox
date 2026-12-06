@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Epic Pinball
+folder = C:\
+
+[run]
+exe = D:\PINBALL\PINBALL.EXE

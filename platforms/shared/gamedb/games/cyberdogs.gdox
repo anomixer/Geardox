@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Cyberdogs
+folder = C:\CYBERDOG
+
+[run]
+exe = DOGS.EXE

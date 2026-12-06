@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Batman Returns
+folder = C:\BATRET
+
+[run]
+exe = BATMAN.EXE

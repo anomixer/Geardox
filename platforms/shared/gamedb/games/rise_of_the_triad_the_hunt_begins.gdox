@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Rise of the Triad - The Hunt Begins
+folder = C:\ROTT
+
+[run]
+exe = ROTT.EXE

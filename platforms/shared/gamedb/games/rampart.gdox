@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Rampart
+folder = C:\RAMPART
+
+[run]
+exe = RAMPART.EXE

@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = FIFA Soccer 96
+folder = C:\FIFA96
+
+[run]
+exe = FIFA96\FIFA96.EXE

@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Supaplex
+folder = C:\SUPAPLEX
+
+[run]
+exe = SUPAPLEX.EXE

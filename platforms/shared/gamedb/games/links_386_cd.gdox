@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Links 386 CD
+folder = C:\
+
+[run]
+exe = LINKSPRO\LCD.EXE

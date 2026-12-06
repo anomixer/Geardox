@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Dalek Attack
+folder = C:\DALEKATT
+
+[run]
+exe = DRWHO.EXE

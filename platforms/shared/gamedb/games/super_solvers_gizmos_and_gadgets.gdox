@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = Super Solvers Gizmos and Gadgets
+folder = C:\SSGG
+
+[run]
+exe = SSG.EXE
+args = -gv

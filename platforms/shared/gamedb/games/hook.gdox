@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = Hook
+folder = C:\HOOK
+
+[run]
+exe = HOOK.EXE
+args = +A -J /L0

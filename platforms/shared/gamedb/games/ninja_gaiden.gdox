@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Ninja Gaiden
+folder = C:\NINJAGAI
+
+[run]
+exe = NINJA.EXE
+
+[machine]
+video = ega

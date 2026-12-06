@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Alley Cat
+folder = C:\ALLEYCAT
+
+[run]
+exe = CAT.EXE

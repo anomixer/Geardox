@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Crazy Cars
+folder = C:\CRAZYCAR
+
+[run]
+exe = START.COM

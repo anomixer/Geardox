@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = IndyCar Racing
+folder = C:\INDYCARR
+
+[run]
+exe = INDYCAR.EXE

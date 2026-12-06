@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = The Catacomb Abyss
+folder = C:\THECATAC
+
+[run]
+exe = START.EXE

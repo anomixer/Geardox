@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Full Throttle
+folder = C:\FULLT
+
+[run]
+exe = THROTTLE\THROTTLE.EXE

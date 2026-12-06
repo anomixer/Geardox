@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = Back to the Future Part III
+folder = C:\BTTF3
+
+[run]
+exe = CHAIN.COM
+args = v a 2

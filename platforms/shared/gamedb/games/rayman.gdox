@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Rayman
+folder = C:\RAYMAN
+
+[run]
+exe = RAYMAN\RAYMAN.EXE

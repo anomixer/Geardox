@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Baryon
+folder = C:\BARYON
+
+[run]
+exe = GO.COM

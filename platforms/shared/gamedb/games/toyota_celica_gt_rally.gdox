@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Toyota Celica GT Rally
+folder = C:\TOYOTACE
+
+[run]
+exe = RALLY.EXE

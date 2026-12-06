@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Museum Madness
+folder = C:\MUSEUMMA
+
+[run]
+exe = MUSEUM.COM

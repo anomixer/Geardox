@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Air Duel 80 Years of Dogfighting
+folder = C:\AIRDUEL8
+
+[run]
+exe = DOG.EXE

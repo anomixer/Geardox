@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Panzer Battles
+folder = C:\PANZERBA
+
+[run]
+exe = PZ.EXE

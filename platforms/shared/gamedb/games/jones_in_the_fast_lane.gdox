@@ -1,0 +1,13 @@
+[geardox]
+version = 1
+
+[game]
+name = Jones in the Fast Lane
+folder = C:\JONEFAST
+
+[run]
+exe = D:\SCIDHUV.EXE
+args = -Nw 0 0 200 320 C:RESOURCE.CFG
+
+[autoexec]
+CD SIERRA\JONES

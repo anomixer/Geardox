@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Tongue of the Fatman
+folder = C:\TONGUEOF
+
+[run]
+exe = FATMAN.EXE

@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Bobby Fischer Teaches Chess
+folder = C:\BOBBYFIS
+
+[run]
+exe = BFTC.EXE

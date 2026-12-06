@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Wings of Glory
+folder = C:\
+
+[run]
+exe = WINGS\WG.EXE
+
+[dos]
+memory = ems

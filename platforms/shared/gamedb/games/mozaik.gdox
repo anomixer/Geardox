@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Mozaik
+folder = C:\MOZAIK93
+
+[run]
+exe = MOZAIK.EXE

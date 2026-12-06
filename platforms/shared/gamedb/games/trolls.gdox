@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Trolls
+folder = C:\TROLLS
+
+[run]
+exe = TROLLS.EXE

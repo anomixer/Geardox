@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Super Tetris
+folder = C:\SUPERTET
+
+[run]
+exe = SUPERTET.EXE

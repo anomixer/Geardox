@@ -1,0 +1,13 @@
+[geardox]
+version = 1
+
+[game]
+name = UEFA Champions League 1996-97
+folder = C:\UEFACHA
+
+[machine]
+model = pentium_75
+ram_mb = 16
+
+[run]
+exe = UEFA\UEFACODE.EXE

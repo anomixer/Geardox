@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Shuttle The Space Flight Simulator
+folder = C:\SHUTTLET
+
+[run]
+exe = SHUTTLE.EXE
+
+[sound]
+midi = mt32

@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Mortal Kombat
+folder = C:\MK
+
+[run]
+exe = MK1\MK1.EXE

@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Ms. Pac-Man
+folder = C:\MSPACMA
+
+[run]
+exe = MSPACMAN.COM

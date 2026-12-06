@@ -1,0 +1,13 @@
+[geardox]
+version = 1
+
+[game]
+name = Destruction Derby 2
+folder = C:\DEDERBY2
+
+[run]
+exe = DD2\DD2.EXE
+
+[machine]
+model = pentium_90
+ram_mb = 16

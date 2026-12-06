@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Jordan vs Bird - One on One
+folder = C:\JORDANVS
+
+[run]
+exe = 1ON1.EXE
+
+[dos]
+memory = none

@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Historyline 1914-1918
+folder = C:\HIST1914
+
+[run]
+exe = HL\HL14-18.EXE

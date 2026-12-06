@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Pinball 2000
+folder = C:\PB2000
+
+[run]
+exe = PD.EXE

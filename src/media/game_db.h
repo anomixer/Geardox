@@ -66,6 +66,16 @@ struct GDOX_DB_Key
 
 const GDOX_DB_Entry k_game_database_entries[] =
 {
+    { "1869", "1869",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = 1869\n"
+        "folder = C:\\1869\n"
+        "\n"
+        "[run]\n"
+        "exe = 1869.EXE\n" },
     { "2400_ad", "2400 A.D.",
         "[geardox]\n"
         "version = 1\n"
@@ -81,6 +91,56 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[run]\n"
         "exe = 2400AD.EXE\n" },
+    { "3_point_basketball", "3 Point Basketball",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = 3 Point Basketball\n"
+        "folder = C:\\3POINTBA\n"
+        "\n"
+        "[run]\n"
+        "exe = BBALL.EXE\n" },
+    { "3d_lemmings_winterland", "3D Lemmings Winterland",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = 3D Lemmings Winterland\n"
+        "folder = C:\\LEMMI3D\n"
+        "\n"
+        "[run]\n"
+        "exe = L3D.EXE\n"
+        "\n"
+        "[dos]\n"
+        "memory = ems\n"
+        "ems_kb = 2800\n" },
+    { "3d_world_boxing", "3D World Boxing",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = 3D World Boxing\n"
+        "folder = C:\\3DWORLDB\n"
+        "\n"
+        "[run]\n"
+        "exe = BCVGA.EXE\n"
+        "\n"
+        "[autoexec]\n"
+        "NEWMIDIL\n" },
+    { "4x4_team", "4x4 Team",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = 4x4 Team\n"
+        "folder = C:\\4X4TEAM\n"
+        "\n"
+        "[run]\n"
+        "exe = 4X4TEAM.EXE\n"
+        "\n"
+        "[machine]\n"
+        "model = 386sx_20\n" },
     { "a_10_tank_killer", "A-10 Tank Killer",
         "[geardox]\n"
         "version = 1\n"
@@ -94,6 +154,27 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[sound]\n"
         "midi = mt32\n" },
+    { "a_j_s_world_of_discovery", "A.J.'s World of Discovery",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = A.J.'s World of Discovery\n"
+        "folder = C:\\AJSWORLD\n"
+        "\n"
+        "[run]\n"
+        "exe = GO.EXE\n" },
+    { "a_train", "A-Train",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = A-Train\n"
+        "folder = C:\\A-TRAIN\n"
+        "\n"
+        "[run]\n"
+        "exe = AT.EXE\n"
+        "args = /480 /c /BLAST\n" },
     { "abuse", "Abuse",
         "[geardox]\n"
         "version = 1\n"
@@ -108,6 +189,16 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[sound]\n"
         "midi = gm\n" },
+    { "advanced_tactical_air_command", "Advanced Tactical Air Command",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Advanced Tactical Air Command\n"
+        "folder = C:\\ADVANCED\n"
+        "\n"
+        "[run]\n"
+        "exe = GAME.EXE\n" },
     { "adventure_fun_pack", "Adventure Fun-Pack",
         "[geardox]\n"
         "version = 1\n"
@@ -146,6 +237,16 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[sound]\n"
         "midi = gm\n" },
+    { "air_duel_80_years_of_dogfighting", "Air Duel 80 Years of Dogfighting",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Air Duel 80 Years of Dogfighting\n"
+        "folder = C:\\AIRDUEL8\n"
+        "\n"
+        "[run]\n"
+        "exe = DOG.EXE\n" },
     { "albion", "Albion",
         "[geardox]\n"
         "version = 1\n"
@@ -214,6 +315,54 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "[run]\n"
         "exe = TA.EXE\n"
         "setup_exe = INSTALL.EXE\n" },
+    { "alien_cabal", "Alien Cabal",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Alien Cabal\n"
+        "folder = C:\\ALIENCAB\n"
+        "\n"
+        "[run]\n"
+        "exe = ACABAL.EXE\n"
+        "\n"
+        "[machine]\n"
+        "model = pentium_90\n"
+        "ram_mb = 16\n" },
+    { "alien_rampage", "Alien Rampage (Shareware)",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Alien Rampage (Shareware)\n"
+        "folder = C:\\RAMPAGE\n"
+        "\n"
+        "[run]\n"
+        "exe = RAMPAGE.EXE\n" },
+    { "alien_trilogy", "Alien Trilogy",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Alien Trilogy\n"
+        "folder = C:\\ALIENTRI\n"
+        "\n"
+        "[run]\n"
+        "exe = ACCLAIM\\TRILOGY\\TRILOGY.EXE\n"
+        "\n"
+        "[machine]\n"
+        "model = pentium_75\n"
+        "ram_mb = 16\n" },
+    { "alley_cat", "Alley Cat",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Alley Cat\n"
+        "folder = C:\\ALLEYCAT\n"
+        "\n"
+        "[run]\n"
+        "exe = CAT.EXE\n" },
     { "alone_in_the_dark", "Alone in the Dark",
         "[geardox]\n"
         "version = 1\n"
@@ -265,6 +414,36 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "[run]\n"
         "exe = INDARK3\\AITD3.EXE\n"
         "setup_exe = INDARK3\\INSTALL.EXE\n" },
+    { "amazon_trail", "The Amazon Trail",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = The Amazon Trail\n"
+        "folder = C:\\AMAZTRAI\n"
+        "\n"
+        "[run]\n"
+        "exe = AMAZON.EXE\n" },
+    { "american_gladiators", "American Gladiators",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = American Gladiators\n"
+        "folder = C:\\AMERGLAD\n"
+        "\n"
+        "[run]\n"
+        "exe = GLAD.EXE\n" },
+    { "ancient_art_of_war", "Ancient Art of War",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Ancient Art of War\n"
+        "folder = C:\\ANCIAW\n"
+        "\n"
+        "[run]\n"
+        "exe = WARET.EXE\n" },
     { "anvil_of_dawn", "Anvil of Dawn",
         "[geardox]\n"
         "version = 1\n"
@@ -293,6 +472,16 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[run]\n"
         "exe = APACHE.EXE\n" },
+    { "apache_strike", "Apache Strike",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Apache Strike\n"
+        "folder = C:\\APACHE\n"
+        "\n"
+        "[run]\n"
+        "exe = APACHE.EXE\n" },
     { "archimedean_dynasty", "Archimedean Dynasty",
         "[geardox]\n"
         "version = 1\n"
@@ -307,6 +496,26 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "[run]\n"
         "exe = AD2.EXE\n"
         "setup_exe = SETSOUND.BAT\n" },
+    { "archipelagos", "Archipelagos",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Archipelagos\n"
+        "folder = C:\\ARCHIPEL\n"
+        "\n"
+        "[run]\n"
+        "exe = ARCHI.EXE\n" },
+    { "archon_ultra", "Archon Ultra",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Archon Ultra\n"
+        "folder = C:\\ARCHONUL\n"
+        "\n"
+        "[run]\n"
+        "exe = ARCHON.EXE\n" },
     { "arctic_adventure_1", "Arctic Adventure 1",
         "[geardox]\n"
         "version = 1\n"
@@ -359,6 +568,127 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[machine]\n"
         "model = 386dx_33\n" },
+    { "arkanoid_ii_revenge_of_doh", "Arkanoid II - Revenge of Doh",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Arkanoid II - Revenge of Doh\n"
+        "folder = C:\\ARKANOI2\n"
+        "\n"
+        "[run]\n"
+        "exe = ARK2.COM\n"
+        "\n"
+        "[machine]\n"
+        "video = ega\n" },
+    { "asterix_obelix", "Asterix & Obelix",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Asterix & Obelix\n"
+        "folder = C:\\OBELIX\n"
+        "\n"
+        "[run]\n"
+        "exe = OBELIX.EXE\n" },
+    { "atomix", "Atomix",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Atomix\n"
+        "folder = C:\\ATOMIX\n"
+        "\n"
+        "[run]\n"
+        "exe = GAME.EXE\n" },
+    { "back_to_the_future_part_iii", "Back to the Future Part III",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Back to the Future Part III\n"
+        "folder = C:\\BTTF3\n"
+        "\n"
+        "[run]\n"
+        "exe = CHAIN.COM\n"
+        "args = v a 2\n" },
+    { "bandit_kings_of_ancient_china", "Bandit Kings of Ancient China",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Bandit Kings of Ancient China\n"
+        "folder = C:\\BANDIT\n"
+        "\n"
+        "[run]\n"
+        "exe = MAIN.EXE\n"
+        "\n"
+        "[machine]\n"
+        "video = cga\n" },
+    { "barbarian", "Barbarian",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Barbarian\n"
+        "folder = C:\\BARBARIA\n"
+        "\n"
+        "[run]\n"
+        "exe = BARB.EXE\n" },
+    { "barbie_super_model", "Barbie Super Model",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Barbie Super Model\n"
+        "folder = C:\\BARBIE\n"
+        "\n"
+        "[run]\n"
+        "exe = BARBIE.EXE\n" },
+    { "baryon", "Baryon",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Baryon\n"
+        "folder = C:\\BARYON\n"
+        "\n"
+        "[run]\n"
+        "exe = GO.COM\n" },
+    { "batman_returns", "Batman Returns",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Batman Returns\n"
+        "folder = C:\\BATRET\n"
+        "\n"
+        "[run]\n"
+        "exe = BATMAN.EXE\n" },
+    { "battle_arena_toshinden", "Battle Arena Toshinden",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Battle Arena Toshinden\n"
+        "folder = C:\\BATTLEAR\n"
+        "\n"
+        "[run]\n"
+        "exe = TSD\\TSD.EXE\n"
+        "args = -no3d\n" },
+    { "battle_chess_enhanced", "Battle Chess Enhanced",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Battle Chess Enhanced\n"
+        "folder = C:\\BCHESSCD\n"
+        "\n"
+        "[run]\n"
+        "exe = CDCHESS.EXE\n"
+        "\n"
+        "[dos]\n"
+        "memory = ems\n" },
     { "battlespire", "An Elder Scrolls Legend: Battlespire",
         "[geardox]\n"
         "version = 1\n"
@@ -377,6 +707,35 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[env]\n"
         "CAUSEWAY = MAXMEM:70;PRE:40;NAME:spire.swp\n" },
+    { "betrayal_at_krondor", "Betrayal at Krondor",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Betrayal at Krondor\n"
+        "folder = C:\\KRONDOR\n"
+        "\n"
+        "[dos]\n"
+        "ems_kb = 1024\n"
+        "\n"
+        "[run]\n"
+        "exe = KRONDOR.EXE\n" },
+    { "beyond_castle_wolfenstein", "Beyond Castle Wolfenstein",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Beyond Castle Wolfenstein\n"
+        "folder = C:\\BEYONDCA\n"
+        "\n"
+        "[run]\n"
+        "exe = BCW.COM\n"
+        "\n"
+        "[machine]\n"
+        "model = 386sx_20\n"
+        "cpu_mhz = 16\n"
+        "turbo = off\n"
+        "video = cga\n" },
     { "beyond_the_titanic", "Beyond The Titanic",
         "[geardox]\n"
         "version = 1\n"
@@ -410,6 +769,17 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[machine]\n"
         "model = 386sx_20\n" },
+    { "big_business", "Big Business",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Big Business\n"
+        "folder = C:\\BIGBUSI\n"
+        "\n"
+        "[run]\n"
+        "exe = BBIZ.EXE\n"
+        "args = A\n" },
     { "big_mac", "Big Mac",
         "[geardox]\n"
         "version = 1\n"
@@ -499,6 +869,19 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "[run]\n"
         "exe = BS_FIRE.EXE\n"
         "setup_exe = SETBLAST.EXE\n" },
+    { "blockout", "Blockout",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Blockout\n"
+        "folder = C:\\BLKOUT\n"
+        "\n"
+        "[run]\n"
+        "exe = BL.EXE\n"
+        "\n"
+        "[machine]\n"
+        "video = ega\n" },
     { "blood", "Blood",
         "[geardox]\n"
         "version = 1\n"
@@ -545,6 +928,36 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[network]\n"
         "card = ne2000\n" },
+    { "bobby_fischer_teaches_chess", "Bobby Fischer Teaches Chess",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Bobby Fischer Teaches Chess\n"
+        "folder = C:\\BOBBYFIS\n"
+        "\n"
+        "[run]\n"
+        "exe = BFTC.EXE\n" },
+    { "body_blows", "Body Blows",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Body Blows\n"
+        "folder = C:\\BODYBLOW\n"
+        "\n"
+        "[run]\n"
+        "exe = BODYBLOW.EXE\n" },
+    { "bomber", "Bomber",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Bomber\n"
+        "folder = C:\\BOMBER\n"
+        "\n"
+        "[run]\n"
+        "exe = BOMBER.EXE\n" },
     { "boppin", "Boppin'",
         "[geardox]\n"
         "version = 1\n"
@@ -602,6 +1015,33 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "model = 386sx_20\n"
         "turbo = off\n"
         "video = cga\n" },
+    { "brokeout", "Brokeout",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Brokeout\n"
+        "folder = C:\\BROKEOUT\n"
+        "\n"
+        "[run]\n"
+        "exe = BROKEOUT.COM\n" },
+    { "bruce_lee", "Bruce Lee",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Bruce Lee\n"
+        "folder = C:\\BRUCELEE\n"
+        "\n"
+        "[run]\n"
+        "exe = BRUCELEE.EXE\n"
+        "\n"
+        "[machine]\n"
+        "model = 386sx_20\n"
+        "cpu_mhz = 16\n"
+        "turbo = off\n"
+        "video = cga\n"
+        "cga_output = composite\n" },
     { "bubble_bobble", "Bubble Bobble",
         "[geardox]\n"
         "version = 1\n"
@@ -654,6 +1094,49 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[sound]\n"
         "midi = mt32\n" },
+    { "budokan_the_martial_spirit", "Budokan The Martial Spirit",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Budokan The Martial Spirit\n"
+        "folder = C:\\BUDOKANT\n"
+        "\n"
+        "[run]\n"
+        "exe = BUDO.COM\n" },
+    { "burgertime", "BurgerTime",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = BurgerTime\n"
+        "folder = C:\\BURGERTI\n"
+        "\n"
+        "[run]\n"
+        "exe = BURGER.EXE\n"
+        "\n"
+        "[machine]\n"
+        "video = cga\n" },
+    { "bust_a_move", "Bust-A-Move",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Bust-A-Move\n"
+        "folder = C:\\BUSTMOV1\n"
+        "\n"
+        "[run]\n"
+        "exe = BAM.EXE\n" },
+    { "c_dogs", "C-Dogs",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = C-Dogs\n"
+        "folder = C:\\CDOGS\n"
+        "\n"
+        "[run]\n"
+        "exe = CDOGS.EXE\n" },
     { "caesar", "Caesar",
         "[geardox]\n"
         "version = 1\n"
@@ -665,6 +1148,16 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "[run]\n"
         "exe = CAESAR.BAT\n"
         "setup_exe = SETUP.EXE\n" },
+    { "california_games_ii", "California Games II",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = California Games II\n"
+        "folder = C:\\CALGAM2\n"
+        "\n"
+        "[run]\n"
+        "exe = CGII.EXE\n" },
     { "call_of_cthulhu_prisoner_of_ice", "Call of Cthulhu: Prisoner of Ice",
         "[geardox]\n"
         "version = 1\n"
@@ -713,6 +1206,19 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "[run]\n"
         "exe = CANNON.EXE\n"
         "setup_exe = INSTALL.EXE\n" },
+    { "card_sharks", "Card Sharks",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Card Sharks\n"
+        "folder = C:\\CARDSHKS\n"
+        "\n"
+        "[run]\n"
+        "exe = CARDS.EXE\n"
+        "\n"
+        "[machine]\n"
+        "video = cga\n" },
     { "carmageddon", "Carmageddon",
         "[geardox]\n"
         "version = 1\n"
@@ -755,6 +1261,16 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[network]\n"
         "card = ne2000\n" },
+    { "carnage", "Carnage",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Carnage\n"
+        "folder = C:\\CARNAGE\n"
+        "\n"
+        "[run]\n"
+        "exe = CARNAGE.EXE\n" },
     { "castle_of_dr_brain", "Castle of Dr. Brain",
         "[geardox]\n"
         "version = 1\n"
@@ -782,6 +1298,22 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[run]\n"
         "exe = CASTLE.EXE\n" },
+    { "castle_wolfenstein", "Castle Wolfenstein",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Castle Wolfenstein\n"
+        "folder = C:\\CASTLEWO\n"
+        "\n"
+        "[run]\n"
+        "exe = CW.EXE\n"
+        "\n"
+        "[machine]\n"
+        "model = 386sx_20\n"
+        "cpu_mhz = 16\n"
+        "turbo = off\n"
+        "video = cga\n" },
     { "castlevania", "Castlevania",
         "[geardox]\n"
         "version = 1\n"
@@ -796,6 +1328,32 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[machine]\n"
         "model = 486sx_33\n"
+        "video = ega\n" },
+    { "catacomb_3_d", "Catacomb 3-D",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Catacomb 3-D\n"
+        "folder = C:\\CATACO3D\n"
+        "\n"
+        "[run]\n"
+        "exe = CAT3D.EXE\n"
+        "\n"
+        "[machine]\n"
+        "video = ega\n" },
+    { "caveman_ugh_lympics", "Caveman Ugh-Lympics",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Caveman Ugh-Lympics\n"
+        "folder = C:\\CAVEMANU\n"
+        "\n"
+        "[run]\n"
+        "exe = CAVEMAN.COM\n"
+        "\n"
+        "[machine]\n"
         "video = ega\n" },
     { "caverns_of_kroz", "Caverns Of Kroz",
         "[geardox]\n"
@@ -830,6 +1388,16 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[machine]\n"
         "model = 386dx_33\n" },
+    { "centurion_defender_of_rome", "Centurion - Defender of Rome",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Centurion - Defender of Rome\n"
+        "folder = C:\\CENTDOR\n"
+        "\n"
+        "[run]\n"
+        "exe = CENTURIO.EXE\n" },
     { "champions_of_krynn", "Champions of Krynn",
         "[geardox]\n"
         "version = 1\n"
@@ -846,6 +1414,95 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[sound]\n"
         "midi = mt32\n" },
+    { "championship_baseball", "Championship Baseball",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Championship Baseball\n"
+        "folder = C:\\CHAMPBS\n"
+        "\n"
+        "[run]\n"
+        "exe = BASEBALL.BAT\n"
+        "\n"
+        "[machine]\n"
+        "video = cga\n" },
+    { "championship_manager", "Championship Manager",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Championship Manager\n"
+        "folder = C:\\CHAMPMN\n"
+        "\n"
+        "[run]\n"
+        "exe = EUROPE.EXE\n"
+        "args = a\n" },
+    { "championship_manager_2", "Championship Manager 2",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Championship Manager 2\n"
+        "folder = C:\\CHAMPMN2\n"
+        "\n"
+        "[run]\n"
+        "exe = CM2.EXE\n" },
+    { "championship_manager_93_94", "Championship Manager 93-94",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Championship Manager 93-94\n"
+        "folder = C:\\CHMPMN93\n"
+        "\n"
+        "[run]\n"
+        "exe = CMEXE.EXE\n"
+        "args = a\n" },
+    { "championship_manager_96_97", "Championship Manager 96-97",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Championship Manager 96-97\n"
+        "folder = C:\\CHMPMN96\n"
+        "\n"
+        "[run]\n"
+        "exe = _CM2.EXE\n" },
+    { "championship_manager_97_98", "Championship Manager 97-98",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Championship Manager 97-98\n"
+        "folder = C:\\CHMPMN97\n"
+        "\n"
+        "[run]\n"
+        "exe = LAUNCH.EXE\n" },
+    { "charlie_the_duck", "Charlie the Duck (Shareware)",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Charlie the Duck (Shareware)\n"
+        "folder = C:\\CHARLIET\n"
+        "\n"
+        "[run]\n"
+        "exe = CHARLIE.EXE\n" },
+    { "chasm_the_rift", "Chasm - The Rift",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Chasm - The Rift\n"
+        "folder = C:\\CHASMTHE\n"
+        "\n"
+        "[run]\n"
+        "exe = CHASM\\CHASM.EXE\n"
+        "\n"
+        "[machine]\n"
+        "model = pentium_90\n"
+        "ram_mb = 16\n" },
     { "chex_quest", "Chex Quest",
         "[geardox]\n"
         "version = 1\n"
@@ -888,6 +1545,19 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "[machine]\n"
         "model = 486sx_33\n"
         "video = ega\n" },
+    { "chuck_yeagers_advanced_flight_trainer", "Chuck Yeager's Advanced Flight Trainer",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Chuck Yeager's Advanced Flight Trainer\n"
+        "folder = C:\\CHUKYAFT\n"
+        "\n"
+        "[run]\n"
+        "exe = AFT.EXE\n"
+        "\n"
+        "[machine]\n"
+        "video = cga\n" },
     { "civilization", "Civilization",
         "[geardox]\n"
         "version = 1\n"
@@ -901,6 +1571,66 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[sound]\n"
         "midi = mt32\n" },
+    { "clash_of_steel_world_war_2_europe_1939_45", "Clash of Steel - World War 2 - Europe 1939-45",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Clash of Steel - World War 2 - Europe 1939-45\n"
+        "folder = C:\\CLASHSW2\n"
+        "\n"
+        "[run]\n"
+        "exe = COS2.EXE\n"
+        "\n"
+        "[dos]\n"
+        "memory = ems\n" },
+    { "classic_concentration", "Classic Concentration",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Classic Concentration\n"
+        "folder = C:\\CLASSCON\n"
+        "\n"
+        "[run]\n"
+        "exe = CLASSIC.EXE\n"
+        "\n"
+        "[machine]\n"
+        "video = cga\n" },
+    { "coaster", "Coaster",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Coaster\n"
+        "folder = C:\\COASTER\n"
+        "\n"
+        "[run]\n"
+        "exe = COASTER.EXE\n" },
+    { "color_lines", "Color Lines",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Color Lines\n"
+        "folder = C:\\COLOLINE\n"
+        "\n"
+        "[run]\n"
+        "exe = LINES.EXE\n" },
+    { "command_hq", "Command HQ",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Command HQ\n"
+        "folder = C:\\COMMHQ\n"
+        "\n"
+        "[run]\n"
+        "exe = HQ2.COM\n"
+        "args = /GE /AA\n"
+        "\n"
+        "[machine]\n"
+        "video = ega\n" },
     { "commander_keen_4_secret_of_the_oracle", "Commander Keen 4: Secret of the Oracle",
         "[geardox]\n"
         "version = 1\n"
@@ -1013,6 +1743,26 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "[machine]\n"
         "model = 486sx_33\n"
         "video = ega\n" },
+    { "conflict", "Conflict",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Conflict\n"
+        "folder = C:\\CONFLICT\n"
+        "\n"
+        "[run]\n"
+        "exe = CONFLICT.EXE\n" },
+    { "conquests_of_the_longbow_the_legend_of_robin_hood", "Conquests of the Longbow - The Legend of Robin Hood",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Conquests of the Longbow - The Legend of Robin Hood\n"
+        "folder = C:\\LONGBOW\n"
+        "\n"
+        "[run]\n"
+        "exe = SCIDHUV.EXE\n" },
     { "constructor", "Constructor",
         "[geardox]\n"
         "version = 1\n"
@@ -1043,6 +1793,16 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "model = 386sx_20\n"
         "turbo = off\n"
         "video = cga\n" },
+    { "cool_world", "Cool World",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Cool World\n"
+        "folder = C:\\COOLWORL\n"
+        "\n"
+        "[run]\n"
+        "exe = COOLWRLD.EXE\n" },
     { "cosmos_cosmic_adventure_1", "Cosmo's Cosmic Adventure 1",
         "[geardox]\n"
         "version = 1\n"
@@ -1089,6 +1849,29 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[sound]\n"
         "midi = mt32\n" },
+    { "crazy_cars", "Crazy Cars",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Crazy Cars\n"
+        "folder = C:\\CRAZYCAR\n"
+        "\n"
+        "[run]\n"
+        "exe = START.COM\n" },
+    { "crosscountry_canada", "Crosscountry Canada",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Crosscountry Canada\n"
+        "folder = C:\\CROSSCOU\n"
+        "\n"
+        "[run]\n"
+        "exe = CCAN.EXE\n"
+        "\n"
+        "[machine]\n"
+        "video = cga\n" },
     { "crusader_no_regret", "Crusader: No Regret",
         "[geardox]\n"
         "version = 1\n"
@@ -1184,6 +1967,26 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[machine]\n"
         "video = ega\n" },
+    { "cyberdogs", "Cyberdogs",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Cyberdogs\n"
+        "folder = C:\\CYBERDOG\n"
+        "\n"
+        "[run]\n"
+        "exe = DOGS.EXE\n" },
+    { "cylindrix", "Cylindrix",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Cylindrix\n"
+        "folder = C:\\CYLINDRI\n"
+        "\n"
+        "[run]\n"
+        "exe = CYLINDRX.COM\n" },
     { "d_generation", "D-Generation",
         "[geardox]\n"
         "version = 1\n"
@@ -1197,6 +2000,29 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[machine]\n"
         "model = 486sx_33\n" },
+    { "dalek_attack", "Dalek Attack",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Dalek Attack\n"
+        "folder = C:\\DALEKATT\n"
+        "\n"
+        "[run]\n"
+        "exe = DRWHO.EXE\n" },
+    { "dangerous_dave", "Dangerous Dave",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Dangerous Dave\n"
+        "folder = C:\\DANGEROU\n"
+        "\n"
+        "[run]\n"
+        "exe = DAVE.EXE\n"
+        "\n"
+        "[machine]\n"
+        "video = ega\n" },
     { "dangerous_dave_in_the_deserted_pirates_hideout", "Dangerous Dave in the Deserted Pirate's Hideout!",
         "[geardox]\n"
         "version = 1\n"
@@ -1210,6 +2036,32 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[machine]\n"
         "model = 486sx_33\n" },
+    { "dangerous_dave_in_the_haunted_mansion", "Dangerous Dave in the Haunted Mansion",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Dangerous Dave in the Haunted Mansion\n"
+        "folder = C:\\DANGDAVH\n"
+        "\n"
+        "[run]\n"
+        "exe = DAVE.EXE\n"
+        "\n"
+        "[machine]\n"
+        "video = ega\n" },
+    { "dangerous_daves_risky_rescue", "Dangerous Dave's Risky Rescue",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Dangerous Dave's Risky Rescue\n"
+        "folder = C:\\DANGDAVR\n"
+        "\n"
+        "[run]\n"
+        "exe = DAVE.EXE\n"
+        "\n"
+        "[machine]\n"
+        "video = ega\n" },
     { "dark_ages_1", "Dark Ages 1",
         "[geardox]\n"
         "version = 1\n"
@@ -1321,6 +2173,19 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[dos]\n"
         "ems_kb = 176\n" },
+    { "das_boot_german_u_boat_simulation", "Das Boot German U-Boat Simulation",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Das Boot German U-Boat Simulation\n"
+        "folder = C:\\DASBOOTG\n"
+        "\n"
+        "[run]\n"
+        "exe = DASBOOT.EXE\n"
+        "\n"
+        "[dos]\n"
+        "memory = none\n" },
     { "day_of_the_tentacle", "Day of the Tentacle",
         "[geardox]\n"
         "version = 1\n"
@@ -1368,6 +2233,29 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[network]\n"
         "card = ne2000\n" },
+    { "defend_the_alamo", "Defend the Alamo",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Defend the Alamo\n"
+        "folder = C:\\DEFTALAM\n"
+        "\n"
+        "[run]\n"
+        "exe = DTA.EXE\n" },
+    { "defender_of_the_crown", "Defender of the Crown",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Defender of the Crown\n"
+        "folder = C:\\DEFCROWN\n"
+        "\n"
+        "[run]\n"
+        "exe = DEFENDER.COM\n"
+        "\n"
+        "[machine]\n"
+        "video = ega\n" },
     { "deja_vu", "Deja Vu: A Nightmare Comes True",
         "[geardox]\n"
         "version = 1\n"
@@ -1491,6 +2379,59 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[network]\n"
         "card = ne2000\n" },
+    { "destruction_derby_2", "Destruction Derby 2",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Destruction Derby 2\n"
+        "folder = C:\\DEDERBY2\n"
+        "\n"
+        "[run]\n"
+        "exe = DD2\\DD2.EXE\n"
+        "\n"
+        "[machine]\n"
+        "model = pentium_90\n"
+        "ram_mb = 16\n" },
+    { "dig_dug", "Dig Dug",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Dig Dug\n"
+        "folder = C:\\DIGDUG\n"
+        "\n"
+        "[run]\n"
+        "exe = DIGDUG.COM\n"
+        "\n"
+        "[machine]\n"
+        "video = cga\n" },
+    { "digger", "Digger",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Digger\n"
+        "folder = C:\\DIGGER83\n"
+        "\n"
+        "[run]\n"
+        "exe = DIGGER.COM\n"
+        "\n"
+        "[machine]\n"
+        "model = 386sx_20\n"
+        "cpu_mhz = 16\n"
+        "turbo = off\n"
+        "video = cga\n" },
+    { "dinopark_tycoon", "Dinopark Tycoon",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Dinopark Tycoon\n"
+        "folder = C:\\DINOPARK\n"
+        "\n"
+        "[run]\n"
+        "exe = DINOPARK.EXE\n" },
     { "discworld", "Discworld",
         "[geardox]\n"
         "version = 1\n"
@@ -1505,6 +2446,45 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[sound]\n"
         "midi = gm\n" },
+    { "disneys_aladdin", "Disney's Aladdin",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Disney's Aladdin\n"
+        "folder = C:\\DISNEYSA\n"
+        "\n"
+        "[run]\n"
+        "exe = ALADDIN.EXE\n"
+        "\n"
+        "[dos]\n"
+        "memory = ems\n" },
+    { "disneys_duck_tales_the_quest_for_gold", "Disney's Duck Tales - The Quest for Gold",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Disney's Duck Tales - The Quest for Gold\n"
+        "folder = C:\\DISNEYSD\n"
+        "\n"
+        "[run]\n"
+        "exe = DUCKTALE.EXE\n"
+        "\n"
+        "[machine]\n"
+        "video = ega\n" },
+    { "donald_ducks_playground", "Donald Duck's Playground",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Donald Duck's Playground\n"
+        "folder = C:\\DONALDDU\n"
+        "\n"
+        "[run]\n"
+        "exe = SIERRA.EXE\n"
+        "\n"
+        "[machine]\n"
+        "video = ega\n" },
     { "donkey_kong_pc", "Donkey Kong PC",
         "[geardox]\n"
         "version = 1\n"
@@ -1602,6 +2582,32 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[network]\n"
         "card = ne2000\n" },
+    { "double_dragon", "Double Dragon",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Double Dragon\n"
+        "folder = C:\\DDRAGON\n"
+        "\n"
+        "[run]\n"
+        "exe = DDMAIN.EXE\n"
+        "\n"
+        "[machine]\n"
+        "model = 386sx_20\n"
+        "cpu_mhz = 16\n"
+        "turbo = off\n"
+        "video = ega\n" },
+    { "double_dragon_ii_the_revenge", "Double Dragon II - The Revenge",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Double Dragon II - The Revenge\n"
+        "folder = C:\\DDRAGON2\n"
+        "\n"
+        "[run]\n"
+        "exe = DRAGON.EXE\n" },
     { "dragon_lore_the_legend_begins", "Dragon Lore: The Legend Begins",
         "[geardox]\n"
         "version = 1\n"
@@ -1619,6 +2625,19 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[sound]\n"
         "midi = gm\n" },
+    { "dragons_lair", "Dragon's Lair",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Dragon's Lair\n"
+        "folder = C:\\DLAIR93\n"
+        "\n"
+        "[run]\n"
+        "exe = DRAGON.EXE\n"
+        "\n"
+        "[dos]\n"
+        "ems_kb = 4000\n" },
     { "dragons_of_flame", "Dragons of Flame",
         "[geardox]\n"
         "version = 1\n"
@@ -1771,6 +2790,16 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[dos]\n"
         "memory = ems\n" },
+    { "dune_2_the_building_of_a_dynasty", "Dune 2 - The Building of a Dynasty",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Dune 2 - The Building of a Dynasty\n"
+        "folder = C:\\DUNE2\n"
+        "\n"
+        "[run]\n"
+        "exe = DUNE2.EXE\n" },
     { "dungeon_hack", "Dungeon Hack",
         "[geardox]\n"
         "version = 1\n"
@@ -1833,6 +2862,16 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "IF NOT EXIST KEEPER.CFG ECHO INSTALL_TYPE=MAX>>KEEPER.TMP\n"
         "IF NOT EXIST KEEPER.CFG ECHO LANGUAGE=ENG>>KEEPER.TMP\n"
         "IF EXIST KEEPER.TMP REN KEEPER.TMP KEEPER.CFG\n" },
+    { "dungeon_master", "Dungeon Master",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Dungeon Master\n"
+        "folder = C:\\DUMAST1\n"
+        "\n"
+        "[run]\n"
+        "exe = DM.EXE\n" },
     { "dungeons_of_kroz", "Dungeons Of Kroz",
         "[geardox]\n"
         "version = 1\n"
@@ -1853,6 +2892,26 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[run]\n"
         "exe = DUNGEONS.EXE\n" },
+    { "earl_weaver_baseball", "Earl Weaver Baseball",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Earl Weaver Baseball\n"
+        "folder = C:\\ERLWEAV1\n"
+        "\n"
+        "[run]\n"
+        "exe = WEAVER.EXE\n" },
+    { "earthworm_jim", "Earthworm Jim",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Earthworm Jim\n"
+        "folder = C:\\EWJ\n"
+        "\n"
+        "[run]\n"
+        "exe = EWJ1.EXE\n" },
     { "echelon", "ECHELON",
         "[geardox]\n"
         "version = 1\n"
@@ -1866,6 +2925,74 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[machine]\n"
         "video = ega\n" },
+    { "ef2000", "EF2000",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = EF2000\n"
+        "folder = C:\\EF2000SP\n"
+        "\n"
+        "[run]\n"
+        "exe = EF2000V2\\EF2000.EXE\n"
+        "\n"
+        "[machine]\n"
+        "model = pentium_75\n"
+        "ram_mb = 16\n" },
+    { "elite", "Elite",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Elite\n"
+        "folder = C:\\ELITE\n"
+        "\n"
+        "[run]\n"
+        "exe = ELITE.EXE\n" },
+    { "elvira_mistress_of_the_dark", "Elvira - Mistress of the Dark",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Elvira - Mistress of the Dark\n"
+        "folder = C:\\ELVIRA1\n"
+        "\n"
+        "[run]\n"
+        "exe = RUNVGA.EXE\n"
+        "args = gamepc /s >tmp.txt\n" },
+    { "empire_deluxe", "Empire Deluxe",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Empire Deluxe\n"
+        "folder = C:\\EMPIDLX\n"
+        "\n"
+        "[run]\n"
+        "exe = EMPIRE.EXE\n"
+        "\n"
+        "[sound]\n"
+        "midi = mt32\n" },
+    { "empire_wargame_of_the_century", "Empire - Wargame of the Century",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Empire - Wargame of the Century\n"
+        "folder = C:\\EMPIRWC\n"
+        "\n"
+        "[run]\n"
+        "exe = EMPIRE.EXE\n" },
+    { "entity", "Entity",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Entity\n"
+        "folder = C:\\ENTITY\n"
+        "\n"
+        "[run]\n"
+        "exe = ENTITE.EXE\n" },
     { "epic_pinball", "Epic Pinball: The Complete Collection",
         "[geardox]\n"
         "version = 1\n"
@@ -1877,6 +3004,27 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "[run]\n"
         "exe = PINBALL.EXE\n"
         "setup_exe = SETUP.EXE\n" },
+    { "epic_pinball_cd", "Epic Pinball",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Epic Pinball\n"
+        "folder = C:\\\n"
+        "\n"
+        "[run]\n"
+        "exe = D:\\PINBALL\\PINBALL.EXE\n" },
+    { "european_championship_1992", "European Championship 1992",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = European Championship 1992\n"
+        "folder = C:\\EC92\n"
+        "\n"
+        "[run]\n"
+        "exe = FOOTBALL.EXE\n"
+        "args = 0\n" },
     { "eye_of_the_beholder", "Eye of the Beholder",
         "[geardox]\n"
         "version = 1\n"
@@ -1946,6 +3094,26 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[run]\n"
         "exe = F19.COM\n" },
+    { "f_14_tomcat", "F-14 Tomcat",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = F-14 Tomcat\n"
+        "folder = C:\\F-14TOMC\n"
+        "\n"
+        "[run]\n"
+        "exe = TC.EXE\n" },
+    { "f_22_lightning_ii", "F-22 Lightning II",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = F-22 Lightning II\n"
+        "folder = C:\\\n"
+        "\n"
+        "[run]\n"
+        "exe = F22\\F22.EXE\n" },
     { "fallout", "Fallout",
         "[geardox]\n"
         "version = 1\n"
@@ -1976,6 +3144,16 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "[machine]\n"
         "model = pentium_75\n"
         "ram_mb = 32\n" },
+    { "family_feud", "Family Feud",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Family Feud\n"
+        "folder = C:\\FAMIFEUD\n"
+        "\n"
+        "[run]\n"
+        "exe = MENU.EXE\n" },
     { "fantasy_empires", "Fantasy Empires",
         "[geardox]\n"
         "version = 1\n"
@@ -2002,6 +3180,50 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "exe = EXE\\BARENA.EXE\n"
         "args = n\n"
         "setup_exe = EXE\\SETSOUND.EXE\n" },
+    { "fellowship_of_the_ring_the_part_1", "Fellowship of the Ring, The - Part 1",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Fellowship of the Ring, The - Part 1\n"
+        "folder = C:\\FOTR1\n"
+        "\n"
+        "[run]\n"
+        "exe = FOR1.EXE\n"
+        "\n"
+        "[machine]\n"
+        "video = cga\n" },
+    { "ferrari_formula_one", "Ferrari Formula One",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Ferrari Formula One\n"
+        "folder = C:\\FERRARIF\n"
+        "\n"
+        "[run]\n"
+        "exe = F1.COM\n"
+        "args = 2\n" },
+    { "fifa_international_soccer", "FIFA International Soccer",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = FIFA International Soccer\n"
+        "folder = C:\\FIFAINTE\n"
+        "\n"
+        "[run]\n"
+        "exe = FIFA\\FIFA.EXE\n" },
+    { "fifa_soccer_96", "FIFA Soccer 96",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = FIFA Soccer 96\n"
+        "folder = C:\\FIFA96\n"
+        "\n"
+        "[run]\n"
+        "exe = FIFA96\\FIFA96.EXE\n" },
     { "final_doom_plutonia", "Final DOOM: The Plutonia Experiment",
         "[geardox]\n"
         "version = 1\n"
@@ -2083,6 +3305,37 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "[run]\n"
         "exe = PLAY.BAT\n"
         "setup_exe = SETUP.EXE\n" },
+    { "flashback_the_quest_for_identity", "Flashback - The Quest for Identity",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Flashback - The Quest for Identity\n"
+        "folder = C:\\FLASHBAC\n"
+        "\n"
+        "[run]\n"
+        "exe = D:\\FB.EXE\n"
+        "cwd = FB\n" },
+    { "floor_13", "Floor 13",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Floor 13\n"
+        "folder = C:\\FLOOR13\n"
+        "\n"
+        "[run]\n"
+        "exe = FLOOR13.EXE\n" },
+    { "flying_tigers", "Flying Tigers (Shareware)",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Flying Tigers (Shareware)\n"
+        "folder = C:\\FLYINGTI\n"
+        "\n"
+        "[run]\n"
+        "exe = TGR.EXE\n" },
     { "forgotten_realms_unlimited_adventures", "Forgotten Realms: Unlimited Adventures",
         "[geardox]\n"
         "version = 1\n"
@@ -2098,6 +3351,50 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[sound]\n"
         "midi = mt32\n" },
+    { "formula_one", "Formula One",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Formula One\n"
+        "folder = C:\\FORMULAO\n"
+        "\n"
+        "[run]\n"
+        "exe = F1.EXE\n" },
+    { "freddy_pharkas_frontier_pharmacist", "Freddy Pharkas, Frontier Pharmacist",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Freddy Pharkas, Frontier Pharmacist\n"
+        "folder = C:\\FREDDYPH\n"
+        "\n"
+        "[run]\n"
+        "exe = SIERRA.EXE\n" },
+    { "full_throttle", "Full Throttle",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Full Throttle\n"
+        "folder = C:\\FULLT\n"
+        "\n"
+        "[run]\n"
+        "exe = THROTTLE\\THROTTLE.EXE\n" },
+    { "fury_of_the_furries", "Fury of the Furries",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Fury of the Furries\n"
+        "folder = C:\\FURYOFTH\n"
+        "\n"
+        "[run]\n"
+        "exe = FURY.EXE\n"
+        "\n"
+        "[autoexec]\n"
+        "INTRO.EXE\n"
+        "LANG.EXE\n" },
     { "gabriel_knight_sins_of_the_fathers", "Gabriel Knight: Sins of the Fathers",
         "[geardox]\n"
         "version = 1\n"
@@ -2111,6 +3408,27 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[machine]\n"
         "model = 486dx4_100\n" },
+    { "galacta_the_battle_for_saturn", "Galacta - The Battle for Saturn",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Galacta - The Battle for Saturn\n"
+        "folder = C:\\GALACTAT\n"
+        "\n"
+        "[run]\n"
+        "exe = GAME.EXE\n"
+        "args = galacta1.dat\n" },
+    { "galactix", "Galactix",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Galactix\n"
+        "folder = C:\\GALACTIX\n"
+        "\n"
+        "[run]\n"
+        "exe = GX1.EXE\n" },
     { "gateway_to_the_savage_frontier", "Gateway to the Savage Frontier",
         "[geardox]\n"
         "version = 1\n"
@@ -2121,6 +3439,84 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[run]\n"
         "exe = GO.BAT\n" },
+    { "gauntlet", "Gauntlet",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Gauntlet\n"
+        "folder = C:\\GAUNTLET\n"
+        "\n"
+        "[run]\n"
+        "exe = GAUNTLET.EXE\n"
+        "\n"
+        "[machine]\n"
+        "video = ega\n" },
+    { "gettysburg", "Gettysburg",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Gettysburg\n"
+        "folder = C:\\GETTYBRG\n"
+        "\n"
+        "[run]\n"
+        "exe = GETBRG.EXE\n" },
+    { "ghostbusters_ii", "Ghostbusters II",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Ghostbusters II\n"
+        "folder = C:\\GHOSTBU2\n"
+        "\n"
+        "[run]\n"
+        "exe = GBII.COM\n"
+        "args = EGA ADLIB MOUSE\n" },
+    { "ghosts_n_goblins", "Ghosts 'N Goblins",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Ghosts 'N Goblins\n"
+        "folder = C:\\GHOSTSNG\n"
+        "\n"
+        "[run]\n"
+        "exe = GHOST.EXE\n"
+        "\n"
+        "[machine]\n"
+        "video = ega\n" },
+    { "god_of_thunder", "God of Thunder",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = God of Thunder\n"
+        "folder = C:\\GODTHUND\n"
+        "\n"
+        "[run]\n"
+        "exe = GOT.EXE\n" },
+    { "golden_axe", "Golden Axe",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Golden Axe\n"
+        "folder = C:\\GOLDENAX\n"
+        "\n"
+        "[run]\n"
+        "exe = GOLD.EXE\n" },
+    { "gorillas", "Gorillas",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Gorillas\n"
+        "folder = C:\\GORILLAS\n"
+        "\n"
+        "[run]\n"
+        "exe = QBASIC.EXE\n"
+        "args = /RUN GORILLA.BAS\n" },
     { "grand_theft_auto", "Grand Theft Auto",
         "[geardox]\n"
         "version = 1\n"
@@ -2146,6 +3542,26 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "IF NOT EXIST GTADOS\\DIG.INI ECHO DMA_8_BIT   -1>>GTADOS\\DIG.TMP\n"
         "IF NOT EXIST GTADOS\\DIG.INI ECHO DMA_16_BIT  -1>>GTADOS\\DIG.TMP\n"
         "IF EXIST GTADOS\\DIG.TMP REN GTADOS\\DIG.TMP DIG.INI\n" },
+    { "great_naval_battles_vol_i_north_atlantic_1939_1943", "Great Naval Battles Vol I - North Atlantic 1939-1943",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Great Naval Battles Vol I - North Atlantic 1939-1943\n"
+        "folder = C:\\GNB1NA\n"
+        "\n"
+        "[run]\n"
+        "exe = GNBNA386.EXE\n" },
+    { "gunboat", "Gunboat",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Gunboat\n"
+        "folder = C:\\GUNBOAT\n"
+        "\n"
+        "[run]\n"
+        "exe = GB.EXE\n" },
     { "gunship", "Gunship",
         "[geardox]\n"
         "version = 1\n"
@@ -2187,6 +3603,36 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[run]\n"
         "exe = HARRY.EXE\n" },
+    { "hard_drivin", "Hard Drivin'",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Hard Drivin'\n"
+        "folder = C:\\HARDDRIV\n"
+        "\n"
+        "[run]\n"
+        "exe = HARD.EXE\n" },
+    { "hardball_iii", "HardBall III",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = HardBall III\n"
+        "folder = C:\\HARDBALL\n"
+        "\n"
+        "[run]\n"
+        "exe = HARDBALL.EXE\n" },
+    { "heimdall", "Heimdall",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Heimdall\n"
+        "folder = C:\\HEIMDALL\n"
+        "\n"
+        "[run]\n"
+        "exe = HEIMDALL.EXE\n" },
     { "helious", "Helious",
         "[geardox]\n"
         "version = 1\n"
@@ -2241,6 +3687,16 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[network]\n"
         "card = ne2000\n" },
+    { "hero_quest", "Hero Quest",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Hero Quest\n"
+        "folder = C:\\HEROQUES\n"
+        "\n"
+        "[run]\n"
+        "exe = HERO.EXE\n" },
     { "heroes_of_might_and_magic", "Heroes of Might and Magic",
         "[geardox]\n"
         "version = 1\n"
@@ -2347,6 +3803,26 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "[machine]\n"
         "model = pentium_133\n"
         "ram_mb = 64\n" },
+    { "hexxagon", "Hexxagon (Shareware)",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Hexxagon (Shareware)\n"
+        "folder = C:\\HEXXAGN\n"
+        "\n"
+        "[run]\n"
+        "exe = HEXX.EXE\n" },
+    { "hidden_agenda", "Hidden Agenda",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Hidden Agenda\n"
+        "folder = C:\\HIDDAGEN\n"
+        "\n"
+        "[run]\n"
+        "exe = AGENDA.COM\n" },
     { "hillsfar", "Hillsfar",
         "[geardox]\n"
         "version = 1\n"
@@ -2360,6 +3836,16 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[machine]\n"
         "video = ega\n" },
+    { "historyline_1914_1918", "Historyline 1914-1918",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Historyline 1914-1918\n"
+        "folder = C:\\HIST1914\n"
+        "\n"
+        "[run]\n"
+        "exe = HL\\HL14-18.EXE\n" },
     { "hitchhikers_guide_to_the_galaxy", "The Hitchhiker's Guide to the Galaxy",
         "[geardox]\n"
         "version = 1\n"
@@ -2398,6 +3884,51 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[run]\n"
         "exe = VGALEMMI.EXE\n" },
+    { "home_alone", "Home Alone",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Home Alone\n"
+        "folder = C:\\HOMEALON\n"
+        "\n"
+        "[run]\n"
+        "exe = HA.EXE\n"
+        "\n"
+        "[sound]\n"
+        "midi = mt32\n" },
+    { "hook", "Hook",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Hook\n"
+        "folder = C:\\HOOK\n"
+        "\n"
+        "[run]\n"
+        "exe = HOOK.EXE\n"
+        "args = +A -J /L0\n" },
+    { "hovertank", "Hovertank 3-D",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Hovertank 3-D\n"
+        "folder = C:\\HOVERTAN\n"
+        "\n"
+        "[run]\n"
+        "exe = START.EXE\n" },
+    { "hoyle_classic_card_games", "Hoyle Classic Card Games",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Hoyle Classic Card Games\n"
+        "folder = C:\\HOYLECC\n"
+        "\n"
+        "[run]\n"
+        "exe = SIERRA.EXE\n"
+        "args = -aw 0 0 199 319\n" },
     { "hoyle_official_book_of_games_volume_3", "Hoyle Official Book of Games: Volume 3",
         "[geardox]\n"
         "version = 1\n"
@@ -2412,6 +3943,30 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[sound]\n"
         "midi = mt32\n" },
+    { "hugo_3", "Hugo 3",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Hugo 3\n"
+        "folder = C:\\HUGO3\n"
+        "\n"
+        "[autoexec]\n"
+        "CD 4HUGO\n"
+        "D:\\HUGO.EXE\n" },
+    { "hugos_house_of_horrors", "Hugo's House of Horrors",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Hugo's House of Horrors\n"
+        "folder = C:\\HUGOHOUS\n"
+        "\n"
+        "[run]\n"
+        "exe = HHH.EXE\n"
+        "\n"
+        "[machine]\n"
+        "video = ega\n" },
     { "i_have_no_mouth_and_i_must_scream", "I Have No Mouth, and I Must Scream",
         "[geardox]\n"
         "version = 1\n"
@@ -2441,6 +3996,16 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[machine]\n"
         "model = pentium_75\n" },
+    { "impossible_mission_ii", "Impossible Mission II",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Impossible Mission II\n"
+        "folder = C:\\IMPOSSIB\n"
+        "\n"
+        "[run]\n"
+        "exe = IM.COM\n" },
     { "indiana_jones_and_the_fate_of_atlantis", "Indiana Jones and the Fate of Atlantis",
         "[geardox]\n"
         "version = 1\n"
@@ -2474,6 +4039,60 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[run]\n"
         "exe = INDY3\\INDY3.EXE\n" },
+    { "indiana_jones_and_the_temple_of_doom", "Indiana Jones and the Temple of Doom",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Indiana Jones and the Temple of Doom\n"
+        "folder = C:\\INDIJTD\n"
+        "\n"
+        "[run]\n"
+        "exe = INDY.EXE\n"
+        "\n"
+        "[machine]\n"
+        "video = ega\n" },
+    { "indianapolis_500_the_simulation", "Indianapolis 500 The Simulation",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Indianapolis 500 The Simulation\n"
+        "folder = C:\\INDIANAP\n"
+        "\n"
+        "[run]\n"
+        "exe = INDY.EXE\n" },
+    { "indycar_racing", "IndyCar Racing",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = IndyCar Racing\n"
+        "folder = C:\\INDYCARR\n"
+        "\n"
+        "[run]\n"
+        "exe = INDYCAR.EXE\n" },
+    { "indycar_racing_ii", "IndyCar Racing II",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = IndyCar Racing II\n"
+        "folder = C:\\ICR2\n"
+        "\n"
+        "[run]\n"
+        "exe = INDYCAR.EXE\n"
+        "args = -h\n" },
+    { "invaders_1978", "Invaders 1978",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Invaders 1978\n"
+        "folder = C:\\SPACEINV\n"
+        "\n"
+        "[run]\n"
+        "exe = INV78.EXE\n" },
     { "ironman_ivan_stewarts_super_off_road", "Ironman Ivan Stewart's Super Off Road",
         "[geardox]\n"
         "version = 1\n"
@@ -2577,6 +4196,16 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "[run]\n"
         "exe = JA.EXE\n"
         "setup_exe = SETSOUND.EXE\n" },
+    { "jazz_jackrabbit", "Jazz Jackrabbit",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Jazz Jackrabbit\n"
+        "folder = C:\\JAZZJACK\n"
+        "\n"
+        "[run]\n"
+        "exe = JAZZ.EXE\n" },
     { "jazz_jackrabbit_cd", "Jazz Jackrabbit CD-ROM Version",
         "[geardox]\n"
         "version = 1\n"
@@ -2622,6 +4251,26 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "exe = JSW.EXE\n"
         "setup_exe = JSW.EXE\n"
         "setup_args = -fs\n" },
+    { "jetfighter_ii_operation_lighting_storm", "JetFighter II Operation Lighting Storm",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = JetFighter II Operation Lighting Storm\n"
+        "folder = C:\\JFIGHT2O\n"
+        "\n"
+        "[run]\n"
+        "exe = JF2.EXE\n" },
+    { "jetpack", "Jetpack",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Jetpack\n"
+        "folder = C:\\JETPACK\n"
+        "\n"
+        "[run]\n"
+        "exe = JETPACK.EXE\n" },
     { "jill_of_the_jungle", "Jill of the Jungle",
         "[geardox]\n"
         "version = 1\n"
@@ -2700,6 +4349,95 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[machine]\n"
         "model = 486sx_33\n" },
+    { "jimmy_connors_pro_tennis_tour", "Jimmy Connors Pro Tennis Tour",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Jimmy Connors Pro Tennis Tour\n"
+        "folder = C:\\JIMMYCON\n"
+        "\n"
+        "[run]\n"
+        "exe = PTT2.EXE\n" },
+    { "john_madden_football", "John Madden Football",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = John Madden Football\n"
+        "folder = C:\\JMADD\n"
+        "\n"
+        "[run]\n"
+        "exe = MFB.EXE\n" },
+    { "jones_in_the_fast_lane", "Jones in the Fast Lane",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Jones in the Fast Lane\n"
+        "folder = C:\\JONEFAST\n"
+        "\n"
+        "[run]\n"
+        "exe = D:\\SCIDHUV.EXE\n"
+        "args = -Nw 0 0 200 320 C:RESOURCE.CFG\n"
+        "\n"
+        "[autoexec]\n"
+        "CD SIERRA\\JONES\n" },
+    { "jordan_vs_bird_one_on_one", "Jordan vs Bird - One on One",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Jordan vs Bird - One on One\n"
+        "folder = C:\\JORDANVS\n"
+        "\n"
+        "[run]\n"
+        "exe = 1ON1.EXE\n"
+        "\n"
+        "[dos]\n"
+        "memory = none\n" },
+    { "joust", "Joust",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Joust\n"
+        "folder = C:\\JOUST\n"
+        "\n"
+        "[run]\n"
+        "exe = JOUST.COM\n"
+        "\n"
+        "[machine]\n"
+        "model = 386sx_20\n"
+        "cpu_mhz = 16\n"
+        "turbo = off\n"
+        "video = cga\n"
+        "\n"
+        "[dos]\n"
+        "memory = none\n" },
+    { "jrr_tolkiens_war_in_middle_earth", "JRR Tolkien's War in Middle Earth",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = JRR Tolkien's War in Middle Earth\n"
+        "folder = C:\\JRRTWIME\n"
+        "\n"
+        "[run]\n"
+        "exe = LORD.EXE\n"
+        "\n"
+        "[machine]\n"
+        "video = ega\n" },
+    { "jump_n_bump", "Jump 'n Bump",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Jump 'n Bump\n"
+        "folder = C:\\JUMPBUMP\n"
+        "\n"
+        "[run]\n"
+        "exe = JUMPBUMP.EXE\n" },
     { "jumpman", "Jumpman",
         "[geardox]\n"
         "version = 1\n"
@@ -2736,6 +4474,52 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[machine]\n"
         "model = 386dx_33\n" },
+    { "jurassic_park", "Jurassic Park",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Jurassic Park\n"
+        "folder = C:\\JURASSIC\n"
+        "\n"
+        "[run]\n"
+        "exe = JP\\JP.EXE\n"
+        "\n"
+        "[dos]\n"
+        "memory = ems\n" },
+    { "karateka", "Karateka",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Karateka\n"
+        "folder = C:\\KARATEKA\n"
+        "\n"
+        "[run]\n"
+        "exe = KARATEKA.EXE\n"
+        "\n"
+        "[machine]\n"
+        "video = cga\n" },
+    { "kens_labyrinth", "Ken's Labyrinth",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Ken's Labyrinth\n"
+        "folder = C:\\KENSLABY\n"
+        "\n"
+        "[run]\n"
+        "exe = KENSBFIX.EXE\n" },
+    { "kiloblaster_trilogy", "Kiloblaster Trilogy",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Kiloblaster Trilogy\n"
+        "folder = C:\\KILOBLAS\n"
+        "\n"
+        "[run]\n"
+        "exe = KILO.BAT\n" },
     { "kingdom_of_kroz", "Kingdom Of Kroz",
         "[geardox]\n"
         "version = 1\n"
@@ -2756,6 +4540,16 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[run]\n"
         "exe = KINGDOM.EXE\n" },
+    { "kings_bounty", "King's Bounty",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = King's Bounty\n"
+        "folder = C:\\KINGBOUN\n"
+        "\n"
+        "[run]\n"
+        "exe = KB.EXE\n" },
     { "kings_quest", "King's Quest",
         "[geardox]\n"
         "version = 1\n"
@@ -2848,6 +4642,40 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[run]\n"
         "exe = SIERRA.EXE\n" },
+    { "kings_quest_vii_the_princeless_bride", "King's Quest VII - The Princeless Bride",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = King's Quest VII - The Princeless Bride\n"
+        "folder = C:\\KQ7\n"
+        "\n"
+        "[run]\n"
+        "exe = SIERRA.EXE\n"
+        "args = -o .\\resource.cfg\n" },
+    { "lakers_versus_celtics_and_the_nba_playoffs", "Lakers versus Celtics and the NBA Playoffs",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Lakers versus Celtics and the NBA Playoffs\n"
+        "folder = C:\\LAKERSVE\n"
+        "\n"
+        "[run]\n"
+        "exe = BBALL.EXE\n"
+        "\n"
+        "[machine]\n"
+        "video = ega\n" },
+    { "lamborghini_american_challenge", "Lamborghini - American Challenge",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Lamborghini - American Challenge\n"
+        "folder = C:\\LAMBORGH\n"
+        "\n"
+        "[run]\n"
+        "exe = LAC.EXE\n" },
     { "lands_of_lore_the_throne_of_chaos", "Lands of Lore: The Throne of Chaos",
         "[geardox]\n"
         "version = 1\n"
@@ -2878,6 +4706,19 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[sound]\n"
         "midi = mt32\n" },
+    { "laura_bow_1_the_colonels_bequest", "Laura Bow 1 - The Colonel's Bequest",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Laura Bow 1 - The Colonel's Bequest\n"
+        "folder = C:\\LBOW1\n"
+        "\n"
+        "[run]\n"
+        "exe = SIERRA.COM\n"
+        "\n"
+        "[machine]\n"
+        "video = ega\n" },
     { "laura_bow_2_the_dagger_of_amon_ra", "Laura Bow in The Dagger of Amon Ra",
         "[geardox]\n"
         "version = 1\n"
@@ -2892,6 +4733,17 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[machine]\n"
         "model = 486sx_33\n" },
+    { "leather_goddesses_of_phobos_2", "Leather Goddesses of Phobos 2",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Leather Goddesses of Phobos 2\n"
+        "folder = C:\\LEATHERG\n"
+        "\n"
+        "[run]\n"
+        "exe = MADE.EXE\n"
+        "args = -a -b LGOP2\n" },
     { "leisure_suit_larry_1_vga", "Leisure Suit Larry 1: In the Land of the Lounge Lizards",
         "[geardox]\n"
         "version = 1\n"
@@ -3028,6 +4880,26 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "[run]\n"
         "exe = VGALEMMI.EXE\n"
         "args = -v\n" },
+    { "lemmings_2_the_tribes", "Lemmings 2 – The Tribes",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Lemmings 2 – The Tribes\n"
+        "folder = C:\\LEMMINGS\n"
+        "\n"
+        "[run]\n"
+        "exe = L2.EXE\n" },
+    { "lhx_attack_chopper", "LHX Attack Chopper",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = LHX Attack Chopper\n"
+        "folder = C:\\LHXATTAC\n"
+        "\n"
+        "[run]\n"
+        "exe = LHX.EXE\n" },
     { "liero", "Liero",
         "[geardox]\n"
         "version = 1\n"
@@ -3038,6 +4910,36 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[run]\n"
         "exe = LIERO.EXE\n" },
+    { "life_death", "Life & Death",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Life & Death\n"
+        "folder = C:\\LANDD1\n"
+        "\n"
+        "[run]\n"
+        "exe = L&D.EXE\n" },
+    { "life_death_2_the_brain", "Life & Death 2 - The Brain",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Life & Death 2 - The Brain\n"
+        "folder = C:\\LANDD2\n"
+        "\n"
+        "[run]\n"
+        "exe = LD2.EXE\n" },
+    { "links_386_cd", "Links 386 CD",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Links 386 CD\n"
+        "folder = C:\\\n"
+        "\n"
+        "[run]\n"
+        "exe = LINKSPRO\\LCD.EXE\n" },
     { "links_386_pro", "Links 386 Pro",
         "[geardox]\n"
         "version = 1\n"
@@ -3059,6 +4961,106 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[run]\n"
         "exe = LINKS.BAT\n" },
+    { "little_big_adventure", "Little Big Adventure",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Little Big Adventure\n"
+        "folder = C:\\LBA\n"
+        "\n"
+        "[run]\n"
+        "exe = LBA.EXE\n"
+        "setup_exe = SETUP.EXE\n" },
+    { "lode_runner", "Lode Runner",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Lode Runner\n"
+        "folder = C:\\LODERU83\n"
+        "\n"
+        "[run]\n"
+        "exe = LODERUN.COM\n"
+        "\n"
+        "[machine]\n"
+        "model = 386sx_20\n"
+        "cpu_mhz = 16\n"
+        "turbo = off\n"
+        "video = cga\n" },
+    { "loom", "Loom",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Loom\n"
+        "folder = C:\\LOOM\n"
+        "\n"
+        "[run]\n"
+        "exe = D:\\LOOM.EXE\n" },
+    { "lords_of_conquest", "Lords of Conquest",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Lords of Conquest\n"
+        "folder = C:\\LORDOFCQ\n"
+        "\n"
+        "[run]\n"
+        "exe = LOC.EXE\n"
+        "\n"
+        "[machine]\n"
+        "video = cga\n" },
+    { "lords_of_the_realm", "Lords of the Realm",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Lords of the Realm\n"
+        "folder = C:\\LORDS1\n"
+        "\n"
+        "[run]\n"
+        "exe = LORDS.EXE\n" },
+    { "lords_of_the_realm_ii", "Lords of the Realm II",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Lords of the Realm II\n"
+        "folder = C:\\LORDORM2\n"
+        "\n"
+        "[run]\n"
+        "exe = L2D.EXE\n" },
+    { "lotus_the_ultimate_challenge", "Lotus - The Ultimate Challenge",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Lotus - The Ultimate Challenge\n"
+        "folder = C:\\LOTUSTHE\n"
+        "\n"
+        "[run]\n"
+        "exe = LOTUS.EXE\n" },
+    { "lucky_luke", "Lucky Luke",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Lucky Luke\n"
+        "folder = C:\\LUCKY\n"
+        "\n"
+        "[run]\n"
+        "exe = LUCKY.EXE\n" },
+    { "magic_carpet_plus", "Magic Carpet Plus",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Magic Carpet Plus\n"
+        "folder = C:\\MAGCARP\n"
+        "\n"
+        "[run]\n"
+        "exe = CARPET.EXE\n" },
     { "magiduck", "Magiduck",
         "[geardox]\n"
         "version = 1\n"
@@ -3170,6 +5172,19 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[network]\n"
         "card = ne2000\n" },
+    { "math_blaster_plus", "New Math Blaster Plus!",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = New Math Blaster Plus!\n"
+        "folder = C:\\MATHBLAP\n"
+        "\n"
+        "[run]\n"
+        "exe = MATH.EXE\n"
+        "\n"
+        "[machine]\n"
+        "video = ega\n" },
     { "math_rescue_1", "Math Rescue 1",
         "[geardox]\n"
         "version = 1\n"
@@ -3200,6 +5215,26 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[run]\n"
         "exe = MR3.EXE\n" },
+    { "mechwarrior", "MechWarrior",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = MechWarrior\n"
+        "folder = C:\\MECHWAR\n"
+        "\n"
+        "[run]\n"
+        "exe = MW.EXE\n" },
+    { "mechwarrior_2_mercenaries", "MechWarrior 2 Mercenaries",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = MechWarrior 2 Mercenaries\n"
+        "folder = C:\\MECHW2M\n"
+        "\n"
+        "[run]\n"
+        "exe = MERCS\\MERCS.EXE\n" },
     { "mega_man_3", "Mega Man 3",
         "[geardox]\n"
         "version = 1\n"
@@ -3255,6 +5290,41 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "model = 386sx_20\n"
         "turbo = off\n"
         "video = ega\n" },
+    { "micro_machines", "Micro Machines",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Micro Machines\n"
+        "folder = C:\\MICROMAC\n"
+        "\n"
+        "[run]\n"
+        "exe = MICRO.COM\n" },
+    { "microsoft_flight_simulator", "Microsoft Flight Simulator",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Microsoft Flight Simulator\n"
+        "folder = C:\\\n"
+        "\n"
+        "[run]\n"
+        "exe = FLTSIM5\\FS5.COM\n"
+        "args = x\n" },
+    { "microsoft_space_simulator", "Microsoft Space Simulator",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Microsoft Space Simulator\n"
+        "folder = C:\\SPACESIM\n"
+        "\n"
+        "[run]\n"
+        "exe = SPACESIM.EXE\n"
+        "setup_exe = SETUP.EXE\n"
+        "\n"
+        "[dos]\n"
+        "memory = ems\n" },
     { "might_and_magic_1", "Might and Magic: Book One",
         "[geardox]\n"
         "version = 1\n"
@@ -3298,6 +5368,19 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[machine]\n"
         "model = 386dx_33\n"
+        "\n"
+        "[sound]\n"
+        "midi = mt32\n" },
+    { "might_and_magic_4_couds_of_xeen", "Might and Magic IV: Clouds of Xeen",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Might and Magic IV: Clouds of Xeen\n"
+        "folder = C:\\MM4\n"
+        "\n"
+        "[run]\n"
+        "exe = XEEN.EXE\n"
         "\n"
         "[sound]\n"
         "midi = mt32\n" },
@@ -3352,6 +5435,17 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[sound]\n"
         "midi = gm\n" },
+    { "mixed_up_mother_goose", "Mixed-Up Mother Goose",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Mixed-Up Mother Goose\n"
+        "folder = C:\\MUGOOSE\n"
+        "\n"
+        "[run]\n"
+        "exe = SCIDHUV.EXE\n"
+        "args = -w 0 0 159 262 C:resource.cfg\n" },
     { "monkey_island_2", "Monkey Island 2: LeChuck's Revenge",
         "[geardox]\n"
         "version = 1\n"
@@ -3411,6 +5505,16 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[run]\n"
         "exe = BASH3.EXE\n" },
+    { "monty_pythons_flying_circus", "Monty Python's Flying Circus",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Monty Python's Flying Circus\n"
+        "folder = C:\\MONTYPYT\n"
+        "\n"
+        "[run]\n"
+        "exe = PEGA.EXE\n" },
     { "monuments_of_mars_1", "Monuments Of Mars 1",
         "[geardox]\n"
         "version = 1\n"
@@ -3463,6 +5567,20 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[machine]\n"
         "turbo = off\n" },
+    { "moon_patrol", "Moon Patrol",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Moon Patrol\n"
+        "folder = C:\\MOONPATR\n"
+        "\n"
+        "[run]\n"
+        "exe = PATROL.COM\n"
+        "\n"
+        "[machine]\n"
+        "model = 386sx_20\n"
+        "turbo = off\n" },
     { "moonmist", "Moonmist",
         "[geardox]\n"
         "version = 1\n"
@@ -3490,6 +5608,56 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[sound]\n"
         "midi = mt32\n" },
+    { "mortal_kombat", "Mortal Kombat",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Mortal Kombat\n"
+        "folder = C:\\MK\n"
+        "\n"
+        "[run]\n"
+        "exe = MK1\\MK1.EXE\n" },
+    { "motocross", "Motocross",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Motocross\n"
+        "folder = C:\\MOTOCROS\n"
+        "\n"
+        "[run]\n"
+        "exe = MOTO.EXE\n" },
+    { "mozaik", "Mozaik",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Mozaik\n"
+        "folder = C:\\MOZAIK93\n"
+        "\n"
+        "[run]\n"
+        "exe = MOZAIK.EXE\n" },
+    { "ms_pac_man", "Ms. Pac-Man",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Ms. Pac-Man\n"
+        "folder = C:\\MSPACMA\n"
+        "\n"
+        "[run]\n"
+        "exe = MSPACMAN.COM\n" },
+    { "museum_madness", "Museum Madness",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Museum Madness\n"
+        "folder = C:\\MUSEUMMA\n"
+        "\n"
+        "[run]\n"
+        "exe = MUSEUM.COM\n" },
     { "mystic_towers", "Mystic Towers",
         "[geardox]\n"
         "version = 1\n"
@@ -3500,6 +5668,54 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[run]\n"
         "exe = TOWERS.EXE\n" },
+    { "nam_1965_1975", "'Nam 1965-1975",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = 'Nam 1965-1975\n"
+        "folder = C:\\NAM6575\n"
+        "\n"
+        "[run]\n"
+        "exe = NAM.EXE\n"
+        "args = -e\n"
+        "\n"
+        "[machine]\n"
+        "video = ega\n" },
+    { "nascar_racing", "NASCAR Racing",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = NASCAR Racing\n"
+        "folder = C:\\NASCAR\n"
+        "\n"
+        "[run]\n"
+        "exe = NASCAR.EXE\n"
+        "args = -h\n" },
+    { "nascar_racing_2", "NASCAR Racing 2",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = NASCAR Racing 2\n"
+        "folder = C:\\NAS50TH\n"
+        "\n"
+        "[run]\n"
+        "exe = NASCAR50.EXE\n"
+        "\n"
+        "[machine]\n"
+        "ram_mb = 16\n" },
+    { "nethack", "NetHack",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = NetHack\n"
+        "folder = C:\\NETHACK\n"
+        "\n"
+        "[run]\n"
+        "exe = NETHACK.EXE\n" },
     { "neuromancer", "Neuromancer",
         "[geardox]\n"
         "version = 1\n"
@@ -3513,6 +5729,78 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[machine]\n"
         "model = 386dx_33\n" },
+    { "nhl_94", "NHL '94",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = NHL '94\n"
+        "folder = C:\\NHL94\n"
+        "\n"
+        "[run]\n"
+        "exe = HOCKEY.EXE\n"
+        "\n"
+        "[dos]\n"
+        "ems_kb = 4096\n" },
+    { "ninja_gaiden", "Ninja Gaiden",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Ninja Gaiden\n"
+        "folder = C:\\NINJAGAI\n"
+        "\n"
+        "[run]\n"
+        "exe = NINJA.EXE\n"
+        "\n"
+        "[machine]\n"
+        "video = ega\n" },
+    { "nitemare_3d", "Nitemare-3D",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Nitemare-3D\n"
+        "folder = C:\\NITEMARE\n"
+        "\n"
+        "[run]\n"
+        "exe = N3D.EXE\n" },
+    { "north_south", "North & South",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = North & South\n"
+        "folder = C:\\NORTHSO\n"
+        "\n"
+        "[run]\n"
+        "exe = NORTH.COM\n"
+        "\n"
+        "[machine]\n"
+        "model = 386sx_20\n"
+        "cpu_mhz = 16\n"
+        "turbo = off\n"
+        "video = ega\n" },
+    { "nuclear_war", "Nuclear War",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Nuclear War\n"
+        "folder = C:\\NUCLEARW\n"
+        "\n"
+        "[run]\n"
+        "exe = NUKEWAR.EXE\n" },
+    { "number_munchers", "Number Munchers",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Number Munchers\n"
+        "folder = C:\\NUMBMUNC\n"
+        "\n"
+        "[run]\n"
+        "exe = NM.EXE\n" },
     { "oh_no_more_lemmings", "Oh No! More Lemmings",
         "[geardox]\n"
         "version = 1\n"
@@ -3523,6 +5811,82 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[run]\n"
         "exe = VGALEMMI.EXE\n" },
+    { "oils_well", "Oil's Well",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Oil's Well\n"
+        "folder = C:\\OILSWELL\n"
+        "\n"
+        "[run]\n"
+        "exe = OILSWELL.EXE\n" },
+    { "one_must_fall_2097", "One Must Fall 2097 (Shareware)",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = One Must Fall 2097 (Shareware)\n"
+        "folder = C:\\OMF\n"
+        "\n"
+        "[run]\n"
+        "exe = OMF.EXE\n" },
+    { "operation_frog", "Operation Frog",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Operation Frog\n"
+        "folder = C:\\OPFROG\n"
+        "\n"
+        "[run]\n"
+        "exe = OPFROG.EXE\n" },
+    { "operation_wolf", "Operation Wolf",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Operation Wolf\n"
+        "folder = C:\\OPWOLF\n"
+        "\n"
+        "[run]\n"
+        "exe = OPWOLF.COM\n" },
+    { "out_of_this_world", "Out of This World",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Out of This World\n"
+        "folder = C:\\OUTOFTHI\n"
+        "\n"
+        "[run]\n"
+        "exe = WORLD.EXE\n" },
+    { "pac_in_time", "Pac-in-Time",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Pac-in-Time\n"
+        "folder = C:\\PACIN-T\n"
+        "\n"
+        "[run]\n"
+        "exe = PAC.EXE\n"
+        "\n"
+        "[dos]\n"
+        "ems_kb = 256\n" },
+    { "pacific_strike", "Pacific Strike",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Pacific Strike\n"
+        "folder = C:\\PS\n"
+        "\n"
+        "[run]\n"
+        "exe = PACIFIC.EXE\n"
+        "\n"
+        "[dos]\n"
+        "ems_kb = 4500\n" },
     { "paganitzu_1", "Paganitzu 1",
         "[geardox]\n"
         "version = 1\n"
@@ -3563,6 +5927,62 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[run]\n"
         "exe = PAKU.EXE\n" },
+    { "pang", "Pang",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Pang\n"
+        "folder = C:\\PANG\n"
+        "\n"
+        "[run]\n"
+        "exe = BALL.EXE\n" },
+    { "panzer_battles", "Panzer Battles",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Panzer Battles\n"
+        "folder = C:\\PANZERBA\n"
+        "\n"
+        "[run]\n"
+        "exe = PZ.EXE\n" },
+    { "paperboy_2", "Paperboy 2",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Paperboy 2\n"
+        "folder = C:\\PAPERBO2\n"
+        "\n"
+        "[run]\n"
+        "exe = GAME.EXE\n" },
+    { "pc_basket_4_5", "PC Basket 4.5",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = PC Basket 4.5\n"
+        "folder = C:\\PCBASK4\n"
+        "\n"
+        "[run]\n"
+        "exe = BASKET45.EXE\n" },
+    { "pga_tour_golf", "PGA Tour Golf",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = PGA Tour Golf\n"
+        "folder = C:\\PGATOURG\n"
+        "\n"
+        "[run]\n"
+        "exe = GOLF.EXE\n"
+        "\n"
+        "[machine]\n"
+        "video = ega\n"
+        "\n"
+        "[autoexec]\n"
+        "SOUND.COM\n" },
     { "pharaohs_tomb_1", "Pharaoh's Tomb 1",
         "[geardox]\n"
         "version = 1\n"
@@ -3615,6 +6035,49 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[machine]\n"
         "turbo = off\n" },
+    { "pinball_2000", "Pinball 2000",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Pinball 2000\n"
+        "folder = C:\\PB2000\n"
+        "\n"
+        "[run]\n"
+        "exe = PD.EXE\n" },
+    { "pinball_dreams", "Pinball Dreams",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Pinball Dreams\n"
+        "folder = C:\\DREAMS\n"
+        "\n"
+        "[run]\n"
+        "exe = PD.EXE\n" },
+    { "pinball_fantasies", "Pinball Fantasies",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Pinball Fantasies\n"
+        "folder = C:\\FANTASY\n"
+        "\n"
+        "[run]\n"
+        "exe = PF.EXE\n" },
+    { "pipe_dream", "Pipe Dream",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Pipe Dream\n"
+        "folder = C:\\PIPEDREA\n"
+        "\n"
+        "[run]\n"
+        "exe = PIPE.EXE\n"
+        "\n"
+        "[machine]\n"
+        "video = ega\n" },
     { "pirates", "Pirates!",
         "[geardox]\n"
         "version = 1\n"
@@ -3650,6 +6113,32 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[autoexec]\n"
         "LH D:\\PIRATESG.CD\\CDPATCH.EXE\n" },
+    { "pizza_tycoon", "Pizza Tycoon",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Pizza Tycoon\n"
+        "folder = C:\\PIZZA\n"
+        "\n"
+        "[run]\n"
+        "exe = PT.EXE\n"
+        "\n"
+        "[autoexec]\n"
+        "SOUND\\SOUND.COM >NUL\n" },
+    { "pole_position", "Pole Position",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Pole Position\n"
+        "folder = C:\\POLEPOSI\n"
+        "\n"
+        "[run]\n"
+        "exe = DRIVE.COM\n"
+        "\n"
+        "[machine]\n"
+        "video = cga\n" },
     { "police_quest_1", "Police Quest: In Pursuit of the Death Angel",
         "[geardox]\n"
         "version = 1\n"
@@ -3778,6 +6267,16 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[run]\n"
         "exe = START.BAT\n" },
+    { "popeye_2", "Popeye 2",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Popeye 2\n"
+        "folder = C:\\POPEYE2\n"
+        "\n"
+        "[run]\n"
+        "exe = POPEYE.COM\n" },
     { "populous", "Populous",
         "[geardox]\n"
         "version = 1\n"
@@ -3811,6 +6310,62 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[dos]\n"
         "ems_kb = 1024\n" },
+    { "ports_of_call", "Ports of Call (Shareware)",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Ports of Call (Shareware)\n"
+        "folder = C:\\PORTSOFC\n"
+        "\n"
+        "[run]\n"
+        "exe = POCUS.EXE\n" },
+    { "powerslave", "Powerslave",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Powerslave\n"
+        "folder = C:\\PWRSLAVE\n"
+        "\n"
+        "[run]\n"
+        "exe = PS.EXE\n" },
+    { "prehistorik", "Prehistorik",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Prehistorik\n"
+        "folder = C:\\PREHISTO\n"
+        "\n"
+        "[run]\n"
+        "exe = HISTORIK.EXE\n" },
+    { "prehistorik_2", "Prehistorik 2",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Prehistorik 2\n"
+        "folder = C:\\PREHIST2\n"
+        "\n"
+        "[run]\n"
+        "exe = PRE2.EXE\n" },
+    { "press_your_luck", "Press Your Luck",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Press Your Luck\n"
+        "folder = C:\\PRESSYOU\n"
+        "\n"
+        "[run]\n"
+        "exe = PSI_PYLP.EXE\n"
+        "\n"
+        "[machine]\n"
+        "model = 386sx_20\n"
+        "cpu_mhz = 16\n"
+        "turbo = off\n"
+        "video = cga\n" },
     { "prince_of_persia", "Prince of Persia",
         "[geardox]\n"
         "version = 1\n"
@@ -3880,6 +6435,20 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[sound]\n"
         "midi = gm\n" },
+    { "puyo_puyo_2", "Puyo Puyo 2",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Puyo Puyo 2\n"
+        "folder = C:\\PUYO2\n"
+        "\n"
+        "[run]\n"
+        "exe = PP2.COM\n"
+        "args = /AT /TF /JF\n"
+        "\n"
+        "[dos]\n"
+        "memory = ems\n" },
     { "puzzle_fun_pack", "Puzzle Fun-Pack",
         "[geardox]\n"
         "version = 1\n"
@@ -3890,6 +6459,22 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[run]\n"
         "exe = PUZ-MENU.COM\n" },
+    { "qbert", "Qbert",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Qbert\n"
+        "folder = C:\\QBERT\n"
+        "\n"
+        "[run]\n"
+        "exe = PCQBERT.EXE\n"
+        "\n"
+        "[machine]\n"
+        "model = 386sx_20\n"
+        "cpu_mhz = 16\n"
+        "turbo = off\n"
+        "video = cga\n" },
     { "quake", "Quake",
         "[geardox]\n"
         "version = 1\n"
@@ -3960,6 +6545,16 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[input]\n"
         "joystick = none\n" },
+    { "quarantine", "Quarantine",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Quarantine\n"
+        "folder = C:\\QUARANT\n"
+        "\n"
+        "[run]\n"
+        "exe = Q\\SKIPIT.EXE\n" },
     { "quest_for_glory_1_ega", "Quest for Glory: Hero's Quest (EGA)",
         "[geardox]\n"
         "version = 1\n"
@@ -4056,6 +6651,16 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "model = 386sx_20\n"
         "turbo = off\n"
         "video = ega\n" },
+    { "radix_beyond_the_void", "Radix - Beyond the Void",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Radix - Beyond the Void\n"
+        "folder = C:\\RADIXBEY\n"
+        "\n"
+        "[run]\n"
+        "exe = RADIX.EXE\n" },
     { "railroad_tycoon", "Sid Meier's Railroad Tycoon",
         "[geardox]\n"
         "version = 1\n"
@@ -4084,6 +6689,16 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "[run]\n"
         "exe = RRT.EXE\n"
         "setup_exe = INSTALL.EXE\n" },
+    { "rampart", "Rampart",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Rampart\n"
+        "folder = C:\\RAMPART\n"
+        "\n"
+        "[run]\n"
+        "exe = RAMPART.EXE\n" },
     { "raptor_call_of_the_shadows", "Raptor - Call Of The Shadows",
         "[geardox]\n"
         "version = 1\n"
@@ -4126,6 +6741,16 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[sound]\n"
         "midi = gm\n" },
+    { "rayman", "Rayman",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Rayman\n"
+        "folder = C:\\RAYMAN\n"
+        "\n"
+        "[run]\n"
+        "exe = RAYMAN\\RAYMAN.EXE\n" },
     { "realm_of_thor", "Realm of Thor",
         "[geardox]\n"
         "version = 1\n"
@@ -4218,6 +6843,42 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "[run]\n"
         "exe = RB.EXE\n"
         "setup_exe = INST.EXE\n" },
+    { "red_storm_rising", "Red Storm Rising",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Red Storm Rising\n"
+        "folder = C:\\REDSTORM\n"
+        "\n"
+        "[run]\n"
+        "exe = REDSTORM.COM\n" },
+    { "redneck_rampage", "Redneck Rampage",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Redneck Rampage\n"
+        "folder = C:\\REDRAM\n"
+        "\n"
+        "[machine]\n"
+        "ram_mb = 16\n"
+        "\n"
+        "[run]\n"
+        "exe = REDNECK\\RR.EXE\n" },
+    { "redneck_rampage_rides_again", "Redneck Rampage Rides Again",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Redneck Rampage Rides Again\n"
+        "folder = C:\\REDRAMRA\n"
+        "\n"
+        "[machine]\n"
+        "ram_mb = 16\n"
+        "\n"
+        "[run]\n"
+        "exe = RIDES\\RA.EXE\n" },
     { "return_to_kroz", "Return To Kroz",
         "[geardox]\n"
         "version = 1\n"
@@ -4228,6 +6889,20 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[run]\n"
         "exe = RETURN.EXE\n" },
+    { "return_to_zork", "Return to Zork",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Return to Zork\n"
+        "folder = C:\\RETURNTO\n"
+        "\n"
+        "[run]\n"
+        "exe = MADECD.EXE\n"
+        "args = RTZCD -O -X -L -M:DRIVERS\\ADLIB -P:C:\\ -F\n"
+        "\n"
+        "[autoexec]\n"
+        "DRIVERS\\SB16\n" },
     { "revenge_of_thor", "Revenge of Thor",
         "[geardox]\n"
         "version = 1\n"
@@ -4241,6 +6916,32 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[machine]\n"
         "model = 386dx_33\n" },
+    { "rick_dangerous", "Rick Dangerous",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Rick Dangerous\n"
+        "folder = C:\\RICKDANG\n"
+        "\n"
+        "[run]\n"
+        "exe = RICK.COM\n"
+        "\n"
+        "[dos]\n"
+        "memory = none\n"
+        "\n"
+        "[machine]\n"
+        "video = ega\n" },
+    { "rise_of_the_dragon", "Rise of the Dragon",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Rise of the Dragon\n"
+        "folder = C:\\RDRAGON\n"
+        "\n"
+        "[run]\n"
+        "exe = DRAGON.EXE\n" },
     { "rise_of_the_triad_dark_war", "Rise of the Triad: Dark War",
         "[geardox]\n"
         "version = 1\n"
@@ -4258,6 +6959,63 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[network]\n"
         "card = ne2000\n" },
+    { "rise_of_the_triad_the_hunt_begins", "Rise of the Triad - The Hunt Begins",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Rise of the Triad - The Hunt Begins\n"
+        "folder = C:\\ROTT\n"
+        "\n"
+        "[run]\n"
+        "exe = ROTT.EXE\n" },
+    { "road_runner", "Road Runner",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Road Runner\n"
+        "folder = C:\\ROADRUNN\n"
+        "\n"
+        "[run]\n"
+        "exe = ROAD.EXE\n"
+        "\n"
+        "[machine]\n"
+        "video = ega\n" },
+    { "robocop", "RoboCop",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = RoboCop\n"
+        "folder = C:\\ROBOCOP\n"
+        "\n"
+        "[run]\n"
+        "exe = ROBOCOP.EXE\n"
+        "\n"
+        "[machine]\n"
+        "video = ega\n" },
+    { "robocop_3", "RoboCop 3",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = RoboCop 3\n"
+        "folder = C:\\ROBO3\n"
+        "\n"
+        "[run]\n"
+        "exe = START.EXE\n"
+        "args = SOUND=S DID=C:\\ROBO3\n" },
+    { "rockstar", "Rockstar",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Rockstar\n"
+        "folder = C:\\ROCKSTAR\n"
+        "\n"
+        "[run]\n"
+        "exe = ROCKSTAR.EXE\n" },
     { "rogue", "Rogue",
         "[geardox]\n"
         "version = 1\n"
@@ -4271,6 +7029,35 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[machine]\n"
         "video = cga\n" },
+    { "romance_of_the_three_kingdoms", "Romance of the Three Kingdoms",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Romance of the Three Kingdoms\n"
+        "folder = C:\\ROM3K\n"
+        "\n"
+        "[run]\n"
+        "exe = MAIN.EXE\n"
+        "\n"
+        "[machine]\n"
+        "video = cga\n" },
+    { "romance_of_the_three_kingdoms_ii", "Romance of the Three Kingdoms II",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Romance of the Three Kingdoms II\n"
+        "folder = C:\\ROM3K2\n"
+        "\n"
+        "[run]\n"
+        "exe = RTK2.COM\n"
+        "\n"
+        "[machine]\n"
+        "video = ega\n"
+        "\n"
+        "[autoexec]\n"
+        "C:\\ROM3K2\\FMDRV.COM\n" },
     { "sam_and_max_hit_the_road", "Sam and Max Hit the Road",
         "[geardox]\n"
         "version = 1\n"
@@ -4296,6 +7083,39 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[sound]\n"
         "midi = mt32\n" },
+    { "save_larisa", "Save Larisa",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Save Larisa\n"
+        "folder = C:\\SAVELARI\n"
+        "\n"
+        "[run]\n"
+        "exe = SVLARISA.EXE\n" },
+    { "scorched_earth", "Scorched Earth (Shareware)",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Scorched Earth (Shareware)\n"
+        "folder = C:\\SCORCHED\n"
+        "\n"
+        "[run]\n"
+        "exe = SCORCH.EXE\n" },
+    { "scorched_planet", "Scorched Planet",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Scorched Planet\n"
+        "folder = C:\\SCOPLAN\n"
+        "\n"
+        "[machine]\n"
+        "ram_mb = 16\n"
+        "\n"
+        "[run]\n"
+        "exe = SPLANET\\SPLANET.EXE\n" },
     { "secret_agent_1", "Secret Agent 1",
         "[geardox]\n"
         "version = 1\n"
@@ -4339,6 +7159,48 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[machine]\n"
         "video = ega\n" },
+    { "secret_weapons_of_the_luftwaffe", "Secret Weapons of the Luftwaffe",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Secret Weapons of the Luftwaffe\n"
+        "folder = C:\\SWOTL\n"
+        "\n"
+        "[run]\n"
+        "exe = SWOTL.EXE\n"
+        "args = V S 5 N Y Y 64\n" },
+    { "sensible_world_of_soccer", "Sensible World of Soccer",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Sensible World of Soccer\n"
+        "folder = C:\\SENSWOS\n"
+        "\n"
+        "[run]\n"
+        "exe = SWOS\\SWS.EXE\n" },
+    { "serf_city_life_is_feudal", "Serf City - Life is Feudal",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Serf City - Life is Feudal\n"
+        "folder = C:\\SETTLERS\n"
+        "\n"
+        "[run]\n"
+        "exe = SETT.EXE\n" },
+    { "seven_cities_of_gold", "Seven Cities of Gold",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Seven Cities of Gold\n"
+        "folder = C:\\SEVENCIT\n"
+        "\n"
+        "[run]\n"
+        "exe = 7CITIES.EXE\n"
+        "args = -a\n" },
     { "shadow_sorcerer", "Shadow Sorcerer",
         "[geardox]\n"
         "version = 1\n"
@@ -4469,6 +7331,16 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[dos]\n"
         "ems_kb = 1024\n" },
+    { "shanghai_ii_dragons_eye", "Shanghai II - Dragon's Eye",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Shanghai II - Dragon's Eye\n"
+        "folder = C:\\SHNGHAI2\n"
+        "\n"
+        "[run]\n"
+        "exe = DE.EXE\n" },
     { "shard_of_spring", "Shard of Spring",
         "[geardox]\n"
         "version = 1\n"
@@ -4482,6 +7354,39 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[machine]\n"
         "video = ega\n" },
+    { "sherlock", "Sherlock",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Sherlock\n"
+        "folder = C:\\SHLOCK91\n"
+        "\n"
+        "[run]\n"
+        "exe = SHERLOCK.EXE\n" },
+    { "shinobi", "Shinobi",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Shinobi\n"
+        "folder = C:\\SHINOBI\n"
+        "\n"
+        "[run]\n"
+        "exe = SH.EXE\n" },
+    { "shuttle_the_space_flight_simulator", "Shuttle The Space Flight Simulator",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Shuttle The Space Flight Simulator\n"
+        "folder = C:\\SHUTTLET\n"
+        "\n"
+        "[run]\n"
+        "exe = SHUTTLE.EXE\n"
+        "\n"
+        "[sound]\n"
+        "midi = mt32\n" },
     { "sid_meiers_colonization", "Sid Meier's Colonization",
         "[geardox]\n"
         "version = 1\n"
@@ -4500,6 +7405,19 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[dos]\n"
         "ems_kb = 1024\n" },
+    { "silent_hunter", "Silent Hunter",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Silent Hunter\n"
+        "folder = C:\\SILHNT\n"
+        "\n"
+        "[run]\n"
+        "exe = SILENT\\SH.EXE\n"
+        "\n"
+        "[machine]\n"
+        "ram_mb = 16\n" },
     { "silent_service", "Silent Service",
         "[geardox]\n"
         "version = 1\n"
@@ -4681,6 +7599,18 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "[run]\n"
         "exe = SIMLIFE.BAT\n"
         "setup_exe = INSTALL.EXE\n" },
+    { "simon_the_sorcerer", "Simon the Sorcerer",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Simon the Sorcerer\n"
+        "folder = C:\\SIMON1\n"
+        "\n"
+        "[run]\n"
+        "exe = DOS\\RUNVGA.EXE\n"
+        "args = gamepc /1\n"
+        "cwd = DOS\n" },
     { "simrefinery", "SimRefinery",
         "[geardox]\n"
         "version = 1\n"
@@ -4691,6 +7621,19 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[run]\n"
         "exe = SIMREF.EXE\n" },
+    { "ski_or_die", "Ski or Die",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Ski or Die\n"
+        "folder = C:\\SKIORDIE\n"
+        "\n"
+        "[run]\n"
+        "exe = SKI.EXE\n"
+        "\n"
+        "[dos]\n"
+        "memory = none\n" },
     { "snood", "Snood",
         "[geardox]\n"
         "version = 1\n"
@@ -4701,6 +7644,19 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[run]\n"
         "exe = SNOOD.EXE\n" },
+    { "sokoban", "Sokoban",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Sokoban\n"
+        "folder = C:\\SOKOBAN\n"
+        "\n"
+        "[run]\n"
+        "exe = SKB.EXE\n"
+        "\n"
+        "[machine]\n"
+        "video = cga\n" },
     { "solitile", "Solitile",
         "[geardox]\n"
         "version = 1\n"
@@ -4749,6 +7705,22 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "[machine]\n"
         "model = pentium_200\n"
         "ram_mb = 32\n" },
+    { "sopwith", "Sopwith",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Sopwith\n"
+        "folder = C:\\SOPWITH\n"
+        "\n"
+        "[run]\n"
+        "exe = SOPWITH.EXE\n"
+        "\n"
+        "[machine]\n"
+        "model = 386sx_20\n"
+        "cpu_mhz = 16\n"
+        "turbo = off\n"
+        "video = cga\n" },
     { "space_quest_1", "Space Quest I: The Sarien Encounter (AGI)",
         "[geardox]\n"
         "version = 1\n"
@@ -4851,6 +7823,16 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "[run]\n"
         "exe = SQ6.BAT\n"
         "setup_exe = INSTALL.EXE\n" },
+    { "space_rogue", "Space Rogue",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Space Rogue\n"
+        "folder = C:\\SPACROGU\n"
+        "\n"
+        "[run]\n"
+        "exe = SR.EXE\n" },
     { "spear_of_destiny", "Spear of Destiny",
         "[geardox]\n"
         "version = 1\n"
@@ -4864,6 +7846,26 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[run]\n"
         "exe = SPEAR.EXE\n" },
+    { "speed_racer_in_the_challenge_of_racer_x", "Speed Racer in The Challenge of Racer X",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Speed Racer in The Challenge of Racer X\n"
+        "folder = C:\\SPEED\n"
+        "\n"
+        "[run]\n"
+        "exe = SRV10.EXE\n" },
+    { "speedball_2_brutal_deluxe", "Speedball 2 - Brutal Deluxe",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Speedball 2 - Brutal Deluxe\n"
+        "folder = C:\\SPEEDBL2\n"
+        "\n"
+        "[run]\n"
+        "exe = SB2.EXE\n" },
     { "spelljammer_pirates_of_realmspace", "Spelljammer: Pirates of Realmspace",
         "[geardox]\n"
         "version = 1\n"
@@ -4885,6 +7887,22 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[dos]\n"
         "ems_kb = 1024\n" },
+    { "spy_hunter", "Spy Hunter",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Spy Hunter\n"
+        "folder = C:\\SHUNT84\n"
+        "\n"
+        "[run]\n"
+        "exe = SPYHUNT.COM\n"
+        "\n"
+        "[machine]\n"
+        "model = 386sx_20\n"
+        "cpu_mhz = 16\n"
+        "turbo = off\n"
+        "video = cga\n" },
     { "star_control", "Star Control",
         "[geardox]\n"
         "version = 1\n"
@@ -5173,6 +8191,50 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "model = 386sx_20\n"
         "video = cga\n"
         "cga_output = composite\n" },
+    { "stormlord", "Stormlord",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Stormlord\n"
+        "folder = C:\\STORMLOR\n"
+        "\n"
+        "[run]\n"
+        "exe = STRMLORD.COM\n"
+        "\n"
+        "[machine]\n"
+        "model = 386sx_20\n"
+        "turbo = off\n" },
+    { "stratego", "Stratego",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Stratego\n"
+        "folder = C:\\STRATEGO\n"
+        "\n"
+        "[run]\n"
+        "exe = STRATEGO.EXE\n" },
+    { "street_rod", "Street Rod",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Street Rod\n"
+        "folder = C:\\STRTRODS\n"
+        "\n"
+        "[run]\n"
+        "exe = SR.EXE\n" },
+    { "street_rod_2_the_next_generation", "Street Rod 2 The Next Generation",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Street Rod 2 The Next Generation\n"
+        "folder = C:\\STREETRO\n"
+        "\n"
+        "[run]\n"
+        "exe = SR.EXE\n" },
     { "strife", "Strife",
         "[geardox]\n"
         "version = 1\n"
@@ -5187,6 +8249,17 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[network]\n"
         "card = ne2000\n" },
+    { "striker", "Striker",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Striker\n"
+        "folder = C:\\STRIKER\n"
+        "\n"
+        "[run]\n"
+        "exe = STRIKER.EXE\n"
+        "args = D\n" },
     { "stronghold_kingdom_simulator", "Stronghold: Kingdom Simulator",
         "[geardox]\n"
         "version = 1\n"
@@ -5203,6 +8276,16 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[sound]\n"
         "midi = mt32\n" },
+    { "stunt_driver", "Stunt Driver",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Stunt Driver\n"
+        "folder = C:\\STUNTDRI\n"
+        "\n"
+        "[run]\n"
+        "exe = STUNT.EXE\n" },
     { "stunt_island", "Stunt Island",
         "[geardox]\n"
         "version = 1\n"
@@ -5217,6 +8300,46 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[sound]\n"
         "midi = mt32\n" },
+    { "stunts", "Stunts",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Stunts\n"
+        "folder = C:\\STUNTS\n"
+        "\n"
+        "[run]\n"
+        "exe = STUNTS.COM\n" },
+    { "su_27_flanker", "Su-27 Flanker",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Su-27 Flanker\n"
+        "folder = C:\\SU27\n"
+        "\n"
+        "[run]\n"
+        "exe = SU27DOS.EXE\n" },
+    { "suburban_commando", "Suburban Commando",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Suburban Commando\n"
+        "folder = C:\\SUBURBAN\n"
+        "\n"
+        "[run]\n"
+        "exe = COMMANDO.EXE\n" },
+    { "supaplex", "Supaplex",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Supaplex\n"
+        "folder = C:\\SUPAPLEX\n"
+        "\n"
+        "[run]\n"
+        "exe = SUPAPLEX.EXE\n" },
     { "super_c", "Super C",
         "[geardox]\n"
         "version = 1\n"
@@ -5231,6 +8354,21 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "[machine]\n"
         "model = 386dx_33\n"
         "video = ega\n" },
+    { "super_hang_on", "Super Hang-On",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Super Hang-On\n"
+        "folder = C:\\SUPERHAN\n"
+        "\n"
+        "[run]\n"
+        "exe = SHANGON.EXE\n"
+        "\n"
+        "[machine]\n"
+        "model = 386sx_20\n"
+        "cpu_mhz = 16\n"
+        "turbo = off\n" },
     { "super_mario_world_dx", "Super Mario World DX",
         "[geardox]\n"
         "version = 1\n"
@@ -5245,6 +8383,126 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[machine]\n"
         "model = pentium_166\n" },
+    { "super_munchers_the_challenge_continues", "Super Munchers - The Challenge Continues...",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Super Munchers - The Challenge Continues...\n"
+        "folder = C:\\SUPERMUN\n"
+        "\n"
+        "[run]\n"
+        "exe = SM.EXE\n" },
+    { "super_solvers_challenge_of_the_ancient_empires", "Super Solvers Challenge of the Ancient Empires",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Super Solvers Challenge of the Ancient Empires\n"
+        "folder = C:\\SSCAE\n"
+        "\n"
+        "[run]\n"
+        "exe = AEPROG.EXE\n"
+        "\n"
+        "[machine]\n"
+        "video = ega\n" },
+    { "super_solvers_gizmos_and_gadgets", "Super Solvers Gizmos and Gadgets",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Super Solvers Gizmos and Gadgets\n"
+        "folder = C:\\SSGG\n"
+        "\n"
+        "[run]\n"
+        "exe = SSG.EXE\n"
+        "args = -gv\n" },
+    { "super_solvers_midnight_rescue", "Super Solvers Midnight Rescue",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Super Solvers Midnight Rescue\n"
+        "folder = C:\\SSMR\n"
+        "\n"
+        "[run]\n"
+        "exe = SSR.EXE\n"
+        "\n"
+        "[machine]\n"
+        "video = ega\n" },
+    { "super_solvers_operation_neptune", "Super Solvers Operation Neptune",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Super Solvers Operation Neptune\n"
+        "folder = C:\\SSON\n"
+        "\n"
+        "[run]\n"
+        "exe = ON.EXE\n"
+        "\n"
+        "[machine]\n"
+        "video = ega\n" },
+    { "super_solvers_outnumbered", "Super Solvers OutNumbered",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Super Solvers OutNumbered\n"
+        "folder = C:\\SSOUTN\n"
+        "\n"
+        "[run]\n"
+        "exe = SSO.EXE\n" },
+    { "super_solvers_treasure_cove", "Super Solvers Treasure Cove",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Super Solvers Treasure Cove\n"
+        "folder = C:\\SSTC\n"
+        "\n"
+        "[run]\n"
+        "exe = COVE.EXE\n" },
+    { "super_solvers_treasure_mathstorm", "Super Solvers Treasure MathStorm",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Super Solvers Treasure MathStorm\n"
+        "folder = C:\\SSTMS\n"
+        "\n"
+        "[run]\n"
+        "exe = TMPROG.EXE\n" },
+    { "super_solvers_treasure_mountain", "Super Solvers Treasure Mountain",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Super Solvers Treasure Mountain\n"
+        "folder = C:\\SSTM\n"
+        "\n"
+        "[run]\n"
+        "exe = SST.EXE\n" },
+    { "super_tetris", "Super Tetris",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Super Tetris\n"
+        "folder = C:\\SUPERTET\n"
+        "\n"
+        "[run]\n"
+        "exe = SUPERTET.EXE\n" },
+    { "superfrog", "Superfrog",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Superfrog\n"
+        "folder = C:\\SUPERFRO\n"
+        "\n"
+        "[run]\n"
+        "exe = SF.EXE\n" },
     { "supernova", "SuperNova",
         "[geardox]\n"
         "version = 1\n"
@@ -5390,6 +8648,64 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[run]\n"
         "exe = TEMPLE.BAT\n" },
+    { "tank_wars", "Tank Wars",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Tank Wars\n"
+        "folder = C:\\TANKWARS\n"
+        "\n"
+        "[run]\n"
+        "exe = TANK.EXE\n" },
+    { "tapper", "Tapper",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Tapper\n"
+        "folder = C:\\TAPPER\n"
+        "\n"
+        "[run]\n"
+        "exe = TAPPER.COM\n" },
+    { "teenage_mutant_ninja_turtles", "Teenage Mutant Ninja Turtles",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Teenage Mutant Ninja Turtles\n"
+        "folder = C:\\TMNT\n"
+        "\n"
+        "[machine]\n"
+        "video = ega\n"
+        "\n"
+        "[run]\n"
+        "exe = TMNTEGA.EXE\n"
+        "args = AD\n" },
+    { "teenage_mutant_ninja_turtles_manhattan_missions", "Teenage Mutant Ninja Turtles - Manhattan Missions",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Teenage Mutant Ninja Turtles - Manhattan Missions\n"
+        "folder = C:\\TMNTMM\n"
+        "\n"
+        "[run]\n"
+        "exe = TMNT2EGA.EXE\n"
+        "args = 2\n"
+        "\n"
+        "[machine]\n"
+        "video = ega\n" },
+    { "teenagent", "TeenAgent",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = TeenAgent\n"
+        "folder = C:\\TAGENT\n"
+        "\n"
+        "[run]\n"
+        "exe = TEENAGNT.EXE\n" },
     { "temple_of_kroz", "Temple Of Kroz",
         "[geardox]\n"
         "version = 1\n"
@@ -5414,6 +8730,113 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[network]\n"
         "card = ne2000\n" },
+    { "terminator_2_judgment_day", "Terminator 2 - Judgment Day",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Terminator 2 - Judgment Day\n"
+        "folder = C:\\TERMINAT\n"
+        "\n"
+        "[run]\n"
+        "exe = TERM.EXE\n"
+        "args = adlib\n" },
+    { "test_drive", "Test Drive",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Test Drive\n"
+        "folder = C:\\TSTDRIV\n"
+        "\n"
+        "[dos]\n"
+        "memory = none\n"
+        "\n"
+        "[run]\n"
+        "exe = TD.EXE\n" },
+    { "test_drive_ii_the_collection", "Test Drive II - The Collection",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Test Drive II - The Collection\n"
+        "folder = C:\\TSTDRIV2\n"
+        "\n"
+        "[run]\n"
+        "exe = TD2EGA.EXE\n" },
+    { "test_drive_iii_the_passion", "Test Drive III The Passion",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Test Drive III The Passion\n"
+        "folder = C:\\TSTDRIV3\n"
+        "\n"
+        "[sound]\n"
+        "midi = mt32\n"
+        "\n"
+        "[run]\n"
+        "exe = TD3.EXE\n" },
+    { "tetris_classic", "Tetris Classic",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Tetris Classic\n"
+        "folder = C:\\TETRISCL\n"
+        "\n"
+        "[run]\n"
+        "exe = TETRISC.EXE\n"
+        "args = S\n" },
+    { "the_adventures_of_maddog_williams", "The Adventures of Maddog Williams",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = The Adventures of Maddog Williams\n"
+        "folder = C:\\MADDOGW\n"
+        "\n"
+        "[run]\n"
+        "exe = MDWVGA.EXE\n"
+        "\n"
+        "[autoexec]\n"
+        "SOUND.COM\n" },
+    { "the_amazing_spider_man", "The Amazing Spider-Man",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = The Amazing Spider-Man\n"
+        "folder = C:\\AMZSMAN\n"
+        "\n"
+        "[run]\n"
+        "exe = SPIDEY.EXE\n" },
+    { "the_bards_tale_1_tales_of_the_unknown", "The Bard's Tale - Tales of the Unknown",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = The Bard's Tale - Tales of the Unknown\n"
+        "folder = C:\\BARDTAL1\n"
+        "\n"
+        "[run]\n"
+        "exe = BARD.EXE\n"
+        "\n"
+        "[machine]\n"
+        "video = ega\n" },
+    { "the_bards_tale_3_thief_of_fate", "The Bard's Tale III - Thief of Fate",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = The Bard's Tale III - Thief of Fate\n"
+        "folder = C:\\BARDTAL3\n"
+        "\n"
+        "[run]\n"
+        "exe = THIEF.EXE\n"
+        "\n"
+        "[machine]\n"
+        "video = ega\n" },
     { "the_black_cauldron", "The Black Cauldron",
         "[geardox]\n"
         "version = 1\n"
@@ -5428,6 +8851,16 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "[machine]\n"
         "model = 386sx_20\n"
         "video = ega\n" },
+    { "the_catacomb_abyss", "The Catacomb Abyss",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = The Catacomb Abyss\n"
+        "folder = C:\\THECATAC\n"
+        "\n"
+        "[run]\n"
+        "exe = START.EXE\n" },
     { "the_colonels_bequest", "The Colonel's Bequest",
         "[geardox]\n"
         "version = 1\n"
@@ -5446,6 +8879,17 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[sound]\n"
         "midi = mt32\n" },
+    { "the_cycles_international_grand_prix_racing", "The Cycles - International Grand Prix Racing",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = The Cycles - International Grand Prix Racing\n"
+        "folder = C:\\THECYCLE\n"
+        "\n"
+        "[run]\n"
+        "exe = GPEGA.EXE\n"
+        "args = n ADLIB\n" },
     { "the_dark_queen_of_krynn", "The Dark Queen of Krynn",
         "[geardox]\n"
         "version = 1\n"
@@ -5579,6 +9023,82 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "[machine]\n"
         "model = 386sx_20\n"
         "turbo = off\n" },
+    { "the_games_summer_challenge", "The Games - Summer Challenge",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = The Games - Summer Challenge\n"
+        "folder = C:\\SUMMER\n"
+        "\n"
+        "[run]\n"
+        "exe = SUMMER.EXE\n" },
+    { "the_games_winter_challenge", "The Games - Winter Challenge",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = The Games - Winter Challenge\n"
+        "folder = C:\\TGAMEWNC\n"
+        "\n"
+        "[run]\n"
+        "exe = WINTER.EXE\n" },
+    { "the_hobbit", "The Hobbit",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = The Hobbit\n"
+        "folder = C:\\THOBBIT\n"
+        "\n"
+        "[run]\n"
+        "exe = HOBBIT.COM\n" },
+    { "the_immortal", "The Immortal",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = The Immortal\n"
+        "folder = C:\\TIMMORTA\n"
+        "\n"
+        "[run]\n"
+        "exe = IMMORTAL.COM\n" },
+    { "the_incredible_machine", "The Incredible Machine",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = The Incredible Machine\n"
+        "folder = C:\\TINCM1\n"
+        "\n"
+        "[run]\n"
+        "exe = TIM.EXE\n" },
+    { "the_incredible_machine_2", "The Incredible Machine 2",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = The Incredible Machine 2\n"
+        "folder = C:\\TINCM2\n"
+        "\n"
+        "[run]\n"
+        "exe = TIM2.EXE\n"
+        "\n"
+        "[sound]\n"
+        "midi = mt32\n"
+        "\n"
+        "[dos]\n"
+        "ems_kb = 256\n" },
+    { "the_lion_king", "The Lion King",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = The Lion King\n"
+        "folder = C:\\THELIONK\n"
+        "\n"
+        "[run]\n"
+        "exe = LIONKING.EXE\n" },
     { "the_lost_adventures_of_kroz", "The Lost Adventures Of Kroz",
         "[geardox]\n"
         "version = 1\n"
@@ -5589,6 +9109,94 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[run]\n"
         "exe = LOST.EXE\n" },
+    { "the_lost_vikings", "The Lost Vikings",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = The Lost Vikings\n"
+        "folder = C:\\THELOSTV\n"
+        "\n"
+        "[run]\n"
+        "exe = VIKINGS.EXE\n" },
+    { "the_manager", "The Manager",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = The Manager\n"
+        "folder = C:\\THEMANAG\n"
+        "\n"
+        "[run]\n"
+        "exe = BMP.EXE\n" },
+    { "the_need_for_speed", "The Need for Speed",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = The Need for Speed\n"
+        "folder = C:\\TNFS\n"
+        "\n"
+        "[machine]\n"
+        "ram_mb = 16\n"
+        "\n"
+        "[run]\n"
+        "exe = NFS\\TNFS.EXE\n"
+        "args = SB16\n" },
+    { "the_need_for_speed_special_edition", "The Need for Speed - Special Edition",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = The Need for Speed - Special Edition\n"
+        "folder = C:\\TNFSSE\n"
+        "\n"
+        "[run]\n"
+        "exe = NFSSE\\NFS.EXE\n"
+        "\n"
+        "[machine]\n"
+        "model = pentium_75\n"
+        "ram_mb = 16\n" },
+    { "the_oregon_trail", "The Oregon Trail",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = The Oregon Trail\n"
+        "folder = C:\\OREGONT\n"
+        "\n"
+        "[run]\n"
+        "exe = OREGON.EXE\n" },
+    { "the_oregon_trail_deluxe", "The Oregon Trail Deluxe",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = The Oregon Trail Deluxe\n"
+        "folder = C:\\OREGONTD\n"
+        "\n"
+        "[run]\n"
+        "exe = OREGON.EXE\n" },
+    { "the_price_is_right", "The Price is Right",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = The Price is Right\n"
+        "folder = C:\\THEPRICE\n"
+        "\n"
+        "[run]\n"
+        "exe = PRICE.EXE\n" },
+    { "the_secret_island_of_dr_quandary", "The Secret Island of Dr. Quandary",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = The Secret Island of Dr. Quandary\n"
+        "folder = C:\\QUANDARY\n"
+        "\n"
+        "[run]\n"
+        "exe = QISLAND.EXE\n" },
     { "the_secret_of_monkey_island", "The Secret of Monkey Island",
         "[geardox]\n"
         "version = 1\n"
@@ -5634,6 +9242,26 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[sound]\n"
         "midi = gm\n" },
+    { "the_simpsons_arcade_game", "The Simpsons Arcade Game",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = The Simpsons Arcade Game\n"
+        "folder = C:\\SIMPARC\n"
+        "\n"
+        "[run]\n"
+        "exe = PRG\\SIMPSONS.EXE\n" },
+    { "the_smurfs", "The Smurfs",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = The Smurfs\n"
+        "folder = C:\\THESMURF\n"
+        "\n"
+        "[run]\n"
+        "exe = SMURFS.EXE\n" },
     { "the_summoning", "The Summoning",
         "[geardox]\n"
         "version = 1\n"
@@ -5651,6 +9279,27 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[sound]\n"
         "midi = mt32\n" },
+    { "the_terminator", "The Terminator",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = The Terminator\n"
+        "folder = C:\\TERM\n"
+        "\n"
+        "[run]\n"
+        "exe = TERM.EXE\n"
+        "args = sblaster\n" },
+    { "the_terminator_future_shock", "The Terminator - Future Shock",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = The Terminator - Future Shock\n"
+        "folder = C:\\SHOCK\n"
+        "\n"
+        "[run]\n"
+        "exe = SHOCK.EXE\n" },
     { "theme_hospital", "Theme Hospital",
         "[geardox]\n"
         "version = 1\n"
@@ -5727,6 +9376,16 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[sound]\n"
         "midi = gm\n" },
+    { "titus_the_fox_to_marrakech_and_back", "Titus the Fox - To Marrakech and Back",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Titus the Fox - To Marrakech and Back\n"
+        "folder = C:\\TITUSTHE\n"
+        "\n"
+        "[run]\n"
+        "exe = FOX.COM\n" },
     { "tomb_raider", "Tomb Raider",
         "[geardox]\n"
         "version = 1\n"
@@ -5743,6 +9402,16 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "[machine]\n"
         "model = pentium_75\n"
         "ram_mb = 16\n" },
+    { "tongue_of_the_fatman", "Tongue of the Fatman",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Tongue of the Fatman\n"
+        "folder = C:\\TONGUEOF\n"
+        "\n"
+        "[run]\n"
+        "exe = FATMAN.EXE\n" },
     { "toonstruck", "Toonstruck",
         "[geardox]\n"
         "version = 1\n"
@@ -5755,6 +9424,30 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "exe = MAIN.EXE\n"
         "args = toon -u\n"
         "setup_exe = SETUP.EXE\n" },
+    { "total_carnage", "Total Carnage",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Total Carnage\n"
+        "folder = C:\\TOTALCAR\n"
+        "\n"
+        "[run]\n"
+        "exe = CARNAGE.EXE\n"
+        "args = %1 %2 %3 %4\n"
+        "\n"
+        "[dos]\n"
+        "memory = ems\n" },
+    { "toyota_celica_gt_rally", "Toyota Celica GT Rally",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Toyota Celica GT Rally\n"
+        "folder = C:\\TOYOTACE\n"
+        "\n"
+        "[run]\n"
+        "exe = RALLY.EXE\n" },
     { "transport_tycoon_deluxe", "Transport Tycoon Deluxe",
         "[geardox]\n"
         "version = 1\n"
@@ -5850,6 +9543,26 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[run]\n"
         "exe = TW5.EXE\n" },
+    { "trolls", "Trolls",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Trolls\n"
+        "folder = C:\\TROLLS\n"
+        "\n"
+        "[run]\n"
+        "exe = TROLLS.EXE\n" },
+    { "turbo_out_run", "Turbo Out Run",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Turbo Out Run\n"
+        "folder = C:\\TURBOOUT\n"
+        "\n"
+        "[run]\n"
+        "exe = OUTRUN.COM\n" },
     { "tyrian_2000", "Tyrian 2000",
         "[geardox]\n"
         "version = 1\n"
@@ -5867,6 +9580,30 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[sound]\n"
         "midi = gm\n" },
+    { "uefa_champions_league_1996_97", "UEFA Champions League 1996-97",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = UEFA Champions League 1996-97\n"
+        "folder = C:\\UEFACHA\n"
+        "\n"
+        "[machine]\n"
+        "model = pentium_75\n"
+        "ram_mb = 16\n"
+        "\n"
+        "[run]\n"
+        "exe = UEFA\\UEFACODE.EXE\n" },
+    { "ugh", "Ugh!",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Ugh!\n"
+        "folder = C:\\UGH\n"
+        "\n"
+        "[run]\n"
+        "exe = UGH.EXE\n" },
     { "ultima_0_akalabeth", "Ultima 0: Akalabeth",
         "[geardox]\n"
         "version = 1\n"
@@ -6145,6 +9882,17 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[run]\n"
         "exe = UNINVITE.EXE\n" },
+    { "volfied", "Volfied",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Volfied\n"
+        "folder = C:\\VOLFIED\n"
+        "\n"
+        "[run]\n"
+        "exe = VOLFIED.EXE\n"
+        "args = V A\n" },
     { "wacky_wheels", "Wacky Wheels",
         "[geardox]\n"
         "version = 1\n"
@@ -6273,6 +10021,122 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[sound]\n"
         "midi = mt32\n" },
+    { "welltris", "Welltris",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Welltris\n"
+        "folder = C:\\WELLTRIS\n"
+        "\n"
+        "[run]\n"
+        "exe = WELLTRIS.EXE\n"
+        "\n"
+        "[machine]\n"
+        "video = ega\n" },
+    { "wheel_of_fortune", "Wheel of Fortune",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Wheel of Fortune\n"
+        "folder = C:\\WHEELF\n"
+        "\n"
+        "[run]\n"
+        "exe = MENU.EXE\n" },
+    { "where_in_europe_is_carmen_sandiego", "Where in Europe is Carmen Sandiego",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Where in Europe is Carmen Sandiego\n"
+        "folder = C:\\WECS\n"
+        "\n"
+        "[run]\n"
+        "exe = CARMEN.EXE\n" },
+    { "where_in_the_usa_is_carmen_sandiego", "Where in the USA is Carmen Sandiego",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Where in the USA is Carmen Sandiego\n"
+        "folder = C:\\FLOPPY\n"
+        "\n"
+        "[run]\n"
+        "exe = CARMEN.EXE\n"
+        "\n"
+        "[machine]\n"
+        "video = cga\n" },
+    { "where_in_the_usa_is_carmen_sandiego_deluxe", "Where in the USA is Carmen Sandiego Deluxe",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Where in the USA is Carmen Sandiego Deluxe\n"
+        "folder = C:\\WUCSD\n"
+        "\n"
+        "[run]\n"
+        "exe = CARMEN.EXE\n" },
+    { "where_in_the_usa_is_carmen_sandiego_enhanced", "Where in the USA is Carmen Sandiego Enhanced",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Where in the USA is Carmen Sandiego Enhanced\n"
+        "folder = C:\\WUCSE\n"
+        "\n"
+        "[run]\n"
+        "exe = CARMEN.EXE\n" },
+    { "where_in_the_world_is_carmen_sandiego", "Where in the World is Carmen Sandiego",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Where in the World is Carmen Sandiego\n"
+        "folder = C:\\WWCS\n"
+        "\n"
+        "[run]\n"
+        "exe = CARMEN.EXE\n" },
+    { "where_in_the_world_is_carmen_sandiego_cd", "Where in the World is Carmen Sandiego CD",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Where in the World is Carmen Sandiego CD\n"
+        "folder = C:\\WWCSCD\n"
+        "\n"
+        "[run]\n"
+        "exe = DELUXE\\CARMEN.BAT\n" },
+    { "where_in_the_world_is_carmen_sandiego_deluxe", "Where in the World is Carmen Sandiego Deluxe",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Where in the World is Carmen Sandiego Deluxe\n"
+        "folder = C:\\WWCSD\n"
+        "\n"
+        "[run]\n"
+        "exe = CARMEN.EXE\n" },
+    { "where_in_the_world_is_carmen_sandiego_enhanced", "Where in the World is Carmen Sandiego Enhanced",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Where in the World is Carmen Sandiego Enhanced\n"
+        "folder = C:\\WWCSE\n"
+        "\n"
+        "[run]\n"
+        "exe = CARMEN.EXE\n" },
+    { "where_in_time_is_carmen_sandiego", "Where in Time is Carmen Sandiego",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Where in Time is Carmen Sandiego\n"
+        "folder = C:\\WTCS\n"
+        "\n"
+        "[run]\n"
+        "exe = CARMEN.EXE\n" },
     { "wing_commander", "Wing Commander",
         "[geardox]\n"
         "version = 1\n"
@@ -6467,6 +10331,39 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[dos]\n"
         "ems_kb = 1024\n" },
+    { "wings_of_fury", "Wings of Fury",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Wings of Fury\n"
+        "folder = C:\\WINGSOFF\n"
+        "\n"
+        "[run]\n"
+        "exe = WOFE.EXE\n" },
+    { "wings_of_glory", "Wings of Glory",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Wings of Glory\n"
+        "folder = C:\\\n"
+        "\n"
+        "[run]\n"
+        "exe = WINGS\\WG.EXE\n"
+        "\n"
+        "[dos]\n"
+        "memory = ems\n" },
+    { "winter_games", "Winter Games",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Winter Games\n"
+        "folder = C:\\WINTERGA\n"
+        "\n"
+        "[run]\n"
+        "exe = WINTER.COM\n" },
     { "witchaven", "Witchaven",
         "[geardox]\n"
         "version = 1\n"
@@ -6523,6 +10420,17 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[sound]\n"
         "midi = gm\n" },
+    { "wizardry_1_proving_grounds_of_the_mad_overlord", "Wizardry: Proving Grounds of the Mad Overlord",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Wizardry: Proving Grounds of the Mad Overlord\n"
+        "folder = C:\\WIZARDRY\n"
+        "\n"
+        "[run]\n"
+        "exe = WIZDOS.COM\n"
+        "args = wiz1.dsk\n" },
     { "wizardry_6", "Wizardry 6: Bane of the Cosmic Forge",
         "[geardox]\n"
         "version = 1\n"
@@ -6536,6 +10444,16 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[machine]\n"
         "video = ega\n" },
+    { "wizardry_vii_crusaders_of_the_dark_savant", "Wizardry VII - Crusaders of the Dark Savant",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Wizardry VII - Crusaders of the Dark Savant\n"
+        "folder = C:\\WIZAR7\n"
+        "\n"
+        "[run]\n"
+        "exe = DS.EXE\n" },
     { "wizards_crown", "Wizard's Crown",
         "[geardox]\n"
         "version = 1\n"
@@ -6564,6 +10482,16 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[run]\n"
         "exe = WOLF3D.EXE\n" },
+    { "wolfpack", "WolfPack",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = WolfPack\n"
+        "folder = C:\\WOLFPACK\n"
+        "\n"
+        "[run]\n"
+        "exe = WOLFPACK.EXE\n" },
     { "wonderland", "Wonderland",
         "[geardox]\n"
         "version = 1\n"
@@ -6658,6 +10586,17 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[run]\n"
         "exe = WW4.EXE\n" },
+    { "world_circuit", "World Circuit",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = World Circuit\n"
+        "folder = C:\\GPRIX\n"
+        "\n"
+        "[run]\n"
+        "exe = GP.EXE\n"
+        "args = /c\n" },
     { "worms_united", "Worms United",
         "[geardox]\n"
         "version = 1\n"
@@ -6671,6 +10610,16 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[run]\n"
         "exe = WORMS.BAT\n" },
+    { "wwf_wrestlemania_the_arcade_game", "WWF WrestleMania - The Arcade Game",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = WWF WrestleMania - The Arcade Game\n"
+        "folder = C:\\WWFARC\n"
+        "\n"
+        "[run]\n"
+        "exe = ACCLAIM\\WMANIA\\WWF4.EXE\n" },
     { "x_com_apocalypse", "X-COM: Apocalypse",
         "[geardox]\n"
         "version = 1\n"
@@ -6719,6 +10668,16 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[sound]\n"
         "midi = mt32\n" },
+    { "xargon_trilogy", "Xargon Trilogy",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Xargon Trilogy\n"
+        "folder = C:\\XARGONTR\n"
+        "\n"
+        "[run]\n"
+        "exe = XARGON.BAT\n" },
     { "xcom_terror_from_the_deep", "X-COM: Terror from the Deep",
         "[geardox]\n"
         "version = 1\n"
@@ -6734,6 +10693,16 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[machine]\n"
         "model = 486sx_33\n" },
+    { "xenon_2_megablast", "Xenon 2 - Megablast",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Xenon 2 - Megablast\n"
+        "folder = C:\\XENON2ME\n"
+        "\n"
+        "[run]\n"
+        "exe = XENON2.EXE\n" },
     { "xenophage_alien_bloodsport", "XenoPhage - Alien Bloodsport",
         "[geardox]\n"
         "version = 1\n"
@@ -6769,6 +10738,17 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "[run]\n"
         "exe = YS2.EXE\n"
         "setup_exe = INSTALL.EXE\n" },
+    { "zak_mckracken_and_the_alien_mindbenders_enhanced", "Zak McKracken and the Alien Mindbenders Enhanced",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Zak McKracken and the Alien Mindbenders Enhanced\n"
+        "folder = C:\\ZAKENH\n"
+        "\n"
+        "[run]\n"
+        "exe = ZAK.EXE\n"
+        "args = prefs\n" },
     { "zelda_classic", "Zelda Classic",
         "[geardox]\n"
         "version = 1\n"
@@ -6816,6 +10796,16 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[run]\n"
         "exe = ZONE66.EXE\n" },
+    { "zool", "Zool",
+        "[geardox]\n"
+        "version = 1\n"
+        "\n"
+        "[game]\n"
+        "name = Zool\n"
+        "folder = C:\\ZOOL\n"
+        "\n"
+        "[run]\n"
+        "exe = START.EXE\n" },
     { "zork_i_the_great_underground_empire", "Zork I: The Great Underground Empire",
         "[geardox]\n"
         "version = 1\n"
@@ -6906,7 +10896,7 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "model = 486sx_33\n" },
 };
 
-const int k_game_database_entry_count = 488;
+const int k_game_database_entry_count = 843;
 
 const GDOX_DB_Release k_game_database_releases[] =
 {
@@ -6915,757 +10905,1216 @@ const GDOX_DB_Release k_game_database_releases[] =
     { 2, 4, 2, 0, 0, NULL, NULL, NULL },
     { 3, 6, 2, 0, 0, NULL, NULL, NULL },
     { 4, 8, 2, 0, 0, NULL, NULL, NULL },
-    { 5, 10, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 5, 10, 2, 0, 0, NULL, NULL, NULL },
+    { 6, 12, 2, 0, 0, NULL, NULL, NULL },
+    { 7, 14, 2, 0, 0, NULL, NULL, NULL },
+    { 8, 16, 2, 0, 0, NULL, NULL, NULL },
+    { 9, 18, 2, 0, 0, NULL, NULL, NULL },
+    { 10, 20, 2, 0, 0, NULL, NULL, NULL },
+    { 11, 22, 2, 0, 0, NULL, NULL, NULL },
+    { 12, 24, 2, 0, 0, NULL, NULL, NULL },
+    { 13, 26, 2, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 6, 13, 2, 0, 0, NULL, NULL, "[drives]\n"
+    { 14, 29, 2, 0, 0, NULL, NULL, NULL },
+    { 15, 31, 2, 0, 0, NULL, NULL, "[drives]\n"
         "cdrom = GAME.INS\n" },
-    { 7, 15, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 16, 33, 2, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 8, 18, 2, 0, 0, NULL, NULL, NULL },
-    { 9, 20, 2, 0, 0, NULL, NULL, NULL },
-    { 10, 22, 2, 0, 0, NULL, NULL, NULL },
-    { 11, 24, 2, 0, 0, NULL, NULL, "[drives]\n"
+    { 17, 36, 2, 0, 0, NULL, NULL, NULL },
+    { 18, 38, 2, 0, 0, NULL, NULL, NULL },
+    { 19, 40, 2, 0, 0, NULL, NULL, NULL },
+    { 20, 42, 2, 1, 0, NULL, NULL, "[sound]\n"
+        "irq = 7\n" },
+    { 21, 45, 2, 0, 0, NULL, NULL, NULL },
+    { 22, 47, 2, 0, 0, NULL, NULL, "[drives]\n"
+        "cdrom = CD/ALIEN_TRILOGY_PC.cue\n" },
+    { 23, 49, 1, 0, 0, NULL, NULL, NULL },
+    { 24, 50, 2, 0, 0, NULL, NULL, "[drives]\n"
         "cdrom = GAME.INS\n" },
-    { 12, 26, 2, 1, 0, NULL, NULL, "[drives]\n"
+    { 25, 52, 2, 1, 0, NULL, NULL, "[drives]\n"
         "cdrom = GAME.INS\n"
         "[sound]\n"
         "irq = 7\n" },
-    { 13, 29, 2, 1, 0, NULL, NULL, "[drives]\n"
+    { 26, 55, 2, 1, 0, NULL, NULL, "[drives]\n"
         "cdrom = GAME.INS\n"
         "[sound]\n"
         "irq = 7\n" },
-    { 14, 32, 2, 1, 0, NULL, NULL, "[drives]\n"
+    { 27, 58, 2, 0, 0, NULL, NULL, NULL },
+    { 28, 60, 2, 0, 0, NULL, NULL, NULL },
+    { 29, 62, 2, 0, 0, NULL, NULL, NULL },
+    { 30, 64, 2, 1, 0, NULL, NULL, "[drives]\n"
         "cdrom = Anvil.dat\n"
         "[sound]\n"
         "irq = 7\n" },
-    { 15, 35, 2, 0, 0, NULL, NULL, "[drives]\n"
+    { 31, 67, 2, 0, 0, NULL, NULL, "[drives]\n"
         "cdrom = DATA/\n" },
-    { 16, 37, 2, 0, 0, NULL, NULL, "[drives]\n"
+    { 32, 69, 2, 0, 0, NULL, NULL, NULL },
+    { 33, 71, 2, 0, 0, NULL, NULL, "[drives]\n"
         "cdrom = GAME.INS\n" },
-    { 17, 39, 2, 0, 0, NULL, NULL, NULL },
-    { 18, 41, 2, 0, 0, NULL, NULL, NULL },
-    { 19, 43, 2, 0, 0, NULL, NULL, NULL },
-    { 20, 45, 2, 0, 0, NULL, NULL, NULL },
-    { 21, 47, 2, 0, 0, NULL, NULL, "[drives]\n"
+    { 34, 73, 2, 0, 0, NULL, NULL, NULL },
+    { 35, 75, 2, 0, 0, NULL, NULL, NULL },
+    { 36, 77, 2, 0, 0, NULL, NULL, NULL },
+    { 37, 79, 2, 0, 0, NULL, NULL, NULL },
+    { 38, 81, 2, 0, 0, NULL, NULL, NULL },
+    { 39, 83, 2, 0, 0, NULL, NULL, NULL },
+    { 40, 85, 2, 0, 0, NULL, NULL, NULL },
+    { 41, 87, 2, 0, 0, NULL, NULL, NULL },
+    { 42, 89, 2, 0, 0, NULL, NULL, NULL },
+    { 43, 91, 2, 0, 0, NULL, NULL, NULL },
+    { 44, 93, 2, 0, 0, NULL, NULL, NULL },
+    { 45, 95, 2, 0, 0, NULL, NULL, NULL },
+    { 46, 97, 2, 0, 0, NULL, NULL, NULL },
+    { 47, 99, 2, 0, 0, NULL, NULL, NULL },
+    { 48, 101, 2, 0, 0, NULL, NULL, NULL },
+    { 49, 103, 2, 1, 0, NULL, NULL, "[drives]\n"
+        "cdrom = CD/Battle Arena Toshinden.cue\n"
+        "[sound]\n"
+        "irq = 7\n" },
+    { 50, 106, 2, 1, 0, NULL, NULL, "[drives]\n"
+        "cdrom = CD/BATTLE_CHES.cue\n"
+        "[sound]\n"
+        "irq = 7\n" },
+    { 51, 109, 2, 0, 0, NULL, NULL, "[drives]\n"
         "cdrom = game.ins\n" },
-    { 22, 49, 2, 0, 0, NULL, NULL, NULL },
-    { 23, 51, 2, 0, 0, NULL, NULL, NULL },
-    { 24, 53, 2, 0, 0, NULL, NULL, NULL },
-    { 25, 55, 2, 0, 0, NULL, NULL, NULL },
-    { 26, 57, 2, 0, 0, NULL, NULL, NULL },
-    { 27, 59, 2, 0, 0, NULL, NULL, NULL },
-    { 28, 61, 2, 0, 0, NULL, NULL, NULL },
-    { 29, 63, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 52, 111, 2, 0, 0, NULL, NULL, "[drives]\n"
+        "cdrom = cd/krondor.cue\n" },
+    { 53, 113, 2, 0, 0, NULL, NULL, NULL },
+    { 54, 115, 2, 0, 0, NULL, NULL, NULL },
+    { 55, 117, 2, 0, 0, NULL, NULL, NULL },
+    { 56, 119, 2, 0, 0, NULL, NULL, NULL },
+    { 57, 121, 2, 0, 0, NULL, NULL, NULL },
+    { 58, 123, 2, 0, 0, NULL, NULL, NULL },
+    { 59, 125, 2, 0, 0, NULL, NULL, NULL },
+    { 60, 127, 2, 0, 0, NULL, NULL, NULL },
+    { 61, 129, 2, 0, 0, NULL, NULL, NULL },
+    { 62, 131, 2, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 30, 66, 2, 0, 0, NULL, NULL, "[sound]\n"
+    { 63, 134, 2, 0, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 31, 68, 2, 0, 0, NULL, NULL, NULL },
-    { 32, 70, 2, 0, 0, NULL, NULL, "[sound]\n"
+    { 64, 136, 2, 0, 0, NULL, NULL, NULL },
+    { 65, 138, 2, 0, 0, NULL, NULL, "[sound]\n"
         "gus = on\n" },
-    { 32, 72, 2, 0, 0, NULL, NULL, NULL },
-    { 33, 74, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 65, 140, 2, 0, 0, NULL, NULL, NULL },
+    { 66, 142, 2, 0, 0, NULL, NULL, NULL },
+    { 67, 144, 2, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 33, 77, 2, 1, 1, NULL, NULL, "[sound]\n"
+    { 67, 147, 2, 1, 1, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 34, 81, 2, 0, 0, NULL, NULL, NULL },
-    { 35, 83, 2, 0, 0, NULL, NULL, NULL },
-    { 36, 85, 2, 0, 0, NULL, NULL, NULL },
-    { 37, 87, 2, 0, 0, NULL, NULL, NULL },
-    { 38, 89, 2, 0, 0, NULL, NULL, NULL },
-    { 39, 91, 2, 0, 0, NULL, NULL, NULL },
-    { 40, 93, 2, 0, 0, NULL, NULL, NULL },
-    { 41, 95, 2, 0, 0, NULL, NULL, NULL },
-    { 42, 97, 2, 0, 0, NULL, NULL, NULL },
-    { 43, 99, 2, 0, 0, NULL, NULL, NULL },
-    { 44, 101, 2, 0, 0, NULL, NULL, "[drives]\n"
+    { 68, 151, 2, 0, 0, NULL, NULL, NULL },
+    { 69, 153, 2, 0, 0, NULL, NULL, NULL },
+    { 70, 155, 2, 0, 0, NULL, NULL, NULL },
+    { 71, 157, 2, 0, 0, NULL, NULL, NULL },
+    { 72, 159, 2, 0, 0, NULL, NULL, NULL },
+    { 73, 161, 2, 0, 0, NULL, NULL, NULL },
+    { 74, 163, 2, 0, 0, NULL, NULL, NULL },
+    { 75, 165, 2, 0, 0, NULL, NULL, NULL },
+    { 76, 167, 2, 0, 0, NULL, NULL, NULL },
+    { 77, 169, 1, 0, 0, NULL, NULL, NULL },
+    { 78, 170, 2, 0, 0, NULL, NULL, NULL },
+    { 79, 172, 2, 0, 0, NULL, NULL, NULL },
+    { 80, 174, 2, 0, 0, NULL, NULL, NULL },
+    { 81, 176, 2, 0, 0, NULL, NULL, NULL },
+    { 82, 178, 2, 0, 0, NULL, NULL, NULL },
+    { 83, 180, 1, 0, 0, NULL, NULL, NULL },
+    { 84, 181, 2, 0, 0, NULL, NULL, NULL },
+    { 85, 183, 2, 0, 0, NULL, NULL, NULL },
+    { 86, 185, 2, 0, 0, NULL, NULL, NULL },
+    { 87, 187, 2, 0, 0, NULL, NULL, NULL },
+    { 88, 189, 2, 0, 0, NULL, NULL, "[drives]\n"
         "cdrom = CD/\n"
         "[sound]\n"
         "gus = on\n" },
-    { 44, 103, 2, 0, 0, NULL, NULL, "[drives]\n"
+    { 88, 191, 2, 0, 0, NULL, NULL, "[drives]\n"
         "cdrom = CD/\n"
         "[sound]\n"
         "gus = on\n" },
-    { 45, 105, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 89, 193, 2, 1, 0, NULL, NULL, "[sound]\n"
         "card = sb20\n" },
-    { 46, 108, 2, 0, 0, NULL, NULL, NULL },
-    { 47, 110, 2, 0, 1, NULL, NULL, "[drives]\n"
+    { 90, 196, 2, 0, 0, NULL, NULL, NULL },
+    { 91, 198, 2, 0, 0, NULL, NULL, NULL },
+    { 92, 200, 2, 0, 1, NULL, NULL, "[drives]\n"
         "cdrom = GAME.DAT\n" },
-    { 48, 113, 2, 0, 1, NULL, NULL, "[drives]\n"
+    { 93, 203, 2, 0, 1, NULL, NULL, "[drives]\n"
         "cdrom = SPLAT.DAT\n" },
-    { 49, 116, 2, 0, 0, NULL, NULL, NULL },
-    { 50, 118, 2, 0, 0, NULL, NULL, NULL },
-    { 51, 120, 2, 0, 0, NULL, NULL, NULL },
-    { 52, 122, 2, 0, 0, NULL, NULL, NULL },
-    { 53, 124, 1, 0, 0, NULL, NULL, NULL },
-    { 54, 125, 2, 0, 0, NULL, NULL, NULL },
-    { 55, 127, 2, 0, 0, NULL, NULL, NULL },
-    { 56, 129, 2, 0, 0, NULL, NULL, NULL },
-    { 57, 131, 2, 0, 0, NULL, NULL, NULL },
-    { 58, 133, 2, 0, 0, NULL, NULL, NULL },
-    { 59, 135, 2, 0, 0, NULL, NULL, NULL },
-    { 59, 137, 2, 0, 0, NULL, NULL, NULL },
-    { 59, 139, 2, 0, 0, NULL, NULL, NULL },
-    { 60, 141, 2, 0, 0, NULL, NULL, NULL },
-    { 61, 143, 2, 0, 0, NULL, NULL, NULL },
-    { 62, 145, 2, 0, 0, NULL, NULL, NULL },
-    { 63, 147, 2, 0, 0, NULL, NULL, NULL },
-    { 64, 149, 2, 0, 0, NULL, NULL, NULL },
-    { 65, 151, 2, 0, 0, NULL, NULL, NULL },
-    { 66, 153, 2, 0, 0, NULL, NULL, NULL },
-    { 67, 155, 2, 0, 0, NULL, NULL, NULL },
-    { 68, 157, 2, 0, 0, NULL, NULL, "[drives]\n"
+    { 94, 206, 2, 0, 0, NULL, NULL, NULL },
+    { 95, 208, 2, 0, 0, NULL, NULL, NULL },
+    { 96, 210, 2, 0, 0, NULL, NULL, NULL },
+    { 97, 212, 2, 0, 0, NULL, NULL, NULL },
+    { 98, 214, 2, 0, 0, NULL, NULL, NULL },
+    { 99, 216, 2, 0, 0, NULL, NULL, NULL },
+    { 100, 218, 2, 0, 0, NULL, NULL, NULL },
+    { 101, 220, 2, 0, 0, NULL, NULL, NULL },
+    { 102, 222, 1, 0, 0, NULL, NULL, NULL },
+    { 103, 223, 2, 0, 0, NULL, NULL, NULL },
+    { 104, 225, 2, 0, 0, NULL, NULL, NULL },
+    { 105, 227, 2, 0, 0, NULL, NULL, NULL },
+    { 106, 229, 2, 0, 0, NULL, NULL, NULL },
+    { 107, 231, 2, 0, 0, NULL, NULL, NULL },
+    { 108, 233, 2, 0, 0, NULL, NULL, "[drives]\n"
+        "cdrom = cd/IMAGE.cue\n" },
+    { 109, 235, 2, 0, 0, NULL, NULL, NULL },
+    { 110, 237, 2, 0, 0, NULL, NULL, NULL },
+    { 111, 239, 2, 0, 0, NULL, NULL, "[drives]\n"
+        "cdrom = cd/CM 98 V 2 81.cue\n" },
+    { 112, 241, 2, 0, 0, NULL, NULL, NULL },
+    { 113, 243, 2, 0, 0, NULL, NULL, "[drives]\n"
+        "cdrom = CD/CHASMPR.cue\n" },
+    { 114, 245, 2, 0, 0, NULL, NULL, NULL },
+    { 115, 247, 2, 0, 0, NULL, NULL, NULL },
+    { 116, 249, 2, 0, 0, NULL, NULL, NULL },
+    { 117, 251, 2, 0, 0, NULL, NULL, NULL },
+    { 118, 253, 2, 0, 0, NULL, NULL, NULL },
+    { 118, 255, 2, 0, 0, NULL, NULL, NULL },
+    { 118, 257, 2, 0, 0, NULL, NULL, NULL },
+    { 119, 259, 2, 0, 0, NULL, NULL, NULL },
+    { 120, 261, 2, 0, 0, NULL, NULL, NULL },
+    { 121, 263, 2, 0, 0, NULL, NULL, NULL },
+    { 122, 265, 2, 0, 0, NULL, NULL, NULL },
+    { 123, 267, 2, 0, 0, NULL, NULL, NULL },
+    { 124, 269, 2, 0, 0, NULL, NULL, NULL },
+    { 125, 271, 2, 0, 0, NULL, NULL, NULL },
+    { 126, 273, 2, 0, 0, NULL, NULL, NULL },
+    { 127, 275, 2, 0, 0, NULL, NULL, NULL },
+    { 128, 277, 2, 0, 0, NULL, NULL, NULL },
+    { 129, 279, 2, 0, 0, NULL, NULL, NULL },
+    { 130, 281, 2, 0, 0, NULL, NULL, NULL },
+    { 131, 283, 2, 0, 0, NULL, NULL, NULL },
+    { 132, 285, 2, 0, 0, NULL, NULL, NULL },
+    { 133, 287, 2, 0, 0, NULL, NULL, NULL },
+    { 134, 289, 2, 0, 0, NULL, NULL, "[drives]\n"
         "cdrom = CONST.GOG\n" },
-    { 69, 159, 2, 0, 0, NULL, NULL, NULL },
-    { 70, 161, 2, 0, 0, NULL, NULL, NULL },
-    { 71, 163, 2, 0, 0, NULL, NULL, NULL },
-    { 72, 165, 2, 0, 0, NULL, NULL, NULL },
-    { 73, 167, 2, 0, 0, NULL, NULL, NULL },
-    { 74, 169, 2, 0, 0, NULL, NULL, "[drives]\n"
+    { 135, 291, 2, 0, 0, NULL, NULL, NULL },
+    { 136, 293, 2, 0, 0, NULL, NULL, NULL },
+    { 137, 295, 2, 0, 0, NULL, NULL, NULL },
+    { 138, 297, 2, 0, 0, NULL, NULL, NULL },
+    { 139, 299, 2, 0, 0, NULL, NULL, NULL },
+    { 140, 301, 2, 0, 0, NULL, NULL, NULL },
+    { 141, 303, 2, 0, 0, NULL, NULL, NULL },
+    { 142, 305, 2, 0, 0, NULL, NULL, NULL },
+    { 143, 307, 2, 0, 0, NULL, NULL, "[drives]\n"
         "cdrom = GAME.GOG\n" },
-    { 75, 171, 2, 0, 0, NULL, NULL, "[drives]\n"
+    { 144, 309, 2, 0, 0, NULL, NULL, "[drives]\n"
         "cdrom = GAME.GOG\n" },
-    { 75, 173, 2, 0, 0, NULL, NULL, NULL },
-    { 76, 175, 2, 0, 0, NULL, NULL, NULL },
-    { 76, 177, 2, 0, 0, NULL, NULL, NULL },
-    { 76, 179, 2, 0, 0, NULL, NULL, NULL },
-    { 77, 181, 2, 0, 0, NULL, NULL, NULL },
-    { 77, 183, 2, 0, 0, NULL, NULL, NULL },
-    { 78, 185, 2, 0, 0, NULL, NULL, NULL },
-    { 78, 187, 2, 0, 0, NULL, NULL, NULL },
-    { 79, 189, 2, 0, 0, NULL, NULL, NULL },
-    { 80, 191, 1, 0, 0, NULL, NULL, NULL },
-    { 81, 192, 2, 0, 0, NULL, NULL, NULL },
-    { 82, 194, 2, 0, 0, NULL, NULL, NULL },
-    { 83, 196, 2, 0, 0, NULL, NULL, NULL },
-    { 84, 198, 2, 0, 0, NULL, NULL, NULL },
-    { 85, 200, 2, 0, 0, NULL, NULL, NULL },
-    { 86, 202, 2, 0, 0, NULL, NULL, NULL },
-    { 87, 204, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 144, 311, 2, 0, 0, NULL, NULL, NULL },
+    { 145, 313, 2, 0, 0, NULL, NULL, NULL },
+    { 145, 315, 2, 0, 0, NULL, NULL, NULL },
+    { 145, 317, 2, 0, 0, NULL, NULL, NULL },
+    { 146, 319, 2, 0, 0, NULL, NULL, NULL },
+    { 146, 321, 2, 0, 0, NULL, NULL, NULL },
+    { 147, 323, 2, 0, 0, NULL, NULL, NULL },
+    { 147, 325, 2, 0, 0, NULL, NULL, NULL },
+    { 148, 327, 2, 0, 0, NULL, NULL, NULL },
+    { 149, 329, 1, 0, 0, NULL, NULL, NULL },
+    { 150, 330, 2, 0, 0, NULL, NULL, NULL },
+    { 151, 332, 2, 0, 0, NULL, NULL, NULL },
+    { 152, 334, 2, 0, 0, NULL, NULL, NULL },
+    { 153, 336, 2, 0, 0, NULL, NULL, NULL },
+    { 154, 338, 2, 0, 0, NULL, NULL, NULL },
+    { 155, 340, 2, 0, 0, NULL, NULL, NULL },
+    { 156, 342, 2, 0, 0, NULL, NULL, NULL },
+    { 157, 344, 2, 0, 0, NULL, NULL, NULL },
+    { 158, 346, 2, 0, 0, NULL, NULL, NULL },
+    { 159, 348, 2, 0, 0, NULL, NULL, NULL },
+    { 160, 350, 2, 0, 0, NULL, NULL, NULL },
+    { 161, 352, 2, 0, 0, NULL, NULL, NULL },
+    { 162, 354, 2, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 88, 207, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 163, 357, 2, 1, 0, NULL, NULL, "[sound]\n"
         "midi = mt32\n" },
-    { 88, 210, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 163, 360, 2, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 89, 213, 2, 1, 0, NULL, NULL, "[drives]\n"
+    { 164, 363, 2, 1, 0, NULL, NULL, "[drives]\n"
         "cdrom = game.ins\n"
         "[sound]\n"
         "card = sbpro2\n" },
-    { 90, 216, 2, 0, 0, NULL, NULL, NULL },
-    { 91, 218, 2, 0, 0, NULL, NULL, NULL },
-    { 92, 220, 2, 0, 0, NULL, NULL, NULL },
-    { 93, 222, 2, 0, 0, NULL, NULL, NULL },
-    { 94, 224, 2, 0, 0, NULL, NULL, NULL },
-    { 95, 226, 2, 0, 0, NULL, NULL, NULL },
-    { 96, 228, 2, 0, 0, NULL, NULL, NULL },
-    { 97, 230, 2, 0, 0, NULL, NULL, NULL },
-    { 98, 232, 2, 0, 0, NULL, NULL, NULL },
-    { 99, 234, 2, 1, 1, NULL, NULL, "[drives]\n"
+    { 165, 366, 2, 0, 0, NULL, NULL, NULL },
+    { 166, 368, 2, 0, 0, NULL, NULL, NULL },
+    { 167, 370, 2, 0, 0, NULL, NULL, NULL },
+    { 168, 372, 2, 0, 0, NULL, NULL, NULL },
+    { 169, 374, 2, 0, 0, NULL, NULL, NULL },
+    { 170, 376, 2, 0, 0, NULL, NULL, NULL },
+    { 171, 378, 2, 0, 0, NULL, NULL, NULL },
+    { 172, 380, 2, 0, 0, NULL, NULL, NULL },
+    { 173, 382, 2, 0, 0, NULL, NULL, NULL },
+    { 174, 384, 2, 0, 0, NULL, NULL, NULL },
+    { 175, 386, 2, 0, 0, NULL, NULL, NULL },
+    { 176, 388, 2, 0, 0, NULL, NULL, NULL },
+    { 177, 390, 2, 1, 1, NULL, NULL, "[drives]\n"
         "cdrom = DESCENT_II.ins\n"
         "[sound]\n"
         "irq = 7\n" },
-    { 100, 238, 2, 0, 0, NULL, NULL, NULL },
-    { 101, 240, 2, 0, 0, NULL, NULL, NULL },
-    { 102, 242, 2, 0, 0, NULL, NULL, NULL },
-    { 103, 244, 2, 0, 0, NULL, NULL, NULL },
-    { 104, 246, 2, 0, 0, NULL, NULL, NULL },
-    { 105, 248, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 178, 394, 2, 0, 0, NULL, NULL, NULL },
+    { 179, 396, 2, 0, 0, NULL, NULL, NULL },
+    { 180, 398, 2, 0, 0, NULL, NULL, NULL },
+    { 181, 400, 2, 0, 0, NULL, NULL, "[drives]\n"
+        "cdrom = CD/DD2_PC.cue\n" },
+    { 182, 402, 1, 0, 0, NULL, NULL, NULL },
+    { 183, 403, 1, 0, 0, NULL, NULL, NULL },
+    { 184, 404, 2, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 106, 251, 3, 1, 0, NULL, NULL, "[sound]\n"
+    { 185, 407, 2, 0, 0, NULL, NULL, NULL },
+    { 186, 409, 2, 0, 0, NULL, NULL, NULL },
+    { 187, 411, 2, 0, 0, NULL, NULL, NULL },
+    { 188, 413, 2, 0, 0, NULL, NULL, NULL },
+    { 189, 415, 2, 0, 0, NULL, NULL, NULL },
+    { 190, 417, 2, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 107, 255, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 191, 420, 3, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 108, 258, 3, 1, 0, NULL, NULL, "[sound]\n"
+    { 192, 424, 2, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 108, 262, 3, 1, 0, NULL, NULL, "[sound]\n"
+    { 193, 427, 3, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 108, 266, 3, 0, 0, NULL, NULL, NULL },
-    { 108, 269, 2, 0, 0, NULL, NULL, NULL },
-    { 109, 271, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 193, 431, 3, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 109, 274, 2, 0, 0, NULL, NULL, NULL },
-    { 109, 276, 2, 0, 0, NULL, NULL, NULL },
-    { 110, 278, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 193, 435, 3, 0, 0, NULL, NULL, NULL },
+    { 193, 438, 2, 0, 0, NULL, NULL, NULL },
+    { 194, 440, 2, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 111, 281, 2, 0, 0, NULL, NULL, NULL },
-    { 112, 283, 2, 1, 0, NULL, NULL, "[drives]\n"
+    { 194, 443, 2, 0, 0, NULL, NULL, NULL },
+    { 194, 445, 2, 0, 0, NULL, NULL, NULL },
+    { 195, 447, 2, 0, 0, NULL, NULL, NULL },
+    { 196, 449, 2, 0, 0, NULL, NULL, NULL },
+    { 197, 451, 2, 1, 0, NULL, NULL, "[sound]\n"
+        "irq = 7\n" },
+    { 198, 454, 2, 0, 0, NULL, NULL, NULL },
+    { 199, 456, 2, 0, 0, NULL, NULL, NULL },
+    { 200, 458, 2, 1, 0, NULL, NULL, "[drives]\n"
         "cdrom = GAME.INS\n"
         "[sound]\n"
         "irq = 7\n" },
-    { 113, 286, 2, 0, 0, NULL, NULL, NULL },
-    { 114, 288, 2, 0, 0, NULL, NULL, NULL },
-    { 115, 290, 2, 0, 0, NULL, NULL, NULL },
-    { 116, 292, 2, 0, 0, NULL, NULL, NULL },
-    { 117, 294, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 201, 461, 2, 0, 0, NULL, NULL, NULL },
+    { 202, 463, 2, 0, 0, NULL, NULL, NULL },
+    { 203, 465, 2, 0, 0, NULL, NULL, NULL },
+    { 204, 467, 2, 0, 0, NULL, NULL, NULL },
+    { 205, 469, 2, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 117, 297, 2, 0, 0, NULL, NULL, NULL },
-    { 118, 299, 2, 0, 0, NULL, NULL, NULL },
-    { 119, 301, 2, 0, 0, NULL, NULL, NULL },
-    { 119, 303, 2, 0, 0, NULL, NULL, NULL },
-    { 120, 305, 2, 0, 0, NULL, NULL, NULL },
-    { 121, 307, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 205, 472, 2, 0, 0, NULL, NULL, NULL },
+    { 206, 474, 2, 0, 0, NULL, NULL, NULL },
+    { 207, 476, 2, 0, 0, NULL, NULL, NULL },
+    { 207, 478, 2, 0, 0, NULL, NULL, NULL },
+    { 208, 480, 2, 0, 0, NULL, NULL, NULL },
+    { 209, 482, 2, 0, 0, NULL, NULL, NULL },
+    { 210, 484, 2, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n"
         "midi = mt32\n" },
-    { 122, 310, 2, 0, 0, NULL, NULL, "[drives]\n"
+    { 211, 487, 2, 0, 0, NULL, NULL, "[drives]\n"
         "cdrom = GAME.INS\n" },
-    { 123, 312, 2, 0, 0, NULL, NULL, "[drives]\n"
+    { 212, 489, 2, 0, 0, NULL, NULL, "[drives]\n"
         "cdrom = GAME.INS\n" },
-    { 124, 314, 2, 0, 0, NULL, NULL, NULL },
-    { 125, 316, 1, 0, 0, NULL, NULL, NULL },
-    { 126, 317, 2, 0, 0, NULL, NULL, NULL },
-    { 127, 319, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 213, 491, 2, 0, 0, NULL, NULL, NULL },
+    { 214, 493, 2, 0, 0, NULL, NULL, NULL },
+    { 215, 495, 1, 0, 0, NULL, NULL, NULL },
+    { 216, 496, 2, 0, 0, NULL, NULL, NULL },
+    { 217, 498, 2, 1, 0, NULL, NULL, "[drives]\n"
+        "cdrom = ../cd/Earthworm Jim.cue\n"
+        "[sound]\n"
         "irq = 7\n" },
-    { 128, 322, 2, 0, 0, NULL, NULL, NULL },
-    { 128, 324, 2, 0, 0, "START1.EXE>START.EXE", NULL, NULL },
-    { 129, 326, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 218, 501, 2, 0, 0, NULL, NULL, NULL },
+    { 219, 503, 2, 0, 0, NULL, NULL, "[drives]\n"
+        "cdrom = CD/12029696.cue\n" },
+    { 220, 505, 1, 0, 0, NULL, NULL, NULL },
+    { 221, 506, 2, 0, 0, NULL, NULL, NULL },
+    { 222, 508, 2, 0, 0, NULL, NULL, NULL },
+    { 223, 510, 2, 0, 0, NULL, NULL, NULL },
+    { 224, 512, 2, 0, 0, NULL, NULL, NULL },
+    { 225, 514, 2, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 129, 329, 2, 0, 0, NULL, NULL, NULL },
-    { 129, 331, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 226, 517, 2, 1, 0, NULL, NULL, "[drives]\n"
+        "cdrom = cd/EPIC_PINBALL.iso\n"
+        "[sound]\n"
         "irq = 7\n" },
-    { 130, 334, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 227, 520, 2, 0, 0, NULL, NULL, NULL },
+    { 228, 522, 2, 0, 0, NULL, NULL, NULL },
+    { 228, 524, 2, 0, 0, "START1.EXE>START.EXE", NULL, NULL },
+    { 229, 526, 2, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 131, 337, 2, 0, 0, NULL, NULL, NULL },
-    { 132, 339, 2, 0, 0, NULL, NULL, NULL },
-    { 133, 341, 2, 0, 0, NULL, NULL, NULL },
-    { 134, 343, 2, 0, 0, NULL, NULL, NULL },
-    { 135, 345, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 229, 529, 2, 0, 0, NULL, NULL, NULL },
+    { 229, 531, 2, 1, 0, NULL, NULL, "[sound]\n"
+        "irq = 7\n" },
+    { 230, 534, 2, 1, 0, NULL, NULL, "[sound]\n"
+        "irq = 7\n" },
+    { 231, 537, 2, 0, 0, NULL, NULL, NULL },
+    { 232, 539, 2, 0, 0, NULL, NULL, NULL },
+    { 233, 541, 2, 0, 0, NULL, NULL, NULL },
+    { 234, 543, 2, 1, 0, NULL, NULL, "[drives]\n"
+        "cdrom = cd/F-22 Lightning II.iso\n"
+        "[sound]\n"
+        "irq = 7\n" },
+    { 235, 546, 2, 0, 0, NULL, NULL, NULL },
+    { 236, 548, 2, 0, 0, NULL, NULL, NULL },
+    { 237, 550, 2, 0, 0, NULL, NULL, NULL },
+    { 238, 552, 2, 1, 0, NULL, NULL, "[sound]\n"
         "card = sbpro2\n"
         "irq = 7\n"
         "midi = mt32\n" },
-    { 136, 348, 2, 0, 0, NULL, NULL, "[drives]\n"
+    { 239, 555, 2, 0, 0, NULL, NULL, "[drives]\n"
         "cdrom = game.ins\n" },
-    { 137, 350, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 240, 557, 2, 0, 0, NULL, NULL, NULL },
+    { 241, 559, 2, 0, 0, NULL, NULL, NULL },
+    { 242, 561, 2, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 138, 353, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 243, 564, 2, 0, 0, NULL, NULL, "[drives]\n"
+        "cdrom = CD/FIFAPCCD.ISO\n" },
+    { 244, 566, 2, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 138, 356, 2, 0, 0, NULL, NULL, NULL },
-    { 139, 358, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 245, 569, 2, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 140, 361, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 245, 572, 2, 0, 0, NULL, NULL, NULL },
+    { 246, 574, 2, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 140, 364, 2, 0, 0, NULL, NULL, NULL },
-    { 141, 366, 2, 0, 0, NULL, NULL, NULL },
-    { 142, 368, 2, 0, 0, NULL, NULL, "[sound]\n"
+    { 247, 577, 2, 1, 0, NULL, NULL, "[sound]\n"
+        "irq = 7\n" },
+    { 247, 580, 2, 0, 0, NULL, NULL, NULL },
+    { 248, 582, 2, 0, 0, NULL, NULL, NULL },
+    { 249, 584, 2, 1, 0, NULL, NULL, "[drives]\n"
+        "cdrom = CD/flashback.cue\n"
+        "[sound]\n"
+        "irq = 7\n" },
+    { 250, 587, 2, 0, 0, NULL, NULL, NULL },
+    { 251, 589, 2, 0, 0, NULL, NULL, NULL },
+    { 252, 591, 2, 0, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n"
         "midi = mt32\n" },
-    { 143, 370, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 253, 593, 2, 0, 0, NULL, NULL, NULL },
+    { 254, 595, 2, 0, 0, NULL, NULL, NULL },
+    { 255, 597, 2, 0, 0, NULL, NULL, "[drives]\n"
+        "cdrom = cd/fullt.cue\n" },
+    { 256, 599, 2, 0, 0, NULL, NULL, NULL },
+    { 257, 601, 2, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 144, 373, 2, 0, 0, NULL, NULL, NULL },
-    { 145, 375, 2, 0, 1, NULL, NULL, NULL },
-    { 146, 378, 2, 0, 0, NULL, NULL, "[drives]\n"
+    { 258, 604, 2, 0, 0, NULL, NULL, NULL },
+    { 259, 606, 2, 1, 0, NULL, NULL, "[sound]\n"
+        "irq = 7\n" },
+    { 260, 609, 2, 0, 0, NULL, NULL, NULL },
+    { 261, 611, 2, 0, 0, NULL, NULL, NULL },
+    { 262, 613, 1, 0, 0, NULL, NULL, NULL },
+    { 263, 614, 2, 0, 0, NULL, NULL, NULL },
+    { 264, 616, 2, 0, 0, NULL, NULL, NULL },
+    { 265, 618, 2, 0, 0, NULL, NULL, NULL },
+    { 266, 620, 2, 0, 0, NULL, NULL, NULL },
+    { 267, 622, 2, 0, 0, NULL, NULL, NULL },
+    { 268, 624, 2, 0, 1, NULL, NULL, NULL },
+    { 269, 627, 2, 1, 0, NULL, NULL, "[sound]\n"
+        "irq = 7\n" },
+    { 270, 630, 2, 0, 0, NULL, NULL, NULL },
+    { 271, 632, 2, 0, 0, NULL, NULL, "[drives]\n"
         "floppy_a = GS720K.img\n" },
-    { 147, 380, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 272, 634, 2, 1, 0, NULL, NULL, "[sound]\n"
         "card = sb15\n"
         "irq = 7\n" },
-    { 148, 383, 2, 0, 0, NULL, NULL, NULL },
-    { 149, 385, 2, 0, 0, NULL, NULL, NULL },
-    { 150, 387, 2, 0, 0, NULL, NULL, NULL },
-    { 151, 389, 2, 0, 0, NULL, NULL, NULL },
-    { 151, 391, 2, 0, 0, NULL, NULL, NULL },
-    { 152, 393, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 273, 637, 2, 0, 0, NULL, NULL, NULL },
+    { 274, 639, 2, 0, 0, NULL, NULL, NULL },
+    { 275, 641, 2, 0, 0, NULL, NULL, NULL },
+    { 276, 643, 2, 0, 0, NULL, NULL, NULL },
+    { 277, 645, 2, 0, 0, NULL, NULL, NULL },
+    { 278, 647, 2, 0, 0, NULL, NULL, NULL },
+    { 279, 649, 2, 0, 0, NULL, NULL, NULL },
+    { 279, 651, 2, 0, 0, NULL, NULL, NULL },
+    { 280, 653, 2, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 153, 396, 2, 0, 0, NULL, NULL, "[drives]\n"
+    { 281, 656, 2, 0, 0, NULL, NULL, NULL },
+    { 282, 658, 2, 0, 0, NULL, NULL, "[drives]\n"
         "cdrom = homm1.gog\n" },
-    { 154, 398, 2, 0, 0, NULL, NULL, "[drives]\n"
+    { 283, 660, 2, 0, 0, NULL, NULL, "[drives]\n"
         "cdrom = homm2.ins\n" },
-    { 155, 400, 2, 0, 0, NULL, NULL, NULL },
-    { 156, 402, 2, 1, 0, NULL, NULL, "[drives]\n"
+    { 284, 662, 2, 0, 0, NULL, NULL, NULL },
+    { 285, 664, 2, 1, 0, NULL, NULL, "[drives]\n"
         "cdrom = GAME.INS\n"
         "[sound]\n"
         "irq = 7\n" },
-    { 157, 405, 2, 1, 0, NULL, NULL, "[drives]\n"
+    { 286, 667, 2, 1, 0, NULL, NULL, "[drives]\n"
         "cdrom = game.ins\n"
         "[sound]\n"
         "irq = 7\n" },
-    { 158, 408, 2, 0, 0, NULL, NULL, NULL },
-    { 159, 410, 2, 0, 0, NULL, NULL, NULL },
-    { 160, 412, 2, 0, 0, NULL, NULL, NULL },
-    { 161, 414, 2, 0, 0, NULL, NULL, NULL },
-    { 162, 416, 2, 0, 0, NULL, NULL, NULL },
-    { 162, 418, 2, 0, 0, NULL, NULL, NULL },
-    { 163, 420, 2, 0, 0, NULL, NULL, NULL },
-    { 164, 422, 2, 0, 0, NULL, NULL, NULL },
-    { 164, 424, 2, 0, 0, NULL, NULL, NULL },
-    { 165, 426, 2, 0, 0, NULL, NULL, NULL },
-    { 166, 428, 2, 0, 0, NULL, NULL, NULL },
-    { 167, 430, 2, 0, 0, "OTHER>.", NULL, NULL },
-    { 168, 432, 2, 0, 0, "_OTHER>.", NULL, NULL },
-    { 169, 434, 2, 0, 0, NULL, NULL, NULL },
-    { 170, 436, 2, 0, 0, NULL, NULL, NULL },
-    { 171, 438, 2, 0, 0, NULL, NULL, NULL },
-    { 171, 440, 2, 0, 0, NULL, NULL, NULL },
-    { 172, 442, 2, 0, 0, NULL, NULL, NULL },
-    { 173, 444, 2, 0, 0, NULL, NULL, NULL },
-    { 174, 446, 2, 0, 0, NULL, NULL, NULL },
-    { 175, 448, 2, 0, 0, NULL, NULL, NULL },
-    { 176, 450, 2, 0, 0, NULL, NULL, "[drives]\n"
+    { 287, 670, 2, 0, 0, NULL, NULL, NULL },
+    { 288, 672, 2, 0, 0, NULL, NULL, NULL },
+    { 289, 674, 2, 0, 0, NULL, NULL, NULL },
+    { 290, 676, 2, 0, 0, NULL, NULL, NULL },
+    { 291, 678, 2, 0, 0, NULL, NULL, NULL },
+    { 292, 680, 2, 0, 0, NULL, NULL, "[drives]\n"
+        "cdrom = CD/History Line 1914-1918.cue\n" },
+    { 293, 682, 2, 0, 0, NULL, NULL, NULL },
+    { 294, 684, 2, 0, 0, NULL, NULL, NULL },
+    { 294, 686, 2, 0, 0, NULL, NULL, NULL },
+    { 295, 688, 2, 0, 0, NULL, NULL, NULL },
+    { 296, 690, 2, 0, 0, NULL, NULL, NULL },
+    { 297, 692, 1, 0, 0, NULL, NULL, NULL },
+    { 298, 693, 2, 0, 0, NULL, NULL, NULL },
+    { 299, 695, 2, 0, 0, NULL, NULL, NULL },
+    { 300, 697, 2, 0, 0, NULL, NULL, NULL },
+    { 300, 699, 2, 0, 0, NULL, NULL, NULL },
+    { 301, 701, 2, 1, 0, NULL, NULL, "[drives]\n"
+        "cdrom = CD/hugo1.cue\n"
+        "[sound]\n"
+        "irq = 7\n" },
+    { 302, 704, 2, 0, 0, NULL, NULL, NULL },
+    { 303, 706, 2, 0, 0, NULL, NULL, NULL },
+    { 304, 708, 2, 0, 0, NULL, NULL, NULL },
+    { 305, 710, 2, 0, 0, NULL, NULL, NULL },
+    { 306, 712, 2, 0, 0, "OTHER>.", NULL, NULL },
+    { 307, 714, 2, 0, 0, "_OTHER>.", NULL, NULL },
+    { 308, 716, 2, 0, 0, NULL, NULL, NULL },
+    { 309, 718, 2, 0, 0, NULL, NULL, NULL },
+    { 310, 720, 2, 0, 0, NULL, NULL, NULL },
+    { 311, 722, 2, 0, 0, NULL, NULL, NULL },
+    { 312, 724, 2, 1, 0, NULL, NULL, "[sound]\n"
+        "irq = 7\n" },
+    { 313, 727, 1, 0, 0, NULL, NULL, NULL },
+    { 314, 728, 2, 0, 0, NULL, NULL, NULL },
+    { 315, 730, 2, 0, 0, NULL, NULL, NULL },
+    { 315, 732, 2, 0, 0, NULL, NULL, NULL },
+    { 316, 734, 2, 0, 0, NULL, NULL, NULL },
+    { 317, 736, 2, 0, 0, NULL, NULL, NULL },
+    { 318, 738, 2, 0, 0, NULL, NULL, NULL },
+    { 319, 740, 2, 0, 0, NULL, NULL, NULL },
+    { 320, 742, 2, 0, 0, NULL, NULL, "[drives]\n"
         "cdrom = GAME.INS\n" },
-    { 177, 452, 2, 1, 0, NULL, NULL, "[drives]\n"
+    { 321, 744, 2, 1, 0, NULL, NULL, "[drives]\n"
         "cdrom = JA1.gog\n"
         "[sound]\n"
         "irq = 7\n" },
-    { 178, 455, 2, 1, 0, "__SUPPORT/APP/CLOUD_SAVES>.", NULL, "[sound]\n"
+    { 322, 747, 2, 0, 0, NULL, NULL, NULL },
+    { 323, 749, 2, 1, 0, "__SUPPORT/APP/CLOUD_SAVES>.", NULL, "[sound]\n"
         "irq = 7\n"
         "gus = on\n" },
-    { 179, 458, 2, 0, 0, NULL, NULL, NULL },
-    { 180, 460, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 324, 752, 2, 0, 0, NULL, NULL, NULL },
+    { 325, 754, 2, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 181, 463, 2, 0, 0, NULL, NULL, NULL },
-    { 182, 465, 2, 0, 0, NULL, NULL, NULL },
-    { 183, 467, 2, 0, 0, NULL, NULL, NULL },
-    { 184, 469, 2, 0, 0, NULL, NULL, NULL },
-    { 185, 471, 2, 0, 0, NULL, NULL, NULL },
-    { 186, 473, 2, 0, 0, NULL, NULL, NULL },
-    { 187, 475, 2, 0, 0, NULL, NULL, NULL },
-    { 188, 477, 2, 0, 0, NULL, NULL, NULL },
-    { 189, 479, 1, 0, 0, NULL, NULL, NULL },
-    { 190, 480, 1, 0, 0, NULL, NULL, NULL },
-    { 191, 481, 2, 0, 0, NULL, NULL, NULL },
-    { 192, 483, 1, 0, 0, NULL, NULL, NULL },
-    { 193, 484, 2, 0, 0, NULL, NULL, NULL },
-    { 193, 486, 2, 0, 0, NULL, NULL, NULL },
-    { 194, 488, 2, 0, 0, NULL, NULL, NULL },
-    { 194, 490, 2, 0, 0, "KQ2.COM>SIERRA.COM", NULL, NULL },
-    { 195, 492, 2, 0, 0, NULL, NULL, NULL },
-    { 196, 494, 2, 0, 0, NULL, NULL, NULL },
-    { 197, 496, 2, 0, 0, NULL, NULL, NULL },
-    { 198, 498, 2, 0, 0, NULL, NULL, NULL },
-    { 199, 500, 2, 0, 0, NULL, NULL, NULL },
-    { 200, 502, 2, 1, 0, NULL, NULL, "[drives]\n"
+    { 326, 757, 2, 0, 0, NULL, NULL, NULL },
+    { 327, 759, 2, 0, 0, NULL, NULL, NULL },
+    { 328, 761, 2, 0, 0, NULL, NULL, NULL },
+    { 329, 763, 2, 0, 0, NULL, NULL, NULL },
+    { 330, 765, 2, 0, 0, NULL, NULL, NULL },
+    { 331, 767, 2, 0, 0, NULL, NULL, NULL },
+    { 332, 769, 2, 0, 0, NULL, NULL, NULL },
+    { 333, 771, 2, 0, 0, NULL, NULL, NULL },
+    { 334, 773, 2, 0, 0, NULL, NULL, NULL },
+    { 335, 775, 2, 0, 0, NULL, NULL, NULL },
+    { 336, 777, 2, 0, 0, NULL, NULL, NULL },
+    { 337, 779, 2, 0, 0, NULL, NULL, "[drives]\n"
+        "cdrom = cd/Jones.cue\n" },
+    { 338, 781, 2, 0, 0, NULL, NULL, NULL },
+    { 339, 783, 1, 0, 0, NULL, NULL, NULL },
+    { 340, 784, 2, 0, 0, NULL, NULL, NULL },
+    { 341, 786, 2, 0, 0, NULL, NULL, NULL },
+    { 342, 788, 2, 0, 0, NULL, NULL, NULL },
+    { 343, 790, 1, 0, 0, NULL, NULL, NULL },
+    { 344, 791, 1, 0, 0, NULL, NULL, NULL },
+    { 345, 792, 2, 0, 0, NULL, NULL, NULL },
+    { 346, 794, 2, 0, 0, NULL, NULL, NULL },
+    { 347, 796, 2, 0, 0, NULL, NULL, NULL },
+    { 348, 798, 2, 0, 0, NULL, NULL, NULL },
+    { 349, 800, 2, 0, 0, NULL, NULL, NULL },
+    { 350, 802, 1, 0, 0, NULL, NULL, NULL },
+    { 351, 803, 2, 0, 0, NULL, NULL, NULL },
+    { 352, 805, 2, 0, 0, NULL, NULL, NULL },
+    { 352, 807, 2, 0, 0, NULL, NULL, NULL },
+    { 353, 809, 2, 0, 0, NULL, NULL, NULL },
+    { 353, 811, 2, 0, 0, "KQ2.COM>SIERRA.COM", NULL, NULL },
+    { 354, 813, 2, 0, 0, NULL, NULL, NULL },
+    { 355, 815, 2, 0, 0, NULL, NULL, NULL },
+    { 356, 817, 2, 0, 0, NULL, NULL, NULL },
+    { 357, 819, 2, 0, 0, NULL, NULL, NULL },
+    { 358, 821, 2, 0, 0, NULL, NULL, NULL },
+    { 359, 823, 2, 0, 0, NULL, NULL, NULL },
+    { 360, 825, 2, 0, 0, NULL, NULL, NULL },
+    { 361, 827, 2, 0, 0, NULL, NULL, NULL },
+    { 362, 829, 2, 1, 0, NULL, NULL, "[drives]\n"
         "cdrom = GAME.DAT\n"
         "[sound]\n"
         "irq = 7\n" },
-    { 201, 505, 2, 0, 0, NULL, NULL, NULL },
-    { 202, 507, 2, 0, 0, NULL, NULL, NULL },
-    { 203, 509, 2, 0, 0, NULL, NULL, NULL },
-    { 204, 511, 2, 0, 0, NULL, NULL, NULL },
-    { 205, 513, 2, 0, 0, NULL, NULL, NULL },
-    { 206, 515, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 363, 832, 2, 0, 0, NULL, NULL, NULL },
+    { 364, 834, 2, 0, 0, NULL, NULL, NULL },
+    { 365, 836, 2, 0, 0, NULL, NULL, NULL },
+    { 366, 838, 2, 0, 0, NULL, NULL, NULL },
+    { 367, 840, 2, 0, 0, NULL, NULL, NULL },
+    { 368, 842, 2, 0, 0, NULL, NULL, NULL },
+    { 369, 844, 2, 0, 0, NULL, NULL, NULL },
+    { 370, 846, 2, 1, 0, NULL, NULL, "[sound]\n"
         "card = sbpro\n" },
-    { 207, 518, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 371, 849, 2, 1, 0, NULL, NULL, "[sound]\n"
         "card = sbpro\n" },
-    { 208, 521, 2, 0, 0, NULL, NULL, NULL },
-    { 209, 523, 2, 0, 0, NULL, NULL, NULL },
-    { 210, 525, 2, 0, 0, NULL, NULL, NULL },
-    { 211, 527, 2, 0, 0, NULL, NULL, NULL },
-    { 212, 529, 2, 0, 0, NULL, NULL, NULL },
-    { 213, 531, 2, 0, 0, NULL, NULL, NULL },
-    { 214, 533, 2, 1, 0, "CLOUD_SAVES>.", NULL, "[sound]\n"
+    { 372, 852, 2, 0, 0, NULL, NULL, NULL },
+    { 373, 854, 2, 0, 0, NULL, NULL, NULL },
+    { 374, 856, 2, 0, 0, NULL, NULL, NULL },
+    { 375, 858, 2, 0, 0, NULL, NULL, NULL },
+    { 376, 860, 2, 0, 0, NULL, NULL, NULL },
+    { 377, 862, 2, 0, 0, NULL, NULL, NULL },
+    { 378, 864, 2, 0, 0, NULL, NULL, NULL },
+    { 379, 866, 2, 0, 0, NULL, NULL, NULL },
+    { 380, 868, 2, 0, 0, NULL, NULL, NULL },
+    { 381, 870, 2, 1, 0, NULL, NULL, "[drives]\n"
+        "cdrom = cd/LINKSPRO.ccd\n"
+        "[sound]\n"
         "irq = 7\n" },
-    { 215, 536, 2, 0, 0, NULL, NULL, NULL },
-    { 216, 538, 2, 0, 0, NULL, NULL, NULL },
-    { 217, 540, 2, 0, 0, NULL, NULL, NULL },
-    { 218, 542, 2, 0, 0, NULL, NULL, NULL },
-    { 219, 544, 2, 0, 0, NULL, NULL, NULL },
-    { 220, 546, 2, 0, 0, NULL, NULL, NULL },
-    { 221, 548, 2, 0, 0, NULL, NULL, NULL },
-    { 221, 550, 2, 0, 0, NULL, NULL, NULL },
-    { 222, 552, 2, 0, 0, NULL, NULL, NULL },
-    { 222, 554, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 382, 873, 2, 0, 0, NULL, NULL, NULL },
+    { 383, 875, 2, 1, 0, "CLOUD_SAVES>.", NULL, "[sound]\n"
         "irq = 7\n" },
-    { 223, 557, 2, 2, 0, NULL, NULL, "[sound]\n"
+    { 384, 878, 2, 0, 0, NULL, NULL, "[drives]\n"
+        "cdrom = ../cd/Little Big Adventure.cue\n" },
+    { 385, 880, 2, 0, 0, NULL, NULL, NULL },
+    { 386, 882, 2, 0, 0, NULL, NULL, "[drives]\n"
+        "cdrom = cd/Loom.cue\n" },
+    { 387, 884, 2, 0, 0, NULL, NULL, NULL },
+    { 388, 886, 2, 0, 0, NULL, NULL, NULL },
+    { 389, 888, 2, 0, 0, NULL, NULL, "[drives]\n"
+        "cdrom = cd/Lords of the Realm 2.iso\n" },
+    { 390, 890, 2, 0, 0, NULL, NULL, NULL },
+    { 391, 892, 2, 0, 0, NULL, NULL, NULL },
+    { 392, 894, 2, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 224, 561, 2, 0, 0, NULL, NULL, NULL },
-    { 225, 563, 2, 0, 0, NULL, NULL, NULL },
-    { 226, 565, 2, 0, 0, NULL, NULL, NULL },
-    { 227, 567, 2, 0, 0, NULL, NULL, NULL },
-    { 228, 569, 2, 0, 0, NULL, NULL, NULL },
-    { 229, 571, 2, 1, 0, NULL, NULL, "[drives]\n"
+    { 393, 897, 2, 0, 0, NULL, NULL, NULL },
+    { 394, 899, 2, 0, 0, NULL, NULL, NULL },
+    { 395, 901, 2, 0, 0, NULL, NULL, NULL },
+    { 396, 903, 2, 0, 0, NULL, NULL, NULL },
+    { 397, 905, 2, 0, 0, NULL, NULL, NULL },
+    { 398, 907, 2, 0, 0, NULL, NULL, NULL },
+    { 399, 909, 2, 0, 0, NULL, NULL, NULL },
+    { 399, 911, 2, 0, 0, NULL, NULL, NULL },
+    { 400, 913, 2, 0, 0, NULL, NULL, NULL },
+    { 400, 915, 2, 1, 0, NULL, NULL, "[sound]\n"
+        "irq = 7\n" },
+    { 401, 918, 2, 2, 0, NULL, NULL, "[sound]\n"
+        "irq = 7\n" },
+    { 402, 922, 2, 0, 0, NULL, NULL, NULL },
+    { 403, 924, 2, 0, 0, NULL, NULL, NULL },
+    { 404, 926, 2, 0, 0, NULL, NULL, NULL },
+    { 405, 928, 2, 0, 0, NULL, NULL, NULL },
+    { 406, 930, 2, 0, 0, NULL, NULL, NULL },
+    { 407, 932, 2, 0, 0, NULL, NULL, "[drives]\n"
+        "cdrom = cd/MERCENARIES.CUE\n" },
+    { 408, 934, 2, 0, 0, NULL, NULL, NULL },
+    { 409, 936, 2, 0, 0, NULL, NULL, NULL },
+    { 410, 938, 2, 1, 0, NULL, NULL, "[drives]\n"
         "cdrom = GAME.GOG\n"
         "[sound]\n"
         "irq = 7\n" },
-    { 230, 574, 2, 0, 0, NULL, NULL, NULL },
-    { 231, 576, 2, 0, 0, NULL, NULL, NULL },
-    { 232, 578, 2, 0, 0, NULL, NULL, NULL },
-    { 233, 580, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 411, 941, 2, 0, 0, NULL, NULL, NULL },
+    { 412, 943, 2, 0, 0, NULL, NULL, NULL },
+    { 413, 945, 2, 1, 0, NULL, NULL, "[drives]\n"
+        "cdrom = cd/msf5.cue\n"
+        "[sound]\n"
         "irq = 7\n" },
-    { 234, 583, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 414, 948, 2, 0, 0, NULL, NULL, NULL },
+    { 415, 950, 2, 0, 0, NULL, NULL, NULL },
+    { 416, 952, 2, 0, 0, NULL, NULL, NULL },
+    { 417, 954, 2, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 235, 586, 2, 1, 0, NULL, NULL, "[drives]\n"
+    { 418, 957, 2, 1, 0, NULL, NULL, "[sound]\n"
+        "irq = 7\n" },
+    { 419, 960, 2, 1, 0, NULL, NULL, "[sound]\n"
+        "irq = 7\n" },
+    { 420, 963, 2, 1, 0, NULL, NULL, "[drives]\n"
         "cdrom = GAME1.INS, GAME2.INS\n"
         "[sound]\n"
         "irq = 7\n" },
-    { 236, 589, 2, 0, 0, NULL, NULL, NULL },
-    { 237, 591, 2, 0, 0, NULL, NULL, NULL },
-    { 238, 593, 2, 0, 0, NULL, NULL, NULL },
-    { 239, 595, 2, 0, 0, NULL, NULL, NULL },
-    { 240, 597, 2, 0, 0, NULL, NULL, NULL },
-    { 241, 599, 2, 0, 0, NULL, NULL, NULL },
-    { 242, 601, 2, 0, 0, NULL, NULL, NULL },
-    { 243, 603, 2, 0, 0, NULL, NULL, NULL },
-    { 244, 605, 2, 0, 0, NULL, NULL, NULL },
-    { 245, 607, 2, 0, 0, NULL, NULL, NULL },
-    { 246, 609, 2, 0, 0, NULL, NULL, NULL },
-    { 247, 611, 2, 0, 0, NULL, NULL, NULL },
-    { 248, 613, 2, 0, 0, NULL, NULL, NULL },
-    { 249, 615, 2, 0, 0, NULL, NULL, NULL },
-    { 250, 617, 2, 0, 0, NULL, NULL, NULL },
-    { 251, 619, 2, 0, 0, NULL, NULL, NULL },
-    { 252, 621, 2, 0, 0, NULL, NULL, NULL },
-    { 253, 623, 2, 0, 0, NULL, NULL, NULL },
-    { 254, 625, 2, 0, 0, NULL, NULL, NULL },
-    { 255, 627, 2, 0, 0, NULL, NULL, NULL },
-    { 256, 629, 2, 0, 0, NULL, NULL, NULL },
-    { 257, 631, 2, 0, 0, NULL, NULL, NULL },
-    { 258, 633, 2, 0, 0, NULL, NULL, NULL },
-    { 259, 635, 2, 0, 0, NULL, NULL, NULL },
-    { 260, 637, 2, 1, 0, NULL, NULL, "[drives]\n"
+    { 421, 966, 2, 0, 0, NULL, NULL, NULL },
+    { 422, 968, 2, 0, 0, NULL, NULL, NULL },
+    { 423, 970, 2, 0, 0, NULL, NULL, NULL },
+    { 424, 972, 2, 0, 0, NULL, NULL, NULL },
+    { 425, 974, 2, 0, 0, NULL, NULL, NULL },
+    { 426, 976, 2, 0, 0, NULL, NULL, NULL },
+    { 427, 978, 2, 0, 0, NULL, NULL, NULL },
+    { 428, 980, 2, 0, 0, NULL, NULL, NULL },
+    { 429, 982, 2, 0, 0, NULL, NULL, NULL },
+    { 430, 984, 2, 0, 0, NULL, NULL, NULL },
+    { 431, 986, 2, 0, 0, NULL, NULL, NULL },
+    { 432, 988, 2, 0, 0, NULL, NULL, NULL },
+    { 433, 990, 1, 0, 0, NULL, NULL, NULL },
+    { 434, 991, 2, 0, 0, NULL, NULL, NULL },
+    { 435, 993, 2, 0, 0, NULL, NULL, NULL },
+    { 436, 995, 2, 0, 0, NULL, NULL, "[drives]\n"
+        "cdrom = cd/mk1&2.cue\n" },
+    { 437, 997, 2, 0, 0, NULL, NULL, NULL },
+    { 438, 999, 2, 0, 0, NULL, NULL, NULL },
+    { 439, 1001, 1, 0, 0, NULL, NULL, NULL },
+    { 440, 1002, 2, 1, 0, NULL, NULL, "[sound]\n"
+        "irq = 7\n" },
+    { 441, 1005, 2, 0, 0, NULL, NULL, NULL },
+    { 442, 1007, 2, 0, 0, NULL, NULL, NULL },
+    { 443, 1009, 2, 1, 0, NULL, NULL, "[sound]\n"
+        "irq = 7\n" },
+    { 444, 1012, 2, 1, 0, NULL, NULL, "[sound]\n"
+        "irq = 7\n" },
+    { 445, 1015, 2, 0, 0, NULL, NULL, NULL },
+    { 446, 1017, 2, 0, 0, NULL, NULL, NULL },
+    { 447, 1019, 2, 0, 0, NULL, NULL, NULL },
+    { 448, 1021, 2, 0, 0, NULL, NULL, NULL },
+    { 449, 1023, 2, 0, 0, NULL, NULL, NULL },
+    { 450, 1025, 2, 0, 0, NULL, NULL, NULL },
+    { 451, 1027, 2, 0, 0, NULL, NULL, NULL },
+    { 452, 1029, 2, 0, 0, NULL, NULL, NULL },
+    { 453, 1031, 2, 0, 0, NULL, NULL, NULL },
+    { 454, 1033, 2, 0, 0, NULL, NULL, NULL },
+    { 455, 1035, 2, 0, 0, NULL, NULL, NULL },
+    { 456, 1037, 2, 0, 0, NULL, NULL, NULL },
+    { 457, 1039, 2, 0, 0, NULL, NULL, NULL },
+    { 458, 1041, 2, 0, 0, NULL, NULL, NULL },
+    { 459, 1043, 2, 0, 0, NULL, NULL, NULL },
+    { 460, 1045, 2, 1, 0, NULL, NULL, "[sound]\n"
+        "irq = 7\n" },
+    { 461, 1048, 2, 0, 0, NULL, NULL, NULL },
+    { 462, 1050, 2, 0, 0, NULL, NULL, NULL },
+    { 463, 1052, 2, 0, 0, NULL, NULL, NULL },
+    { 464, 1054, 2, 0, 0, NULL, NULL, NULL },
+    { 465, 1056, 2, 0, 0, NULL, NULL, NULL },
+    { 466, 1058, 2, 0, 0, NULL, NULL, NULL },
+    { 467, 1060, 2, 0, 0, NULL, NULL, NULL },
+    { 468, 1062, 2, 1, 0, NULL, NULL, "[sound]\n"
+        "irq = 7\n" },
+    { 469, 1065, 2, 0, 0, NULL, NULL, NULL },
+    { 470, 1067, 2, 0, 0, NULL, NULL, NULL },
+    { 471, 1069, 2, 0, 0, NULL, NULL, NULL },
+    { 472, 1071, 2, 0, 0, NULL, NULL, NULL },
+    { 473, 1073, 2, 0, 0, NULL, NULL, NULL },
+    { 474, 1075, 2, 1, 0, NULL, NULL, "[sound]\n"
+        "irq = 7\n" },
+    { 475, 1078, 2, 0, 0, NULL, NULL, NULL },
+    { 476, 1080, 2, 0, 0, NULL, NULL, NULL },
+    { 477, 1082, 2, 0, 0, NULL, NULL, NULL },
+    { 478, 1084, 2, 0, 0, NULL, NULL, NULL },
+    { 479, 1086, 2, 1, 0, NULL, NULL, "[drives]\n"
         "cdrom = DATA.DAT\n"
         "[sound]\n"
         "irq = 7\n" },
-    { 261, 640, 2, 0, 0, NULL, NULL, NULL },
-    { 262, 642, 2, 0, 0, NULL, NULL, NULL },
-    { 263, 644, 2, 0, 0, NULL, NULL, NULL },
-    { 264, 646, 2, 0, 0, NULL, NULL, NULL },
-    { 265, 648, 2, 0, 0, NULL, NULL, NULL },
-    { 266, 650, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 480, 1089, 2, 1, 0, NULL, NULL, "[sound]\n"
+        "irq = 7\n" },
+    { 481, 1092, 2, 0, 0, NULL, NULL, NULL },
+    { 482, 1094, 2, 0, 0, NULL, NULL, NULL },
+    { 483, 1096, 2, 0, 0, NULL, NULL, NULL },
+    { 484, 1098, 2, 0, 0, NULL, NULL, NULL },
+    { 485, 1100, 2, 0, 0, NULL, NULL, NULL },
+    { 486, 1102, 2, 0, 0, NULL, NULL, NULL },
+    { 487, 1104, 2, 1, 0, NULL, NULL, "[sound]\n"
         "card = sbpro\n" },
-    { 267, 653, 2, 0, 0, NULL, NULL, NULL },
-    { 268, 655, 2, 0, 0, NULL, NULL, NULL },
-    { 269, 657, 2, 0, 0, NULL, NULL, NULL },
-    { 270, 659, 2, 0, 0, NULL, NULL, NULL },
-    { 271, 661, 2, 0, 0, NULL, NULL, NULL },
-    { 272, 663, 2, 0, 0, NULL, NULL, NULL },
-    { 273, 665, 2, 0, 0, NULL, NULL, NULL },
-    { 274, 667, 2, 0, 0, NULL, NULL, NULL },
-    { 275, 669, 2, 0, 0, NULL, NULL, NULL },
-    { 276, 671, 2, 0, 0, NULL, NULL, NULL },
-    { 276, 673, 2, 0, 0, NULL, NULL, NULL },
-    { 277, 675, 2, 0, 0, NULL, NULL, NULL },
-    { 278, 677, 2, 0, 0, NULL, NULL, "[drives]\n"
+    { 488, 1107, 2, 0, 0, NULL, NULL, NULL },
+    { 489, 1109, 2, 0, 0, NULL, NULL, NULL },
+    { 490, 1111, 2, 0, 0, NULL, NULL, NULL },
+    { 491, 1113, 2, 0, 0, NULL, NULL, NULL },
+    { 492, 1115, 2, 0, 0, NULL, NULL, NULL },
+    { 493, 1117, 2, 0, 0, NULL, NULL, NULL },
+    { 494, 1119, 2, 0, 0, NULL, NULL, NULL },
+    { 495, 1121, 2, 0, 0, NULL, NULL, NULL },
+    { 496, 1123, 2, 0, 0, NULL, NULL, NULL },
+    { 497, 1125, 2, 0, 0, NULL, NULL, NULL },
+    { 498, 1127, 2, 0, 0, NULL, NULL, NULL },
+    { 499, 1129, 2, 0, 0, NULL, NULL, NULL },
+    { 500, 1131, 2, 0, 0, NULL, NULL, NULL },
+    { 501, 1133, 2, 0, 0, NULL, NULL, NULL },
+    { 502, 1135, 2, 0, 0, NULL, NULL, NULL },
+    { 503, 1137, 2, 0, 0, NULL, NULL, NULL },
+    { 503, 1139, 2, 0, 0, NULL, NULL, NULL },
+    { 504, 1141, 2, 0, 0, NULL, NULL, NULL },
+    { 505, 1143, 2, 0, 0, NULL, NULL, NULL },
+    { 506, 1145, 1, 0, 0, NULL, NULL, NULL },
+    { 507, 1146, 2, 0, 0, NULL, NULL, "[drives]\n"
         "cdrom = GAME.CUE\n" },
-    { 279, 679, 2, 0, 0, NULL, NULL, "[drives]\n"
+    { 508, 1148, 2, 0, 0, NULL, NULL, "[drives]\n"
         "cdrom = GAMED.CUE\n" },
-    { 280, 681, 2, 0, 0, NULL, NULL, "[drives]\n"
+    { 509, 1150, 2, 0, 0, NULL, NULL, "[drives]\n"
         "cdrom = GAMEA.CUE\n" },
-    { 281, 683, 2, 0, 0, NULL, NULL, NULL },
-    { 282, 685, 2, 0, 0, NULL, NULL, NULL },
-    { 283, 687, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 510, 1152, 2, 0, 0, NULL, NULL, NULL },
+    { 511, 1154, 2, 0, 0, NULL, NULL, "[drives]\n"
+        "cdrom = CD/QUARANTINE.cue\n" },
+    { 512, 1156, 2, 0, 0, NULL, NULL, NULL },
+    { 513, 1158, 2, 1, 0, NULL, NULL, "[sound]\n"
         "midi = gm\n" },
-    { 284, 690, 2, 0, 0, NULL, NULL, NULL },
-    { 285, 692, 2, 0, 0, NULL, NULL, NULL },
-    { 286, 694, 2, 0, 0, NULL, NULL, NULL },
-    { 287, 696, 2, 0, 0, NULL, NULL, NULL },
-    { 288, 698, 2, 0, 0, NULL, NULL, NULL },
-    { 289, 700, 2, 0, 0, NULL, NULL, NULL },
-    { 290, 702, 2, 0, 0, NULL, NULL, NULL },
-    { 291, 704, 2, 1, 0, NULL, NULL, "[drives]\n"
+    { 514, 1161, 2, 0, 0, NULL, NULL, NULL },
+    { 515, 1163, 2, 0, 0, NULL, NULL, NULL },
+    { 516, 1165, 2, 0, 0, NULL, NULL, NULL },
+    { 516, 1167, 2, 0, 0, NULL, NULL, NULL },
+    { 517, 1169, 2, 0, 0, NULL, NULL, NULL },
+    { 518, 1171, 2, 1, 0, NULL, NULL, "[sound]\n"
+        "irq = 7\n" },
+    { 519, 1174, 2, 0, 0, NULL, NULL, NULL },
+    { 520, 1176, 2, 0, 0, NULL, NULL, NULL },
+    { 521, 1178, 2, 1, 0, NULL, NULL, "[sound]\n"
+        "irq = 7\n" },
+    { 522, 1181, 2, 0, 0, NULL, NULL, NULL },
+    { 523, 1183, 2, 1, 0, NULL, NULL, "[drives]\n"
         "cdrom = GOG.GAME\n"
         "[sound]\n"
         "irq = 7\n" },
-    { 292, 707, 2, 1, 0, NULL, NULL, "[drives]\n"
+    { 524, 1186, 2, 1, 0, NULL, NULL, "[drives]\n"
         "cdrom = GAME.GOG\n"
         "[sound]\n"
         "irq = 7\n" },
-    { 293, 710, 2, 0, 0, NULL, NULL, NULL },
-    { 294, 712, 2, 0, 0, NULL, NULL, "[drives]\n"
+    { 525, 1189, 2, 0, 0, NULL, NULL, "[drives]\n"
+        "cdrom = cd/RAYMAN.cue\n" },
+    { 526, 1191, 2, 0, 0, NULL, NULL, NULL },
+    { 527, 1193, 2, 0, 0, NULL, NULL, "[drives]\n"
         "cdrom = game.ins\n" },
-    { 295, 714, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 528, 1195, 2, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 296, 717, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 529, 1198, 2, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 297, 720, 2, 0, 0, NULL, NULL, NULL },
-    { 298, 722, 2, 0, 0, NULL, NULL, NULL },
-    { 299, 724, 1, 0, 0, NULL, NULL, NULL },
-    { 300, 725, 2, 0, 0, NULL, NULL, NULL },
-    { 301, 727, 2, 0, 0, NULL, NULL, NULL },
-    { 301, 729, 2, 0, 0, NULL, NULL, NULL },
-    { 302, 731, 2, 0, 0, NULL, NULL, NULL },
-    { 303, 733, 2, 0, 0, NULL, NULL, NULL },
-    { 304, 735, 2, 0, 0, NULL, NULL, NULL },
-    { 305, 737, 2, 0, 0, NULL, NULL, NULL },
-    { 306, 739, 2, 0, 0, NULL, NULL, NULL },
-    { 307, 741, 2, 0, 0, NULL, NULL, NULL },
-    { 308, 743, 2, 0, 0, NULL, NULL, NULL },
-    { 309, 745, 2, 0, 0, NULL, NULL, NULL },
-    { 310, 747, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 530, 1201, 2, 0, 0, NULL, NULL, NULL },
+    { 531, 1203, 2, 0, 0, NULL, NULL, NULL },
+    { 532, 1205, 2, 0, 0, NULL, NULL, NULL },
+    { 533, 1207, 2, 1, 0, NULL, NULL, "[drives]\n"
+        "cdrom = cd/REDNECK.cue\n"
+        "[sound]\n"
         "irq = 7\n" },
-    { 311, 750, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 534, 1210, 2, 1, 0, NULL, NULL, "[drives]\n"
+        "cdrom = cd/RRRAGAIN.cue\n"
+        "[sound]\n"
         "irq = 7\n" },
-    { 312, 753, 2, 0, 0, NULL, NULL, NULL },
-    { 313, 755, 2, 1, 0, "WANTON.DAT>SW.EXE", NULL, "[sound]\n"
+    { 535, 1213, 1, 0, 0, NULL, NULL, NULL },
+    { 536, 1214, 2, 0, 0, NULL, NULL, NULL },
+    { 537, 1216, 2, 0, 0, NULL, NULL, NULL },
+    { 538, 1218, 2, 0, 0, NULL, NULL, NULL },
+    { 539, 1220, 2, 0, 0, NULL, NULL, NULL },
+    { 540, 1222, 2, 0, 0, NULL, NULL, NULL },
+    { 540, 1224, 2, 0, 0, NULL, NULL, NULL },
+    { 541, 1226, 2, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 314, 758, 2, 0, 0, NULL, NULL, NULL },
-    { 315, 760, 1, 0, 0, NULL, NULL, "[drives]\n"
+    { 542, 1229, 2, 0, 0, NULL, NULL, NULL },
+    { 543, 1231, 2, 0, 0, NULL, NULL, NULL },
+    { 544, 1233, 2, 0, 0, NULL, NULL, NULL },
+    { 545, 1235, 2, 0, 0, NULL, NULL, NULL },
+    { 546, 1237, 2, 0, 0, NULL, NULL, NULL },
+    { 547, 1239, 2, 0, 0, NULL, NULL, NULL },
+    { 548, 1241, 2, 0, 0, NULL, NULL, NULL },
+    { 549, 1243, 2, 0, 0, NULL, NULL, NULL },
+    { 550, 1245, 2, 0, 0, NULL, NULL, NULL },
+    { 551, 1247, 2, 0, 0, NULL, NULL, NULL },
+    { 552, 1249, 2, 0, 0, NULL, NULL, NULL },
+    { 553, 1251, 2, 0, 0, NULL, NULL, "[drives]\n"
+        "cdrom = cd/Scorched.Planet-GP.cue\n" },
+    { 554, 1253, 2, 0, 0, NULL, NULL, NULL },
+    { 555, 1255, 2, 0, 0, NULL, NULL, NULL },
+    { 556, 1257, 2, 0, 0, NULL, NULL, NULL },
+    { 557, 1259, 2, 0, 0, NULL, NULL, NULL },
+    { 558, 1261, 2, 0, 0, NULL, NULL, NULL },
+    { 559, 1263, 2, 0, 0, NULL, NULL, "[drives]\n"
+        "cdrom = cd/swos.cue\n" },
+    { 560, 1265, 2, 1, 0, NULL, NULL, "[sound]\n"
+        "irq = 7\n" },
+    { 561, 1268, 2, 0, 0, NULL, NULL, NULL },
+    { 562, 1270, 2, 0, 0, NULL, NULL, NULL },
+    { 563, 1272, 2, 1, 0, NULL, NULL, "[sound]\n"
+        "irq = 7\n" },
+    { 564, 1275, 2, 1, 0, NULL, NULL, "[sound]\n"
+        "irq = 7\n" },
+    { 565, 1278, 2, 0, 0, NULL, NULL, NULL },
+    { 566, 1280, 2, 1, 0, "WANTON.DAT>SW.EXE", NULL, "[sound]\n"
+        "irq = 7\n" },
+    { 567, 1283, 2, 0, 0, NULL, NULL, NULL },
+    { 568, 1285, 1, 0, 0, NULL, NULL, "[drives]\n"
         "cdrom = SHADOW.img\n" },
-    { 316, 761, 2, 0, 0, NULL, NULL, NULL },
-    { 317, 763, 2, 1, 0, NULL, NULL, "[drives]\n"
+    { 569, 1286, 2, 0, 0, NULL, NULL, NULL },
+    { 570, 1288, 2, 0, 0, NULL, NULL, NULL },
+    { 571, 1290, 2, 0, 0, NULL, NULL, NULL },
+    { 572, 1292, 2, 0, 0, NULL, NULL, NULL },
+    { 573, 1294, 2, 0, 0, NULL, NULL, NULL },
+    { 574, 1296, 2, 1, 0, NULL, NULL, "[drives]\n"
         "cdrom = COLONIZE/COLONIZE.DAT\n"
         "[sound]\n"
         "irq = 7\n" },
-    { 318, 766, 1, 0, 0, NULL, NULL, NULL },
-    { 319, 767, 2, 0, 0, NULL, NULL, NULL },
-    { 320, 769, 2, 0, 0, NULL, NULL, NULL },
-    { 321, 771, 2, 0, 0, NULL, NULL, NULL },
-    { 322, 773, 2, 1, 0, NULL, NULL, "[drives]\n"
+    { 575, 1299, 2, 0, 0, NULL, NULL, "[drives]\n"
+        "cdrom = cd/SHCE_V1_31.iso\n" },
+    { 576, 1301, 1, 0, 0, NULL, NULL, NULL },
+    { 577, 1302, 2, 0, 0, NULL, NULL, NULL },
+    { 578, 1304, 2, 0, 0, NULL, NULL, NULL },
+    { 579, 1306, 2, 0, 0, NULL, NULL, NULL },
+    { 580, 1308, 2, 1, 0, NULL, NULL, "[drives]\n"
         "cdrom = SC2000SE.DAT\n"
         "[sound]\n"
         "midi = mt32\n" },
-    { 323, 776, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 581, 1311, 2, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 324, 779, 2, 1, 0, NULL, NULL, "[drives]\n"
+    { 582, 1314, 2, 1, 0, NULL, NULL, "[drives]\n"
         "cdrom = SC2000SE.DAT\n"
         "[sound]\n"
         "midi = mt32\n" },
-    { 325, 782, 2, 0, 0, NULL, NULL, NULL },
-    { 326, 784, 2, 0, 0, NULL, NULL, NULL },
-    { 327, 786, 2, 0, 0, NULL, NULL, NULL },
-    { 328, 788, 2, 0, 0, NULL, NULL, NULL },
-    { 329, 790, 2, 0, 0, NULL, NULL, NULL },
-    { 330, 792, 2, 0, 0, NULL, NULL, NULL },
-    { 331, 794, 2, 0, 0, NULL, NULL, NULL },
-    { 332, 796, 2, 0, 0, NULL, NULL, NULL },
-    { 333, 798, 2, 0, 0, NULL, NULL, NULL },
-    { 334, 800, 2, 0, 0, NULL, NULL, NULL },
-    { 335, 802, 2, 0, 0, NULL, NULL, NULL },
-    { 336, 804, 2, 0, 0, NULL, NULL, NULL },
-    { 337, 806, 2, 0, 0, NULL, NULL, NULL },
-    { 338, 808, 2, 0, 0, NULL, NULL, NULL },
-    { 339, 810, 2, 0, 0, NULL, NULL, NULL },
-    { 340, 812, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 583, 1317, 2, 0, 0, NULL, NULL, NULL },
+    { 584, 1319, 2, 0, 0, NULL, NULL, NULL },
+    { 585, 1321, 2, 0, 0, NULL, NULL, NULL },
+    { 586, 1323, 2, 0, 0, NULL, NULL, NULL },
+    { 587, 1325, 2, 0, 0, NULL, NULL, NULL },
+    { 588, 1327, 2, 0, 0, NULL, NULL, NULL },
+    { 589, 1329, 2, 0, 0, NULL, NULL, NULL },
+    { 590, 1331, 2, 0, 0, NULL, NULL, NULL },
+    { 591, 1333, 2, 0, 0, NULL, NULL, NULL },
+    { 592, 1335, 2, 0, 0, NULL, NULL, NULL },
+    { 593, 1337, 2, 0, 0, NULL, NULL, NULL },
+    { 594, 1339, 2, 0, 0, NULL, NULL, NULL },
+    { 595, 1341, 2, 0, 0, NULL, NULL, NULL },
+    { 596, 1343, 2, 0, 0, NULL, NULL, NULL },
+    { 597, 1345, 2, 0, 0, NULL, NULL, NULL },
+    { 598, 1347, 2, 0, 0, NULL, NULL, NULL },
+    { 599, 1349, 2, 0, 0, NULL, NULL, NULL },
+    { 600, 1351, 1, 0, 0, NULL, NULL, NULL },
+    { 601, 1352, 2, 0, 0, NULL, NULL, NULL },
+    { 602, 1354, 2, 1, 0, NULL, NULL, "[sound]\n"
         "midi = mt32\n" },
-    { 341, 815, 2, 0, 0, NULL, NULL, NULL },
-    { 342, 817, 2, 0, 0, NULL, NULL, NULL },
-    { 342, 819, 2, 0, 0, "SQ2.COM>SIERRA.COM", NULL, NULL },
-    { 343, 821, 2, 0, 0, NULL, NULL, NULL },
-    { 344, 823, 2, 0, 0, NULL, NULL, NULL },
-    { 345, 825, 2, 0, 0, NULL, NULL, NULL },
-    { 346, 827, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 603, 1357, 2, 0, 0, NULL, NULL, NULL },
+    { 604, 1359, 2, 0, 0, NULL, NULL, NULL },
+    { 604, 1361, 2, 0, 0, "SQ2.COM>SIERRA.COM", NULL, NULL },
+    { 605, 1363, 2, 0, 0, NULL, NULL, NULL },
+    { 606, 1365, 2, 0, 0, NULL, NULL, NULL },
+    { 607, 1367, 2, 0, 0, NULL, NULL, NULL },
+    { 608, 1369, 2, 1, 0, NULL, NULL, "[sound]\n"
         "card = sbpro\n" },
-    { 347, 830, 2, 0, 0, NULL, NULL, NULL },
-    { 348, 832, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 609, 1372, 2, 0, 0, NULL, NULL, NULL },
+    { 610, 1374, 2, 0, 0, NULL, NULL, NULL },
+    { 611, 1376, 2, 0, 0, NULL, NULL, NULL },
+    { 612, 1378, 2, 0, 0, NULL, NULL, NULL },
+    { 613, 1380, 2, 1, 0, NULL, NULL, "[sound]\n"
         "card = sbpro2\n"
         "irq = 7\n" },
-    { 349, 835, 2, 0, 0, NULL, NULL, NULL },
-    { 350, 837, 2, 0, 0, NULL, NULL, NULL },
-    { 350, 839, 2, 0, 0, NULL, NULL, NULL },
-    { 351, 841, 2, 0, 0, NULL, NULL, NULL },
-    { 351, 843, 2, 0, 0, NULL, NULL, NULL },
-    { 352, 845, 2, 0, 0, NULL, NULL, "[drives]\n"
+    { 614, 1383, 2, 0, 0, NULL, NULL, NULL },
+    { 615, 1385, 2, 0, 0, NULL, NULL, NULL },
+    { 616, 1387, 2, 0, 0, NULL, NULL, NULL },
+    { 616, 1389, 2, 0, 0, NULL, NULL, NULL },
+    { 617, 1391, 2, 0, 0, NULL, NULL, NULL },
+    { 617, 1393, 2, 0, 0, NULL, NULL, NULL },
+    { 618, 1395, 2, 0, 0, NULL, NULL, "[drives]\n"
         "cdrom = GAME.INS\n" },
-    { 353, 847, 2, 0, 0, NULL, NULL, "[drives]\n"
+    { 619, 1397, 2, 0, 0, NULL, NULL, "[drives]\n"
         "cdrom = ../../CD/STARGENE.CUE\n" },
-    { 354, 849, 1, 0, 0, NULL, NULL, NULL },
-    { 355, 850, 2, 0, 0, NULL, NULL, NULL },
-    { 356, 852, 2, 0, 0, NULL, NULL, NULL },
-    { 357, 854, 2, 0, 0, NULL, NULL, NULL },
-    { 358, 856, 2, 0, 0, NULL, NULL, NULL },
-    { 359, 858, 2, 0, 0, NULL, NULL, NULL },
-    { 360, 860, 2, 0, 0, NULL, NULL, NULL },
-    { 361, 862, 2, 0, 0, NULL, NULL, NULL },
-    { 362, 864, 2, 0, 0, NULL, NULL, NULL },
-    { 363, 866, 2, 0, 0, NULL, NULL, NULL },
-    { 364, 868, 2, 0, 0, NULL, NULL, NULL },
-    { 365, 870, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 620, 1399, 1, 0, 0, NULL, NULL, NULL },
+    { 621, 1400, 2, 0, 0, NULL, NULL, NULL },
+    { 622, 1402, 2, 0, 0, NULL, NULL, NULL },
+    { 623, 1404, 2, 0, 0, NULL, NULL, NULL },
+    { 624, 1406, 2, 0, 0, NULL, NULL, NULL },
+    { 625, 1408, 2, 0, 0, NULL, NULL, NULL },
+    { 626, 1410, 2, 0, 0, NULL, NULL, NULL },
+    { 627, 1412, 2, 0, 0, NULL, NULL, NULL },
+    { 628, 1414, 2, 0, 0, NULL, NULL, NULL },
+    { 629, 1416, 2, 0, 0, NULL, NULL, NULL },
+    { 630, 1418, 2, 0, 0, NULL, NULL, NULL },
+    { 631, 1420, 2, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 366, 873, 2, 0, 0, NULL, NULL, NULL },
-    { 367, 875, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 632, 1423, 2, 0, 0, NULL, NULL, NULL },
+    { 633, 1425, 2, 1, 0, NULL, NULL, "[sound]\n"
         "midi = gm\n" },
-    { 368, 878, 2, 1, 0, NULL, NULL, "[drives]\n"
+    { 634, 1428, 2, 1, 0, NULL, NULL, "[drives]\n"
         "cdrom = game.ins\n"
         "[sound]\n"
         "irq = 7\n" },
-    { 369, 881, 2, 0, 0, "STARFLT>.", NULL, NULL },
-    { 369, 883, 2, 0, 0, NULL, NULL, NULL },
-    { 370, 885, 2, 0, 0, NULL, NULL, NULL },
-    { 371, 887, 2, 0, 0, NULL, NULL, NULL },
-    { 372, 889, 2, 0, 0, NULL, NULL, NULL },
-    { 373, 891, 2, 0, 0, NULL, NULL, NULL },
-    { 374, 893, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 635, 1431, 2, 0, 0, "STARFLT>.", NULL, NULL },
+    { 635, 1433, 2, 0, 0, NULL, NULL, NULL },
+    { 636, 1435, 2, 0, 0, NULL, NULL, NULL },
+    { 637, 1437, 2, 0, 0, NULL, NULL, NULL },
+    { 638, 1439, 2, 0, 0, NULL, NULL, NULL },
+    { 639, 1441, 2, 0, 0, NULL, NULL, NULL },
+    { 640, 1443, 2, 0, 0, NULL, NULL, NULL },
+    { 641, 1445, 2, 0, 0, NULL, NULL, NULL },
+    { 642, 1447, 2, 0, 0, NULL, NULL, NULL },
+    { 643, 1449, 2, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 375, 896, 2, 0, 0, NULL, NULL, NULL },
-    { 376, 898, 2, 0, 0, NULL, NULL, NULL },
-    { 377, 900, 2, 0, 0, NULL, NULL, NULL },
-    { 378, 902, 2, 0, 0, NULL, NULL, NULL },
-    { 379, 904, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 644, 1452, 2, 0, 0, NULL, NULL, NULL },
+    { 645, 1454, 2, 0, 0, NULL, NULL, NULL },
+    { 646, 1456, 2, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 380, 907, 2, 0, 0, NULL, NULL, NULL },
-    { 381, 909, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 647, 1459, 2, 0, 0, NULL, NULL, NULL },
+    { 648, 1461, 2, 0, 0, NULL, NULL, NULL },
+    { 649, 1463, 2, 0, 0, NULL, NULL, NULL },
+    { 650, 1465, 2, 0, 0, NULL, NULL, NULL },
+    { 651, 1467, 2, 0, 0, NULL, NULL, NULL },
+    { 652, 1469, 2, 0, 0, NULL, NULL, NULL },
+    { 653, 1471, 2, 0, 0, NULL, NULL, NULL },
+    { 654, 1473, 2, 0, 0, NULL, NULL, NULL },
+    { 655, 1475, 2, 0, 0, NULL, NULL, NULL },
+    { 656, 1477, 2, 0, 0, NULL, NULL, NULL },
+    { 657, 1479, 2, 0, 0, NULL, NULL, NULL },
+    { 658, 1481, 2, 0, 0, NULL, NULL, NULL },
+    { 659, 1483, 2, 0, 0, NULL, NULL, NULL },
+    { 660, 1485, 2, 0, 0, NULL, NULL, NULL },
+    { 661, 1487, 2, 0, 0, NULL, NULL, NULL },
+    { 662, 1489, 2, 0, 0, NULL, NULL, NULL },
+    { 663, 1491, 2, 0, 0, NULL, NULL, NULL },
+    { 664, 1493, 2, 0, 0, NULL, NULL, NULL },
+    { 665, 1495, 2, 0, 0, NULL, NULL, NULL },
+    { 666, 1497, 2, 0, 0, NULL, NULL, NULL },
+    { 667, 1499, 2, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 382, 912, 2, 0, 0, NULL, NULL, NULL },
-    { 383, 914, 2, 0, 0, NULL, NULL, "[drives]\n"
+    { 668, 1502, 2, 0, 0, NULL, NULL, NULL },
+    { 669, 1504, 2, 1, 0, NULL, NULL, "[sound]\n"
+        "irq = 7\n" },
+    { 670, 1507, 2, 0, 0, NULL, NULL, NULL },
+    { 671, 1509, 2, 0, 0, NULL, NULL, "[drives]\n"
         "cdrom = SWARS/GAME.INS\n" },
-    { 384, 916, 2, 0, 0, NULL, NULL, NULL },
-    { 385, 918, 2, 0, 0, NULL, NULL, "[drives]\n"
+    { 672, 1511, 2, 0, 0, NULL, NULL, NULL },
+    { 673, 1513, 2, 0, 0, NULL, NULL, "[drives]\n"
         "cdrom = CD/SystemShock.bin\n" },
-    { 386, 920, 2, 0, 0, NULL, NULL, NULL },
-    { 387, 922, 1, 0, 0, NULL, NULL, NULL },
-    { 388, 923, 2, 0, 0, NULL, NULL, NULL },
-    { 388, 925, 2, 0, 0, NULL, NULL, NULL },
-    { 389, 927, 2, 0, 0, NULL, NULL, NULL },
-    { 390, 929, 2, 0, 0, NULL, NULL, NULL },
-    { 391, 931, 2, 0, 0, NULL, NULL, NULL },
-    { 392, 933, 2, 2, 0, NULL, NULL, "[drives]\n"
+    { 674, 1515, 2, 0, 0, NULL, NULL, NULL },
+    { 675, 1517, 2, 0, 0, NULL, NULL, NULL },
+    { 676, 1519, 2, 0, 0, NULL, NULL, NULL },
+    { 677, 1521, 2, 0, 0, NULL, NULL, NULL },
+    { 678, 1523, 2, 0, 0, NULL, NULL, NULL },
+    { 679, 1525, 2, 0, 0, NULL, NULL, NULL },
+    { 680, 1527, 1, 0, 0, NULL, NULL, NULL },
+    { 681, 1528, 2, 0, 0, NULL, NULL, NULL },
+    { 681, 1530, 2, 0, 0, NULL, NULL, NULL },
+    { 682, 1532, 2, 0, 0, NULL, NULL, NULL },
+    { 683, 1534, 2, 0, 0, NULL, NULL, NULL },
+    { 684, 1536, 2, 0, 0, NULL, NULL, NULL },
+    { 685, 1538, 2, 0, 0, NULL, NULL, NULL },
+    { 686, 1540, 2, 0, 0, NULL, NULL, NULL },
+    { 687, 1542, 2, 0, 0, NULL, NULL, NULL },
+    { 688, 1544, 2, 0, 0, NULL, NULL, NULL },
+    { 689, 1546, 2, 0, 0, NULL, NULL, NULL },
+    { 690, 1548, 2, 0, 0, NULL, NULL, NULL },
+    { 691, 1550, 2, 0, 0, NULL, NULL, NULL },
+    { 692, 1552, 2, 0, 0, NULL, NULL, NULL },
+    { 693, 1554, 2, 0, 0, NULL, NULL, NULL },
+    { 694, 1556, 2, 0, 0, NULL, NULL, NULL },
+    { 695, 1558, 2, 0, 0, NULL, NULL, NULL },
+    { 696, 1560, 2, 2, 0, NULL, NULL, "[drives]\n"
         "cdrom = GAME.INS\n"
         "[sound]\n"
         "irq = 7\n" },
-    { 393, 937, 2, 0, 0, NULL, NULL, "[drives]\n"
+    { 697, 1564, 2, 0, 0, NULL, NULL, "[drives]\n"
         "cdrom = ./\n" },
-    { 394, 939, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 698, 1566, 2, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 395, 942, 1, 0, 0, NULL, NULL, NULL },
-    { 396, 943, 2, 0, 0, NULL, NULL, NULL },
-    { 397, 945, 2, 0, 0, NULL, NULL, NULL },
-    { 398, 947, 2, 0, 0, NULL, NULL, NULL },
-    { 399, 949, 1, 0, 0, NULL, NULL, NULL },
-    { 400, 950, 2, 0, 0, NULL, NULL, NULL },
-    { 401, 952, 2, 0, 0, NULL, NULL, NULL },
-    { 402, 954, 2, 0, 0, NULL, NULL, "[drives]\n"
+    { 699, 1569, 1, 0, 0, NULL, NULL, NULL },
+    { 700, 1570, 2, 0, 0, NULL, NULL, NULL },
+    { 701, 1572, 2, 0, 0, NULL, NULL, NULL },
+    { 702, 1574, 2, 0, 0, NULL, NULL, NULL },
+    { 703, 1576, 2, 0, 0, NULL, NULL, NULL },
+    { 704, 1578, 2, 0, 0, NULL, NULL, NULL },
+    { 705, 1580, 2, 0, 0, NULL, NULL, NULL },
+    { 706, 1582, 2, 0, 0, NULL, NULL, NULL },
+    { 707, 1584, 2, 0, 0, NULL, NULL, NULL },
+    { 708, 1586, 2, 0, 0, NULL, NULL, "[drives]\n"
+        "cdrom = cd/tim2.cue\n" },
+    { 709, 1588, 2, 1, 0, NULL, NULL, "[sound]\n"
+        "irq = 7\n" },
+    { 710, 1591, 1, 0, 0, NULL, NULL, NULL },
+    { 711, 1592, 2, 0, 0, NULL, NULL, NULL },
+    { 712, 1594, 2, 0, 0, NULL, NULL, NULL },
+    { 713, 1596, 2, 0, 0, NULL, NULL, "[drives]\n"
+        "cdrom = cd/NFS.iso\n" },
+    { 714, 1598, 2, 0, 0, NULL, NULL, "[drives]\n"
+        "cdrom = cd/NFSSE.iso\n" },
+    { 715, 1600, 2, 0, 0, NULL, NULL, NULL },
+    { 716, 1602, 2, 0, 0, NULL, NULL, NULL },
+    { 717, 1604, 2, 0, 0, NULL, NULL, NULL },
+    { 718, 1606, 2, 0, 0, NULL, NULL, NULL },
+    { 719, 1608, 2, 0, 0, NULL, NULL, NULL },
+    { 720, 1610, 2, 0, 0, NULL, NULL, NULL },
+    { 721, 1612, 2, 0, 0, NULL, NULL, "[drives]\n"
         "cdrom = SETTLERS2.ins\n" },
-    { 403, 956, 2, 0, 0, NULL, NULL, NULL },
-    { 404, 958, 2, 0, 0, NULL, NULL, NULL },
-    { 405, 960, 2, 1, 0, NULL, "GAME/MAIN.EXE 99E19 2E 3E", "[sound]\n"
+    { 722, 1614, 2, 0, 0, NULL, NULL, NULL },
+    { 723, 1616, 2, 0, 0, NULL, NULL, NULL },
+    { 724, 1618, 2, 0, 0, NULL, NULL, NULL },
+    { 725, 1620, 2, 0, 0, NULL, NULL, NULL },
+    { 726, 1622, 2, 1, 0, NULL, NULL, "[drives]\n"
+        "cdrom = ../../cd/terminator.future_shock.img\n"
+        "[sound]\n"
         "irq = 7\n" },
-    { 406, 963, 2, 1, 0, NULL, NULL, "[drives]\n"
+    { 727, 1625, 2, 0, 0, NULL, NULL, NULL },
+    { 728, 1627, 2, 1, 0, NULL, "GAME/MAIN.EXE 99E19 2E 3E", "[sound]\n"
+        "irq = 7\n" },
+    { 729, 1630, 2, 1, 0, NULL, NULL, "[drives]\n"
         "cdrom = game.gog\n"
         "[sound]\n"
         "irq = 7\n" },
-    { 407, 966, 2, 0, 0, NULL, NULL, "[drives]\n"
+    { 730, 1633, 2, 0, 0, NULL, NULL, "[drives]\n"
         "cdrom = GAME.DAT\n" },
-    { 408, 968, 2, 1, 1, NULL, NULL, "[drives]\n"
+    { 731, 1635, 2, 0, 0, NULL, NULL, NULL },
+    { 732, 1637, 2, 1, 1, NULL, NULL, "[drives]\n"
         "cdrom = GAME.DAT\n"
         "[sound]\n"
         "irq = 7\n" },
-    { 408, 972, 2, 1, 1, NULL, NULL, "[drives]\n"
+    { 732, 1641, 2, 1, 1, NULL, NULL, "[drives]\n"
         "cdrom = TOMBENG/\n"
         "[sound]\n"
         "irq = 7\n" },
-    { 409, 976, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 733, 1645, 2, 0, 0, NULL, NULL, NULL },
+    { 734, 1647, 2, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 410, 979, 2, 0, 0, NULL, NULL, NULL },
-    { 411, 981, 2, 0, 0, NULL, NULL, NULL },
-    { 412, 983, 2, 0, 0, NULL, NULL, NULL },
-    { 413, 985, 2, 0, 0, NULL, NULL, NULL },
-    { 414, 987, 2, 0, 0, NULL, NULL, NULL },
-    { 415, 989, 2, 0, 0, NULL, NULL, NULL },
-    { 416, 991, 2, 0, 0, NULL, NULL, NULL },
-    { 417, 993, 2, 0, 0, NULL, NULL, NULL },
-    { 418, 995, 2, 0, 0, NULL, NULL, NULL },
-    { 419, 997, 2, 0, 0, NULL, NULL, NULL },
-    { 420, 999, 2, 0, 0, NULL, NULL, NULL },
-    { 421, 1001, 2, 1, 0, "__SUPPORT/APP/SERPENT.CFG>SERPENT.CFG", NULL, "[sound]\n"
+    { 735, 1650, 2, 0, 0, NULL, NULL, NULL },
+    { 736, 1652, 2, 0, 0, NULL, NULL, NULL },
+    { 737, 1654, 2, 0, 0, NULL, NULL, NULL },
+    { 738, 1656, 2, 0, 0, NULL, NULL, NULL },
+    { 739, 1658, 2, 0, 0, NULL, NULL, NULL },
+    { 740, 1660, 2, 0, 0, NULL, NULL, NULL },
+    { 741, 1662, 2, 0, 0, NULL, NULL, NULL },
+    { 742, 1664, 2, 0, 0, NULL, NULL, NULL },
+    { 743, 1666, 2, 0, 0, NULL, NULL, NULL },
+    { 744, 1668, 2, 0, 0, NULL, NULL, NULL },
+    { 745, 1670, 2, 0, 0, NULL, NULL, NULL },
+    { 746, 1672, 2, 0, 0, NULL, NULL, NULL },
+    { 747, 1674, 2, 0, 0, NULL, NULL, NULL },
+    { 748, 1676, 2, 0, 0, NULL, NULL, NULL },
+    { 749, 1678, 2, 0, 0, NULL, NULL, "[drives]\n"
+        "cdrom = CD/UEFA Champs - 97.cue\n" },
+    { 750, 1680, 1, 0, 0, NULL, NULL, NULL },
+    { 751, 1681, 2, 0, 0, NULL, NULL, NULL },
+    { 752, 1683, 2, 1, 0, "__SUPPORT/APP/SERPENT.CFG>SERPENT.CFG", NULL, "[sound]\n"
         "irq = 7\n" },
-    { 422, 1004, 2, 1, 0, "__SUPPORT/APP/U7.CFG>U7.CFG", NULL, "[sound]\n"
+    { 753, 1686, 2, 1, 0, "__SUPPORT/APP/U7.CFG>U7.CFG", NULL, "[sound]\n"
         "irq = 7\n" },
-    { 423, 1007, 2, 0, 0, NULL, NULL, NULL },
-    { 424, 1009, 2, 0, 0, NULL, NULL, NULL },
-    { 424, 1011, 2, 0, 0, NULL, NULL, NULL },
-    { 425, 1013, 2, 0, 0, NULL, NULL, NULL },
-    { 426, 1015, 2, 0, 0, NULL, NULL, NULL },
-    { 427, 1017, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 754, 1689, 2, 0, 0, NULL, NULL, NULL },
+    { 755, 1691, 2, 0, 0, NULL, NULL, NULL },
+    { 755, 1693, 2, 0, 0, NULL, NULL, NULL },
+    { 756, 1695, 2, 0, 0, NULL, NULL, NULL },
+    { 757, 1697, 2, 0, 0, NULL, NULL, NULL },
+    { 758, 1699, 2, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 428, 1020, 2, 1, 0, NULL, NULL, "[drives]\n"
+    { 759, 1702, 2, 1, 0, NULL, NULL, "[drives]\n"
         "cdrom = GAME.GOG\n"
         "[sound]\n"
         "card = sbpro\n"
         "irq = 7\n" },
-    { 429, 1023, 2, 0, 0, NULL, NULL, NULL },
-    { 430, 1025, 2, 1, 0, NULL, NULL, "[drives]\n"
+    { 760, 1705, 2, 0, 0, NULL, NULL, NULL },
+    { 761, 1707, 2, 1, 0, NULL, NULL, "[drives]\n"
         "cdrom = GAME.GOG\n"
         "[sound]\n"
         "card = sbpro\n"
         "irq = 7\n" },
-    { 431, 1028, 2, 0, 0, NULL, NULL, NULL },
-    { 432, 1030, 2, 0, 0, NULL, NULL, NULL },
-    { 433, 1032, 2, 0, 0, NULL, NULL, NULL },
-    { 434, 1034, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 762, 1710, 2, 0, 0, NULL, NULL, NULL },
+    { 763, 1712, 2, 0, 0, NULL, NULL, NULL },
+    { 764, 1714, 2, 0, 0, NULL, NULL, NULL },
+    { 765, 1716, 2, 1, 0, NULL, NULL, "[sound]\n"
         "card = sbpro\n" },
-    { 434, 1037, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 765, 1719, 2, 1, 0, NULL, NULL, "[sound]\n"
         "card = sbpro\n" },
-    { 434, 1040, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 765, 1722, 2, 1, 0, NULL, NULL, "[sound]\n"
         "card = sbpro\n" },
-    { 435, 1043, 2, 0, 0, NULL, NULL, NULL },
-    { 436, 1045, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 766, 1725, 2, 0, 0, NULL, NULL, NULL },
+    { 767, 1727, 2, 0, 0, NULL, NULL, NULL },
+    { 768, 1729, 2, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 436, 1048, 2, 0, 0, NULL, NULL, NULL },
-    { 437, 1050, 2, 0, 0, NULL, NULL, NULL },
-    { 438, 1052, 2, 0, 0, NULL, NULL, "[drives]\n"
+    { 768, 1732, 2, 0, 0, NULL, NULL, NULL },
+    { 769, 1734, 2, 0, 0, NULL, NULL, NULL },
+    { 770, 1736, 2, 0, 0, NULL, NULL, "[drives]\n"
         "cdrom = DISC/WAR2.cue\n" },
-    { 439, 1054, 2, 1, 0, NULL, NULL, "[drives]\n"
+    { 771, 1738, 2, 1, 0, NULL, NULL, "[drives]\n"
         "cdrom = WAR1.CUE\n"
         "[sound]\n"
         "irq = 7\n" },
-    { 440, 1057, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 772, 1741, 2, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 441, 1060, 2, 0, 0, NULL, NULL, NULL },
-    { 442, 1062, 2, 0, 0, NULL, NULL, NULL },
-    { 443, 1064, 2, 0, 0, NULL, NULL, NULL },
-    { 444, 1066, 2, 0, 0, NULL, NULL, NULL },
-    { 445, 1068, 2, 0, 0, NULL, NULL, NULL },
-    { 445, 1070, 2, 0, 0, NULL, NULL, NULL },
-    { 446, 1072, 2, 0, 0, NULL, NULL, NULL },
-    { 447, 1074, 2, 0, 0, NULL, NULL, NULL },
-    { 448, 1076, 2, 0, 0, NULL, NULL, NULL },
-    { 449, 1078, 2, 0, 0, NULL, NULL, NULL },
-    { 450, 1080, 2, 0, 0, NULL, NULL, "[drives]\n"
+    { 773, 1744, 2, 0, 0, NULL, NULL, NULL },
+    { 774, 1746, 2, 0, 0, NULL, NULL, NULL },
+    { 775, 1748, 2, 0, 0, NULL, NULL, NULL },
+    { 776, 1750, 2, 0, 0, NULL, NULL, NULL },
+    { 777, 1752, 2, 0, 0, NULL, NULL, NULL },
+    { 778, 1754, 2, 0, 0, NULL, NULL, NULL },
+    { 779, 1756, 2, 0, 0, NULL, NULL, NULL },
+    { 780, 1758, 2, 0, 0, NULL, NULL, NULL },
+    { 781, 1760, 2, 0, 0, NULL, NULL, NULL },
+    { 782, 1762, 2, 0, 0, NULL, NULL, NULL },
+    { 783, 1764, 2, 0, 0, NULL, NULL, "[drives]\n"
+        "cdrom = cd/CARMEN.CUE\n" },
+    { 784, 1766, 2, 0, 0, NULL, NULL, NULL },
+    { 785, 1768, 2, 0, 0, NULL, NULL, NULL },
+    { 786, 1770, 2, 0, 0, NULL, NULL, NULL },
+    { 787, 1772, 2, 0, 0, NULL, NULL, NULL },
+    { 788, 1774, 2, 0, 0, NULL, NULL, NULL },
+    { 788, 1776, 2, 0, 0, NULL, NULL, NULL },
+    { 789, 1778, 2, 0, 0, NULL, NULL, NULL },
+    { 790, 1780, 2, 0, 0, NULL, NULL, NULL },
+    { 791, 1782, 2, 0, 0, NULL, NULL, NULL },
+    { 792, 1784, 2, 0, 0, NULL, NULL, NULL },
+    { 793, 1786, 2, 0, 0, NULL, NULL, "[drives]\n"
         "cdrom = DATA.DAT\n" },
-    { 451, 1082, 2, 0, 0, NULL, NULL, "[drives]\n"
+    { 794, 1788, 2, 0, 0, NULL, NULL, "[drives]\n"
         "cdrom = GAME.GOG\n" },
-    { 452, 1084, 2, 0, 0, NULL, NULL, "[drives]\n"
+    { 795, 1790, 2, 0, 0, NULL, NULL, "[drives]\n"
         "cdrom = GAME.GOG\n" },
-    { 453, 1086, 2, 0, 0, NULL, NULL, NULL },
-    { 454, 1088, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 796, 1792, 2, 0, 0, NULL, NULL, NULL },
+    { 797, 1794, 2, 0, 0, NULL, NULL, NULL },
+    { 798, 1796, 2, 1, 0, NULL, NULL, "[drives]\n"
+        "cdrom = cd/Wings of Glory.iso\n"
+        "[sound]\n"
         "irq = 7\n" },
-    { 455, 1091, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 799, 1799, 2, 0, 0, NULL, NULL, NULL },
+    { 800, 1801, 2, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 456, 1094, 2, 1, 0, NULL, NULL, "[drives]\n"
+    { 801, 1804, 2, 1, 0, NULL, NULL, "[sound]\n"
+        "irq = 7\n" },
+    { 802, 1807, 2, 1, 0, NULL, NULL, "[drives]\n"
         "cdrom = ../../witch2.iso\n"
         "[sound]\n"
         "card = sbpro\n"
         "irq = 7\n" },
-    { 457, 1097, 2, 1, 0, NULL, NULL, "[drives]\n"
+    { 803, 1810, 2, 1, 0, NULL, NULL, "[drives]\n"
         "cdrom = ../../witch2.iso\n"
         "[sound]\n"
         "card = sbpro\n"
         "irq = 7\n" },
-    { 458, 1100, 2, 0, 0, NULL, NULL, NULL },
-    { 459, 1102, 2, 0, 0, NULL, NULL, NULL },
-    { 460, 1104, 2, 0, 0, NULL, NULL, NULL },
-    { 461, 1106, 2, 0, 0, NULL, NULL, NULL },
-    { 462, 1108, 2, 0, 0, NULL, NULL, NULL },
-    { 463, 1110, 2, 0, 0, NULL, NULL, NULL },
-    { 464, 1112, 2, 0, 0, NULL, NULL, NULL },
-    { 465, 1114, 2, 0, 0, NULL, NULL, NULL },
-    { 466, 1116, 2, 0, 0, NULL, NULL, NULL },
-    { 467, 1118, 2, 0, 0, NULL, NULL, NULL },
-    { 468, 1120, 2, 0, 0, NULL, NULL, NULL },
-    { 469, 1122, 2, 0, 0, NULL, NULL, NULL },
-    { 470, 1124, 2, 0, 0, NULL, NULL, "[drives]\n"
+    { 804, 1813, 2, 0, 0, NULL, NULL, NULL },
+    { 805, 1815, 2, 0, 0, NULL, NULL, NULL },
+    { 806, 1817, 2, 0, 0, NULL, NULL, NULL },
+    { 807, 1819, 2, 0, 0, NULL, NULL, NULL },
+    { 808, 1821, 2, 0, 0, NULL, NULL, NULL },
+    { 809, 1823, 2, 0, 0, NULL, NULL, NULL },
+    { 810, 1825, 2, 0, 0, NULL, NULL, NULL },
+    { 811, 1827, 2, 0, 0, NULL, NULL, NULL },
+    { 812, 1829, 2, 0, 0, NULL, NULL, NULL },
+    { 813, 1831, 2, 0, 0, NULL, NULL, NULL },
+    { 814, 1833, 2, 0, 0, NULL, NULL, NULL },
+    { 815, 1835, 2, 0, 0, NULL, NULL, NULL },
+    { 816, 1837, 2, 0, 0, NULL, NULL, NULL },
+    { 817, 1839, 2, 0, 0, NULL, NULL, NULL },
+    { 818, 1841, 2, 0, 0, NULL, NULL, NULL },
+    { 819, 1843, 2, 0, 0, NULL, NULL, NULL },
+    { 820, 1845, 2, 0, 0, NULL, NULL, "[drives]\n"
         "cdrom = WORMS.DAT\n" },
-    { 471, 1126, 2, 1, 0, NULL, NULL, "[drives]\n"
+    { 821, 1847, 2, 0, 0, NULL, NULL, "[drives]\n"
+        "cdrom = CD/WWF.ISO\n" },
+    { 822, 1849, 2, 1, 0, NULL, NULL, "[drives]\n"
         "cdrom = CD/XCOM.cue\n"
         "[sound]\n"
         "irq = 7\n" },
-    { 472, 1129, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 823, 1852, 2, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 473, 1132, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 824, 1855, 2, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 474, 1135, 2, 1, 0, NULL, NULL, "[sound]\n"
+    { 825, 1858, 2, 0, 0, NULL, NULL, NULL },
+    { 826, 1860, 2, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 475, 1138, 2, 0, 0, NULL, NULL, NULL },
-    { 476, 1140, 2, 0, 0, NULL, NULL, NULL },
-    { 477, 1142, 2, 0, 0, NULL, NULL, NULL },
-    { 478, 1144, 2, 0, 0, NULL, NULL, NULL },
-    { 479, 1146, 2, 0, 0, NULL, NULL, NULL },
-    { 480, 1148, 2, 0, 0, NULL, NULL, NULL },
-    { 481, 1150, 2, 0, 0, NULL, NULL, NULL },
-    { 482, 1152, 2, 0, 0, NULL, NULL, NULL },
-    { 483, 1154, 2, 0, 0, NULL, NULL, NULL },
-    { 484, 1156, 2, 0, 0, NULL, NULL, NULL },
-    { 485, 1158, 2, 0, 0, NULL, NULL, NULL },
-    { 486, 1160, 2, 0, 0, NULL, NULL, NULL },
-    { 487, 1162, 2, 0, 0, NULL, NULL, NULL },
+    { 827, 1863, 2, 0, 0, NULL, NULL, NULL },
+    { 828, 1865, 2, 0, 0, NULL, NULL, NULL },
+    { 829, 1867, 2, 0, 0, NULL, NULL, NULL },
+    { 830, 1869, 2, 0, 0, NULL, NULL, NULL },
+    { 831, 1871, 2, 0, 0, NULL, NULL, NULL },
+    { 832, 1873, 2, 0, 0, NULL, NULL, NULL },
+    { 833, 1875, 2, 0, 0, NULL, NULL, NULL },
+    { 834, 1877, 2, 0, 0, NULL, NULL, NULL },
+    { 835, 1879, 2, 0, 0, NULL, NULL, NULL },
+    { 836, 1881, 2, 0, 0, NULL, NULL, NULL },
+    { 837, 1883, 2, 0, 0, NULL, NULL, NULL },
+    { 838, 1885, 2, 0, 0, NULL, NULL, NULL },
+    { 839, 1887, 2, 0, 0, NULL, NULL, NULL },
+    { 840, 1889, 2, 0, 0, NULL, NULL, NULL },
+    { 841, 1891, 2, 0, 0, NULL, NULL, NULL },
+    { 842, 1893, 2, 0, 0, NULL, NULL, NULL },
 };
 
-const int k_game_database_release_count = 532;
+const int k_game_database_release_count = 888;
 
 const GDOX_DB_File k_game_database_files[] =
 {
+    { 84314, 0x686DD250, "1869.EXE" },
+    { 65240, 0x24719D58, "GR_1869/EINRI.PAC" },
     { 26496, 0x5A7EEE96, "2400AD.EXE" },
     { 32768, 0x24A50509, "TILES.16" },
+    { 88055, 0xAA637B3A, "BBALL.EXE" },
+    { 3252367, 0x06A082F8, "SNDFILES.RSC" },
+    { 148061, 0x08F8C953, "L3D.EXE" },
+    { 2764551, 0x96A88E0D, "ANIM/C0B" },
+    { 158669, 0x4E4F2955, "BCVGA.EXE" },
+    { 185024, 0xABE585F0, "BOX.DAT" },
+    { 72440, 0x65D15FB9, "4X4TEAM.EXE" },
+    { 16012, 0xE7EC030F, "4X4P.DAT" },
     { 191325, 0x023DB8C1, "A.EXE" },
     { 267984, 0x6264C862, "PS.SCR" },
+    { 92985, 0x799A6703, "GO.EXE" },
+    { 3913628, 0x1D1C63D2, "INTRO.STK" },
+    { 418201, 0x2374E389, "AT.EXE" },
+    { 644832, 0xE13826E6, "OUT.480" },
     { 1263801, 0xE8610730, "ABUSE.EXE" },
     { 320904, 0x93E3FF53, "ART/HELP.SPE" },
+    { 341025, 0x3E750F8C, "GAME.EXE" },
+    { 1178495, 0x80A79D0B, "ATAC1.DAT" },
     { 13659, 0x688947FE, "ADV-MENU.COM" },
     { 25679, 0x943914B7, "RAIDERS.EXE" },
     { 199913, 0x7AC456E6, "TIPI.EXE" },
@@ -7673,6 +12122,8 @@ const GDOX_DB_File k_game_database_files[] =
     { 1097715, 0x88766EE4, "ALIFEDOS.EXE" },
     { 1720594, 0xC53D91EC, "IMUSE.EXE" },
     { 354, 0x81C9FA06, "IMUSE.INI" },
+    { 127588, 0x3F202537, "DOG.EXE" },
+    { 1227764, 0x5DF4D7CC, "_DOG_B" },
     { 19342, 0x81DADB5E, "ALBION.EXE" },
     { 1109655, 0x05F36E83, "MAIN.EXE" },
     { 183351, 0x66A87964, "ALIEN.EXE" },
@@ -7684,6 +12135,14 @@ const GDOX_DB_File k_game_database_files[] =
     { 2267004, 0x01E2DDC7, "TA.EPF" },
     { 292223, 0x5D350BBB, "TA.EXE" },
     { 905741, 0xF587661F, "TA.EPF" },
+    { 289565, 0x101D943E, "ACABAL.EXE" },
+    { 307840, 0x5047BA8C, "DEMO.ACG" },
+    { 454, 0xB3EE919E, "ACABAL.CFG" },
+    { 1048773, 0x99DF5F0D, "RAMPAGE.EXE" },
+    { 3238826, 0xB95853AF, "MAPS.CMP" },
+    { 781379, 0xD10F6762, "ACCLAIM/TRILOGY/TRILOGY.EXE" },
+    { 17947, 0xC9A7B7D6, "ACCLAIM/TRILOGY/AILDRVR.LST" },
+    { 55067, 0x791CE265, "CAT.EXE" },
     { 155088, 0x5DB6CD9B, "INDARK/INDARK.EXE" },
     { 961234, 0x5A1BD139, "INDARK/LISTSAMP.PAK" },
     { 75063, 0x05EFC6C9, "INDARK2/AITD2.EXE" },
@@ -7692,13 +12151,25 @@ const GDOX_DB_File k_game_database_files[] =
     { 212448, 0xF4D6A5AF, "INDARK3/AITD3.EXE" },
     { 3016766, 0xC5D95C20, "INDARK3/AN51.PAK" },
     { 88, 0xF38E180D, "INDARK3/INDARK3.CFG" },
+    { 366912, 0x89017192, "AMAZON.EXE" },
+    { 181185, 0xF02BF5F5, "AMAZON2.RES" },
+    { 8112, 0x6D3E2678, "GLAD.EXE" },
+    { 585282, 0xD50BF2E3, "GLAD.001" },
+    { 110382, 0xCFBF5C20, "WARET.EXE" },
+    { 236914, 0xFB5F0D86, "WARET.DAT" },
     { 609117, 0x330147DD, "ANVIL.EXE" },
     { 2429047, 0xAF3D4FED, "DATA/RES.005" },
     { 255, 0xFEBC2841, "HMISET.CFG" },
     { 1073041, 0x70299134, "APACHE.EXE" },
     { 4143949, 0x86072783, "SOUND/MAXIMAL.BLK" },
+    { 7153, 0x183A5EAB, "APACHE.EXE" },
+    { 28417, 0x914ECF6A, "TITLE.S00" },
     { 15626, 0xB7F038F5, "AD2.EXE" },
     { 1607234, 0x06FC69B3, "FIGHT.EXE" },
+    { 259782, 0x2E706D81, "ARCHI.EXE" },
+    { 51200, 0x5F83E0D2, "F.BIN" },
+    { 499805, 0x03719307, "ARCHON.EXE" },
+    { 2902220, 0x89CC8CAE, "ARCHON.PKG" },
     { 64707, 0x76531B31, "AA1.EXE" },
     { 6462, 0x9B4957E6, "AA1.MNU" },
     { 64611, 0x5C73DF88, "AA2.EXE" },
@@ -7707,14 +12178,44 @@ const GDOX_DB_File k_game_database_files[] =
     { 6464, 0x9752F247, "AA3.MNU" },
     { 64355, 0x99127467, "AA4.EXE" },
     { 6466, 0xB7C08C07, "AA4.MNU" },
+    { 25088, 0x28E9B1E2, "ARK2.COM" },
+    { 82038, 0xB5B8BD59, "REVOFDOH.EGA" },
+    { 473519, 0x2765D59D, "OBELIX.EXE" },
+    { 3248198, 0xE5512052, "OBELIX.EPF" },
+    { 86848, 0xEF410A3F, "GAME.EXE" },
+    { 64004, 0x090C1B70, "KRISTALL.PIC" },
+    { 1415, 0xBF975A64, "CHAIN.COM" },
+    { 137769, 0x1C27149F, "BFGFX.HUF" },
+    { 232813, 0x7D923066, "MAIN.EXE" },
+    { 249600, 0xFF851CD8, "KAOIBM.DAT" },
+    { 67199, 0x490060C1, "BARB.EXE" },
+    { 45600, 0x7D2CB17B, "ROOMMAP.DAT" },
+    { 135018, 0xB68783F8, "BARBIE.EXE" },
+    { 108648, 0xCA82CA2B, "MID.BRB" },
+    { 121088, 0x54491602, "GO.COM" },
+    { 1445944, 0xFACB6C6A, "ACRO0002.DAT" },
+    { 131455, 0xE16F0B80, "BATMAN.EXE" },
+    { 8627, 0x1C13B075, "BATMAN.P01" },
+    { 1205706, 0xB460F8A3, "TSD/TSD.EXE" },
+    { 560888, 0xA0F5F7C5, "TSD/FATMAN.SBK" },
+    { 227, 0x50A861B1, "TSD/HMISET.CFG" },
+    { 136219, 0x2A81C603, "CDCHESS.EXE" },
+    { 5651, 0xD152DFBF, "ALGDIG.ADV" },
+    { 16, 0x07AEFC99, "INTRPLAY.CFG" },
     { 1228254, 0xF688E31D, "GAME.EXE" },
     { 2847942, 0xF874F9B0, "GAMEDATA/BS6.BSA" },
+    { 456048, 0xD7B6AA1D, "KRONDOR.EXE" },
+    { 44582, 0x7BCB9289, "VMCODE.OVL" },
+    { 469, 0x586F59D6, "BCW.COM" },
+    { 368640, 0x40591636, "GAME.DAT" },
     { 30922, 0x69C23E35, "BEYOND.COM" },
     { 76672, 0xC829E726, "BEYOND.001" },
     { 33946, 0x1DC537AF, "BZORK.EXE" },
     { 276480, 0x27D97873, "DATA/BEYONDZO.DAT" },
     { 32713, 0x1A98C06F, "BEYONDZO.EXE" },
     { 262190, 0xF12EAD7C, "BEYONDZO.DAT" },
+    { 137856, 0x41D5F21F, "BBIZ.EXE" },
+    { 56973, 0x452BFCF7, "BRS.CMP" },
     { 70915, 0x06C20204, "BIGMACPC.EXE" },
     { 2885752, 0x8CF84F5E, "SCREEN.FPG" },
     { 90046, 0xD81D1F1F, "BMENACE1.EXE" },
@@ -7734,6 +12235,8 @@ const GDOX_DB_File k_game_database_files[] =
     { 3195112, 0x61BA741F, "VSWAP.VSI" },
     { 144374, 0x106195A8, "BS_FIRE.EXE" },
     { 3195112, 0x61BA741F, "VSWAP.VSI" },
+    { 70150, 0xAB7B80B4, "BL.EXE" },
+    { 76110, 0xB9385573, "BL2.OVL" },
     { 1280559, 0x1E97A686, "BLOOD.EXE" },
     { 616716, 0xCA0E940D, "SETMAIN.EXE" },
     { 5900, 0x24298924, "BLOOD.CFG" },
@@ -7743,6 +12246,12 @@ const GDOX_DB_File k_game_database_files[] =
     { 1557463, 0x01E3CC1A, "3DFX.EXE" },
     { 1442615, 0x76B5C5C3, "BLOOD.EXE" },
     { 920919, 0x8A8ACF85, "MAPEDIT.EXE" },
+    { 10576, 0xB2C56B0E, "BFTC.EXE" },
+    { 665851, 0xA0BCC88C, "MAIN.GXL" },
+    { 42613, 0xAC042B41, "BODYBLOW.EXE" },
+    { 85785, 0x4149BD33, "L4.VS2" },
+    { 72804, 0x08663C18, "BOMBER.EXE" },
+    { 337681, 0x506BD3A2, "DATA.BMB" },
     { 691303, 0x0DAD4F67, "BOPPIN.EXE" },
     { 1088224, 0x44BA535F, "BOPPIN.RES" },
     { 31007, 0x80EBA074, "BD1PC.COM" },
@@ -7751,6 +12260,9 @@ const GDOX_DB_File k_game_database_files[] =
     { 16008, 0x83378EE4, "FSG1.PIC" },
     { 44655, 0xC107218E, "BD2PC.COM" },
     { 45343, 0x3B471CF5, "BD2TANDY.COM" },
+    { 3006, 0x20D2A6B2, "BROKEOUT.COM" },
+    { 16454, 0x7B5734E0, "BROKEOUT" },
+    { 106240, 0x9B1F40D3, "BRUCELEE.EXE" },
     { 18944, 0x80DC9886, "BUBBLE.EXE" },
     { 102957, 0xC8386161, "SPRITES.ECF" },
     { 309569, 0x9B1B78D8, "BUBBA.EXE" },
@@ -7759,8 +12271,17 @@ const GDOX_DB_File k_game_database_files[] =
     { 210071, 0x5DCFEB7B, "GAME.OVR" },
     { 70277, 0x9083B40F, "START.EXE" },
     { 212529, 0xB23C5688, "GAME.OVR" },
+    { 31687, 0x49585C90, "BUDO.COM" },
+    { 361983, 0xC923A927, "TOURNEY.DAT" },
+    { 35280, 0x61639D72, "BURGER.EXE" },
+    { 29969, 0x07488F15, "BAM.EXE" },
+    { 23295, 0xBF6AD3F3, "BACK16.DAT" },
+    { 302988, 0xCD814D20, "CDOGS.EXE" },
+    { 78638, 0xC97A344F, "CDOGS.PX" },
     { 253509, 0x8AE5EF54, "CSR.EXE" },
     { 63595, 0xE5D4C0F8, "TITLE3.VPX" },
+    { 24951, 0xB6F76266, "CGII.EXE" },
+    { 198662, 0x49C8F01E, "SKATE.DAT" },
     { 578507, 0x4501D4A4, "CD/ICE640.EXE" },
     { 578535, 0x25AD4BAE, "CD/ICE320.EXE" },
     { 572595, 0x47AD94C1, "CD/ICE640.EXE" },
@@ -7770,37 +12291,77 @@ const GDOX_DB_File k_game_database_files[] =
     { 105, 0x2B63E4D5, "SETUP.DAT" },
     { 98791, 0x09D486A1, "CANNON.EXE" },
     { 1351431, 0x9BACB58F, "CANNON2.RNC" },
+    { 49152, 0x93F02F1B, "CARDS.EXE" },
+    { 35991, 0xF71C9B6B, "QUEST4.DAT" },
     { 1427418, 0xDBCCC690, "VOODO2C.EXE" },
     { 1738520, 0x71E43ADE, "3DFXCARM.EXE" },
     { 1386906, 0x741F24E8, "3DFX.EXE" },
     { 1427418, 0xFA2FBFCA, "VOODO2C.EXE" },
     { 1386650, 0x2C546540, "CARMAGV.EXE" },
     { 1386650, 0x43D571BC, "CARMAV.EXE" },
+    { 41764, 0x3DF296BD, "CARNAGE.EXE" },
+    { 65536, 0x01AA32BE, "GRAPHICS/L1BLOCK.DAT" },
     { 796776, 0x916DEEC3, "RESOURCE.001" },
     { 54796, 0xF14D191E, "SCIDHUV.EXE" },
     { 97872, 0x03A265D0, "CASTLE.EXE" },
     { 9104, 0xCDA96C00, "CASTLE.PAK" },
+    { 83840, 0xD3BB9F28, "CW.EXE" },
+    { 16384, 0x6D5B558F, "TITLEPIX" },
     { 116301, 0x9975E0AB, "CEGA.EXE" },
     { 23808, 0x29089BBE, "ART/TITLE.PES" },
+    { 78483, 0xE20992C7, "CAT3D.EXE" },
+    { 258007, 0x7B756D01, "EGAGRAPH.C3D" },
+    { 721, 0xC95D96EF, "CAVEMAN.COM" },
+    { 106818, 0xE1605ED0, "SELECT" },
     { 45770, 0x0B83952B, "CAVERNS.COM" },
     { 43008, 0xE4EFD7FC, "CAVERNS.000" },
     { 48302, 0xFEBE3E37, "CAVERNS.EXE" },
     { 26962, 0x611CD195, "CAVES.EXE" },
     { 40218, 0x019AD12A, "V00.EXE" },
+    { 32429, 0x3B26E011, "CENTURIO.EXE" },
+    { 196775, 0x7C9206F7, "MNEGO.DAT" },
     { 61607, 0xB86758DC, "START.EXE" },
     { 269031, 0x3A49AA98, "GAME.OVR" },
+    { 12351, 0xB70DC794, "STARTUP.EXE" },
+    { 23184, 0xEED23C92, "SPRITES.BIN" },
+    { 640896, 0x311F95B7, "EUROPE.EXE" },
+    { 19106, 0xF182AB08, "TITLE.LBM" },
+    { 1120953, 0x6C623F96, "CM2.EXE" },
+    { 703731, 0xC60BBBD6, "PLDATA1.DB1" },
+    { 738064, 0xF8E4FC86, "CMEXE.EXE" },
+    { 21190, 0xD2EFC304, "TITLE.LBM" },
+    { 1113981, 0x36BB14B4, "_CM2.EXE" },
+    { 4009500, 0xC6254B12, "CLHIST1.SVG" },
+    { 305830, 0xD2D3CAAB, "LAUNCH.EXE" },
+    { 4162851, 0xF96ECE49, "PLAYERS.DB1" },
+    { 138507, 0x27D9697A, "CHARLIE.EXE" },
+    { 176275, 0xC62F9C7B, "CATALOG.DAT" },
+    { 28582, 0x87F1B455, "CHASM/CHASM.EXE" },
+    { 406538, 0x30DCB846, "CHASM/PS10.EXE" },
     { 713017, 0xDD3E1573, "CHEX.EXE" },
     { 12361532, 0x298DD5B5, "CHEX.WAD" },
     { 713017, 0xDD3E1573, "CHEX.EXE" },
     { 7585664, 0x30AAB11E, "CHEX2.WAD" },
     { 62195, 0x993A534B, "RR.EXE" },
     { 148086, 0x25CA1D68, "CELLB.001" },
+    { 95744, 0x1393C236, "AFT.EXE" },
+    { 9871, 0xD0305411, "CRASH.PIC" },
     { 302982, 0xFAAD94AA, "CIV.EXE" },
     { 37923, 0xC903B4DD, "ASOUND.CVL" },
     { 302982, 0x40D34607, "CIV.EXE" },
     { 37923, 0xC903B4DD, "ASOUND.CVL" },
     { 305030, 0x92248218, "CIV.EXE" },
     { 37923, 0xC903B4DD, "ASOUND.CVL" },
+    { 471226, 0x21FD7C67, "COS2.EXE" },
+    { 654000, 0x3E16A68E, "UNIQUE.EGA" },
+    { 80748, 0x97F4B557, "CLASSIC.EXE" },
+    { 146915, 0xCE92C22C, "PICTURES.CON" },
+    { 63083, 0xBDADF35D, "COASTER.EXE" },
+    { 986911, 0x540004FF, "COASTER1.RSC" },
+    { 60659, 0x6CA1F3C0, "LINES.EXE" },
+    { 198125, 0xF91A08A8, "LINES.LIB" },
+    { 334, 0x5DAE1858, "HQ2.COM" },
+    { 14001, 0x0B39F2F5, "ADLIB.DRV" },
     { 105108, 0x6646B983, "KEEN4E.EXE" },
     { 520581, 0x4ACFD648, "EGAGRAPH.CK4" },
     { 106417, 0x2A45589A, "KEEN5E.EXE" },
@@ -7817,10 +12378,16 @@ const GDOX_DB_File k_game_database_files[] =
     { 129856, 0x59FE4320, "EGALATCH.CK2" },
     { 61599, 0x723DB48E, "KEEN3.EXE" },
     { 116800, 0xFC8BEECA, "EGALATCH.CK3" },
+    { 118379, 0xACEA3EB2, "CONFLICT.EXE" },
+    { 18471, 0x32F56471, "ISRAEL.MP" },
+    { 6027, 0xD94B5242, "RESOURCE.MAP" },
+    { 1366155, 0xD507C4D4, "RESOURCE.001" },
     { 1162853, 0xCC24D560, "GAME.EXE" },
     { 421502976, 0xAD2EE449, "CONST.GOG" },
     { 26616, 0x0C6B2BB2, "GRYZOR.EXE" },
     { 59859, 0x1A30D28A, "IOPSSG01.BUF" },
+    { 1992445, 0x6DD6ED6D, "COOLWRLD.EXE" },
+    { 5696, 0xF4577FDD, "WIPECOOL.EXE" },
     { 62081, 0x28CD1C72, "COSMO1.EXE" },
     { 1359939, 0x504D18A7, "COSMO1.VOL" },
     { 58805, 0xA24F99F2, "COSMO2.EXE" },
@@ -7829,6 +12396,10 @@ const GDOX_DB_File k_game_database_files[] =
     { 1267305, 0xD9A3D97C, "COSMO3.VOL" },
     { 7761, 0xC4C66A3D, "COVERT.EXE" },
     { 56449, 0x85A09161, "CITIES.CAT" },
+    { 217, 0x8F50E84C, "START.COM" },
+    { 61952, 0xA8D30C64, "SOUND" },
+    { 2970, 0x04663499, "CCAN.EXE" },
+    { 340947, 0x39396524, "XGR.DAT" },
     { 1005584, 0xC9271B29, "REGRET.EXE" },
     { 489560, 0x2C490FB6, "STATIC/GUMPS.FLX" },
     { 991878, 0x09E186BF, "CRUSADER.EXE" },
@@ -7854,10 +12425,22 @@ const GDOX_DB_File k_game_database_files[] =
     { 111606, 0x2A2DE7A5, "CURSE.EXE" },
     { 57789, 0xCB713714, "START.EXE" },
     { 272137, 0xBBF9562B, "GAME.OVR" },
+    { 167168, 0x73C8D9AC, "DOGS.EXE" },
+    { 121715, 0x8EFBCDEF, "DOGS.PX" },
+    { 2288, 0x80A3E1D9, "CYLINDRX.COM" },
+    { 666873, 0xD7565C4A, "CYLINDRX.FLI" },
     { 115546, 0xE31DDCF1, "DGEN.EXE" },
     { 34103, 0x60981CF7, "VGA/DGEN.VGA" },
+    { 1024, 0x90D91B69, "DRWHO.EXE" },
+    { 728618, 0xABD6620D, "DATA.DAT" },
+    { 76586, 0x538C30DC, "DAVE.EXE" },
+    { 86332, 0xB14126A5, "EGADAVE.DAV" },
     { 76586, 0x538C30DC, "DAVE.EXE" },
     { 86332, 0x18CED5BE, "EGADAVE.DAV" },
+    { 84222, 0x1BB35BEE, "DAVE.EXE" },
+    { 109824, 0x791CABDC, "EGATILES.DD2" },
+    { 81920, 0x49A815EA, "DAVE.EXE" },
+    { 299238, 0x53B66C08, "EGAGRAPH.DAV" },
     { 48611, 0x3870E512, "DA1.EXE" },
     { 29706, 0x347D9B77, "FILE01.DA1" },
     { 48543, 0x7A0A75EE, "DA2.EXE" },
@@ -7878,6 +12461,8 @@ const GDOX_DB_File k_game_database_files[] =
     { 59, 0x5F202105, "SOUND.CFG" },
     { 1675637, 0x35AA8EDE, "DARKLAND.EXE" },
     { 530301, 0xACBC151C, "M00C.CAT" },
+    { 31807, 0x684E3957, "DASBOOT.EXE" },
+    { 361690, 0xE4C1DCDD, "SUB.D03" },
     { 39655, 0x53621C5F, "DOTT.EXE" },
     { 148069, 0x621F23D0, "TENTACLE.EXE" },
     { 148149, 0xE0FD1053, "TENTACLE.EXE" },
@@ -7886,6 +12471,10 @@ const GDOX_DB_File k_game_database_files[] =
     { 252469, 0x11B0EE11, "GAME.OVR" },
     { 374621, 0x88D83050, "RALLY.EXE" },
     { 50518, 0x75B97E11, "DRHELP.EXE" },
+    { 263396, 0x4982E016, "DTA.EXE" },
+    { 668005, 0xDF7C4762, "DTA.001" },
+    { 784, 0xFBAC5E69, "DEFENDER.COM" },
+    { 737280, 0x1D0EE2CB, "GAME.DAT" },
     { 89967, 0xF67E9301, "DEJAVU.EXE" },
     { 297088, 0x858DEEF0, "GRAPHICS.D" },
     { 86810, 0x3796C8B4, "DEJAVUII.EXE" },
@@ -7904,8 +12493,21 @@ const GDOX_DB_File k_game_database_files[] =
     { 947420, 0x34BA0DDB, "LUPIS.HOG" },
     { 1101785, 0xEA12C8B9, "DESCENTR.EXE" },
     { 2211582, 0xB15F1751, "DESCENT.DEM" },
+    { 624104, 0xD1A32E4F, "DD2/DD2.EXE" },
+    { 416813, 0x2BDC45DC, "DD2/MOVPLAY.DAT" },
+    { 61184, 0x67697751, "DIGDUG.COM" },
+    { 57856, 0xFFA106AD, "DIGGER.COM" },
+    { 268480, 0x262BE580, "DINOPARK.EXE" },
+    { 679558, 0x06D1ADF3, "PENS.PIC" },
+    { 20, 0x2D1D9C8E, "DINO.CFG" },
     { 413723, 0x32D6FF5F, "DWB.EXE" },
     { 781656, 0xF8DF863D, "DW.GRA" },
+    { 156024, 0xF05135F0, "ALADDIN.EXE" },
+    { 292684, 0xCA0C22D5, "WNW.AMF" },
+    { 165218, 0xA0558ED7, "DUCKTALE.EXE" },
+    { 141676, 0x1AF92E81, "MAIN.ARC" },
+    { 167848, 0x332D346F, "VOL.0" },
+    { 6656, 0x3D5D7BAD, "AGIDATA.OVL" },
     { 51239, 0x11443223, "DKONG.EXE" },
     { 2051884, 0x0E14DAD8, "FPG/STAGE.FPG" },
     { 715493, 0xB5CEB8AC, "DOOM.EXE" },
@@ -7938,9 +12540,15 @@ const GDOX_DB_File k_game_database_files[] =
     { 11159840, 0x723E60F9, "DOOM.WAD" },
     { 709905, 0xBE91C727, "DOOM.EXE" },
     { 4196020, 0x162B696A, "DOOM1.WAD" },
+    { 132523, 0xFCC78600, "DDMAIN.EXE" },
+    { 25820, 0x216435F1, "PLAYER1.EG1" },
+    { 82056, 0x04AC4DE3, "DRAGON.EXE" },
+    { 30184, 0x946FC53E, "PLAYER.CPV" },
     { 1887321, 0x0AC5BD49, "TALES.EXE" },
     { 610662512, 0x21FFAFB4, "DRAGON1" },
     { 254, 0x9893C511, "HMI.CFG" },
+    { 151686, 0xE80CF0E6, "DRAGON.EXE" },
+    { 4156750, 0xEC5662E8, "A04306.DAT" },
     { 7200, 0x2DBEE83F, "START.COM" },
     { 38784, 0xD5FF6013, "WTILES.DAT" },
     { 145743, 0xF9DD7737, "DRAGON/MAINMENU.EXE" },
@@ -7967,6 +12575,8 @@ const GDOX_DB_File k_game_database_files[] =
     { 3075327, 0x492CC028, "NUKEM2.CMP" },
     { 57520, 0x8537CDAF, "DUNEPRG.EXE" },
     { 45408, 0xC53E8A08, "DEATH1.HSQ" },
+    { 371650, 0xE835952F, "DUNE2.EXE" },
+    { 1310138, 0x5097E6BA, "SOUND.PAK" },
     { 151968, 0xB43F9145, "AESOP.EXE" },
     { 52672, 0x2BCF4412, "MAZE.EXE" },
     { 59, 0x418B4F95, "SOUND.CFG" },
@@ -7974,14 +12584,37 @@ const GDOX_DB_File k_game_database_files[] =
     { 557056, 0x7CF76EE2, "DATA/TMAPA003.DAT" },
     { 1923995, 0x23365A08, "KEEPER.EXE" },
     { 557056, 0x7CF76EE2, "DATA/TMAPA003.DAT" },
+    { 11471, 0x8D0217BE, "DM.EXE" },
+    { 364196, 0x5F4AC220, "END" },
     { 47064, 0x6D9624EB, "DUNGEONS.COM" },
     { 32768, 0x8DEB1082, "DUNGEONS.000" },
     { 46196, 0x20F0B0CC, "DUNGEONS.EXE" },
+    { 281540, 0xFE0067ED, "WEAVER.EXE" },
+    { 44720, 0xC3371160, "EO0.G" },
+    { 747537, 0x0CF166F5, "EWJ1.EXE" },
+    { 202928, 0x3EEB4F80, "SETUP.EXE" },
+    { 24, 0x41692E4D, "SOUND.CFG" },
     { 66577, 0x12317247, "ECHELON.EXE" },
     { 48282, 0x21D46C6B, "DISK1/MUSIC1.RSH" },
+    { 17898, 0x40A28052, "EF2000V2/EF2000.EXE" },
+    { 1675537, 0xD9407895, "EF2000V2/EF2000.DAT" },
+    { 74576, 0x2FCEF195, "ELITE.EXE" },
+    { 101433, 0x500DB80B, "RUNVGA.EXE" },
+    { 179492, 0x6CC7ECC2, "642.VGA" },
+    { 512934, 0x5A4C6CA7, "EMPIRE.EXE" },
+    { 343971, 0x29F4EEE4, "DATA/INFANIM4.DAT" },
+    { 222673, 0xD7A57B0A, "EMPIRE.EXE" },
+    { 356700, 0x0B05003A, "NEV_UNIV.EXE" },
+    { 57171, 0xB1A3F1E5, "ENTITE.EXE" },
+    { 117266, 0x521CF0D8, "LEVEL1/MAP.PC" },
     { 37461, 0xC77C963A, "PINBALL.EXE" },
     { 178082, 0xB5E2027F, "SONG3.PSM" },
     { 38, 0x1694DA40, "SOUNDCRD.INF" },
+    { 308224, 0x97363F2C, "ROMWARE/KATALOG.EXE" },
+    { 9789, 0xF89BA3C7, "EPIC/MDRV004R.MUS" },
+    { 38, 0x1694DA40, "EPIC/SOUNDCRD.INF" },
+    { 76352, 0xE45205B6, "FOOTBALL.EXE" },
+    { 45461, 0xCE515D58, "PLANE1.PK1" },
     { 8652, 0x9893E98D, "START.EXE" },
     { 1753104, 0xAAC43B8A, "EYE.PAK" },
     { 8652, 0x9893E98D, "START1.EXE" },
@@ -8001,15 +12634,31 @@ const GDOX_DB_File k_game_database_files[] =
     { 114160, 0xC0F3B7F1, "TITLE-3A.PAN" },
     { 1576, 0x50A3140C, "F19.COM" },
     { 26691, 0x1016DB22, "NC.3D3" },
+    { 201909, 0x1EB69D0D, "TC.EXE" },
+    { 64963, 0xD22ED05C, "TC.TBL" },
+    { 661089, 0xBD82AF78, "F22/F22.EXE" },
+    { 468, 0x15789F0C, "F22/JOYPORT.DRV" },
+    { 271, 0xF4C76D19, "F22/SETUP.CFG" },
     { 1498058, 0xBAD93C1B, "FALLOUT.EXE" },
     { 261425, 0xF6D116A3, "HMIDRV.386" },
     { 1498090, 0x40DA952D, "FALLOUT.EXE" },
     { 261425, 0xF6D116A3, "HMIDRV.386" },
+    { 75272, 0x4C521688, "MENU.EXE" },
+    { 10560, 0xB23D2E26, "F1.CUT" },
     { 691697, 0x303586DD, "FANTASY.EXE" },
     { 92346, 0xDFDBC892, "49.VOC" },
     { 59, 0xD4366F74, "SOUND.CFG" },
     { 1146357, 0xECC70C2E, "EXE/BARENA.EXE" },
     { 61815, 0x32A99373, "DAT/SCEN102.SCN" },
+    { 69168, 0x1BACEAED, "FOR1.EXE" },
+    { 128121, 0xE93CCF7A, "FOR1.PIC" },
+    { 1996, 0xCA21DF42, "F1.COM" },
+    { 141232, 0x8D918E82, "F1.BIN" },
+    { 816980, 0x2D5602DB, "FIFA/FIFA.EXE" },
+    { 890703, 0xA28C1B99, "FIFA/GFX/FIELD.PCX" },
+    { 48, 0x17B0C2B5, "FIFA/SB16/FIFA.CFG" },
+    { 1526315, 0x3B8C3BE9, "FIFA96/FIFA96.EXE" },
+    { 132502, 0x343D34BF, "FIFA96/FEDATA/PCCD.POG" },
     { 722629, 0x12EE2811, "PLUTONIA/FINAL.EXE" },
     { 17420824, 0x48D1453C, "PLUTONIA/PLUTONIA.WAD" },
     { 819, 0x975B1C1F, "DEFAULT.CFG" },
@@ -8028,16 +12677,54 @@ const GDOX_DB_File k_game_database_files[] =
     { 18195736, 0x903DCC27, "TNT.WAD" },
     { 72778, 0xE2008E0E, "FB.EXE" },
     { 881832, 0x07BA1051, "DATA/LEVEL1.MAP" },
+    { 22795, 0x34D5700F, "FB/READ.ME" },
+    { 57256, 0x6C039689, "FB/INSTALL.EXE" },
+    { 137, 0x37C84A6E, "FB/SB16/FB.CFG" },
+    { 50030, 0x8925BD5D, "FLOOR13.EXE" },
+    { 32536, 0x247A52EA, "LOGO.ANM" },
+    { 475349, 0x1867DA78, "TGR.EXE" },
+    { 840753, 0x79F05838, "GFX/GRAPHICS.WAD" },
     { 587843, 0x64DE8603, "CKIT.EXE" },
     { 290656, 0x09E48BF7, "DISK2/PICC.TLB" },
+    { 64419, 0xC63FD433, "F1.EXE" },
+    { 612488, 0x34279DC0, "SPRIT.IMG" },
+    { 5816, 0x356FED16, "RESOURCE.MAP" },
+    { 4123462, 0xCD21FEAD, "RESOURCE.AUD" },
+    { 330953, 0x4082F39D, "THROTTLE/THROTTLE.EXE" },
+    { 19697, 0xAC464377, "FT.LA0" },
+    { 51819, 0xCC64D6BE, "INTRO.EXE" },
+    { 1351205, 0x217E1FA8, "INTRO.DAT" },
     { 584450, 0xB3E3F689, "SIERRAW.EXE" },
     { 692384, 0x30EE0B69, "SIERRA.EXE" },
     { 345, 0xB021F78C, "RESOURCE.CFG" },
+    { 31824, 0x9DC517D5, "GAME.EXE" },
+    { 123368, 0xA32990B5, "GALACTA1.DAT" },
+    { 85398, 0x8CF4C99C, "GX1.EXE" },
+    { 1229697, 0xC108EB60, "FILE0001.GLB" },
+    { 10, 0x0EEA1B5E, "SETUP" },
     { 36603, 0xC59F7A55, "GAME.EXE" },
     { 347622, 0xF4B8AA0D, "GAME.OVR" },
+    { 944, 0xAE14F8C3, "GAUNTLET.EXE" },
+    { 192000, 0x51F0385E, "TITLE.STP" },
+    { 265286, 0xAF7DEBF9, "GETBRG.EXE" },
+    { 754, 0x61EEF0EB, "GBII.COM" },
+    { 166185, 0x17453FCF, "LAB" },
+    { 95932, 0x24F2C7BA, "GHOST.EXE" },
+    { 111063, 0xE985EE3E, "EGAFONTS.BQN" },
+    { 389305, 0x4B475731, "GOT.EXE" },
+    { 739710, 0x0208EC9D, "GOTRES.DAT" },
+    { 7504, 0xAD850952, "GOLD.EXE" },
+    { 42272, 0xD9848E9A, "HERO.SPR" },
+    { 194309, 0x3152911C, "QBASIC.EXE" },
+    { 29434, 0x902FE6BB, "GORILLA.BAS" },
     { 1935083, 0xBAC24E89, "GTADOS/GTA8.EXE" },
     { 21307, 0xB7DDD654, "GTADOS/UVCONFIG.DAT" },
     { 1994131, 0x19AE55F0, "GTADOS/GTAFX.EXE" },
+    { 596832, 0x68EE7D14, "GNBNA386.EXE" },
+    { 1747625, 0xC5D8988E, "PCX.LIB" },
+    { 50, 0xFB6FAFE5, "SOUND.CFG" },
+    { 141333, 0xAB88A3F4, "GB.EXE" },
+    { 357395, 0x00C6CF3B, "DATAB.DAT" },
     { 3316, 0x5B051922, "GUNSHIP/GS/RUNGS.COM" },
     { 227723, 0x4437AA36, "GUNSHIP/GS/CAT1" },
     { 2738, 0x7BDF53B5, "MPS/GS2000CD/GS2000.COM" },
@@ -8045,6 +12732,12 @@ const GDOX_DB_File k_game_database_files[] =
     { 38, 0x78DE724E, "MPS/GS2000CD/SETUP.DAT" },
     { 11744, 0x40265473, "HARRY.EXE" },
     { 3987844, 0xA2B110EF, "HARRY.-0" },
+    { 51788, 0x74AD1871, "HARD.EXE" },
+    { 21789, 0xD5FC0AFF, "FILES/LOADING.VPX" },
+    { 1444432, 0xB45DD2A7, "HARDBALL.EXE" },
+    { 1443028, 0xB052E828, "HARDBALL.EX_" },
+    { 954, 0x9210807C, "HEIMDALL.EXE" },
+    { 125448, 0x5AD5B6BD, "MONSTER4.DAT" },
     { 313497, 0x5A5E4B0D, "HELIUS.EXE" },
     { 279577, 0xD19D950D, "HELIUS.RAR" },
     { 387482, 0xA22065E9, "HELIUS2.EXE" },
@@ -8056,6 +12749,8 @@ const GDOX_DB_File k_game_database_files[] =
     { 728031, 0x3B15558C, "HERETIC.EXE" },
     { 34815, 0x08F3CBC5, "DM.EXE" },
     { 944, 0x18F7D282, "HERETIC.CFG" },
+    { 1075, 0x83C53DC9, "HERO.EXE" },
+    { 27104, 0x39BB6A7A, "PIC1.VGA" },
     { 1222987, 0x80EEF853, "HEROES.EXE" },
     { 62111, 0x38DDBCA2, "DATA/ORIGDATA.BIN" },
     { 1503974, 0x31708061, "HEROES2.EXE" },
@@ -8072,8 +12767,14 @@ const GDOX_DB_File k_game_database_files[] =
     { 886592, 0xC8777AE6, "DATA1/PROGS.DAT" },
     { 952832, 0xD049FB63, "H2DOS.EXE" },
     { 49089114, 0x76EF5D5A, "PORTALS/PAK3.PAK" },
+    { 42453, 0x31954AA0, "HEXX.EXE" },
+    { 626202, 0x7E6266E3, "GRAPHICS.HXG" },
+    { 60904, 0xF06B5261, "AGENDA.COM" },
+    { 260162, 0x0A1B21C8, "MSG.DAT" },
     { 146593, 0x193113D1, "MAIN.EXE" },
     { 27492, 0x2AABFD89, "EQUISMAP.CMP" },
+    { 11872, 0x466EC550, "HL/HL14-18.EXE" },
+    { 1383, 0x9D287D83, "HL/MNUDATA.DAT" },
     { 11402, 0x963D10E4, "HITCHHIK.COM" },
     { 113333, 0xF136885E, "HITCHHIK.DAT" },
     { 182656, 0xBA26F8FA, "HOCUS.EXE" },
@@ -8082,20 +12783,44 @@ const GDOX_DB_File k_game_database_files[] =
     { 156064, 0x695A09FB, "__HPGRVS.EXE" },
     { 31520, 0xD9105603, "VGALEMMI.EXE" },
     { 59775, 0x9F9A4528, "MAIN.DAT" },
+    { 50047, 0xF9A06E4C, "HA.EXE" },
+    { 223722, 0x625D72AA, "HOME.SHP" },
+    { 6819610, 0xE7F5C641, "HOOK.EXE" },
+    { 18071, 0x52B448C5, "START.EXE" },
+    { 125199, 0x00E1B0EE, "EGAGRAPH.HOV" },
+    { 4352, 0xCA7CD100, "RESOURCE.MAP" },
+    { 2000132, 0xB31BC686, "RESOURCE.000" },
     { 541845, 0x9A83616A, "RESOURCE.000" },
     { 96361, 0x4F3E2E2C, "SCIDHUV.EXE" },
     { 845795, 0x5534B7D6, "RESOURCE.001" },
     { 96361, 0x4F3E2E2C, "SCIDHUV.EXE" },
+    { 72, 0x10AD023B, "HUGOFIX.COM" },
+    { 69, 0xC898D4A2, "CD/HUGO1.CUE" },
+    { 1806, 0xEE7E67C2, "4HUGO/4HUGO.CFG" },
+    { 114419, 0x253A1F85, "HHH.EXE" },
+    { 45936, 0x3518F506, "TMSRB.FON" },
     { 542311, 0x6EF5E3F8, "S.EXE" },
     { 493597, 0x9229906C, "SCRIPTS.RES" },
     { 21152, 0x52A32332, "IMPERIUM.EXE" },
     { 3100733, 0xCEEC3DD4, "DATA/SP_WAR.PAC" },
+    { 684, 0x2F9442A3, "IM.COM" },
+    { 64000, 0x42962F4D, "TITDAT.DAT" },
     { 128283, 0xA803103F, "ATLANTIS.EXE" },
     { 12035, 0x60E9988F, "ATLANTIS.000" },
     { 61200, 0x62C20356, "INDY256.EXE" },
     { 150141, 0x1C0D2712, "79.LFL" },
     { 56662, 0x26396D13, "INDY3/INDY3.EXE" },
     { 65515, 0x3A41DB2C, "INDY3/79.LFL" },
+    { 242231, 0xACC910E8, "INDY.EXE" },
+    { 32000, 0x434A4730, "INDY.EGA" },
+    { 159593, 0x76EADCE6, "INDY.EXE" },
+    { 245201, 0xC0C36091, "INDY.2" },
+    { 743613, 0xF10D0362, "INDYCAR.EXE" },
+    { 584067, 0xFDB924B4, "MAIN.DAT" },
+    { 1142371, 0x5B8B39A3, "INDYCAR.EXE" },
+    { 963714, 0x29EAB76C, "MAIN.DAT" },
+    { 10, 0xC60A37CB, "SOUND.CFG" },
+    { 59676, 0x30C4780A, "INV78.EXE" },
     { 76256, 0x7334B56E, "GAME.EXE" },
     { 62640, 0x89B439F1, "CTRUCK.PCG" },
     { 43462, 0xF1BE4652, "START.EXE" },
@@ -8115,6 +12840,8 @@ const GDOX_DB_File k_game_database_files[] =
     { 932827, 0xA8CD6E0F, "JA.EXE" },
     { 1498254, 0x7B1FACD7, "DAT/MAIN.DAT" },
     { 82, 0x70CC9F20, "SOUND.CFG" },
+    { 227328, 0x9CA953E4, "JAZZ.EXE" },
+    { 1935909, 0xC808D317, "ENDE6.0SC" },
     { 3680, 0xFF8092E9, "JAZZ.EXE" },
     { 156514, 0xB2250664, "MAINCHAR.000" },
     { 38, 0xB49A84E5, "SOUNDCRD.INF" },
@@ -8125,6 +12852,10 @@ const GDOX_DB_File k_game_database_files[] =
     { 38, 0x90DBF610, "SOUNDCRD.INF" },
     { 523871, 0x0496112A, "JSW.EXE" },
     { 195144, 0xFBC571AE, "JSW-DAT2.DAT" },
+    { 4973, 0x4E7135FD, "JF2.EXE" },
+    { 278608, 0x33F37A1F, "VDATA.DAT" },
+    { 141152, 0xA4C11471, "JETPACK.EXE" },
+    { 72273, 0x1065BFF5, "JETSOUND.DAT" },
     { 206636, 0xC52CA6D9, "JJFILE1.EXE" },
     { 260553, 0x01AB4162, "JILL1.SHA" },
     { 204096, 0x75176ED7, "JJFILE2.EXE" },
@@ -8137,13 +12868,36 @@ const GDOX_DB_File k_game_database_files[] =
     { 263884, 0x0759F3CE, "JILL3.SHA" },
     { 185574, 0x79C579F8, "JILL2.EXE" },
     { 260553, 0x0090D981, "JILL2.SHA" },
+    { 1977, 0xF94C63C7, "PTT2.EXE" },
+    { 73711, 0xF4F21ADC, "VGA.DAT" },
+    { 224736, 0x7AA3D258, "MFB.EXE" },
+    { 32000, 0x8068B88B, "TITLE.TGA" },
+    { 1652150, 0x550EA6E1, "SCUMMVM/RESOURCE.001" },
+    { 4878, 0x7DE6F3A6, "SCUMMVM/RESOURCE.MAP" },
+    { 56356, 0x692A2FC1, "1ON1.EXE" },
+    { 188760, 0x722BD493, "DUNKIMAG.NUF" },
+    { 61440, 0x178014CB, "JOUST.COM" },
+    { 139792, 0xF31961A1, "LORD.EXE" },
+    { 342640, 0x3E017FB5, "BFILE.RES" },
+    { 67664, 0xAF202283, "JUMPBUMP.EXE" },
+    { 367822, 0x9334EDE1, "JUMPBUMP.DAT" },
     { 48384, 0x371D64C3, "JUMPMAN.EXE" },
     { 8192, 0x31BD88E9, "LEVEL01.DAT" },
     { 136431, 0x3DFB6C14, "JL.EXE" },
     { 136431, 0x3DFB6C14, "JMAN2.EXE" },
+    { 5150, 0x314E15B9, "JP/JP.EXE" },
+    { 2456619, 0xE37E92F3, "JP/RESOURCE.2D" },
+    { 88000, 0x1C0B68A8, "KARATEKA.EXE" },
+    { 15360, 0x248FEFA3, "CASTLE.BCG" },
+    { 110775, 0x4F9B4A1E, "KENSBFIX.EXE" },
+    { 374133, 0x55AE4816, "WALLS.KZP" },
+    { 98576, 0xD4A29FF4, "KFILE0.EXE" },
+    { 727758, 0x30C20CF0, "SHAPES.KB1" },
     { 46134, 0x0BC4CB52, "KINGDOM.COM" },
     { 26624, 0xF0D52DAA, "KINGDOM.000" },
     { 53707, 0xD4801A99, "KINGDOM.EXE" },
+    { 113718, 0xB5C41801, "KB.EXE" },
+    { 340961, 0x819F9CA0, "416.CC" },
     { 3121, 0x9FD66691, "KQ1.COM" },
     { 200630, 0x5B5E75A0, "VOL.1" },
     { 3121, 0x5DCE7127, "KQ1.COM" },
@@ -8162,13 +12916,23 @@ const GDOX_DB_File k_game_database_files[] =
     { 138499, 0x027971C8, "SIERRA.EXE" },
     { 9909, 0x10226EAD, "PROAUDIO.DRV" },
     { 174155, 0xC426E44B, "SIERRA.EXE" },
+    { 18709, 0xF03A15E7, "RESOURCE.MAP" },
+    { 130909, 0x7173B43C, "ALTRES.000" },
+    { 178721, 0x188A9414, "BBALL.EXE" },
+    { 178726, 0xDB95FC08, "BBALL.EX_" },
+    { 82264, 0x0D97B9C7, "LAC.EXE" },
+    { 573681, 0x38F6006D, "ARCBIN.DAT" },
     { 19356, 0x455809A6, "LOLCD.EXE" },
     { 2276340, 0xA8CA4626, "VOC.PAK" },
     { 10, 0x9D298F75, "LANDS.CFG" },
     { 27376, 0x316769D6, "LASER.EXE" },
     { 102436, 0x9B0244B8, "INGAME.SFX" },
+    { 12030, 0xDA3AE43C, "RESOURCE.MAP" },
+    { 361815, 0x01C665F4, "RESOURCE.003" },
     { 8653, 0xA95E72FE, "ADL.DRV" },
     { 69357, 0xDA4D51F7, "SIERRA.EXE" },
+    { 153675, 0x0AFFEFF1, "MADE.EXE" },
+    { 280280, 0x28C0EF4B, "LGOP2.DAT" },
     { 1111226, 0x30C0D655, "RESOURCE.001" },
     { 109167, 0x61315487, "SCIDHUV.EXE" },
     { 456722, 0x7FA5E23E, "RESOURCE.001" },
@@ -8189,13 +12953,43 @@ const GDOX_DB_File k_game_database_files[] =
     { 144836, 0xB1D1CCD3, "SCIDHUV.EXE" },
     { 32785, 0x8458C7C6, "VGALEMMI.EXE" },
     { 56472, 0x5CB968BF, "MAIN.DAT" },
+    { 6716, 0x15AD1E74, "L2.EXE" },
+    { 187860, 0x94904DDD, "ARK.ANM" },
+    { 279729, 0xD4FBF151, "LHX.EXE" },
+    { 207551, 0x4F51ED92, "LHX4.LIB" },
     { 135856, 0xE70B3396, "LIERO.EXE" },
     { 471754, 0x4AE6A0FC, "LIERO.SND" },
+    { 339369, 0x9CB04B04, "L&D.EXE" },
+    { 266909, 0xB89E31F7, "SURGERY1.L&D" },
+    { 194936, 0x590CE605, "LD2.EXE" },
+    { 352635, 0xA1A085D2, "HIMAGES.VGA" },
+    { 597879, 0x506B9FC4, "LINKSPRO/LCD.EXE" },
+    { 3968816, 0x535C19FB, "LINKSPRO/TROON_NO.CRH" },
+    { 1409, 0xE810B6ED, "LINKSPRO/LINKSCD.INI" },
     { 441377, 0x10828195, "LINKS386.EXE" },
     { 2433616, 0xEA930ACA, "BANFF_SP.CRH" },
     { 61206, 0x73EB65E4, "GOLF.EXE" },
     { 1489682, 0x765482DB, "TROON_NO.CRS" },
     { 14, 0x3772E27E, "LINKS.CFG" },
+    { 258513, 0xD2B2AC39, "LBA.EXE" },
+    { 3977143, 0xD2D99C9A, "LBA_BRK.HQR" },
+    { 60661, 0x55CE641C, "LODERUN.COM" },
+    { 77824, 0xEFD906AC, "LR.DAT" },
+    { 102339, 0xD3FA7819, "FLOPPY/LOOM.EXE" },
+    { 4059462, 0x3359482B, "DISK01.LEC" },
+    { 176140, 0xBD6B04FE, "LOC.EXE" },
+    { 16384, 0x78FEC0A1, "TITLE2.PIC" },
+    { 613968, 0x0FA98F6D, "LORDS.EXE" },
+    { 631807, 0xF2AD3F81, "PORT.VAS" },
+    { 1022011, 0x12EC08ED, "L2D.EXE" },
+    { 1318440, 0x1B70563A, "L2_MAPS.DAT" },
+    { 4997, 0x4A8ACA56, "LOTUS.EXE" },
+    { 1337856, 0x4763C436, "LOTUS.DAT" },
+    { 1161243, 0x4ADB6245, "LUCKY.EXE" },
+    { 2242182, 0x8DEAD58A, "LUCKY.EPF" },
+    { 11650, 0xDCB66B90, "CARPET.EXE" },
+    { 1444428, 0x2140C8C9, "CARPET/DATA/SNDS0-1.DAT" },
+    { 49, 0x89540705, "CARPET.CD/SNDSETUP.INF" },
     { 56076, 0x88F54ABA, "DUCK.EXE" },
     { 20916, 0xCB785BCB, "LEVELS.CLP" },
     { 85104, 0x7514AE22, "STRYKER.EXE" },
@@ -8221,12 +13015,18 @@ const GDOX_DB_File k_game_database_files[] =
     { 1564160, 0x6EFED6B7, "ORION95.EXE" },
     { 204, 0x24180090, "DIG.INI" },
     { 213, 0xFC146DC4, "MDI.INI" },
+    { 303350, 0x037F9632, "MATH.EXE" },
+    { 17898, 0xF32DA525, "EGA/ACT2.PAK" },
     { 174438, 0x4826D59E, "MR1.EXE" },
     { 552180, 0xA7FE6E80, "MR1.1" },
     { 172940, 0x9F70B2AD, "MR2.EXE" },
     { 542531, 0x26383048, "MR2.1" },
     { 172918, 0xEDF9045B, "MR3.EXE" },
     { 568305, 0x422C6182, "MR3.1" },
+    { 4096, 0xDEB99E8B, "MW.EXE" },
+    { 328171, 0x2FF6A683, "MW_PICS.BIN" },
+    { 31989, 0x77F76276, "MERCS/MERCS.EXE" },
+    { 3808216, 0x0B0D700B, "MERCS/SMK/MRICH.SMK" },
     { 36114, 0x06C09829, "MM.EXE" },
     { 33120, 0xFD67127F, "FOCEAN.ZBL" },
     { 1588083, 0xB7C64CFE, "MMXRUN.EXE" },
@@ -8236,6 +13036,13 @@ const GDOX_DB_File k_game_database_files[] =
     { 59, 0xA3724CBF, "SOUND.CFG" },
     { 2353, 0xA7648E03, "PLAY.EXE" },
     { 99398, 0x98995FB5, "MTLGR.OVR" },
+    { 472, 0xB3839449, "MICRO.COM" },
+    { 54273, 0x1768493E, "GFX1.GFX" },
+    { 1268, 0x5EF6C1E0, "FLTSIM5/FS5.COM" },
+    { 121846, 0x160AC6A3, "FLTSIM5/FSO001.FSO" },
+    { 2079, 0xFD526263, "FLTSIM5/FS5.INI" },
+    { 157625, 0xD44C5920, "SPACESIM.EXE" },
+    { 219628, 0xFABA5982, "TITLE320.VDA" },
     { 119264, 0x3D3DF71E, "MM.EXE" },
     { 123059, 0x0D7745F5, "WALLPIX.DTA" },
     { 77824, 0x6E4D5F65, "MM2.EXE" },
@@ -8243,6 +13050,9 @@ const GDOX_DB_File k_game_database_files[] =
     { 776, 0x6403F92A, "MM3.COM" },
     { 3430389, 0x3F81A95F, "MM3.CC" },
     { 4, 0x5B0CF0A5, "MM3.CFG" },
+    { 38225, 0x093B6E77, "XEEN.EXE" },
+    { 155414, 0xBB976578, "XEEN.DAT" },
+    { 22, 0x822C88A3, "XEEN.CFG" },
     { 53647, 0x12DF8FD6, "XEEN.EXE" },
     { 154658, 0xFA10C2A5, "XEEN.DAT" },
     { 28, 0x61D55DE1, "XEEN.CFG" },
@@ -8251,6 +13061,8 @@ const GDOX_DB_File k_game_database_files[] =
     { 29, 0xC807E993, "WORLD/XEEN.CFG" },
     { 1238417, 0x5296E523, "MISSION.EXE" },
     { 4128774, 0xA99E9424, "MISSION/Q/MC834.Q" },
+    { 2948975, 0x3EBCC6C8, "RESOURCE.000" },
+    { 7026, 0xC4C71C33, "RESOURCE.MAP" },
     { 110811, 0xE8C548B4, "MONKEY2.EXE" },
     { 24808, 0xA95C63EC, "SOUNBLAS.IMS" },
     { 114195, 0xC568563E, "MONKEY2.EXE" },
@@ -8261,6 +13073,8 @@ const GDOX_DB_File k_game_database_files[] =
     { 854881, 0x1459FE90, "BASH2.DAT" },
     { 75124, 0x8CFF6437, "BASH3.EXE" },
     { 1072866, 0x1C0D69C9, "BASH3.DAT" },
+    { 103088, 0xDFA77E18, "PEGA.EXE" },
+    { 32000, 0x1B3894E4, "PTITLEST.EGA" },
     { 67979, 0x2C601517, "MARS1.EXE" },
     { 16600, 0xC2373323, "MARS1.IGS" },
     { 43160, 0x54E65973, "MARS2.EXE" },
@@ -8269,16 +13083,64 @@ const GDOX_DB_File k_game_database_files[] =
     { 16700, 0xCE3E927D, "MARS3.IGS" },
     { 43384, 0x2560BD45, "MARS4.EXE" },
     { 16700, 0x57B5ECA6, "MARS4.IGS" },
+    { 58306, 0x8E593E55, "PATROL.COM" },
     { 12004, 0xEB97324E, "MOONMIST.COM" },
     { 128867, 0xC34DE2BB, "MOONMIST.DAT" },
     { 120124, 0x3C0BD1AB, "MAIN.EXE" },
     { 35331, 0x40CBD5B8, "DISKB/MAP.CMP" },
+    { 1157222, 0xEF0DA4AD, "MK1/MK1.EXE" },
+    { 595504, 0x1F314F1D, "MK1/GRAPHICS/KANO.GRA" },
+    { 134915, 0xD3E0FFC0, "MOTO.EXE" },
+    { 15031, 0x5B9185FA, "BITMAPS/TITLE.BMP" },
+    { 43760, 0x3ADDBBF6, "MOZAIK.EXE" },
+    { 64572, 0xF0FB4415, "IMAGES/MADONNA2.JMX" },
+    { 55296, 0x7D135A63, "MSPACMAN.COM" },
+    { 686, 0xCF8F59AA, "MUSEUM.COM" },
+    { 368544, 0xA932DE88, "MUSEUMA.OVL" },
+    { 23, 0x0CFA5426, "MUSEUM.CFG" },
     { 102800, 0x4896B73E, "TOWERS.EXE" },
     { 3415552, 0x9ABC20F0, "RGMYSTUS.DAT" },
+    { 113744, 0xEAC43E51, "NAM.EXE" },
+    { 73631, 0x56AED8C6, "REPORT.EGA" },
+    { 1004023, 0xAF809A55, "NASCAR.EXE" },
+    { 1083437, 0xE6390B12, "MAIN.DAT" },
+    { 10, 0xB57BA220, "SOUND.CFG" },
+    { 1397067, 0x1F788B9B, "NASCAR50.EXE" },
+    { 281934, 0x0BC13EA5, "HMIDRV.386" },
+    { 10, 0xBD807245, "SOUND.CFG" },
+    { 1798020, 0xE747FA68, "NETHACK.EXE" },
+    { 598992, 0xF593697A, "NHDAT" },
     { 94921, 0x4D866DC1, "NEURO.EXE" },
     { 361755, 0xF2E46CBE, "NEURO2.DAT" },
+    { 244854, 0xD2905BC2, "HOCKEY.EXE" },
+    { 964067, 0xC5327436, "XRBARR2.VIV" },
+    { 40067, 0x61C6B887, "NINJA.EXE" },
+    { 24586, 0x86602CD3, "E2" },
+    { 74484, 0x8805AAED, "N3D.EXE" },
+    { 2244774, 0x77A012D1, "IMG.1" },
+    { 6797, 0xD22FB693, "NORTH.COM" },
+    { 239301, 0x2BAD195D, "NSPXI.1" },
+    { 190446, 0x9400A172, "NUKEWAR.EXE" },
+    { 26701, 0x9F443E77, "DATA/DESOLATE.RAW" },
+    { 97983, 0x528DA012, "NM.EXE" },
+    { 266147, 0xEFA4717C, "NMCGA.RES" },
     { 32706, 0x21E63FD0, "VGALEMMI.EXE" },
     { 112780, 0x0F8EA285, "MAIN.DAT" },
+    { 16384, 0xF915C8B5, "OILSWELL.EXE" },
+    { 148618, 0x3551C8CE, "LVLINFO4.CMP" },
+    { 4448, 0x53E10777, "OMF.EXE" },
+    { 992640, 0x4B3A140D, "KATUSHAI.BK" },
+    { 101216, 0xC3EC61F7, "OPFROG.EXE" },
+    { 14218, 0xEA6707FF, "G_256/G11.PKP" },
+    { 4065, 0x1B9D6D05, "OPWOLF.COM" },
+    { 273597, 0x64405448, "SHPDATA.CMP" },
+    { 21316, 0x06098240, "WORLD.EXE" },
+    { 209410, 0xC691FE02, "BANK01" },
+    { 570263, 0xE48F6BF0, "PAC.EXE" },
+    { 75232, 0x1C09156B, "SPR/SPR00B.LBM" },
+    { 1001792, 0x72BE5073, "PACIFIC.EXE" },
+    { 1029024, 0xDF8963C0, "TERRAIN.PAK" },
+    { 40, 0x8FBEE037, "PS.CFG" },
     { 11398, 0xBBC4788A, "PAGA1.EXE" },
     { 80032, 0x57BA2A0F, "PAGA1.002" },
     { 11398, 0x90D1BC1A, "PAGA2.EXE" },
@@ -8287,6 +13149,17 @@ const GDOX_DB_File k_game_database_files[] =
     { 191973, 0x209673A3, "PAGA3.008" },
     { 36160, 0x06D7CEF1, "PAKU.EXE" },
     { 6720, 0x9A0CF0F5, "SPRITES.DAT" },
+    { 33451, 0x744DDC6E, "BALL.EXE" },
+    { 1147008, 0xCBE6CFF5, "BALL2.DAT" },
+    { 126147, 0x2EE444D6, "PZ.EXE" },
+    { 89538, 0x24528A6F, "GULF1.LBM" },
+    { 64554, 0x7173E092, "GAME.EXE" },
+    { 319814, 0x99D4CC26, "PBDISK2.BIN" },
+    { 21564, 0x024D01BE, "BASKET45.EXE" },
+    { 3266517, 0xC98D8C1B, "BASKET96.DGF" },
+    { 49, 0x7572A2BE, "SETUP.INF" },
+    { 110592, 0x8E07FE39, "GOLF.EXE" },
+    { 61144, 0xA09433CA, "GR1.EGA" },
     { 56860, 0x7EC3B2F2, "PTOMB1.EXE" },
     { 5722, 0x81B8C9AA, "PTOMB1.MNU" },
     { 56844, 0x25DD0DBE, "PTOMB2.EXE" },
@@ -8295,11 +13168,25 @@ const GDOX_DB_File k_game_database_files[] =
     { 5722, 0x81B8C9AA, "PTOMB3.MNU" },
     { 56876, 0x56AEE297, "PTOMB4.EXE" },
     { 5722, 0x81B8C9AA, "PTOMB4.MNU" },
+    { 139556, 0xA56DAF6D, "PD.EXE" },
+    { 222304, 0x1A66C8AF, "INTRO.MOD" },
+    { 10, 0xBD1FC457, "PDCONFIG" },
+    { 96784, 0xAABB0E5B, "PD.EXE" },
+    { 222304, 0x69CE4FE3, "INTRO.MOD" },
+    { 1742, 0x6AE33FB1, "PF.EXE" },
+    { 536838, 0x3701B09C, "TABLE1.PRG" },
+    { 98385, 0x5E63E546, "PIPE.EXE" },
+    { 26196, 0xA2066957, "EGATITLE.PIC" },
     { 1983, 0x37E3DCC6, "PIR.EXE" },
     { 368640, 0x7E8F46AA, "DISK1" },
     { 26656768, 0x3B6306D9, "DATA.DAT" },
     { 1426038, 0xD9915A7A, "MANUAL.PDF" },
     { 34, 0xAE892567, "PIRATESG.CD/CONFIG.PIR" },
+    { 470411, 0xDC2737EB, "PT.EXE" },
+    { 139282, 0x53E7B6F7, "DRIVERS.CAT" },
+    { 18, 0x0926EDCE, "SOUND.CFG" },
+    { 65024, 0xB2FCCAAC, "DRIVE.COM" },
+    { 26952, 0x18282989, "CARS.GRF" },
     { 3115, 0x9D4EB9A4, "PQ.COM" },
     { 384591, 0x9C5F96FA, "VOL.1" },
     { 5551, 0x210334AD, "EGA640.DRV" },
@@ -8319,10 +13206,22 @@ const GDOX_DB_File k_game_database_files[] =
     { 206105, 0xE998163C, "GAME.OVR" },
     { 64203, 0x03A4FB85, "GAME.EXE" },
     { 648158, 0x996096C7, "INTRO.BMA" },
+    { 25667, 0x2B0A78EF, "POPEYE.COM" },
+    { 25006, 0x843FECBF, "LEVEL3.LBM" },
     { 84959, 0x5C0995CE, "POPULOUS.EXE" },
     { 31680, 0xAB6988B5, "DATA/VGASPR0.DAT" },
     { 210385, 0x302702A1, "POP2.EXE" },
     { 673942, 0xBA52D33E, "DATA/EMSSPR-0.DAT" },
+    { 111609, 0x7CC42847, "POCUS.EXE" },
+    { 767662, 0x3E49E1BD, "IB2VGA.DAT" },
+    { 818966, 0xBEBF9963, "PS.EXE" },
+    { 214959, 0xE0C82D56, "DEMO.VCR" },
+    { 164166, 0x396AC362, "HISTORIK.EXE" },
+    { 295166, 0x2238D4E8, "FILESB.VGA" },
+    { 63728, 0x0B3D016A, "PRE2.EXE" },
+    { 93621, 0x96EC5A28, "SPRITES.SQZ" },
+    { 18068, 0x7F1C0755, "PSI_PYLP.EXE" },
+    { 126664, 0x6F079BEF, "MRH_PYLD.DB" },
     { 123344, 0xCFC21202, "PRINCE.EXE" },
     { 48545, 0xBF4D0F41, "DIGISND1.DAT" },
     { 290415, 0x8332201B, "PRINCE.EXE" },
@@ -8335,8 +13234,11 @@ const GDOX_DB_File k_game_database_files[] =
     { 38238, 0x8BEC61CB, "OSI.EXE" },
     { 978766, 0x53BB1241, "DARK.EXE" },
     { 3390188, 0x3036124E, "CREDITS.ADP" },
+    { 4023, 0xA2CFA4DA, "PP2.COM" },
+    { 195979, 0xA9072DF9, "SELECT1.PD" },
     { 13635, 0x6D4F6966, "PUZ-MENU.COM" },
     { 33803, 0x833F2E0C, "PHRASE.EXE" },
+    { 64128, 0x875B132B, "PCQBERT.EXE" },
     { 409600, 0x3BC26700, "QUAKE.EXE" },
     { 34257856, 0x2E803216, "ID1/PAK1.PAK" },
     { 409600, 0x3BC26700, "QUAKE.EXE" },
@@ -8345,6 +13247,8 @@ const GDOX_DB_File k_game_database_files[] =
     { 35527205, 0xD17835FB, "HIPNOTIC/PAK0.PAK" },
     { 404480, 0xCB6FCA15, "QUAKE.EXE" },
     { 18689235, 0x74E3B084, "ID1/PAK0.PAK" },
+    { 572501, 0xA6479C2D, "Q/SKIPIT.EXE" },
+    { 1354232, 0xFB1B9B59, "Q/INTRO.FLI" },
     { 640483, 0xF643FD71, "RESOURCE.003" },
     { 76179, 0xB1F69B40, "SCIV.EXE" },
     { 8017, 0x571C77B2, "ADL.DRV" },
@@ -8356,12 +13260,20 @@ const GDOX_DB_File k_game_database_files[] =
     { 67778, 0x7BE0254A, "SIERRA.EXE" },
     { 11411, 0xD176473D, "PROAUDIO.DRV" },
     { 776483, 0xD30CBD07, "SIERRA.EXE" },
+    { 10246, 0x0B19D8A0, "RESOURCE.MAP" },
+    { 3370704, 0xCB8C1FB3, "FLYTHRU.SEQ" },
     { 137036, 0x74016D40, "START.EXE" },
     { 28950, 0xE4ACCE5C, "ISLE.ICN" },
+    { 468573, 0xC6223576, "RADIX.EXE" },
+    { 15372, 0x9D34534A, "HELPME.EXE" },
+    { 640, 0x333E3CAC, "RADIX.CFG" },
     { 196834, 0xFDF465DC, "GAME.EXE" },
     { 41824, 0x44205211, "ENGFLDM.PAN" },
     { 268850, 0x24F5B099, "RRT.EXE" },
     { 64848, 0x2860EE48, "TYCOONS.SPC" },
+    { 49982, 0xEF5DB5AC, "RAMPART.EXE" },
+    { 505277, 0x39CFA200, "SOUND.RSC" },
+    { 102, 0xE814F6DD, "RAMPART.CFG" },
     { 411445, 0x57C984A2, "RAP.EXE" },
     { 3945602, 0x11DD9519, "FILE0001.GLB" },
     { 12736, 0x42C3A125, "PROPHET/SP.EXE" },
@@ -8370,6 +13282,8 @@ const GDOX_DB_File k_game_database_files[] =
     { 12368, 0x83EE0B03, "RLOFT/R.EXE" },
     { 381660, 0x40F76324, "RLOFT/SINSTALL.EXE" },
     { 59, 0x115963D9, "RLOFT/SOUND.CFG" },
+    { 425468, 0xC8A9C0DD, "RAYMAN/RAYMAN.EXE" },
+    { 2946944, 0xF65074F4, "RAYMAN/VIGNET.DAT" },
     { 26674, 0x705BA7F1, "REALM.EXE" },
     { 40218, 0x019AD12A, "V00.EXE" },
     { 2464255, 0x43794FA6, "RIVA.EXE" },
@@ -8384,19 +13298,54 @@ const GDOX_DB_File k_game_database_files[] =
     { 2791989, 0x2CD9C50F, "ROC.DAT" },
     { 308080, 0x1AB383E5, "RB.EXE" },
     { 562539, 0xE2467CCC, "VOLUME.006" },
+    { 2317, 0x286C13C7, "REDSTORM.COM" },
+    { 347341, 0x79C41FA4, "ANIMS" },
+    { 1172333, 0x455DE2CD, "REDNECK/RR.EXE" },
+    { 1038870, 0x1C4A37DD, "REDNECK/REDNECK.RTS" },
+    { 5386, 0x6643AF25, "REDNECK/REDNECK.CFG" },
+    { 1403731, 0x307521C0, "RIDES/RA.EXE" },
+    { 1038870, 0x1C4A37DD, "RIDES/REDNECK.RTS" },
+    { 5385, 0x7B2F214B, "RIDES/REDNECK.CFG" },
     { 42319, 0x379756D5, "RETURN.EXE" },
+    { 57023, 0x8461FC2C, "MADECD.EXE" },
+    { 3481282, 0xFDCF9F23, "FDWAZZBB.PMV" },
     { 26642, 0xE7AF5A93, "REVENGE.EXE" },
     { 40218, 0x019AD12A, "V00.EXE" },
+    { 3535, 0xA5E72C0A, "RICK.COM" },
+    { 123255, 0xC8AE082F, "RICK.EGA" },
+    { 102094, 0x70BA720B, "DRAGON.EXE" },
+    { 1425761, 0x2E5CF95E, "VOLUME.002" },
     { 1150433, 0x9E12AD99, "ROTT.EXE" },
     { 234860, 0xBF8C3C02, "RANDROTT.EXE" },
     { 1131233, 0x6017935A, "ROTT.EXE" },
     { 234860, 0xDD9FBD9B, "RANDROTT.EXE" },
+    { 1076865, 0xAEB90925, "ROTT.EXE" },
+    { 120428, 0x23884AB1, "HUNTBGIN.RTL" },
+    { 1348, 0xB62B2F54, "SOUND.ROT" },
+    { 42825, 0x2AEC3594, "ROAD.EXE" },
+    { 39886, 0xBA81BB8F, "BACKSP02.XPL" },
+    { 8787, 0x9798573E, "ROBOCOP.EXE" },
+    { 357688, 0x29A5DB3F, "FILES.B" },
+    { 157408, 0xC254CE1E, "START.EXE" },
+    { 217632, 0xC9A83207, "COR.DAT" },
+    { 83720, 0x52F734F8, "ROCKSTAR.EXE" },
+    { 61424, 0x8A3423F6, "ROCKSTAR.DAT" },
     { 71520, 0xDC7B742C, "ROGUE.EXE" },
     { 16391, 0x57106C0E, "ROGUE.PIC" },
+    { 119536, 0x4B9EDE07, "MAIN.EXE" },
+    { 225020, 0x003DCC9C, "SAVEDATA" },
+    { 952, 0x7B3DCEC6, "RTK2.COM" },
+    { 210240, 0x4901E2BA, "KAODATA.DAT" },
     { 142071, 0xC043CAF6, "SAMNMAX.EXE" },
     { 73047, 0x91361C49, "SETMUSE.EXE" },
     { 76400, 0x3DF88AE5, "SAVAGE.EXE" },
     { 270384, 0xF859A894, "OBJTILES.VGA" },
+    { 14626, 0x90B3BB07, "SVLARISA.EXE" },
+    { 6452, 0x74D48062, "SVLARISA.DOC" },
+    { 415456, 0x941627C9, "SCORCH.EXE" },
+    { 139961, 0xBC2D1D4F, "ICE003.MTN" },
+    { 1619463, 0x82CA72D9, "SPLANET/SPLANET.EXE" },
+    { 3340008, 0x9F5DF167, "SPLANET/MAPS8.RWB" },
     { 63569, 0x6F2C0CAA, "SAM1.EXE" },
     { 22885, 0xDBAC876C, "SAM1.TTL" },
     { 63950, 0x26410B95, "SAM2.EXE" },
@@ -8405,6 +13354,15 @@ const GDOX_DB_File k_game_database_files[] =
     { 22211, 0x7548D763, "SAM3.TTL" },
     { 72097, 0x74D155C7, "START.EXE" },
     { 278528, 0xF865D2D4, "GAME.OVR" },
+    { 100112, 0xF5AFD6CE, "SWOTL.EXE" },
+    { 103472, 0xDA6CA2CD, "FLIGHT.OVL" },
+    { 1920801, 0x3E81D0F3, "SWOS/SWS.EXE" },
+    { 64768, 0xB908255E, "SWOS/PITCH11.256" },
+    { 668059, 0xE0CB23EA, "SETT.EXE" },
+    { 1282805, 0xBA8E8BE9, "SPAE.PA" },
+    { 88, 0x7897282D, "SNDSTUP.DAT" },
+    { 252948, 0xAF499161, "7CITIES.EXE" },
+    { 28199, 0x462A3E79, "SEA.SMP" },
     { 8044, 0xF41B7309, "SHADOW.COM" },
     { 32609, 0x20967787, "TEXT.DAT" },
     { 2323389, 0x01CAD068, "SW.EXE" },
@@ -8421,11 +13379,21 @@ const GDOX_DB_File k_game_database_files[] =
     { 91353, 0xEA6DB0EC, "SGATE.EXE" },
     { 340736, 0xA617DB89, "GRAPHICS.S" },
     { 7841568, 0xE33BA00E, "SHADOW.IMG" },
+    { 172842, 0x6FE5C327, "DE.EXE" },
+    { 107365, 0xC66773EB, "ANIMDATA.DJA" },
     { 3440, 0xE993B202, "START.EXE" },
     { 24934, 0x369BE736, "WRLDMAP.BIN" },
+    { 67836, 0x5A4BEC5B, "SHERLOCK.EXE" },
+    { 23920, 0xEBA10CC7, "SHERLOCK.SHI" },
+    { 98335, 0xA5D7692E, "SH.EXE" },
+    { 171330, 0xF326299C, "BACKGR.GRF" },
+    { 146727, 0x91635F21, "SHUTTLE.EXE" },
+    { 281119, 0xCD57E526, "RESOURCE/_DATA4" },
     { 89178, 0xD20F7DA9, "COLONIZE/OPENING.EXE" },
     { 494910, 0x1E4368BB, "COLONIZE/VICEROY.EXE" },
     { 20, 0x2ED284C1, "COLONIZE/CONFIG.COL" },
+    { 1646723, 0xF833E410, "SILENT/SH.EXE" },
+    { 19028, 0x4CC3D6DA, "SILENT/VESA480.DLL" },
     { 241696, 0xB8A30D65, "SSERVICE.EXE" },
     { 205686, 0x6A93AB92, "SS2.EXE" },
     { 228034, 0x2EA42BF7, "VEND.CAT" },
@@ -8458,10 +13426,16 @@ const GDOX_DB_File k_game_database_files[] =
     { 3757470, 0xEA9407A3, "DATA" },
     { 657559, 0x62E5F25E, "SML.EXE" },
     { 1297071, 0x3FEB6FD0, "CPL4LIFE.DAT" },
+    { 76037, 0xC4768A1D, "DOS/RUNVGA.EXE" },
+    { 181966, 0x8187A150, "DOS/1502.VGA" },
     { 304352, 0x032A6ED8, "SIMREF.EXE" },
     { 165248, 0xFA84EC5B, "SIMREF16.TIL" },
+    { 12957, 0x3EA87E8E, "SKI.EXE" },
+    { 52753, 0x8C4D05C4, "SKICGA" },
     { 1274232, 0x75BA825F, "SNOOD.EXE" },
     { 684377, 0x16F286F3, "SNOODDAT.DAT" },
+    { 188768, 0xCB23B26B, "SKB.EXE" },
+    { 12960, 0x2FCE9F31, "LOBBY_DA" },
     { 93806, 0xEADF34E2, "SOLITILE.EXE" },
     { 44160, 0x35641EA6, "EAGLE.GIF" },
     { 93806, 0xEADF34E2, "SOLITILE.EXE" },
@@ -8470,6 +13444,7 @@ const GDOX_DB_File k_game_database_files[] =
     { 112196, 0x388CC090, "SONICPC.PAK" },
     { 1081856, 0x9BA24ED4, "SRB2DOS.EXE" },
     { 778295, 0x04B9FBD1, "SRB2WIN.EXE" },
+    { 60919, 0x4655D710, "SOPWITH.EXE" },
     { 3121, 0x72FCA229, "SQ.COM" },
     { 264177, 0x0EA18761, "VOL.2" },
     { 1213262, 0xB19B78F5, "VGA/RESOURCE.003" },
@@ -8490,11 +13465,19 @@ const GDOX_DB_File k_game_database_files[] =
     { 182414, 0x3501D3DA, "VESATEST.EXE" },
     { 942697, 0x022A3D8D, "SIERRA.EXE" },
     { 335, 0x1C7E60A4, "RESOURCE.CFG" },
+    { 154555, 0x68B46E82, "SR.EXE" },
+    { 60809, 0x4FBFD253, "STRINGS" },
     { 113418, 0x4D38A060, "SPEAR.EXE" },
     { 1616544, 0x591CC4DC, "VSWAP.SOD" },
+    { 391915, 0x595C612A, "SRV10.EXE" },
+    { 586188, 0x13422B16, "SAMPL7.SPK" },
+    { 41183, 0xBF04E871, "SB2.EXE" },
+    { 65822, 0xB910EA20, "MUS" },
     { 206400, 0x424DC60A, "SPELLJAM/SJ.EXE" },
     { 373024, 0xB95669DB, "SPELLJAM/ART/INTRO.BDA" },
     { 50, 0xFB6FAFE5, "SPELLJAM/SOUND.CFG" },
+    { 256, 0x8CFB3C13, "SPYHUNT.COM" },
+    { 114688, 0xF276E21C, "SPYHUNT.PGM" },
     { 95754, 0xDC612A60, "STARCON.EXE" },
     { 358921, 0x61AC3ED7, "TACTICS.PKG" },
     { 8154, 0xB5E7C36E, "STARCON2.COM" },
@@ -8549,17 +13532,62 @@ const GDOX_DB_File k_game_database_files[] =
     { 220100, 0x521D2E80, "STRPICS.RAW" },
     { 54198, 0xD978558C, "PLAY/STARFLT.COM" },
     { 362496, 0x34041C09, "PLAY/STARB.COM" },
+    { 54384, 0x88214BE3, "STRMLORD.COM" },
+    { 21484, 0x1E6E7EDB, "TITLE.NEW" },
+    { 1040331, 0x3D6C3585, "STRATEGO.EXE" },
+    { 6146, 0x172967C9, "CAM-4.STA" },
+    { 259785, 0xEB4AD986, "SR.EXE" },
+    { 338997, 0x55EED144, "LIB2" },
+    { 264468, 0x29FB3CCD, "SR.EXE" },
+    { 306338, 0x6806E7E9, "LIB2" },
     { 752691, 0xA4498079, "STRIFE1.EXE" },
     { 33986, 0x0B3DD180, "SERSETUP.EXE" },
+    { 134394, 0xBA4379B4, "STRIKER.EXE" },
+    { 8490, 0x26C6942B, "POLKA.STR" },
+    { 5, 0x982B7BCF, "MUSIC.SET" },
     { 511280, 0xC21800DA, "STRONG.EXE" },
     { 5259205, 0x7220334E, "STRONG.DAT" },
+    { 141225, 0x3B6F794B, "STUNT.EXE" },
+    { 56832, 0xB7FAB129, "VGATOKYO.BIN" },
     { 137240, 0x0E121CEE, "STUNT.EXE" },
     { 968055, 0x28FB1EEE, "RES/SPRITES.RES" },
     { 7, 0x9EC0F665, "GAME.CFG" },
+    { 758, 0x42CA8467, "STUNTS.COM" },
+    { 132867, 0x932FA0D1, "EGA.CMN" },
+    { 25072, 0xC44D63F7, "SU27DOS.EXE" },
+    { 2423910, 0x0EE63DA5, "MAP.LBB" },
+    { 101010, 0xBC46C16C, "COMMANDO.EXE" },
+    { 1202048, 0x4599DF31, "DATA.DAT" },
+    { 45948, 0xF6A005D5, "SUPAPLEX.EXE" },
+    { 170496, 0x2CE73CC4, "LEVELS.DAT" },
     { 17085, 0x21CFFE15, "LOAD.EXE" },
     { 58067, 0x76624C13, "EGA.CMN" },
+    { 6366, 0x8F5E15A3, "SHANGON.EXE" },
+    { 31885, 0x4DD466EF, "T3" },
     { 578039, 0xB4A6E4E4, "SMWDX.EXE" },
     { 153639, 0xEEABB662, "FPG/ENEMY.FPG" },
+    { 94707, 0xBC176402, "SM.EXE" },
+    { 245571, 0xF28E32F7, "SMCGA.RES" },
+    { 79154, 0x94948D0D, "AEPROG.EXE" },
+    { 360674, 0x1E6F7967, "AE001.DAT" },
+    { 213200, 0xC138629D, "SSG.EXE" },
+    { 578487, 0xE97B34D5, "PLAYERS.DAT" },
+    { 110505, 0xE3FCB9B8, "SSR.EXE" },
+    { 157463, 0xEAF2D2C5, "FASTLOAD.GRA" },
+    { 174448, 0x5CE3D0C6, "ON.EXE" },
+    { 317204, 0x56E93260, "NEP001.DAT" },
+    { 107277, 0x69D34425, "SSO.EXE" },
+    { 143368, 0xF859A37C, "FASTLOAD.GRA" },
+    { 156928, 0x6C46081F, "COVE.EXE" },
+    { 342939, 0x5CF3E7A8, "TC003.DAT" },
+    { 151716, 0x687A816C, "TMPROG.EXE" },
+    { 317123, 0x54BD2835, "TM001.DAT" },
+    { 115011, 0xDC6DB57A, "SST.EXE" },
+    { 116240, 0xC4E30AF3, "SPRITES.PAK" },
+    { 114912, 0x5D99063E, "SUPERTET.EXE" },
+    { 80251, 0x671EBAE3, "SNDS" },
+    { 264929, 0x86888923, "SF.EXE" },
+    { 137858, 0x978E75F6, "GFXS/END1" },
     { 31237, 0xE7F0F6F3, "NOVA.COM" },
     { 58515, 0xDF8F7B8B, "S1" },
     { 41009, 0xC5165D9B, "SWORD.EXE" },
@@ -8582,15 +13610,47 @@ const GDOX_DB_File k_game_database_files[] =
     { 3374810, 0xEC425595, "SSHOCK/DATA/START1.RES" },
     { 662203, 0x86757A5F, "VRUN.EXE" },
     { 1067467, 0x97B04853, "TEMPLE.WRS" },
+    { 17664, 0x8707DAAB, "TANK.EXE" },
+    { 31744, 0x86BDC5F3, "TANK.OVL" },
+    { 17792, 0xB43A3AE8, "TAPPER.COM" },
+    { 105984, 0x9EC47635, "TAPPER.DAT" },
+    { 136239, 0xC64CE2D2, "TMNTEGA.EXE" },
+    { 15128, 0xB47B4A06, "TMNT.SNG" },
+    { 89607, 0xCBC488E4, "TMNT2EGA.EXE" },
+    { 33995, 0x3250CD77, "GAMEDATA/ENEMIES.PVS" },
+    { 78426, 0x6B445744, "TEENAGNT.EXE" },
+    { 2720432, 0x021A470A, "OFF.RES" },
     { 40395, 0xA330E60A, "TEMPLE.EXE" },
     { 29238, 0xAAE69463, "TV.EXE" },
     { 624695, 0xE995B3E9, "GAME.EXE" },
     { 29238, 0xABDA753B, "TV.EXE" },
     { 620599, 0x26794CEB, "GAME.EXE" },
+    { 31546, 0x165110F3, "TERM.EXE" },
+    { 127060, 0x83522163, "M2.CMP" },
+    { 17807, 0x776A9497, "TD.EXE" },
+    { 29104, 0x3686D9C6, "NEC24PIN.DRV" },
+    { 114421, 0x8896C70D, "TD2EGA.EXE" },
+    { 33020, 0x2D6A0F10, "EC_0.PES" },
+    { 137845, 0xEC44337F, "TD3.EXE" },
+    { 248685, 0x6E6F64C8, "DATAB.DAT" },
+    { 129817, 0x0C18EADE, "TETRISC.EXE" },
+    { 658979, 0xCFA5C9D9, "GAMESCR" },
+    { 90442, 0xCF4E9D15, "MDWVGA.EXE" },
+    { 348640, 0xACA8A760, "CHAPTER.1" },
+    { 231936, 0xDC95C016, "SPIDEY.EXE" },
+    { 16000, 0x745359F9, "WINSCRN.CGA" },
+    { 114528, 0x20BA6B31, "BARD.EXE" },
+    { 337738, 0xE7552905, "BIGPIC" },
+    { 162885, 0x20BB317D, "THIEF.EXE" },
+    { 304322, 0x53E63825, "LOW.PIC" },
     { 282464, 0x232D19A7, "BCVOL.1" },
     { 40898, 0x9AB69F1B, "SIERRA.EXE" },
+    { 17622, 0x2EBE497F, "START.EXE" },
+    { 335969, 0x8C8D9023, "EGAGRAPH.ABS" },
     { 515788, 0x8053A408, "RESOURCE.001" },
     { 76419, 0x8EA9203D, "SCIV.EXE" },
+    { 136512, 0x079456A3, "GPEGA.EXE" },
+    { 13340, 0xB721D4EA, "TITLE.PES" },
     { 449664, 0x6FF649F4, "DQK.EXE" },
     { 456526, 0x7DD418F1, "DISK3/ECL.GLB" },
     { 1899256, 0x347B9B9E, "REDGUARD/RGFX.EXE" },
@@ -8609,15 +13669,55 @@ const GDOX_DB_File k_game_database_files[] =
     { 177644, 0x0C728B2A, "FINALE.RES" },
     { 88940, 0xDDE14ACE, "PROLOGUE.EXE" },
     { 113736, 0xB9EA7C3F, "PROLOGUE.RES" },
+    { 1442592, 0xA4D48FDE, "SUMMER.EXE" },
+    { 5845, 0x0B4D5C82, "MUSIC.DRV" },
+    { 1296103, 0x49B5A6ED, "WINTER.EXE" },
+    { 5845, 0xD3084383, "MUSIC.DRV" },
+    { 584, 0x821B9ACB, "HOBBIT.COM" },
+    { 358400, 0x66F2C5C9, "HOBBIT.DAT" },
+    { 1960, 0x120B65E5, "IMMORTAL.COM" },
+    { 362044, 0x7840DB5C, "IMM2.LIB" },
+    { 220544, 0x17CCC00B, "TIM.EXE" },
+    { 220123, 0x1E1B1424, "RESOURCE.003" },
+    { 457168, 0xD05BDD2F, "TIM2.EXE" },
+    { 3692848, 0xBBBFDA41, "RESOURCE.001" },
+    { 673437, 0x11815D89, "LIONKING.EXE" },
+    { 3057215, 0x4A9EFDC7, "LIONKING.EPF" },
+    { 122, 0xD627A53D, "LIONKING.CFG" },
     { 72433, 0xF2F2ABCD, "LOST.EXE" },
+    { 142144, 0xF310C8BB, "VIKINGS.EXE" },
+    { 1570444, 0xAB452DA7, "DATA.DAT" },
+    { 318364, 0x2EE15ADB, "BMP.EXE" },
+    { 38864, 0xC7A0AF4C, "MANA.DAT" },
+    { 1257475, 0x6709DB51, "NFS/TNFS.EXE" },
+    { 1429644, 0x9C5E4D78, "NFS/SIMDATA/TRACKFAM/TR4_001.FAM" },
+    { 1254591, 0x04F1CCA1, "NFSSE/NFS.EXE" },
+    { 1537368, 0xC8C1225F, "NFSSE/FRONTEND/ART/CREDITS.FSH" },
+    { 79322, 0x7279A5D0, "OREGON.EXE" },
+    { 321139, 0x70FE5B5C, "OTMCGA.PCL" },
+    { 273648, 0xAFA516ED, "OREGON.EXE" },
+    { 3691327, 0x114D4AA6, "OREGON.GXL" },
+    { 157962, 0xDF2EC0E4, "PRICE.EXE" },
+    { 10127, 0x891B4D33, "ITEMLIST" },
+    { 360368, 0x8B2E8425, "QISLAND.EXE" },
+    { 2450932, 0x043FD539, "MCGA.RES" },
     { 69589, 0xE1DF5A34, "MONKEY.EXE" },
     { 1176686, 0x5981AD38, "DISK03.LEC" },
     { 71809, 0xC3F213EF, "MONKEY.EXE" },
     { 707833, 0xB7B029FF, "DISK03.LEC" },
     { 1934962, 0x98C4E727, "S2.EXE" },
     { 598588, 0x46D1F45C, "DATA/CREDITS.LST" },
+    { 145376, 0x8F017F95, "PRG/SIMPSONS.EXE" },
+    { 25953, 0xFE5E35E7, "DATA/INTRO.SPZ" },
+    { 1190375, 0xC76AFDDC, "SMURFS.EXE" },
+    { 3124163, 0x6A8A5846, "DISK1" },
     { 1476, 0xE7F6A271, "SUMMON.COM" },
     { 1721979, 0x06A2D426, "RESOURCE" },
+    { 87565, 0xB0636026, "TERM.EXE" },
+    { 185078, 0x2EE53596, "NET.DFF" },
+    { 1579672, 0xC8223D0F, "SHOCK.EXE" },
+    { 317317, 0x21C398B8, "HMIDRV.386" },
+    { 227, 0x1ECD8DBC, "HMISET.CFG" },
     { 1655539, 0x72D443F6, "HOSPITAL.EXE" },
     { 941398, 0xF6409404, "DATA/VSPR-0.DAT" },
     { 841223, 0x3881E7D8, "GAME/MAIN.EXE" },
@@ -8628,6 +13728,8 @@ const GDOX_DB_File k_game_database_files[] =
     { 722, 0x840B6D63, "IMUSE.INI" },
     { 28672, 0xF4F88BF2, "TIMECO.EXE" },
     { 3050273, 0x0B430EFB, "RESSOURC.HQR" },
+    { 340, 0x050F9D56, "FOX.COM" },
+    { 115339, 0xE18C7DAA, "SPREXP.SQZ" },
     { 873739, 0x5A17B7F3, "TOMBRAID/TOMB.EXE" },
     { 768611, 0x12DA0292, "TOMBRAID/TOMBS.EXE" },
     { 220, 0xDF1A8E2D, "TOMBRAID/HMISET.CFG" },
@@ -8636,9 +13738,15 @@ const GDOX_DB_File k_game_database_files[] =
     { 214281, 0x9C94D559, "TOMBENG/INSTALL.EXE" },
     { 220, 0xDF1A8E2D, "TOMBRAID/HMISET.CFG" },
     { 1140735, 0x0288F887, "TOMBRAID/TOMB3DFX.EXE" },
+    { 86848, 0x2E4E594A, "FATMAN.EXE" },
+    { 59066, 0x43D42BCA, "FATMAN.SMP" },
     { 724251, 0x55FBF4D9, "MAIN.EXE" },
     { 92618, 0x12E9E2CF, "README.EXE" },
     { 338, 0x343F6C6E, "TOONSTRK.CFG" },
+    { 212448, 0xA22E6CA6, "CARNAGE.EXE" },
+    { 673056, 0x0268EC59, "HMS4.FLI" },
+    { 134625, 0x3D7DF950, "RALLY.EXE" },
+    { 44123, 0xB1AF34D5, "SET01.VCP" },
     { 496601, 0x2F964C58, "TTDX.EXE" },
     { 2426283, 0xAFD68ACF, "TRG1.GRF" },
     { 231158, 0xD0331DA5, "TTDPATCH.EXE" },
@@ -8657,8 +13765,15 @@ const GDOX_DB_File k_game_database_files[] =
     { 28192, 0xA283FF6D, "TW5.EXE" },
     { 28192, 0xA283FF6D, "TW5.EXE" },
     { 29808, 0xAC8E8586, "TW1.EXE" },
+    { 2464, 0x9FD5BCA8, "TROLLS.EXE" },
+    { 132180, 0x1375E371, "SPRINT.SEQ" },
+    { 536, 0x45DC4C10, "OUTRUN.COM" },
+    { 360783, 0x68BB3B48, "TURBO3D3.RSC" },
     { 4336, 0x3F16AC43, "TYRIAN.EXE" },
     { 937303, 0x3D009620, "TYRIAN4.LVL" },
+    { 2212179, 0x3273A623, "UEFA/UEFACODE.EXE" },
+    { 285065, 0x439B90D4, "UEFA/EUROPE/CONTROL.PCX" },
+    { 411838, 0xABCBB92F, "UGH.EXE" },
     { 238962, 0x768211C2, "AK.EXE" },
     { 17241, 0x232013F5, "AK.DAT" },
     { 694, 0xC6469170, "SERPENT.COM" },
@@ -8705,6 +13820,8 @@ const GDOX_DB_File k_game_database_files[] =
     { 80, 0x34D43086, "U8.INI" },
     { 89943, 0x8DFFD856, "UNINVITE.EXE" },
     { 321920, 0xFF466388, "GRAPHICS.U" },
+    { 2877, 0x414BF40A, "VOLFIED.EXE" },
+    { 81556, 0x6D55D0E4, "MUSIC.DAT" },
     { 650437, 0xBF9D9BAE, "WW.EXE" },
     { 32273, 0x37137D27, "WWHELP.EXE" },
     { 2778, 0x2F242E2D, "WACKY.CFG" },
@@ -8726,6 +13843,28 @@ const GDOX_DB_File k_game_database_files[] =
     { 185336, 0x8711B511, "132.VGA" },
     { 102809, 0x75A7E482, "RUNVGA.EXE" },
     { 185336, 0x8711B511, "132.VGA" },
+    { 50902, 0x32F6F7A5, "WELLTRIS.EXE" },
+    { 62305, 0xA13264D3, "TITLE.BIN" },
+    { 61172, 0x4854A9B2, "MENU.EXE" },
+    { 187200, 0x03F6FAF8, "WHEELS.DAT" },
+    { 77723, 0x50B55351, "CARMEN.EXE" },
+    { 262707, 0x767FEEA2, "CARMEN.DAT" },
+    { 29336, 0xC95C8C8A, "CARMEN.EXE" },
+    { 316360, 0x4A4395FD, "CARMEN.DAT" },
+    { 140261, 0xC8A6F113, "CARMEN.EXE" },
+    { 2487314, 0x3A90518D, "LOCATION.DAT" },
+    { 121189, 0x64DCFCF2, "CARMEN.EXE" },
+    { 229719, 0x167CEB0D, "CITIES2.DAT" },
+    { 27059, 0xB9B251F7, "CARMEN.EXE" },
+    { 36666, 0xC20040BB, "CARMEN.DAT" },
+    { 72, 0x83BE98E8, "CD/CARMEN.CUE" },
+    { 35709, 0x76528982, "DELUXE/SETUP.EXE" },
+    { 129075, 0xB6A44B9A, "CARMEN.EXE" },
+    { 1921695, 0x47D688B6, "COUNTRY.DAT" },
+    { 73709, 0x071A609C, "CARMEN.EXE" },
+    { 168095, 0x369FD13D, "CITIES.DAT" },
+    { 119257, 0x2C075BC7, "CARMEN.EXE" },
+    { 305267, 0x6DB62E95, "COUNTRY.DAT" },
     { 304976, 0x0A45CE7C, "WC.EXE" },
     { 516592, 0x5E145F91, "GAMEDAT/BRIEFING.VGA" },
     { 363696, 0xA0331E4E, "WC2.EXE" },
@@ -8748,6 +13887,13 @@ const GDOX_DB_File k_game_database_files[] =
     { 17471, 0x2C0046B6, "JEMM.OVL" },
     { 305024, 0x013AFED4, "SM2.EXE" },
     { 155135, 0x8BCE578E, "GAMEDAT/SHIP.V20" },
+    { 122349, 0x15FCB4AA, "WOFE.EXE" },
+    { 19329, 0xB2C4894B, "POSTER.PES" },
+    { 30105, 0x7B28AB17, "WINGS/WG.EXE" },
+    { 4143279, 0x1B6F7FDE, "WINGS/WOGDATA3.TRE" },
+    { 829, 0x9CAFF10D, "WINGS/WG.CFG" },
+    { 416, 0x4D7D9E7F, "WINTER.COM" },
+    { 368640, 0x23041A6E, "WINTER.DAT" },
     { 621249, 0xC0D73B83, "WH.EXE" },
     { 188279, 0x4619D072, "AUDIO.EXE" },
     { 233, 0x6676F612, "HMISET.CFG" },
@@ -8760,12 +13906,18 @@ const GDOX_DB_File k_game_database_files[] =
     { 915654, 0xFE3D8C83, "EGWH2.EXE" },
     { 1027593, 0xC6EF9266, "WH2.EXE" },
     { 223, 0xD44444BB, "HMISET.CFG" },
+    { 1388, 0x84C17511, "WIZDOS.COM" },
+    { 9136, 0x115BF90F, "WIZPAT.EXE" },
     { 67134, 0xA1A78BE6, "WROOT.EXE" },
     { 188980, 0xF58B75E2, "SCENARIO.DBS" },
+    { 69206, 0x79446159, "DS.EXE" },
+    { 262144, 0xF6326BF6, "MSG.DBS" },
     { 185894, 0x65764D93, "WC.EXE" },
     { 8694, 0x931B4F24, "CONVER.WCR" },
     { 108779, 0x6D818DBE, "WOLF3D.EXE" },
     { 1544376, 0xE610C664, "VSWAP.WL6" },
+    { 116395, 0xAB496104, "WOLFPACK.EXE" },
+    { 46247, 0x80BF127C, "WOLFDATA.VGA" },
     { 342800, 0x0AD77AA8, "GAME.EXE" },
     { 362496, 0x41A201EA, "TWO.RSC" },
     { 168028, 0x7C91D9BC, "WR1.EXE" },
@@ -8784,8 +13936,12 @@ const GDOX_DB_File k_game_database_files[] =
     { 47466, 0xBE7AFE46, "WW4.EXE" },
     { 47466, 0xBE7AFE46, "WW4.EXE" },
     { 33278, 0x796CEBAF, "WW1.EXE" },
+    { 332840, 0x41DBF066, "GP.EXE" },
+    { 1784149, 0x546DFE58, "FRNTEND.FLI" },
     { 493309, 0xB97E86F2, "BIN/WRMS.EXE" },
     { 727298, 0x6A744E90, "DATA/CUSTOM/SFX/ENGLISH.SFX" },
+    { 1835769, 0x994F8363, "ACCLAIM/WMANIA/WWF4.EXE" },
+    { 73128, 0x9A1AE302, "ACCLAIM/WMANIA/ARENA.BIN" },
     { 18171, 0x991A9ADF, "XCOMAPOC.EXE" },
     { 366900, 0x08137698, "UFODATA/PHOTO.PCK" },
     { 14, 0xC0A8D3F0, "SOUND/SOUND.CFG" },
@@ -8795,21 +13951,29 @@ const GDOX_DB_File k_game_database_files[] =
     { 414419, 0x5F59EBA3, "UFOEXE/GEOSCAPE.EXE" },
     { 2474590, 0x92A47A2D, "UFOINTRO/UFOINT.FLI" },
     { 10, 0x28DA4CD4, "SOUND.CFG" },
+    { 166250, 0xD78900FE, "XRFILE01.EXE" },
+    { 697943, 0xC8F708C3, "GRAPHICS.XR3" },
     { 1220, 0x5E4608B4, "TERROR.COM" },
     { 1111000, 0x805F4E18, "ANIMS/LOGO.VID" },
     { 18, 0x0926EDCE, "SOUND/SOUND.CFG" },
+    { 123496, 0xBACA2E78, "XENON2.EXE" },
+    { 17837, 0xADC28C05, "GR.DAT" },
     { 919267, 0x48CA4215, "XPRX.EXE" },
     { 77999, 0x277E9CAD, "CATALOG.EXE" },
     { 30470, 0x62FCBABA, "LEMMINGS.EXE" },
     { 59992, 0xC5ECFD1A, "MAIN.DAT" },
     { 123520, 0x7EAAB34D, "YS2.EXE" },
     { 3282102, 0xABD80358, "06.MAN" },
+    { 72195, 0x2FC7C624, "ZAK.EXE" },
+    { 35432, 0x8AEE4485, "38.LFL" },
     { 424388, 0xACE55E0C, "ZELDA.EXE" },
     { 552289, 0x3B2225CE, "ZELDA.DAT" },
     { 741480, 0xF3F91B96, "ZELDA.EXE" },
     { 356911, 0xB3998C2A, "SFX.DAT" },
     { 48336, 0x9FADCD4B, "ZONE66.EXE" },
     { 712449, 0x6FBA475D, "OS.Z66" },
+    { 1296, 0x2C3DF902, "START.EXE" },
+    { 645120, 0xC3D6ED51, "ZOOL.DAT" },
     { 11394, 0xF9EC2D4E, "ZORK1.COM" },
     { 84992, 0x83BD619D, "ZORK1.DAT" },
     { 11402, 0x036192BC, "_ZORK1.COM" },
@@ -8826,1067 +13990,1764 @@ const GDOX_DB_File k_game_database_files[] =
     { 333654, 0xDC4DEC33, "ZORK0.EG1" },
 };
 
-const int k_game_database_file_count = 1164;
+const int k_game_database_file_count = 1895;
 
 const GDOX_DB_Key k_game_database_keys[] =
 {
-    { 31, 0x3C6B1E7A, 468 },
-    { 31, 0x3C6B1E7A, 470 },
-    { 480, 0xC168E424, 466 },
-    { 694, 0xC6469170, 460 },
-    { 776, 0x6403F92A, 264 },
-    { 1063, 0x9E5F0732, 357 },
-    { 1220, 0x5E4608B4, 518 },
-    { 1476, 0xE7F6A271, 441 },
-    { 1576, 0x50A3140C, 153 },
-    { 1722, 0xC780AD2F, 152 },
-    { 1746, 0x4E91E385, 370 },
-    { 1983, 0x37E3DCC6, 290 },
-    { 2353, 0xA7648E03, 261 },
-    { 2738, 0x7BDF53B5, 170 },
-    { 2928, 0xD99A86F0, 222 },
-    { 2928, 0xD99A86F0, 223 },
-    { 3115, 0x9D4EB9A4, 292 },
-    { 3121, 0x5DCE7127, 221 },
-    { 3121, 0x72FCA229, 372 },
-    { 3121, 0x984B800C, 375 },
-    { 3121, 0x984B800C, 376 },
-    { 3121, 0x9FD66691, 220 },
-    { 3121, 0xDE7F5D15, 224 },
-    { 3121, 0xDE7F5D15, 225 },
-    { 3316, 0x5B051922, 169 },
-    { 3440, 0xE993B202, 349 },
-    { 3680, 0xFF8092E9, 205 },
-    { 4336, 0x3F16AC43, 458 },
-    { 5379, 0x57F5F78A, 460 },
-    { 5379, 0x57F5F78A, 461 },
-    { 5536, 0x37EE9C5A, 249 },
-    { 5551, 0x210334AD, 293 },
-    { 5722, 0x81B8C9AA, 286 },
-    { 5722, 0x81B8C9AA, 287 },
-    { 5722, 0x81B8C9AA, 288 },
-    { 5722, 0x81B8C9AA, 289 },
-    { 5896, 0xFCA05BB8, 452 },
-    { 6036, 0xAB347B46, 108 },
-    { 6462, 0x9B4957E6, 17 },
-    { 6464, 0x290D29EA, 18 },
-    { 6464, 0x9752F247, 19 },
-    { 6466, 0xB7C08C07, 20 },
-    { 6720, 0x9A0CF0F5, 285 },
-    { 7200, 0x2DBEE83F, 127 },
-    { 7761, 0xC4C66A3D, 78 },
-    { 8017, 0x571C77B2, 315 },
-    { 8029, 0x856330F6, 388 },
-    { 8044, 0xF41B7309, 342 },
-    { 8070, 0xD44245EB, 227 },
-    { 8154, 0x2E232DA9, 386 },
-    { 8154, 0xB5E7C36E, 384 },
-    { 8192, 0x31BD88E9, 215 },
-    { 8325, 0xAF895636, 495 },
-    { 8325, 0xAF895636, 496 },
-    { 8652, 0x9893E98D, 146 },
-    { 8652, 0x9893E98D, 147 },
-    { 8653, 0xA95E72FE, 231 },
-    { 8694, 0x931B4F24, 503 },
-    { 9104, 0xCDA96C00, 53 },
-    { 9407, 0x075BA9D1, 129 },
-    { 9880, 0xE9A585F1, 378 },
-    { 9884, 0x011D912C, 317 },
-    { 9884, 0x03B1CA77, 379 },
-    { 9909, 0x10226EAD, 228 },
-    { 9909, 0x10226EAD, 236 },
-    { 10427, 0xA21AD12C, 298 },
-    { 10795, 0xBB1FA181, 136 },
-    { 11030, 0x6CE96CA5, 354 },
-    { 11394, 0xC5A4687C, 527 },
-    { 11394, 0xD19C5492, 530 },
-    { 11394, 0xF9EC2D4E, 525 },
-    { 11398, 0x8C81B20A, 284 },
-    { 11398, 0x90D1BC1A, 283 },
-    { 11398, 0xBBC4788A, 282 },
-    { 11402, 0x036192BC, 526 },
-    { 11402, 0x290AED43, 529 },
-    { 11402, 0x963D10E4, 185 },
-    { 11402, 0xD187D19C, 528 },
-    { 11411, 0xD176473D, 235 },
-    { 11411, 0xD176473D, 318 },
-    { 11744, 0x40265473, 171 },
-    { 12004, 0xEB97324E, 277 },
-    { 12035, 0x60E9988F, 193 },
-    { 12299, 0xFE876C72, 181 },
-    { 12314, 0x4B3121EB, 109 },
-    { 12314, 0x4B3121EB, 111 },
-    { 12368, 0x83EE0B03, 324 },
-    { 12448, 0xB5C26C52, 260 },
-    { 12736, 0x42C3A125, 323 },
-    { 13635, 0x6D4F6966, 309 },
-    { 13659, 0x688947FE, 3 },
-    { 13767, 0x60D3DB67, 480 },
-    { 15626, 0xB7F038F5, 16 },
-    { 16008, 0x83378EE4, 39 },
-    { 16384, 0x97BF4FC5, 464 },
-    { 16391, 0x57106C0E, 335 },
-    { 16512, 0x04BF9936, 463 },
-    { 16600, 0xC2373323, 273 },
-    { 16700, 0x57B5ECA6, 276 },
-    { 16700, 0xCE3E927D, 274 },
-    { 16700, 0xCE3E927D, 275 },
-    { 17085, 0x21CFFE15, 412 },
-    { 17241, 0x232013F5, 459 },
-    { 17471, 0x2C0046B6, 496 },
-    { 18171, 0x991A9ADF, 515 },
-    { 18201, 0xDA0D4F30, 86 },
-    { 18328, 0xB3EB1A2E, 83 },
-    { 18493, 0xC062644C, 88 },
-    { 18610, 0x7D9EA4ED, 430 },
-    { 18677, 0xB6F7B862, 473 },
-    { 18944, 0x80DC9886, 41 },
-    { 19342, 0x81DADB5E, 6 },
-    { 19356, 0x455809A6, 229 },
-    { 20028, 0x388AAA5D, 110 },
-    { 20257, 0x64EA3378, 119 },
-    { 20257, 0x64EA3378, 120 },
-    { 20257, 0x64EA3378, 121 },
-    { 20273, 0x91F13FA1, 180 },
-    { 20916, 0xCB785BCB, 244 },
-    { 20937, 0xBAAAB071, 174 },
-    { 21017, 0xCE547DCB, 175 },
-    { 21152, 0x52A32332, 192 },
-    { 21307, 0xB7DDD654, 168 },
-    { 21896, 0xA2407C6F, 103 },
-    { 22211, 0x7548D763, 340 },
-    { 22450, 0x90D620D5, 339 },
-    { 22885, 0xDBAC876C, 338 },
-    { 23808, 0x29089BBE, 54 },
-    { 24808, 0xA95C63EC, 268 },
-    { 24904, 0xAB14B477, 269 },
-    { 24934, 0x369BE736, 349 },
-    { 25510, 0xD1902B3E, 246 },
-    { 25679, 0x943914B7, 3 },
-    { 26034, 0xE7C7EF6E, 415 },
-    { 26496, 0x5A7EEE96, 0 },
-    { 26616, 0x0C6B2BB2, 74 },
-    { 26624, 0xF0D52DAA, 218 },
-    { 26642, 0xE7AF5A93, 332 },
-    { 26674, 0x705BA7F1, 325 },
-    { 26691, 0x1016DB22, 153 },
-    { 26962, 0x611CD195, 57 },
-    { 27376, 0x316769D6, 230 },
-    { 27479, 0xFF7244A3, 395 },
-    { 27479, 0xFF7244A3, 396 },
-    { 27492, 0x2AABFD89, 184 },
-    { 27779, 0x0B1073BB, 399 },
-    { 27779, 0x0B1073BB, 400 },
-    { 27808, 0x3D79004A, 398 },
-    { 27808, 0x3D79004A, 399 },
-    { 27886, 0x19996BF1, 69 },
-    { 27889, 0x46BE374C, 392 },
-    { 27889, 0x46BE374C, 400 },
-    { 27894, 0x424AC8E7, 393 },
-    { 27894, 0x424AC8E7, 394 },
-    { 28039, 0x937C04CF, 397 },
-    { 28039, 0x937C04CF, 398 },
-    { 28107, 0x1FE95F81, 396 },
-    { 28107, 0x1FE95F81, 397 },
-    { 28182, 0x49A22EDE, 391 },
-    { 28182, 0x49A22EDE, 393 },
-    { 28192, 0xA283FF6D, 456 },
-    { 28192, 0xA283FF6D, 457 },
-    { 28400, 0xD21FAA9A, 455 },
-    { 28400, 0xD21FAA9A, 456 },
-    { 28550, 0x98FDF127, 394 },
-    { 28550, 0x98FDF127, 395 },
-    { 28672, 0xF4F88BF2, 445 },
-    { 28896, 0x03B081B4, 454 },
-    { 28896, 0x03B081B4, 455 },
-    { 28950, 0xE4ACCE5C, 319 },
-    { 29238, 0xAAE69463, 425 },
-    { 29238, 0xABDA753B, 426 },
-    { 29632, 0x1D56D6B7, 453 },
-    { 29632, 0x1D56D6B7, 454 },
-    { 29706, 0x347D9B77, 94 },
-    { 29706, 0x347D9B77, 95 },
-    { 29706, 0x347D9B77, 96 },
-    { 29793, 0xEC217651, 248 },
-    { 29808, 0xAC8E8586, 453 },
-    { 29808, 0xAC8E8586, 457 },
-    { 30470, 0x62FCBABA, 520 },
-    { 30922, 0x69C23E35, 22 },
-    { 30991, 0x553B2243, 38 },
-    { 31007, 0x80EBA074, 38 },
-    { 31237, 0xE7F0F6F3, 414 },
-    { 31520, 0xD9105603, 188 },
-    { 31568, 0x1A95A4A0, 444 },
-    { 31680, 0xAB6988B5, 301 },
-    { 31812, 0xE1FE9605, 431 },
-    { 32000, 0x2F078DF9, 132 },
-    { 32000, 0x33083650, 131 },
-    { 32000, 0x59DE2B71, 130 },
-    { 32000, 0xB6A8D7D7, 462 },
-    { 32273, 0x37137D27, 478 },
-    { 32609, 0x20967787, 342 },
-    { 32706, 0x21E63FD0, 281 },
-    { 32713, 0x1A98C06F, 24 },
-    { 32768, 0x24A50509, 0 },
-    { 32768, 0x8DEB1082, 142 },
-    { 32785, 0x8458C7C6, 240 },
-    { 33112, 0xA0F6F2AE, 391 },
-    { 33112, 0xA0F6F2AE, 392 },
-    { 33120, 0xFD67127F, 258 },
-    { 33278, 0x796CEBAF, 510 },
-    { 33278, 0x796CEBAF, 513 },
-    { 33640, 0x8472E258, 120 },
-    { 33803, 0x833F2E0C, 309 },
-    { 33946, 0x1DC537AF, 23 },
-    { 33986, 0x0B3DD180, 409 },
-    { 34103, 0x60981CF7, 92 },
-    { 34815, 0x08F3CBC5, 119 },
-    { 34815, 0x08F3CBC5, 176 },
-    { 34815, 0x08F3CBC5, 181 },
-    { 35331, 0x40CBD5B8, 278 },
-    { 36114, 0x06C09829, 258 },
-    { 36160, 0x06D7CEF1, 285 },
-    { 36592, 0x4E56116E, 472 },
-    { 36603, 0xC59F7A55, 167 },
-    { 36692, 0xE2358D36, 465 },
-    { 36880, 0x4FD5ACAA, 462 },
-    { 37344, 0x13AA642E, 464 },
-    { 37344, 0xE1AA48FB, 463 },
-    { 37461, 0xC77C963A, 145 },
-    { 37923, 0xC903B4DD, 62 },
-    { 37923, 0xC903B4DD, 63 },
-    { 37923, 0xC903B4DD, 64 },
-    { 38238, 0x8BEC61CB, 307 },
-    { 38400, 0x06F3692B, 238 },
-    { 38784, 0xD5FF6013, 127 },
-    { 39470, 0x2700A426, 369 },
-    { 39655, 0x53621C5F, 102 },
-    { 40218, 0x019AD12A, 57 },
-    { 40218, 0x019AD12A, 325 },
-    { 40218, 0x019AD12A, 332 },
-    { 40395, 0xA330E60A, 424 },
-    { 40898, 0x9AB69F1B, 427 },
-    { 41009, 0xC5165D9B, 415 },
-    { 41326, 0xC059DE9E, 198 },
-    { 41549, 0x7F1B159F, 148 },
-    { 41549, 0x7F1B159F, 149 },
-    { 41549, 0x7F1B159F, 150 },
-    { 41824, 0x44205211, 320 },
-    { 42319, 0x379756D5, 331 },
-    { 43008, 0xE4EFD7FC, 55 },
-    { 43125, 0x6AC375F5, 129 },
-    { 43160, 0x54E65973, 274 },
-    { 43208, 0xCD21FDEA, 275 },
-    { 43265, 0x1C7204BB, 201 },
-    { 43384, 0x2560BD45, 276 },
-    { 43462, 0xF1BE4652, 197 },
-    { 44160, 0x35641EA6, 368 },
-    { 44234, 0x8AF0A289, 465 },
-    { 44655, 0xC107218E, 40 },
-    { 44962, 0xFB804F0D, 433 },
-    { 45343, 0x3B471CF5, 40 },
-    { 45408, 0xC53E8A08, 138 },
-    { 45745, 0x0025FE95, 121 },
-    { 45770, 0x0B83952B, 55 },
-    { 46134, 0x0BC4CB52, 218 },
-    { 46196, 0x20F0B0CC, 143 },
-    { 46440, 0xEDE8BF33, 248 },
-    { 47064, 0x6D9624EB, 142 },
-    { 47466, 0xBE7AFE46, 512 },
-    { 47466, 0xBE7AFE46, 513 },
-    { 47494, 0x4C164F13, 531 },
-    { 48282, 0x21D46C6B, 144 },
-    { 48302, 0xFEBE3E37, 56 },
-    { 48326, 0xA3BF475E, 96 },
-    { 48336, 0x9FADCD4B, 524 },
-    { 48344, 0xF0F35BA2, 510 },
-    { 48344, 0xF0F35BA2, 511 },
-    { 48384, 0x371D64C3, 215 },
-    { 48543, 0x7A0A75EE, 95 },
-    { 48545, 0xBF4D0F41, 303 },
-    { 48611, 0x3870E512, 94 },
-    { 48722, 0xA783E64C, 247 },
-    { 49041, 0x04CE08B0, 511 },
-    { 49041, 0x04CE08B0, 512 },
-    { 50101, 0x6B313CEC, 305 },
-    { 50518, 0x75B97E11, 105 },
-    { 51190, 0x14C4FF5F, 69 },
-    { 51190, 0x14C4FF5F, 70 },
-    { 51239, 0x11443223, 115 },
-    { 52482, 0x319DDAEB, 259 },
-    { 52672, 0x2BCF4412, 139 },
-    { 52857, 0x0385B6AF, 151 },
-    { 53647, 0x12DF8FD6, 265 },
-    { 53647, 0x12DF8FD6, 266 },
-    { 53707, 0xD4801A99, 219 },
-    { 54183, 0x79D1E558, 405 },
-    { 54183, 0x79D1E558, 406 },
-    { 54198, 0xD978558C, 408 },
-    { 54439, 0x2EE53566, 132 },
-    { 54512, 0xA186949B, 407 },
-    { 54595, 0x66BA1884, 131 },
-    { 54688, 0xC81FDF89, 130 },
-    { 54796, 0xF14D191E, 52 },
-    { 56076, 0x88F54ABA, 244 },
-    { 56449, 0x85A09161, 78 },
-    { 56472, 0x5CB968BF, 240 },
-    { 56662, 0x26396D13, 195 },
-    { 56844, 0x25DD0DBE, 287 },
-    { 56860, 0x7EC3B2F2, 286 },
-    { 56876, 0x1A603C8E, 288 },
-    { 56876, 0x56AEE297, 289 },
-    { 57065, 0x3691797E, 70 },
-    { 57520, 0x8537CDAF, 138 },
-    { 57789, 0xCB713714, 91 },
-    { 58067, 0x76624C13, 412 },
-    { 58335, 0x69FA894D, 71 },
-    { 58515, 0xDF8F7B8B, 414 },
-    { 58805, 0xA24F99F2, 76 },
-    { 58852, 0xFCA456A7, 137 },
-    { 59150, 0xD5420A3B, 316 },
-    { 59552, 0x6C9503EF, 136 },
-    { 59775, 0x9F9A4528, 188 },
-    { 59859, 0x1A30D28A, 74 },
-    { 59992, 0xC5ECFD1A, 520 },
-    { 61200, 0x62C20356, 194 },
-    { 61206, 0x73EB65E4, 243 },
-    { 61440, 0xF7729898, 42 },
-    { 61599, 0x723DB48E, 72 },
-    { 61607, 0xB86758DC, 58 },
-    { 61815, 0x32A99373, 157 },
-    { 62081, 0x28CD1C72, 75 },
-    { 62111, 0x38DDBCA2, 177 },
-    { 62195, 0x993A534B, 61 },
-    { 62238, 0x60931701, 373 },
-    { 62238, 0x60931701, 374 },
-    { 62549, 0xAB280870, 484 },
-    { 62640, 0x89B439F1, 196 },
-    { 62676, 0x0FECF427, 296 },
-    { 62704, 0x2695D003, 390 },
-    { 63569, 0x6F2C0CAA, 338 },
-    { 63595, 0xE5D4C0F8, 45 },
-    { 63888, 0x2E548FEC, 340 },
-    { 63950, 0x26410B95, 339 },
-    { 64203, 0x03A4FB85, 300 },
-    { 64256, 0xC85FF368, 179 },
-    { 64355, 0x99127467, 20 },
-    { 64403, 0x53A0ACF5, 19 },
-    { 64611, 0x5C73DF88, 18 },
-    { 64707, 0x76531B31, 17 },
-    { 64768, 0xF03A5A0E, 7 },
-    { 64848, 0x2860EE48, 321 },
-    { 65021, 0xFFA4A9AF, 123 },
-    { 65231, 0x299296FA, 299 },
-    { 65515, 0x3A41DB2C, 195 },
-    { 65536, 0x15C54D3A, 472 },
-    { 65536, 0x80A2344C, 466 },
-    { 66552, 0x9F17F7D8, 203 },
-    { 66577, 0x12317247, 144 },
-    { 67134, 0xA1A78BE6, 502 },
-    { 67619, 0x9197AC21, 43 },
-    { 67742, 0xC5807FF8, 386 },
-    { 67778, 0x7BE0254A, 317 },
-    { 67778, 0xD94CCCC6, 202 },
-    { 67786, 0x7A0EE80C, 89 },
-    { 67960, 0x4EC77630, 378 },
-    { 67979, 0x2C601517, 273 },
-    { 68342, 0x13631226, 379 },
-    { 68891, 0xAF5FD2FC, 479 },
-    { 69357, 0xDA4D51F7, 231 },
-    { 69589, 0xE1DF5A34, 438 },
-    { 70277, 0x9083B40F, 44 },
-    { 70915, 0x06C20204, 25 },
-    { 71424, 0x3401FD15, 39 },
-    { 71520, 0xDC7B742C, 335 },
-    { 71809, 0xC3F213EF, 439 },
-    { 71971, 0x4D7CB2EE, 451 },
-    { 72097, 0x74D155C7, 341 },
-    { 72433, 0xF2F2ABCD, 437 },
-    { 72778, 0xE2008E0E, 164 },
-    { 72858, 0x9EA24FC1, 85 },
-    { 72858, 0xCF766C2E, 86 },
-    { 72899, 0xB2199B55, 246 },
-    { 73047, 0x91361C49, 336 },
-    { 73240, 0x3CEAE090, 82 },
-    { 73256, 0x7BE5F203, 83 },
-    { 73256, 0x7BE5F203, 84 },
-    { 73697, 0xA72ED4BC, 237 },
-    { 74299, 0x0D698330, 104 },
-    { 74915, 0x93B922AE, 294 },
-    { 74915, 0x93B922AE, 295 },
-    { 74996, 0xCD632DC5, 271 },
-    { 75063, 0x05EFC6C9, 12 },
-    { 75075, 0xF89E9B27, 226 },
-    { 75124, 0x8CFF6437, 272 },
-    { 75203, 0xCE7EFB20, 233 },
-    { 75353, 0x3B320BB4, 270 },
-    { 75524, 0x9C059B24, 88 },
-    { 75524, 0xD51E340D, 87 },
-    { 76179, 0xB1F69B40, 314 },
-    { 76184, 0xEB4D8FD3, 201 },
-    { 76256, 0x7334B56E, 196 },
-    { 76400, 0x3DF88AE5, 337 },
-    { 76419, 0x8EA9203D, 428 },
-    { 76586, 0x538C30DC, 93 },
-    { 76609, 0xBC924E4F, 377 },
-    { 76672, 0xC829E726, 22 },
-    { 77824, 0x6E4D5F65, 263 },
-    { 77999, 0x277E9CAD, 519 },
-    { 80032, 0x57BA2A0F, 282 },
-    { 80715, 0x3D0CD9ED, 68 },
-    { 82944, 0x49EE48F4, 530 },
-    { 84959, 0x5C0995CE, 301 },
-    { 84992, 0x83BD619D, 525 },
-    { 85104, 0x7514AE22, 245 },
-    { 86332, 0x18CED5BE, 93 },
-    { 86810, 0x3796C8B4, 107 },
-    { 88940, 0xDDE14ACE, 436 },
-    { 89178, 0xD20F7DA9, 350 },
-    { 89639, 0x9D22EFF3, 89 },
-    { 89754, 0xA85C7923, 28 },
-    { 89921, 0xB82DB8DB, 27 },
-    { 89943, 0x8DFFD856, 477 },
-    { 89967, 0xF67E9301, 106 },
-    { 90046, 0xD81D1F1F, 26 },
-    { 90112, 0xA21D9A81, 527 },
-    { 90675, 0x0B3D84BE, 358 },
-    { 91353, 0xEA6DB0EC, 347 },
-    { 91536, 0xFD4D6528, 30 },
-    { 92160, 0x3DF200A4, 529 },
-    { 92160, 0x8C126869, 528 },
-    { 92160, 0xBF60EF9D, 526 },
-    { 92346, 0xDFDBC892, 156 },
-    { 92618, 0x12E9E2CF, 448 },
-    { 93400, 0x0396C609, 197 },
-    { 93400, 0x0396C609, 198 },
-    { 93806, 0xEADF34E2, 368 },
-    { 93806, 0xEADF34E2, 369 },
-    { 94921, 0x4D866DC1, 280 },
-    { 95177, 0xC927E301, 134 },
-    { 95754, 0xDC612A60, 383 },
-    { 96361, 0x4F3E2E2C, 189 },
-    { 96361, 0x4F3E2E2C, 190 },
-    { 96581, 0xECC86EBF, 206 },
-    { 97005, 0xEA2A4941, 179 },
-    { 97872, 0x03A265D0, 53 },
-    { 98791, 0x09D486A1, 49 },
-    { 99280, 0xFD01417B, 500 },
-    { 99398, 0x98995FB5, 261 },
-    { 101221, 0xE9292DA8, 359 },
-    { 102436, 0x9B0244B8, 230 },
-    { 102800, 0x4896B73E, 279 },
-    { 102809, 0x75A7E482, 486 },
-    { 102809, 0xC10A4E91, 485 },
-    { 102957, 0xC8386161, 41 },
-    { 104802, 0x0BE80901, 283 },
-    { 105108, 0x6646B983, 65 },
-    { 105981, 0x019C0580, 418 },
-    { 106417, 0x2A45589A, 66 },
-    { 107671, 0x37DE040F, 200 },
-    { 108779, 0x6D818DBE, 504 },
-    { 109058, 0x5B828EE2, 67 },
-    { 109096, 0x40C98D36, 435 },
-    { 109167, 0x61315487, 232 },
-    { 110467, 0x37C9D38F, 199 },
-    { 110468, 0x58DAD662, 361 },
-    { 110811, 0xE8C548B4, 268 },
-    { 111503, 0xC950744B, 234 },
-    { 111606, 0x2A2DE7A5, 90 },
-    { 112196, 0x388CC090, 370 },
-    { 112780, 0x0F8EA285, 281 },
-    { 113333, 0xF136885E, 185 },
-    { 113418, 0x4D38A060, 381 },
-    { 113736, 0xB9EA7C3F, 436 },
-    { 114160, 0xC0F3B7F1, 152 },
-    { 114195, 0xC568563E, 269 },
-    { 115546, 0xE31DDCF1, 92 },
-    { 116301, 0x9975E0AB, 54 },
-    { 116800, 0xFC8BEECA, 72 },
-    { 118480, 0x893D974E, 467 },
-    { 119078, 0x8F4AB2C6, 77 },
-    { 119264, 0x3D3DF71E, 262 },
-    { 120124, 0x3C0BD1AB, 278 },
-    { 123059, 0x0D7745F5, 262 },
-    { 123344, 0xCFC21202, 303 },
-    { 123520, 0x7EAAB34D, 521 },
-    { 125115, 0xA3599864, 305 },
-    { 125302, 0xD9E25143, 432 },
-    { 125587, 0x59286F2C, 362 },
-    { 125825, 0x1AD206C6, 361 },
-    { 128283, 0xA803103F, 193 },
-    { 128867, 0xC34DE2BB, 277 },
-    { 129856, 0x59FE4320, 71 },
-    { 133433, 0xF51C6063, 484 },
-    { 135856, 0xE70B3396, 241 },
-    { 136431, 0x3DFB6C14, 216 },
-    { 136431, 0x3DFB6C14, 217 },
-    { 137036, 0x74016D40, 319 },
-    { 137240, 0x0E121CEE, 411 },
-    { 137737, 0xAF60A284, 266 },
-    { 138390, 0x38A7D705, 360 },
-    { 138499, 0x027971C8, 227 },
-    { 139809, 0x23DA7B5A, 31 },
-    { 141312, 0x1E3128CD, 327 },
-    { 142071, 0xC043CAF6, 336 },
-    { 144374, 0x106195A8, 33 },
-    { 144390, 0xF8293A7F, 32 },
-    { 144836, 0xB1D1CCD3, 239 },
-    { 144836, 0xB1D1CCD3, 293 },
-    { 145743, 0xF9DD7737, 128 },
-    { 146590, 0xB6A6F22D, 118 },
-    { 146593, 0x193113D1, 184 },
-    { 147124, 0xB044BAEF, 491 },
-    { 147387, 0x252C6B75, 315 },
-    { 148069, 0x621F23D0, 102 },
-    { 148086, 0x25CA1D68, 61 },
-    { 148149, 0xE0FD1053, 103 },
-    { 150141, 0x1C0D2712, 194 },
-    { 151190, 0xE5FDAE10, 135 },
-    { 151968, 0xB43F9145, 139 },
-    { 153639, 0xEEABB662, 413 },
-    { 154658, 0xFA10C2A5, 265 },
-    { 154723, 0x5EF58360, 4 },
-    { 155088, 0x5DB6CD9B, 11 },
-    { 155135, 0x8BCE578E, 497 },
-    { 156064, 0x695A09FB, 187 },
-    { 156514, 0xB2250664, 205 },
-    { 156568, 0xF5BA072E, 490 },
-    { 156832, 0x78606D26, 186 },
-    { 157308, 0x2340FD93, 306 },
-    { 159184, 0xA81768DE, 236 },
-    { 160629, 0xBA184E61, 151 },
-    { 165248, 0xFA84EC5B, 366 },
-    { 167874, 0xD0804B0A, 507 },
-    { 168002, 0xA8383D4A, 508 },
-    { 168028, 0x7C91D9BC, 506 },
-    { 168257, 0x5D5906E8, 263 },
-    { 170177, 0x7342D58C, 387 },
-    { 172918, 0xEDF9045B, 257 },
-    { 172940, 0x9F70B2AD, 256 },
-    { 173380, 0xBBFFC2FD, 108 },
-    { 174155, 0xC426E44B, 228 },
-    { 174429, 0xB2857498, 431 },
-    { 174438, 0x4826D59E, 255 },
-    { 177008, 0x07101A95, 509 },
-    { 177644, 0x0C728B2A, 435 },
-    { 178082, 0xB5E2027F, 145 },
-    { 181872, 0x636B43B5, 187 },
-    { 182414, 0x3501D3DA, 297 },
-    { 182414, 0x3501D3DA, 380 },
-    { 182656, 0xBA26F8FA, 186 },
-    { 183351, 0x66A87964, 7 },
-    { 184069, 0x5BFF4464, 82 },
-    { 184069, 0x5BFF4464, 84 },
-    { 184069, 0x5BFF4464, 85 },
-    { 184069, 0x5BFF4464, 87 },
-    { 185336, 0x8711B511, 485 },
-    { 185336, 0x8711B511, 486 },
-    { 185574, 0x79C579F8, 214 },
-    { 185894, 0x65764D93, 503 },
-    { 188279, 0x4619D072, 498 },
-    { 188980, 0xF58B75E2, 502 },
-    { 189663, 0x41495C02, 434 },
-    { 191325, 0x023DB8C1, 1 },
-    { 191845, 0x2461FF7F, 354 },
-    { 191973, 0x209673A3, 284 },
-    { 195144, 0xFBC571AE, 208 },
-    { 196834, 0xFDF465DC, 320 },
-    { 198862, 0x9B6F5BE7, 80 },
-    { 199913, 0x7AC456E6, 4 },
-    { 200630, 0x5B5E75A0, 220 },
-    { 200630, 0x5B5E75A0, 221 },
-    { 204096, 0x75176ED7, 210 },
-    { 204112, 0x3FFF0F6C, 211 },
-    { 204174, 0xD5345AFB, 213 },
-    { 204593, 0x05F385EA, 100 },
-    { 205686, 0x6A93AB92, 352 },
-    { 206105, 0xE998163C, 299 },
-    { 206400, 0x424DC60A, 382 },
-    { 206636, 0xC52CA6D9, 209 },
-    { 210071, 0x5DCFEB7B, 43 },
-    { 210385, 0x302702A1, 302 },
-    { 211008, 0x6237FE7B, 252 },
-    { 211008, 0x6237FE7B, 253 },
-    { 212448, 0xF4D6A5AF, 13 },
-    { 212529, 0xB23C5688, 44 },
-    { 213045, 0x2DC94687, 68 },
-    { 213471, 0x5C0D2344, 207 },
-    { 214281, 0x9C94D559, 447 },
-    { 216804, 0x7899CC28, 212 },
-    { 220100, 0x521D2E80, 407 },
-    { 227723, 0x4437AA36, 169 },
-    { 228034, 0x2EA42BF7, 352 },
-    { 228292, 0xCA8AA643, 48 },
-    { 231158, 0xD0331DA5, 450 },
-    { 231852, 0x977240A1, 416 },
-    { 234860, 0xBF8C3C02, 333 },
-    { 234860, 0xDD9FBD9B, 334 },
-    { 237640, 0x0B36ECE9, 199 },
-    { 237821, 0x42C8CD81, 238 },
-    { 238962, 0x768211C2, 459 },
-    { 239616, 0xAC6EA9B5, 207 },
-    { 239872, 0x6C91A6EC, 206 },
-    { 241696, 0xB8A30D65, 351 },
-    { 247952, 0x4481C735, 222 },
-    { 247952, 0x4481C735, 223 },
-    { 252469, 0x11B0EE11, 104 },
-    { 253509, 0x8AE5EF54, 45 },
-    { 260553, 0x0090D981, 214 },
-    { 260553, 0x01AB4162, 209 },
-    { 260553, 0x01AB4162, 212 },
-    { 260553, 0x24DA85CF, 210 },
-    { 261425, 0xF6D116A3, 154 },
-    { 261425, 0xF6D116A3, 155 },
-    { 262190, 0xF12EAD7C, 24 },
-    { 263884, 0x0759F3CE, 211 },
-    { 263884, 0x0759F3CE, 213 },
-    { 264177, 0x0EA18761, 372 },
-    { 265276, 0x00C4302B, 434 },
-    { 266560, 0x1FB8D86F, 467 },
-    { 267984, 0x6264C862, 1 },
-    { 268850, 0x24F5B099, 321 },
-    { 269031, 0x3A49AA98, 58 },
-    { 270384, 0xF859A894, 337 },
-    { 272137, 0xBBF9562B, 91 },
-    { 275053, 0x639AB115, 403 },
-    { 276480, 0x27D97873, 23 },
-    { 278528, 0xF865D2D4, 341 },
-    { 279577, 0xD19D950D, 172 },
-    { 279577, 0xD19D950D, 173 },
-    { 282464, 0x232D19A7, 427 },
-    { 282913, 0x5B1E614E, 358 },
-    { 282913, 0x5B1E614E, 359 },
-    { 289344, 0x27476507, 473 },
-    { 290415, 0x8332201B, 304 },
-    { 290656, 0x09E48BF7, 165 },
-    { 291871, 0x1FD26125, 404 },
-    { 292223, 0x5D350BBB, 10 },
-    { 296437, 0x52F18C89, 203 },
-    { 297088, 0x858DEEF0, 106 },
-    { 302251, 0x68E2A70D, 8 },
-    { 302259, 0x57698016, 9 },
-    { 302982, 0x40D34607, 63 },
-    { 302982, 0xFAAD94AA, 62 },
-    { 303264, 0x3BF41FF6, 251 },
-    { 303264, 0x534E3F06, 250 },
-    { 304352, 0x032A6ED8, 366 },
-    { 304976, 0x0A45CE7C, 487 },
-    { 305024, 0x013AFED4, 497 },
-    { 305030, 0x92248218, 64 },
-    { 308080, 0x1AB383E5, 330 },
-    { 308280, 0xF1212CBB, 81 },
-    { 309569, 0x9B1B78D8, 42 },
-    { 313497, 0x5A5E4B0D, 172 },
-    { 314772, 0x33407EB0, 362 },
-    { 317720, 0x6A6C0B88, 480 },
-    { 319291, 0xA3EE9116, 482 },
-    { 319482, 0x1049E846, 200 },
-    { 320904, 0x93E3FF53, 2 },
-    { 321920, 0xFF466388, 477 },
-    { 323584, 0x68011F20, 401 },
-    { 332640, 0x429C9D24, 360 },
-    { 333296, 0xF0D50E98, 148 },
-    { 333328, 0x8F6B81BD, 149 },
-    { 333328, 0xD3A4D75F, 150 },
-    { 333654, 0xDC4DEC33, 531 },
-    { 340736, 0xA617DB89, 347 },
-    { 342800, 0x0AD77AA8, 505 },
-    { 342819, 0x126D0616, 385 },
-    { 344830, 0xD3AB06FD, 239 },
-    { 347622, 0xF4B8AA0D, 167 },
-    { 348331, 0x7807636D, 237 },
-    { 351712, 0xC385F0BC, 118 },
-    { 354400, 0x3A033890, 491 },
-    { 354400, 0x3A033890, 493 },
-    { 356911, 0xB3998C2A, 523 },
-    { 358921, 0x61AC3ED7, 383 },
-    { 361755, 0xF2E46CBE, 280 },
-    { 361808, 0x3F01857C, 489 },
-    { 362496, 0x34041C09, 408 },
-    { 362496, 0x41A201EA, 505 },
-    { 362496, 0xFB658C0D, 405 },
-    { 362496, 0xFB658C0D, 406 },
-    { 363600, 0x4F3200FC, 490 },
-    { 363600, 0x4F3200FC, 492 },
-    { 363696, 0xA0331E4E, 488 },
-    { 363696, 0xA0331E4E, 489 },
-    { 365256, 0xD1DB3B70, 224 },
-    { 365256, 0xD1DB3B70, 225 },
-    { 366900, 0x08137698, 515 },
-    { 368640, 0x7E8F46AA, 290 },
-    { 369365, 0xEABE9FC5, 402 },
-    { 373024, 0xB95669DB, 382 },
-    { 374621, 0x88D83050, 105 },
-    { 381660, 0x40F76324, 324 },
-    { 382922, 0xF24ABB4B, 452 },
-    { 382957, 0x5E304972, 516 },
-    { 384591, 0x9C5F96FA, 292 },
-    { 387482, 0xA22065E9, 173 },
-    { 402576, 0xAFF26F73, 249 },
-    { 404480, 0xCB6FCA15, 313 },
-    { 409600, 0x3BC26700, 310 },
-    { 409600, 0x3BC26700, 311 },
-    { 409600, 0x3BC26700, 312 },
-    { 411445, 0x57C984A2, 322 },
-    { 411824, 0x0684FAC1, 375 },
-    { 411824, 0x0684FAC1, 376 },
-    { 412364, 0xA3303AA3, 28 },
-    { 413723, 0x32D6FF5F, 114 },
-    { 414419, 0x5F59EBA3, 517 },
-    { 424388, 0xACE55E0C, 522 },
-    { 426851, 0x36FBF301, 326 },
-    { 441377, 0x10828195, 242 },
-    { 443439, 0xF5D8E380, 247 },
-    { 449664, 0x6FF649F4, 429 },
-    { 456526, 0x7DD418F1, 429 },
-    { 456722, 0x7FA5E23E, 233 },
-    { 461272, 0xEC99E1B8, 506 },
-    { 462609, 0x1BCFC957, 507 },
-    { 464313, 0xB4C245CD, 389 },
-    { 464662, 0x3D5149DF, 67 },
-    { 466303, 0x4C1BC904, 357 },
-    { 469883, 0x1B10B0E8, 401 },
-    { 471754, 0x4AE6A0FC, 241 },
-    { 479241, 0x0633CB47, 27 },
-    { 481869, 0xA50D7DA8, 260 },
-    { 481869, 0xA50D7DA8, 323 },
-    { 489560, 0x2C490FB6, 79 },
-    { 493273, 0xACA392CF, 353 },
-    { 493309, 0xB97E86F2, 514 },
-    { 493597, 0x9229906C, 191 },
-    { 494910, 0x1E4368BB, 350 },
-    { 496601, 0x2F964C58, 449 },
-    { 501816, 0x2454D561, 26 },
-    { 503785, 0x36B9BF47, 451 },
-    { 509525, 0xF80F8F4C, 295 },
-    { 511280, 0xC21800DA, 410 },
-    { 515788, 0x8053A408, 428 },
-    { 516592, 0x5E145F91, 487 },
-    { 518713, 0xD426C33D, 419 },
-    { 519639, 0x49B9FDFA, 508 },
-    { 520581, 0x4ACFD648, 65 },
-    { 523871, 0x0496112A, 208 },
-    { 530301, 0xACBC151C, 101 },
-    { 532398, 0x380FA38B, 509 },
-    { 541845, 0x9A83616A, 189 },
-    { 542311, 0x6EF5E3F8, 191 },
-    { 542531, 0x26383048, 256 },
-    { 543420, 0xE3B4FE15, 329 },
-    { 546000, 0x9CCA08D1, 294 },
-    { 547248, 0xF2BF2527, 469 },
-    { 552180, 0xA7FE6E80, 255 },
-    { 552289, 0x3B2225CE, 522 },
-    { 553068, 0x482BFF93, 128 },
-    { 553529, 0x9E0B4E8E, 417 },
-    { 553696, 0x4B789F54, 327 },
-    { 557056, 0x7CF76EE2, 140 },
-    { 557056, 0x7CF76EE2, 141 },
-    { 562539, 0xE2467CCC, 330 },
-    { 568305, 0x422C6182, 257 },
-    { 572595, 0x47AD94C1, 47 },
-    { 572623, 0xA1D42B59, 47 },
-    { 573664, 0xA70F84E2, 66 },
-    { 576639, 0x5288F18F, 133 },
-    { 578039, 0xB4A6E4E4, 413 },
-    { 578507, 0x4501D4A4, 46 },
-    { 578535, 0x25AD4BAE, 46 },
-    { 584450, 0xB3E3F689, 166 },
-    { 585827, 0x541CB4C9, 97 },
-    { 587843, 0x64DE8603, 165 },
-    { 594916, 0x14A85307, 404 },
-    { 595897, 0x79217FA6, 363 },
-    { 598588, 0x46D1F45C, 440 },
-    { 609117, 0x330147DD, 14 },
-    { 611408, 0x29E8592C, 98 },
-    { 611408, 0x29E8592C, 99 },
-    { 616716, 0xCA0E940D, 34 },
-    { 619778, 0x3B1F0195, 416 },
-    { 620599, 0x26794CEB, 426 },
-    { 621249, 0xC0D73B83, 498 },
-    { 624695, 0xE995B3E9, 425 },
-    { 629438, 0x081CF7F5, 353 },
-    { 634416, 0x192FFE45, 100 },
-    { 640483, 0xF643FD71, 314 },
-    { 648158, 0x996096C7, 300 },
-    { 650437, 0x09676204, 479 },
-    { 650437, 0xBF9D9BAE, 478 },
-    { 657559, 0x62E5F25E, 365 },
-    { 662203, 0x86757A5F, 423 },
-    { 673942, 0xBA52D33E, 302 },
-    { 675184, 0xC824FB97, 471 },
-    { 675280, 0xADD43DCC, 499 },
-    { 684377, 0x16F286F3, 367 },
-    { 689248, 0xA1122B73, 461 },
-    { 691303, 0x0DAD4F67, 37 },
-    { 691697, 0x303586DD, 156 },
-    { 692384, 0x30EE0B69, 166 },
-    { 696056, 0x2F0494F2, 107 },
-    { 707591, 0x010780A7, 226 },
-    { 707833, 0xB7B029FF, 439 },
-    { 709905, 0xBE91C727, 117 },
-    { 709905, 0xBE91C727, 119 },
-    { 709905, 0xBE91C727, 120 },
-    { 709905, 0xBE91C727, 121 },
-    { 709905, 0xBE91C727, 122 },
-    { 709905, 0xBE91C727, 124 },
-    { 709905, 0xBE91C727, 125 },
-    { 709905, 0xC8A600AF, 123 },
-    { 710310, 0x8262F686, 499 },
-    { 712449, 0x6FBA475D, 524 },
-    { 713017, 0xDD3E1573, 59 },
-    { 713017, 0xDD3E1573, 60 },
-    { 715493, 0xB5CEB8AC, 116 },
-    { 715493, 0xB5CEB8AC, 117 },
-    { 715777, 0x6ECAC695, 377 },
-    { 717089, 0xC4C98345, 488 },
-    { 717089, 0xC4C98345, 492 },
-    { 717089, 0xC4C98345, 493 },
-    { 722629, 0x12EE2811, 158 },
-    { 722629, 0x12EE2811, 160 },
-    { 722629, 0x12EE2811, 161 },
-    { 722629, 0x12EE2811, 163 },
-    { 722629, 0x503D9154, 159 },
-    { 722629, 0x503D9154, 162 },
-    { 724251, 0x55FBF4D9, 448 },
-    { 727298, 0x6A744E90, 514 },
-    { 728031, 0x3B15558C, 176 },
-    { 728031, 0xE8A84E57, 174 },
-    { 728031, 0xE8A84E57, 175 },
-    { 741480, 0xF3F91B96, 523 },
-    { 750800, 0x69E57F17, 235 },
-    { 752691, 0xA4498079, 409 },
-    { 756960, 0x9FF6E6D1, 297 },
-    { 762618, 0xBFA220F0, 343 },
-    { 762618, 0xBFA220F0, 344 },
-    { 762618, 0xBFA220F0, 345 },
-    { 762618, 0xBFA220F0, 346 },
-    { 763696, 0xFE6FE08E, 483 },
-    { 768611, 0x12DA0292, 446 },
-    { 768611, 0x12DA0292, 447 },
-    { 776483, 0xD30CBD07, 318 },
-    { 778295, 0x04B9FBD1, 371 },
-    { 781656, 0xF8DF863D, 114 },
-    { 793989, 0xC348D9DD, 135 },
-    { 796776, 0x916DEEC3, 52 },
-    { 836040, 0x8B203A72, 298 },
-    { 841223, 0x3881E7D8, 443 },
-    { 845795, 0x5534B7D6, 190 },
-    { 854881, 0x1459FE90, 271 },
-    { 861008, 0x222F8596, 469 },
-    { 873739, 0x5A17B7F3, 446 },
-    { 878119, 0x66D37BB0, 481 },
-    { 881832, 0x07BA1051, 164 },
-    { 886592, 0xC8777AE6, 182 },
-    { 905741, 0xF587661F, 10 },
-    { 915654, 0xFE3D8C83, 501 },
-    { 919267, 0x48CA4215, 519 },
-    { 920919, 0x8A8ACF85, 36 },
-    { 923019, 0xBBC55DF2, 180 },
-    { 932247, 0xDDB60023, 245 },
-    { 932827, 0xA8CD6E0F, 204 },
-    { 934930, 0xC8E10C4F, 483 },
-    { 935440, 0xF8FADB87, 474 },
-    { 935440, 0xF8FADB87, 475 },
-    { 935440, 0xF8FADB87, 476 },
-    { 937303, 0x3D009620, 458 },
-    { 937760, 0x421E2C0C, 495 },
-    { 940595, 0x79BB584B, 403 },
-    { 941398, 0xF6409404, 442 },
-    { 942697, 0x022A3D8D, 380 },
-    { 947420, 0x34BA0DDB, 112 },
-    { 947953, 0xBECDCA89, 387 },
-    { 952832, 0xD049FB63, 182 },
-    { 952832, 0xD049FB63, 183 },
-    { 961234, 0x5A1BD139, 11 },
-    { 968055, 0x28FB1EEE, 411 },
-    { 977184, 0x77888AC3, 364 },
-    { 978766, 0x53BB1241, 307 },
-    { 978766, 0x53BB1241, 308 },
-    { 983617, 0x6639F781, 316 },
-    { 991878, 0x09E186BF, 80 },
-    { 991878, 0x09E186BF, 81 },
-    { 1005584, 0xC9271B29, 79 },
-    { 1009955, 0x64400915, 270 },
-    { 1027593, 0xC6EF9266, 500 },
-    { 1027593, 0xC6EF9266, 501 },
-    { 1038757, 0xFA687C02, 374 },
-    { 1049640, 0x9CC27CD2, 471 },
-    { 1067467, 0x97B04853, 423 },
-    { 1072866, 0x1C0D69C9, 272 },
-    { 1073041, 0x70299134, 15 },
-    { 1081856, 0x9BA24ED4, 371 },
-    { 1088224, 0x44BA535F, 37 },
-    { 1097715, 0x88766EE4, 5 },
-    { 1101785, 0xEA12C8B9, 111 },
-    { 1101785, 0xEA12C8B9, 112 },
-    { 1101785, 0xEA12C8B9, 113 },
-    { 1109655, 0x05F36E83, 6 },
-    { 1109725, 0x7E69AC5E, 29 },
-    { 1111000, 0x805F4E18, 518 },
-    { 1111226, 0x30C0D655, 232 },
-    { 1111536, 0x33E75AB3, 356 },
-    { 1111536, 0x5C67F7B0, 355 },
-    { 1118400, 0xFE5ECD5A, 304 },
-    { 1123344, 0x0A581B6A, 29 },
-    { 1131233, 0x6017935A, 334 },
-    { 1132633, 0xAB5B070F, 109 },
-    { 1137646, 0xFF5D8E7A, 234 },
-    { 1146357, 0xECC70C2E, 157 },
-    { 1150433, 0x9E12AD99, 333 },
-    { 1162853, 0xCC24D560, 73 },
-    { 1172219, 0x6DCF1C66, 97 },
-    { 1176686, 0x5981AD38, 438 },
-    { 1178963, 0xB1757729, 134 },
-    { 1179131, 0x1B50472D, 133 },
-    { 1189325, 0xE4027C76, 388 },
-    { 1196787, 0xA32A321E, 296 },
-    { 1204791, 0x778AD5BE, 48 },
-    { 1213262, 0xB19B78F5, 373 },
-    { 1217346, 0xF16FE4FB, 306 },
-    { 1222987, 0x80EEF853, 177 },
-    { 1228254, 0xF688E31D, 21 },
-    { 1238417, 0x5296E523, 267 },
-    { 1253543, 0xC43528F7, 170 },
-    { 1254195, 0x54DD6408, 421 },
-    { 1263801, 0xE8610730, 2 },
-    { 1264343, 0x923F6F25, 476 },
-    { 1267305, 0xD9A3D97C, 77 },
-    { 1274232, 0x75BA825F, 367 },
-    { 1275321, 0x1A8224D6, 475 },
-    { 1280559, 0x1E97A686, 34 },
-    { 1297071, 0x3FEB6FD0, 365 },
-    { 1308939, 0xE3ADE97E, 76 },
-    { 1351431, 0x9BACB58F, 49 },
-    { 1359939, 0x504D18A7, 75 },
-    { 1370208, 0x7D6C5AB3, 328 },
-    { 1386650, 0x2C546540, 51 },
-    { 1403824, 0x6331FF9C, 474 },
-    { 1426038, 0xD9915A7A, 291 },
-    { 1427418, 0xDBCCC690, 50 },
-    { 1427418, 0xFA2FBFCA, 51 },
-    { 1442103, 0x03D22085, 35 },
-    { 1442615, 0x76B5C5C3, 36 },
-    { 1489682, 0x765482DB, 243 },
-    { 1498058, 0xBAD93C1B, 154 },
-    { 1498090, 0x40DA952D, 155 },
-    { 1498254, 0x7B1FACD7, 204 },
-    { 1503974, 0x31708061, 178 },
-    { 1507821, 0x183F70F3, 110 },
-    { 1543695, 0xEC0FBC52, 422 },
-    { 1544376, 0xE610C664, 504 },
-    { 1564160, 0x6EFED6B7, 254 },
-    { 1588083, 0xB7C64CFE, 259 },
-    { 1607234, 0x06FC69B3, 16 },
-    { 1616544, 0x591CC4DC, 381 },
-    { 1655539, 0x72D443F6, 442 },
-    { 1675637, 0x35AA8EDE, 101 },
-    { 1720594, 0xC53D91EC, 5 },
-    { 1721979, 0x06A2D426, 441 },
-    { 1738520, 0x71E43ADE, 50 },
-    { 1741642, 0x0DA70A7F, 420 },
-    { 1753104, 0xAAC43B8A, 146 },
-    { 1753104, 0xAAC43B8A, 147 },
-    { 1859531, 0xC98EFCC6, 252 },
-    { 1859531, 0xC98EFCC6, 253 },
-    { 1864183, 0xC08225D9, 432 },
-    { 1867860, 0xEA1DABEE, 420 },
-    { 1887321, 0x0AC5BD49, 126 },
-    { 1888714, 0x2602DA43, 481 },
-    { 1899256, 0x347B9B9E, 430 },
-    { 1923995, 0x23365A08, 141 },
-    { 1934962, 0x98C4E727, 440 },
-    { 1935083, 0xBAC24E89, 168 },
-    { 1982751, 0x30B6061B, 140 },
-    { 2051884, 0x0E14DAD8, 115 },
-    { 2053204, 0x1B5003A1, 384 },
-    { 2053204, 0x1B5003A1, 385 },
-    { 2103560, 0xAEAE0356, 202 },
-    { 2202936, 0x31E86D7E, 402 },
-    { 2211582, 0xB15F1751, 113 },
-    { 2213377, 0xDB943043, 363 },
-    { 2216607, 0xE0C59CE4, 389 },
-    { 2267004, 0x01E2DDC7, 8 },
-    { 2267004, 0x01E2DDC7, 9 },
-    { 2276340, 0xA8CA4626, 229 },
-    { 2323389, 0x01CAD068, 343 },
-    { 2323389, 0x9F8CF135, 344 },
-    { 2323389, 0x9F8CF135, 345 },
-    { 2324000, 0xFF722CD4, 346 },
-    { 2426283, 0xAFD68ACF, 449 },
-    { 2426283, 0xAFD68ACF, 450 },
-    { 2429047, 0xAF3D4FED, 14 },
-    { 2433616, 0xEA930ACA, 242 },
-    { 2464255, 0x43794FA6, 326 },
-    { 2474590, 0x92A47A2D, 516 },
-    { 2474590, 0x92A47A2D, 517 },
-    { 2598847, 0xB326A02F, 178 },
-    { 2598921, 0x3BA26903, 250 },
-    { 2598921, 0x3BA26903, 251 },
-    { 2629981, 0x254400E9, 355 },
-    { 2629981, 0xDB03F42E, 356 },
-    { 2644842, 0x69A173DC, 254 },
-    { 2767080, 0x069F1D34, 31 },
-    { 2771272, 0xBE073DB6, 443 },
-    { 2791989, 0x2CD9C50F, 329 },
-    { 2847942, 0xF874F9B0, 21 },
-    { 2885752, 0x8CF84F5E, 25 },
-    { 3016766, 0xC5D95C20, 13 },
-    { 3050273, 0x0B430EFB, 445 },
-    { 3075327, 0x492CC028, 137 },
-    { 3088376, 0x5C523776, 98 },
-    { 3088376, 0x5C523776, 99 },
-    { 3100733, 0xCEEC3DD4, 192 },
-    { 3195112, 0x61BA741F, 32 },
-    { 3195112, 0x61BA741F, 33 },
-    { 3282102, 0xABD80358, 521 },
-    { 3374810, 0xEC425595, 421 },
-    { 3374810, 0xEC425595, 422 },
-    { 3390188, 0x3036124E, 308 },
-    { 3415552, 0x9ABC20F0, 279 },
-    { 3430389, 0x3F81A95F, 264 },
-    { 3611522, 0x36518235, 417 },
-    { 3611522, 0x36518235, 418 },
-    { 3611522, 0x36518235, 419 },
-    { 3626745, 0x7966242F, 444 },
-    { 3646931, 0x20C4744A, 12 },
-    { 3757470, 0xEA9407A3, 364 },
-    { 3945602, 0x11DD9519, 322 },
-    { 3987844, 0xA2B110EF, 171 },
-    { 4067446, 0x0308D0D1, 482 },
-    { 4128774, 0xA99E9424, 267 },
-    { 4143949, 0x86072783, 15 },
-    { 4147732, 0x9D86DE4D, 328 },
-    { 4196020, 0x162B696A, 125 },
-    { 4325376, 0xDE532DAA, 30 },
-    { 5259205, 0x7220334E, 410 },
-    { 7585664, 0x30AAB11E, 60 },
-    { 7841568, 0xE33BA00E, 348 },
-    { 8197521, 0x18F8CDF2, 35 },
-    { 8836276, 0x8282AF18, 494 },
-    { 11159840, 0x723E60F9, 124 },
-    { 12361532, 0x298DD5B5, 59 },
-    { 12408292, 0xBF0EAAC0, 116 },
-    { 14604584, 0xEC8725DB, 117 },
-    { 14604584, 0xEC8725DB, 122 },
-    { 17420824, 0x48D1453C, 158 },
-    { 17420824, 0x48D1453C, 160 },
-    { 18195736, 0x903DCC27, 161 },
-    { 18195736, 0x903DCC27, 163 },
-    { 18240172, 0x15CD1448, 159 },
-    { 18654796, 0xD4BB05C0, 162 },
-    { 18689235, 0x74E3B084, 313 },
-    { 26656768, 0x3B6306D9, 291 },
-    { 33867776, 0x04C1E113, 468 },
-    { 33867776, 0x04C1E113, 470 },
-    { 34257856, 0x2E803216, 310 },
-    { 35527205, 0xD17835FB, 312 },
-    { 37875279, 0x38B70CE8, 311 },
-    { 49089114, 0x76EF5D5A, 183 },
-    { 421502976, 0xAD2EE449, 73 },
-    { 610662512, 0x21FFAFB4, 126 },
-    { 1862948864, 0x1D642B10, 494 },
+    { 31, 0x3C6B1E7A, 800 },
+    { 31, 0x3C6B1E7A, 802 },
+    { 69, 0xC898D4A2, 327 },
+    { 72, 0x10AD023B, 327 },
+    { 72, 0x83BE98E8, 827 },
+    { 217, 0x8F50E84C, 146 },
+    { 256, 0x8CFB3C13, 649 },
+    { 334, 0x5DAE1858, 128 },
+    { 340, 0x050F9D56, 770 },
+    { 416, 0x4D7D9E7F, 844 },
+    { 468, 0x15789F0C, 255 },
+    { 469, 0x586F59D6, 53 },
+    { 472, 0xB3839449, 443 },
+    { 480, 0xC168E424, 798 },
+    { 536, 0x45DC4C10, 787 },
+    { 584, 0x821B9ACB, 744 },
+    { 684, 0x2F9442A3, 331 },
+    { 686, 0xCF8F59AA, 471 },
+    { 694, 0xC6469170, 792 },
+    { 721, 0xC95D96EF, 103 },
+    { 754, 0x61EEF0EB, 286 },
+    { 758, 0x42CA8467, 685 },
+    { 776, 0x6403F92A, 448 },
+    { 784, 0xFBAC5E69, 183 },
+    { 944, 0xAE14F8C3, 284 },
+    { 952, 0x7B3DCEC6, 582 },
+    { 954, 0x9210807C, 299 },
+    { 1024, 0x90D91B69, 164 },
+    { 1063, 0x9E5F0732, 616 },
+    { 1075, 0x83C53DC9, 305 },
+    { 1220, 0x5E4608B4, 871 },
+    { 1268, 0x5EF6C1E0, 444 },
+    { 1296, 0x2C3DF902, 880 },
+    { 1383, 0x9D287D83, 316 },
+    { 1388, 0x84C17511, 849 },
+    { 1415, 0xBF975A64, 43 },
+    { 1476, 0xE7F6A271, 763 },
+    { 1576, 0x50A3140C, 253 },
+    { 1722, 0xC780AD2F, 252 },
+    { 1742, 0x6AE33FB1, 507 },
+    { 1746, 0x4E91E385, 632 },
+    { 1960, 0x120B65E5, 745 },
+    { 1977, 0xF94C63C7, 362 },
+    { 1983, 0x37E3DCC6, 509 },
+    { 1996, 0xCA21DF42, 262 },
+    { 2288, 0x80A3E1D9, 162 },
+    { 2317, 0x286C13C7, 565 },
+    { 2353, 0xA7648E03, 442 },
+    { 2464, 0x9FD5BCA8, 786 },
+    { 2738, 0x7BDF53B5, 295 },
+    { 2877, 0x414BF40A, 810 },
+    { 2928, 0xD99A86F0, 381 },
+    { 2928, 0xD99A86F0, 382 },
+    { 2970, 0x04663499, 147 },
+    { 3006, 0x20D2A6B2, 78 },
+    { 3115, 0x9D4EB9A4, 513 },
+    { 3121, 0x5DCE7127, 380 },
+    { 3121, 0x72FCA229, 635 },
+    { 3121, 0x984B800C, 638 },
+    { 3121, 0x984B800C, 639 },
+    { 3121, 0x9FD66691, 379 },
+    { 3121, 0xDE7F5D15, 383 },
+    { 3121, 0xDE7F5D15, 384 },
+    { 3316, 0x5B051922, 294 },
+    { 3440, 0xE993B202, 604 },
+    { 3535, 0xA5E72C0A, 571 },
+    { 3680, 0xFF8092E9, 350 },
+    { 4023, 0xA2CFA4DA, 536 },
+    { 4065, 0x1B9D6D05, 488 },
+    { 4096, 0xDEB99E8B, 437 },
+    { 4336, 0x3F16AC43, 788 },
+    { 4352, 0xCA7CD100, 324 },
+    { 4448, 0x53E10777, 486 },
+    { 4878, 0x7DE6F3A6, 364 },
+    { 4973, 0x4E7135FD, 354 },
+    { 4997, 0x4A8ACA56, 419 },
+    { 5150, 0x314E15B9, 372 },
+    { 5379, 0x57F5F78A, 792 },
+    { 5379, 0x57F5F78A, 793 },
+    { 5536, 0x37EE9C5A, 427 },
+    { 5551, 0x210334AD, 514 },
+    { 5651, 0xD152DFBF, 50 },
+    { 5696, 0xF4577FDD, 141 },
+    { 5722, 0x81B8C9AA, 501 },
+    { 5722, 0x81B8C9AA, 502 },
+    { 5722, 0x81B8C9AA, 503 },
+    { 5722, 0x81B8C9AA, 504 },
+    { 5816, 0x356FED16, 277 },
+    { 5845, 0x0B4D5C82, 742 },
+    { 5845, 0xD3084383, 743 },
+    { 5896, 0xFCA05BB8, 780 },
+    { 6027, 0xD94B5242, 138 },
+    { 6036, 0xAB347B46, 186 },
+    { 6146, 0x172967C9, 677 },
+    { 6366, 0x8F5E15A3, 690 },
+    { 6452, 0x74D48062, 585 },
+    { 6462, 0x9B4957E6, 36 },
+    { 6464, 0x290D29EA, 37 },
+    { 6464, 0x9752F247, 38 },
+    { 6466, 0xB7C08C07, 39 },
+    { 6656, 0x3D5D7BAD, 199 },
+    { 6716, 0x15AD1E74, 405 },
+    { 6720, 0x9A0CF0F5, 495 },
+    { 6797, 0xD22FB693, 481 },
+    { 7026, 0xC4C71C33, 453 },
+    { 7153, 0x183A5EAB, 32 },
+    { 7200, 0x2DBEE83F, 215 },
+    { 7504, 0xAD850952, 289 },
+    { 7761, 0xC4C66A3D, 145 },
+    { 8017, 0x571C77B2, 545 },
+    { 8029, 0x856330F6, 655 },
+    { 8044, 0xF41B7309, 596 },
+    { 8070, 0xD44245EB, 386 },
+    { 8112, 0x6D3E2678, 28 },
+    { 8154, 0x2E232DA9, 653 },
+    { 8154, 0xB5E7C36E, 651 },
+    { 8192, 0x31BD88E9, 369 },
+    { 8325, 0xAF895636, 839 },
+    { 8325, 0xAF895636, 840 },
+    { 8490, 0x26C6942B, 681 },
+    { 8627, 0x1C13B075, 48 },
+    { 8652, 0x9893E98D, 246 },
+    { 8652, 0x9893E98D, 247 },
+    { 8653, 0xA95E72FE, 394 },
+    { 8694, 0x931B4F24, 852 },
+    { 8787, 0x9798573E, 577 },
+    { 9104, 0xCDA96C00, 99 },
+    { 9136, 0x115BF90F, 849 },
+    { 9407, 0x075BA9D1, 217 },
+    { 9789, 0xF89BA3C7, 244 },
+    { 9871, 0xD0305411, 120 },
+    { 9880, 0xE9A585F1, 641 },
+    { 9884, 0x011D912C, 547 },
+    { 9884, 0x03B1CA77, 642 },
+    { 9909, 0x10226EAD, 387 },
+    { 9909, 0x10226EAD, 400 },
+    { 10127, 0x891B4D33, 756 },
+    { 10246, 0x0B19D8A0, 549 },
+    { 10427, 0xA21AD12C, 519 },
+    { 10560, 0xB23D2E26, 258 },
+    { 10576, 0xB2C56B0E, 71 },
+    { 10795, 0xBB1FA181, 224 },
+    { 11030, 0x6CE96CA5, 613 },
+    { 11394, 0xC5A4687C, 883 },
+    { 11394, 0xD19C5492, 886 },
+    { 11394, 0xF9EC2D4E, 881 },
+    { 11398, 0x8C81B20A, 494 },
+    { 11398, 0x90D1BC1A, 493 },
+    { 11398, 0xBBC4788A, 492 },
+    { 11402, 0x036192BC, 882 },
+    { 11402, 0x290AED43, 885 },
+    { 11402, 0x963D10E4, 317 },
+    { 11402, 0xD187D19C, 884 },
+    { 11411, 0xD176473D, 399 },
+    { 11411, 0xD176473D, 548 },
+    { 11471, 0x8D0217BE, 231 },
+    { 11650, 0xDCB66B90, 421 },
+    { 11744, 0x40265473, 296 },
+    { 11872, 0x466EC550, 316 },
+    { 12004, 0xEB97324E, 465 },
+    { 12030, 0xDA3AE43C, 393 },
+    { 12035, 0x60E9988F, 332 },
+    { 12299, 0xFE876C72, 310 },
+    { 12314, 0x4B3121EB, 187 },
+    { 12314, 0x4B3121EB, 189 },
+    { 12351, 0xB70DC794, 109 },
+    { 12368, 0x83EE0B03, 557 },
+    { 12448, 0xB5C26C52, 441 },
+    { 12736, 0x42C3A125, 556 },
+    { 12957, 0x3EA87E8E, 627 },
+    { 12960, 0x2FCE9F31, 629 },
+    { 13340, 0xB721D4EA, 733 },
+    { 13635, 0x6D4F6966, 537 },
+    { 13659, 0x688947FE, 11 },
+    { 13767, 0x60D3DB67, 813 },
+    { 14001, 0x0B39F2F5, 128 },
+    { 14218, 0xEA6707FF, 487 },
+    { 14626, 0x90B3BB07, 585 },
+    { 15031, 0x5B9185FA, 468 },
+    { 15128, 0xB47B4A06, 715 },
+    { 15360, 0x248FEFA3, 373 },
+    { 15372, 0x9D34534A, 551 },
+    { 15626, 0xB7F038F5, 33 },
+    { 16000, 0x745359F9, 727 },
+    { 16008, 0x83378EE4, 76 },
+    { 16012, 0xE7EC030F, 5 },
+    { 16384, 0x6D5B558F, 100 },
+    { 16384, 0x78FEC0A1, 416 },
+    { 16384, 0x97BF4FC5, 796 },
+    { 16384, 0xF915C8B5, 485 },
+    { 16391, 0x57106C0E, 580 },
+    { 16454, 0x7B5734E0, 78 },
+    { 16512, 0x04BF9936, 795 },
+    { 16600, 0xC2373323, 460 },
+    { 16700, 0x57B5ECA6, 463 },
+    { 16700, 0xCE3E927D, 461 },
+    { 16700, 0xCE3E927D, 462 },
+    { 17085, 0x21CFFE15, 689 },
+    { 17241, 0x232013F5, 791 },
+    { 17471, 0x2C0046B6, 840 },
+    { 17622, 0x2EBE497F, 731 },
+    { 17664, 0x8707DAAB, 713 },
+    { 17792, 0xB43A3AE8, 714 },
+    { 17807, 0x776A9497, 722 },
+    { 17837, 0xADC28C05, 872 },
+    { 17898, 0x40A28052, 237 },
+    { 17898, 0xF32DA525, 433 },
+    { 17947, 0xC9A7B7D6, 22 },
+    { 18068, 0x7F1C0755, 529 },
+    { 18071, 0x52B448C5, 323 },
+    { 18171, 0x991A9ADF, 867 },
+    { 18201, 0xDA0D4F30, 155 },
+    { 18328, 0xB3EB1A2E, 152 },
+    { 18471, 0x32F56471, 137 },
+    { 18493, 0xC062644C, 157 },
+    { 18610, 0x7D9EA4ED, 735 },
+    { 18677, 0xB6F7B862, 805 },
+    { 18709, 0xF03A15E7, 388 },
+    { 18944, 0x80DC9886, 80 },
+    { 19028, 0x4CC3D6DA, 609 },
+    { 19106, 0xF182AB08, 110 },
+    { 19329, 0xB2C4894B, 842 },
+    { 19342, 0x81DADB5E, 15 },
+    { 19356, 0x455809A6, 391 },
+    { 19697, 0xAC464377, 278 },
+    { 20028, 0x388AAA5D, 188 },
+    { 20257, 0x64EA3378, 204 },
+    { 20257, 0x64EA3378, 205 },
+    { 20257, 0x64EA3378, 206 },
+    { 20273, 0x91F13FA1, 309 },
+    { 20916, 0xCB785BCB, 422 },
+    { 20937, 0xBAAAB071, 302 },
+    { 21017, 0xCE547DCB, 303 },
+    { 21152, 0x52A32332, 330 },
+    { 21190, 0xD2EFC304, 112 },
+    { 21307, 0xB7DDD654, 291 },
+    { 21316, 0x06098240, 489 },
+    { 21484, 0x1E6E7EDB, 676 },
+    { 21564, 0x024D01BE, 499 },
+    { 21789, 0xD5FC0AFF, 297 },
+    { 21896, 0xA2407C6F, 179 },
+    { 22211, 0x7548D763, 590 },
+    { 22450, 0x90D620D5, 589 },
+    { 22795, 0x34D5700F, 272 },
+    { 22885, 0xDBAC876C, 588 },
+    { 23184, 0xEED23C92, 109 },
+    { 23295, 0xBF6AD3F3, 86 },
+    { 23808, 0x29089BBE, 101 },
+    { 23920, 0xEBA10CC7, 605 },
+    { 24586, 0x86602CD3, 479 },
+    { 24808, 0xA95C63EC, 454 },
+    { 24904, 0xAB14B477, 455 },
+    { 24934, 0x369BE736, 604 },
+    { 24951, 0xB6F76266, 89 },
+    { 25006, 0x843FECBF, 522 },
+    { 25072, 0xC44D63F7, 686 },
+    { 25088, 0x28E9B1E2, 40 },
+    { 25510, 0xD1902B3E, 424 },
+    { 25667, 0x2B0A78EF, 522 },
+    { 25679, 0x943914B7, 11 },
+    { 25820, 0x216435F1, 211 },
+    { 25953, 0xFE5E35E7, 761 },
+    { 26034, 0xE7C7EF6E, 704 },
+    { 26196, 0xA2066957, 508 },
+    { 26496, 0x5A7EEE96, 1 },
+    { 26616, 0x0C6B2BB2, 140 },
+    { 26624, 0xF0D52DAA, 376 },
+    { 26642, 0xE7AF5A93, 570 },
+    { 26674, 0x705BA7F1, 559 },
+    { 26691, 0x1016DB22, 253 },
+    { 26701, 0x9F443E77, 482 },
+    { 26952, 0x18282989, 512 },
+    { 26962, 0x611CD195, 106 },
+    { 27059, 0xB9B251F7, 826 },
+    { 27104, 0x39BB6A7A, 305 },
+    { 27376, 0x316769D6, 392 },
+    { 27479, 0xFF7244A3, 662 },
+    { 27479, 0xFF7244A3, 663 },
+    { 27492, 0x2AABFD89, 315 },
+    { 27779, 0x0B1073BB, 666 },
+    { 27779, 0x0B1073BB, 667 },
+    { 27808, 0x3D79004A, 665 },
+    { 27808, 0x3D79004A, 666 },
+    { 27886, 0x19996BF1, 133 },
+    { 27889, 0x46BE374C, 659 },
+    { 27889, 0x46BE374C, 667 },
+    { 27894, 0x424AC8E7, 660 },
+    { 27894, 0x424AC8E7, 661 },
+    { 28039, 0x937C04CF, 664 },
+    { 28039, 0x937C04CF, 665 },
+    { 28107, 0x1FE95F81, 663 },
+    { 28107, 0x1FE95F81, 664 },
+    { 28182, 0x49A22EDE, 658 },
+    { 28182, 0x49A22EDE, 660 },
+    { 28192, 0xA283FF6D, 784 },
+    { 28192, 0xA283FF6D, 785 },
+    { 28199, 0x462A3E79, 595 },
+    { 28400, 0xD21FAA9A, 783 },
+    { 28400, 0xD21FAA9A, 784 },
+    { 28417, 0x914ECF6A, 32 },
+    { 28550, 0x98FDF127, 661 },
+    { 28550, 0x98FDF127, 662 },
+    { 28582, 0x87F1B455, 116 },
+    { 28672, 0xF4F88BF2, 769 },
+    { 28896, 0x03B081B4, 782 },
+    { 28896, 0x03B081B4, 783 },
+    { 28950, 0xE4ACCE5C, 550 },
+    { 29104, 0x3686D9C6, 722 },
+    { 29238, 0xAAE69463, 719 },
+    { 29238, 0xABDA753B, 720 },
+    { 29336, 0xC95C8C8A, 823 },
+    { 29434, 0x902FE6BB, 290 },
+    { 29632, 0x1D56D6B7, 781 },
+    { 29632, 0x1D56D6B7, 782 },
+    { 29706, 0x347D9B77, 169 },
+    { 29706, 0x347D9B77, 170 },
+    { 29706, 0x347D9B77, 171 },
+    { 29793, 0xEC217651, 426 },
+    { 29808, 0xAC8E8586, 781 },
+    { 29808, 0xAC8E8586, 785 },
+    { 29969, 0x07488F15, 86 },
+    { 30105, 0x7B28AB17, 843 },
+    { 30184, 0x946FC53E, 212 },
+    { 30470, 0x62FCBABA, 874 },
+    { 30922, 0x69C23E35, 54 },
+    { 30991, 0x553B2243, 75 },
+    { 31007, 0x80EBA074, 75 },
+    { 31237, 0xE7F0F6F3, 703 },
+    { 31520, 0xD9105603, 320 },
+    { 31546, 0x165110F3, 721 },
+    { 31568, 0x1A95A4A0, 768 },
+    { 31680, 0xAB6988B5, 523 },
+    { 31687, 0x49585C90, 84 },
+    { 31744, 0x86BDC5F3, 713 },
+    { 31807, 0x684E3957, 177 },
+    { 31812, 0xE1FE9605, 736 },
+    { 31824, 0x9DC517D5, 281 },
+    { 31885, 0x4DD466EF, 690 },
+    { 31989, 0x77F76276, 438 },
+    { 32000, 0x1B3894E4, 459 },
+    { 32000, 0x2F078DF9, 220 },
+    { 32000, 0x33083650, 219 },
+    { 32000, 0x434A4730, 335 },
+    { 32000, 0x59DE2B71, 218 },
+    { 32000, 0x8068B88B, 363 },
+    { 32000, 0xB6A8D7D7, 794 },
+    { 32273, 0x37137D27, 811 },
+    { 32429, 0x3B26E011, 107 },
+    { 32536, 0x247A52EA, 273 },
+    { 32609, 0x20967787, 596 },
+    { 32706, 0x21E63FD0, 484 },
+    { 32713, 0x1A98C06F, 56 },
+    { 32768, 0x24A50509, 1 },
+    { 32768, 0x8DEB1082, 232 },
+    { 32785, 0x8458C7C6, 404 },
+    { 33020, 0x2D6A0F10, 723 },
+    { 33112, 0xA0F6F2AE, 658 },
+    { 33112, 0xA0F6F2AE, 659 },
+    { 33120, 0xFD67127F, 439 },
+    { 33278, 0x796CEBAF, 860 },
+    { 33278, 0x796CEBAF, 863 },
+    { 33451, 0x744DDC6E, 496 },
+    { 33640, 0x8472E258, 205 },
+    { 33803, 0x833F2E0C, 537 },
+    { 33946, 0x1DC537AF, 55 },
+    { 33986, 0x0B3DD180, 680 },
+    { 33995, 0x3250CD77, 716 },
+    { 34103, 0x60981CF7, 163 },
+    { 34815, 0x08F3CBC5, 204 },
+    { 34815, 0x08F3CBC5, 304 },
+    { 34815, 0x08F3CBC5, 310 },
+    { 35280, 0x61639D72, 85 },
+    { 35331, 0x40CBD5B8, 466 },
+    { 35432, 0x8AEE4485, 876 },
+    { 35709, 0x76528982, 827 },
+    { 35991, 0xF71C9B6B, 94 },
+    { 36114, 0x06C09829, 439 },
+    { 36160, 0x06D7CEF1, 495 },
+    { 36592, 0x4E56116E, 804 },
+    { 36603, 0xC59F7A55, 283 },
+    { 36666, 0xC20040BB, 826 },
+    { 36692, 0xE2358D36, 797 },
+    { 36880, 0x4FD5ACAA, 794 },
+    { 37344, 0x13AA642E, 796 },
+    { 37344, 0xE1AA48FB, 795 },
+    { 37461, 0xC77C963A, 243 },
+    { 37923, 0xC903B4DD, 121 },
+    { 37923, 0xC903B4DD, 122 },
+    { 37923, 0xC903B4DD, 123 },
+    { 38225, 0x093B6E77, 449 },
+    { 38238, 0x8BEC61CB, 534 },
+    { 38400, 0x06F3692B, 402 },
+    { 38784, 0xD5FF6013, 215 },
+    { 38864, 0xC7A0AF4C, 751 },
+    { 39470, 0x2700A426, 631 },
+    { 39655, 0x53621C5F, 178 },
+    { 39886, 0xBA81BB8F, 576 },
+    { 40067, 0x61C6B887, 479 },
+    { 40218, 0x019AD12A, 106 },
+    { 40218, 0x019AD12A, 559 },
+    { 40218, 0x019AD12A, 570 },
+    { 40395, 0xA330E60A, 718 },
+    { 40898, 0x9AB69F1B, 730 },
+    { 41009, 0xC5165D9B, 704 },
+    { 41183, 0xBF04E871, 647 },
+    { 41326, 0xC059DE9E, 342 },
+    { 41549, 0x7F1B159F, 248 },
+    { 41549, 0x7F1B159F, 249 },
+    { 41549, 0x7F1B159F, 250 },
+    { 41764, 0x3DF296BD, 97 },
+    { 41824, 0x44205211, 552 },
+    { 42272, 0xD9848E9A, 289 },
+    { 42319, 0x379756D5, 568 },
+    { 42453, 0x31954AA0, 313 },
+    { 42613, 0xAC042B41, 72 },
+    { 42825, 0x2AEC3594, 576 },
+    { 43008, 0xE4EFD7FC, 104 },
+    { 43125, 0x6AC375F5, 217 },
+    { 43160, 0x54E65973, 461 },
+    { 43208, 0xCD21FDEA, 462 },
+    { 43265, 0x1C7204BB, 345 },
+    { 43384, 0x2560BD45, 463 },
+    { 43462, 0xF1BE4652, 341 },
+    { 43760, 0x3ADDBBF6, 469 },
+    { 44123, 0xB1AF34D5, 776 },
+    { 44160, 0x35641EA6, 630 },
+    { 44234, 0x8AF0A289, 797 },
+    { 44582, 0x7BCB9289, 52 },
+    { 44655, 0xC107218E, 77 },
+    { 44720, 0xC3371160, 234 },
+    { 44962, 0xFB804F0D, 738 },
+    { 45343, 0x3B471CF5, 77 },
+    { 45408, 0xC53E8A08, 226 },
+    { 45461, 0xCE515D58, 245 },
+    { 45600, 0x7D2CB17B, 45 },
+    { 45745, 0x0025FE95, 206 },
+    { 45770, 0x0B83952B, 104 },
+    { 45936, 0x3518F506, 328 },
+    { 45948, 0xF6A005D5, 688 },
+    { 46134, 0x0BC4CB52, 376 },
+    { 46196, 0x20F0B0CC, 233 },
+    { 46247, 0x80BF127C, 854 },
+    { 46440, 0xEDE8BF33, 426 },
+    { 47064, 0x6D9624EB, 232 },
+    { 47466, 0xBE7AFE46, 862 },
+    { 47466, 0xBE7AFE46, 863 },
+    { 47494, 0x4C164F13, 887 },
+    { 48282, 0x21D46C6B, 236 },
+    { 48302, 0xFEBE3E37, 105 },
+    { 48326, 0xA3BF475E, 171 },
+    { 48336, 0x9FADCD4B, 879 },
+    { 48344, 0xF0F35BA2, 860 },
+    { 48344, 0xF0F35BA2, 861 },
+    { 48384, 0x371D64C3, 369 },
+    { 48543, 0x7A0A75EE, 170 },
+    { 48545, 0xBF4D0F41, 530 },
+    { 48611, 0x3870E512, 169 },
+    { 48722, 0xA783E64C, 425 },
+    { 49041, 0x04CE08B0, 861 },
+    { 49041, 0x04CE08B0, 862 },
+    { 49152, 0x93F02F1B, 94 },
+    { 49982, 0xEF5DB5AC, 554 },
+    { 50030, 0x8925BD5D, 273 },
+    { 50047, 0xF9A06E4C, 321 },
+    { 50101, 0x6B313CEC, 532 },
+    { 50518, 0x75B97E11, 181 },
+    { 50902, 0x32F6F7A5, 820 },
+    { 51190, 0x14C4FF5F, 133 },
+    { 51190, 0x14C4FF5F, 134 },
+    { 51200, 0x5F83E0D2, 34 },
+    { 51239, 0x11443223, 200 },
+    { 51788, 0x74AD1871, 297 },
+    { 51819, 0xCC64D6BE, 279 },
+    { 52482, 0x319DDAEB, 440 },
+    { 52672, 0x2BCF4412, 228 },
+    { 52753, 0x8C4D05C4, 627 },
+    { 52857, 0x0385B6AF, 251 },
+    { 53647, 0x12DF8FD6, 450 },
+    { 53647, 0x12DF8FD6, 451 },
+    { 53707, 0xD4801A99, 377 },
+    { 54183, 0x79D1E558, 672 },
+    { 54183, 0x79D1E558, 673 },
+    { 54198, 0xD978558C, 675 },
+    { 54273, 0x1768493E, 443 },
+    { 54384, 0x88214BE3, 676 },
+    { 54439, 0x2EE53566, 220 },
+    { 54512, 0xA186949B, 674 },
+    { 54595, 0x66BA1884, 219 },
+    { 54688, 0xC81FDF89, 218 },
+    { 54796, 0xF14D191E, 98 },
+    { 55067, 0x791CE265, 23 },
+    { 55296, 0x7D135A63, 470 },
+    { 56076, 0x88F54ABA, 422 },
+    { 56356, 0x692A2FC1, 365 },
+    { 56449, 0x85A09161, 145 },
+    { 56472, 0x5CB968BF, 404 },
+    { 56662, 0x26396D13, 334 },
+    { 56832, 0xB7FAB129, 683 },
+    { 56844, 0x25DD0DBE, 502 },
+    { 56860, 0x7EC3B2F2, 501 },
+    { 56876, 0x1A603C8E, 503 },
+    { 56876, 0x56AEE297, 504 },
+    { 56973, 0x452BFCF7, 57 },
+    { 57023, 0x8461FC2C, 569 },
+    { 57065, 0x3691797E, 134 },
+    { 57171, 0xB1A3F1E5, 242 },
+    { 57256, 0x6C039689, 272 },
+    { 57520, 0x8537CDAF, 226 },
+    { 57789, 0xCB713714, 160 },
+    { 57856, 0xFFA106AD, 194 },
+    { 58067, 0x76624C13, 689 },
+    { 58306, 0x8E593E55, 464 },
+    { 58335, 0x69FA894D, 135 },
+    { 58515, 0xDF8F7B8B, 703 },
+    { 58805, 0xA24F99F2, 143 },
+    { 58852, 0xFCA456A7, 225 },
+    { 59066, 0x43D42BCA, 773 },
+    { 59150, 0xD5420A3B, 546 },
+    { 59552, 0x6C9503EF, 224 },
+    { 59676, 0x30C4780A, 339 },
+    { 59775, 0x9F9A4528, 320 },
+    { 59859, 0x1A30D28A, 140 },
+    { 59992, 0xC5ECFD1A, 874 },
+    { 60659, 0x6CA1F3C0, 127 },
+    { 60661, 0x55CE641C, 414 },
+    { 60809, 0x4FBFD253, 644 },
+    { 60904, 0xF06B5261, 314 },
+    { 60919, 0x4655D710, 634 },
+    { 61144, 0xA09433CA, 500 },
+    { 61172, 0x4854A9B2, 821 },
+    { 61184, 0x67697751, 193 },
+    { 61200, 0x62C20356, 333 },
+    { 61206, 0x73EB65E4, 412 },
+    { 61424, 0x8A3423F6, 579 },
+    { 61440, 0x178014CB, 366 },
+    { 61440, 0xF7729898, 81 },
+    { 61599, 0x723DB48E, 136 },
+    { 61607, 0xB86758DC, 108 },
+    { 61815, 0x32A99373, 260 },
+    { 61952, 0xA8D30C64, 146 },
+    { 62081, 0x28CD1C72, 142 },
+    { 62111, 0x38DDBCA2, 306 },
+    { 62195, 0x993A534B, 119 },
+    { 62238, 0x60931701, 636 },
+    { 62238, 0x60931701, 637 },
+    { 62305, 0xA13264D3, 820 },
+    { 62549, 0xAB280870, 817 },
+    { 62640, 0x89B439F1, 340 },
+    { 62676, 0x0FECF427, 517 },
+    { 62704, 0x2695D003, 657 },
+    { 63083, 0xBDADF35D, 126 },
+    { 63569, 0x6F2C0CAA, 588 },
+    { 63595, 0xE5D4C0F8, 88 },
+    { 63728, 0x0B3D016A, 528 },
+    { 63888, 0x2E548FEC, 590 },
+    { 63950, 0x26410B95, 589 },
+    { 64000, 0x42962F4D, 331 },
+    { 64004, 0x090C1B70, 42 },
+    { 64128, 0x875B132B, 538 },
+    { 64203, 0x03A4FB85, 521 },
+    { 64256, 0xC85FF368, 308 },
+    { 64355, 0x99127467, 39 },
+    { 64403, 0x53A0ACF5, 38 },
+    { 64419, 0xC63FD433, 276 },
+    { 64554, 0x7173E092, 498 },
+    { 64572, 0xF0FB4415, 469 },
+    { 64611, 0x5C73DF88, 37 },
+    { 64707, 0x76531B31, 36 },
+    { 64768, 0xB908255E, 593 },
+    { 64768, 0xF03A5A0E, 16 },
+    { 64848, 0x2860EE48, 553 },
+    { 64963, 0xD22ED05C, 254 },
+    { 65021, 0xFFA4A9AF, 208 },
+    { 65024, 0xB2FCCAAC, 512 },
+    { 65231, 0x299296FA, 520 },
+    { 65240, 0x24719D58, 0 },
+    { 65515, 0x3A41DB2C, 334 },
+    { 65536, 0x01AA32BE, 97 },
+    { 65536, 0x15C54D3A, 804 },
+    { 65536, 0x80A2344C, 798 },
+    { 65822, 0xB910EA20, 647 },
+    { 66552, 0x9F17F7D8, 347 },
+    { 66577, 0x12317247, 236 },
+    { 67134, 0xA1A78BE6, 850 },
+    { 67199, 0x490060C1, 45 },
+    { 67619, 0x9197AC21, 82 },
+    { 67664, 0xAF202283, 368 },
+    { 67742, 0xC5807FF8, 653 },
+    { 67778, 0x7BE0254A, 547 },
+    { 67778, 0xD94CCCC6, 346 },
+    { 67786, 0x7A0EE80C, 158 },
+    { 67836, 0x5A4BEC5B, 605 },
+    { 67960, 0x4EC77630, 641 },
+    { 67979, 0x2C601517, 460 },
+    { 68342, 0x13631226, 642 },
+    { 68891, 0xAF5FD2FC, 812 },
+    { 69168, 0x1BACEAED, 261 },
+    { 69206, 0x79446159, 851 },
+    { 69357, 0xDA4D51F7, 394 },
+    { 69589, 0xE1DF5A34, 758 },
+    { 70150, 0xAB7B80B4, 67 },
+    { 70277, 0x9083B40F, 83 },
+    { 70915, 0x06C20204, 58 },
+    { 71424, 0x3401FD15, 76 },
+    { 71520, 0xDC7B742C, 580 },
+    { 71809, 0xC3F213EF, 759 },
+    { 71971, 0x4D7CB2EE, 779 },
+    { 72097, 0x74D155C7, 591 },
+    { 72195, 0x2FC7C624, 876 },
+    { 72273, 0x1065BFF5, 355 },
+    { 72433, 0xF2F2ABCD, 749 },
+    { 72440, 0x65D15FB9, 5 },
+    { 72778, 0xE2008E0E, 271 },
+    { 72804, 0x08663C18, 73 },
+    { 72858, 0x9EA24FC1, 154 },
+    { 72858, 0xCF766C2E, 155 },
+    { 72899, 0xB2199B55, 424 },
+    { 73047, 0x91361C49, 583 },
+    { 73128, 0x9A1AE302, 866 },
+    { 73240, 0x3CEAE090, 151 },
+    { 73256, 0x7BE5F203, 152 },
+    { 73256, 0x7BE5F203, 153 },
+    { 73631, 0x56AED8C6, 473 },
+    { 73697, 0xA72ED4BC, 401 },
+    { 73709, 0x071A609C, 829 },
+    { 73711, 0xF4F21ADC, 362 },
+    { 74299, 0x0D698330, 180 },
+    { 74484, 0x8805AAED, 480 },
+    { 74576, 0x2FCEF195, 238 },
+    { 74915, 0x93B922AE, 515 },
+    { 74915, 0x93B922AE, 516 },
+    { 74996, 0xCD632DC5, 457 },
+    { 75063, 0x05EFC6C9, 25 },
+    { 75075, 0xF89E9B27, 385 },
+    { 75124, 0x8CFF6437, 458 },
+    { 75203, 0xCE7EFB20, 397 },
+    { 75232, 0x1C09156B, 490 },
+    { 75272, 0x4C521688, 258 },
+    { 75353, 0x3B320BB4, 456 },
+    { 75524, 0x9C059B24, 157 },
+    { 75524, 0xD51E340D, 156 },
+    { 76037, 0xC4768A1D, 625 },
+    { 76110, 0xB9385573, 67 },
+    { 76179, 0xB1F69B40, 544 },
+    { 76184, 0xEB4D8FD3, 345 },
+    { 76256, 0x7334B56E, 340 },
+    { 76352, 0xE45205B6, 245 },
+    { 76400, 0x3DF88AE5, 584 },
+    { 76419, 0x8EA9203D, 732 },
+    { 76586, 0x538C30DC, 165 },
+    { 76586, 0x538C30DC, 166 },
+    { 76609, 0xBC924E4F, 640 },
+    { 76672, 0xC829E726, 54 },
+    { 77723, 0x50B55351, 822 },
+    { 77824, 0x6E4D5F65, 447 },
+    { 77824, 0xEFD906AC, 414 },
+    { 77999, 0x277E9CAD, 873 },
+    { 78426, 0x6B445744, 717 },
+    { 78483, 0xE20992C7, 102 },
+    { 78638, 0xC97A344F, 87 },
+    { 79154, 0x94948D0D, 693 },
+    { 79322, 0x7279A5D0, 754 },
+    { 80032, 0x57BA2A0F, 492 },
+    { 80251, 0x671EBAE3, 701 },
+    { 80715, 0x3D0CD9ED, 132 },
+    { 80748, 0x97F4B557, 125 },
+    { 81556, 0x6D55D0E4, 810 },
+    { 81920, 0x49A815EA, 168 },
+    { 82038, 0xB5B8BD59, 40 },
+    { 82056, 0x04AC4DE3, 212 },
+    { 82264, 0x0D97B9C7, 390 },
+    { 82944, 0x49EE48F4, 886 },
+    { 83720, 0x52F734F8, 579 },
+    { 83840, 0xD3BB9F28, 100 },
+    { 84222, 0x1BB35BEE, 167 },
+    { 84314, 0x686DD250, 0 },
+    { 84959, 0x5C0995CE, 523 },
+    { 84992, 0x83BD619D, 881 },
+    { 85104, 0x7514AE22, 423 },
+    { 85398, 0x8CF4C99C, 282 },
+    { 85785, 0x4149BD33, 72 },
+    { 86332, 0x18CED5BE, 166 },
+    { 86332, 0xB14126A5, 165 },
+    { 86810, 0x3796C8B4, 185 },
+    { 86848, 0x2E4E594A, 773 },
+    { 86848, 0xEF410A3F, 42 },
+    { 87565, 0xB0636026, 764 },
+    { 88000, 0x1C0B68A8, 373 },
+    { 88055, 0xAA637B3A, 2 },
+    { 88940, 0xDDE14ACE, 741 },
+    { 89178, 0xD20F7DA9, 608 },
+    { 89538, 0x24528A6F, 497 },
+    { 89607, 0xCBC488E4, 716 },
+    { 89639, 0x9D22EFF3, 158 },
+    { 89754, 0xA85C7923, 61 },
+    { 89921, 0xB82DB8DB, 60 },
+    { 89943, 0x8DFFD856, 809 },
+    { 89967, 0xF67E9301, 184 },
+    { 90046, 0xD81D1F1F, 59 },
+    { 90112, 0xA21D9A81, 883 },
+    { 90442, 0xCF4E9D15, 726 },
+    { 90675, 0x0B3D84BE, 617 },
+    { 91353, 0xEA6DB0EC, 601 },
+    { 91536, 0xFD4D6528, 63 },
+    { 92160, 0x3DF200A4, 885 },
+    { 92160, 0x8C126869, 884 },
+    { 92160, 0xBF60EF9D, 882 },
+    { 92346, 0xDFDBC892, 259 },
+    { 92618, 0x12E9E2CF, 774 },
+    { 92985, 0x799A6703, 7 },
+    { 93400, 0x0396C609, 341 },
+    { 93400, 0x0396C609, 342 },
+    { 93621, 0x96EC5A28, 528 },
+    { 93806, 0xEADF34E2, 630 },
+    { 93806, 0xEADF34E2, 631 },
+    { 94707, 0xBC176402, 692 },
+    { 94921, 0x4D866DC1, 477 },
+    { 95177, 0xC927E301, 222 },
+    { 95744, 0x1393C236, 120 },
+    { 95754, 0xDC612A60, 650 },
+    { 95932, 0x24F2C7BA, 287 },
+    { 96361, 0x4F3E2E2C, 325 },
+    { 96361, 0x4F3E2E2C, 326 },
+    { 96581, 0xECC86EBF, 351 },
+    { 96784, 0xAABB0E5B, 506 },
+    { 97005, 0xEA2A4941, 308 },
+    { 97872, 0x03A265D0, 99 },
+    { 97983, 0x528DA012, 483 },
+    { 98335, 0xA5D7692E, 606 },
+    { 98385, 0x5E63E546, 508 },
+    { 98576, 0xD4A29FF4, 375 },
+    { 98791, 0x09D486A1, 93 },
+    { 99280, 0xFD01417B, 847 },
+    { 99398, 0x98995FB5, 442 },
+    { 100112, 0xF5AFD6CE, 592 },
+    { 101010, 0xBC46C16C, 687 },
+    { 101216, 0xC3EC61F7, 487 },
+    { 101221, 0xE9292DA8, 618 },
+    { 101433, 0x500DB80B, 239 },
+    { 102094, 0x70BA720B, 572 },
+    { 102339, 0xD3FA7819, 415 },
+    { 102436, 0x9B0244B8, 392 },
+    { 102800, 0x4896B73E, 472 },
+    { 102809, 0x75A7E482, 819 },
+    { 102809, 0xC10A4E91, 818 },
+    { 102957, 0xC8386161, 80 },
+    { 103088, 0xDFA77E18, 459 },
+    { 103472, 0xDA6CA2CD, 592 },
+    { 104802, 0x0BE80901, 493 },
+    { 105108, 0x6646B983, 129 },
+    { 105981, 0x019C0580, 707 },
+    { 105984, 0x9EC47635, 714 },
+    { 106240, 0x9B1F40D3, 79 },
+    { 106417, 0x2A45589A, 130 },
+    { 106818, 0xE1605ED0, 103 },
+    { 107277, 0x69D34425, 697 },
+    { 107365, 0xC66773EB, 603 },
+    { 107671, 0x37DE040F, 344 },
+    { 108648, 0xCA82CA2B, 46 },
+    { 108779, 0x6D818DBE, 853 },
+    { 109058, 0x5B828EE2, 131 },
+    { 109096, 0x40C98D36, 740 },
+    { 109167, 0x61315487, 396 },
+    { 109824, 0x791CABDC, 167 },
+    { 110382, 0xCFBF5C20, 29 },
+    { 110467, 0x37C9D38F, 343 },
+    { 110468, 0x58DAD662, 620 },
+    { 110505, 0xE3FCB9B8, 695 },
+    { 110592, 0x8E07FE39, 500 },
+    { 110775, 0x4F9B4A1E, 374 },
+    { 110811, 0xE8C548B4, 454 },
+    { 111063, 0xE985EE3E, 287 },
+    { 111503, 0xC950744B, 398 },
+    { 111606, 0x2A2DE7A5, 159 },
+    { 111609, 0x7CC42847, 525 },
+    { 112196, 0x388CC090, 632 },
+    { 112780, 0x0F8EA285, 484 },
+    { 113333, 0xF136885E, 317 },
+    { 113418, 0x4D38A060, 645 },
+    { 113718, 0xB5C41801, 378 },
+    { 113736, 0xB9EA7C3F, 741 },
+    { 113744, 0xEAC43E51, 473 },
+    { 114160, 0xC0F3B7F1, 252 },
+    { 114195, 0xC568563E, 455 },
+    { 114419, 0x253A1F85, 328 },
+    { 114421, 0x8896C70D, 723 },
+    { 114528, 0x20BA6B31, 728 },
+    { 114688, 0xF276E21C, 649 },
+    { 114912, 0x5D99063E, 701 },
+    { 115011, 0xDC6DB57A, 700 },
+    { 115339, 0xE18C7DAA, 770 },
+    { 115546, 0xE31DDCF1, 163 },
+    { 116240, 0xC4E30AF3, 700 },
+    { 116301, 0x9975E0AB, 101 },
+    { 116395, 0xAB496104, 854 },
+    { 116800, 0xFC8BEECA, 136 },
+    { 117266, 0x521CF0D8, 242 },
+    { 118379, 0xACEA3EB2, 137 },
+    { 118480, 0x893D974E, 799 },
+    { 119078, 0x8F4AB2C6, 144 },
+    { 119257, 0x2C075BC7, 830 },
+    { 119264, 0x3D3DF71E, 446 },
+    { 119536, 0x4B9EDE07, 581 },
+    { 120124, 0x3C0BD1AB, 466 },
+    { 120428, 0x23884AB1, 575 },
+    { 121088, 0x54491602, 47 },
+    { 121189, 0x64DCFCF2, 825 },
+    { 121715, 0x8EFBCDEF, 161 },
+    { 121846, 0x160AC6A3, 444 },
+    { 122349, 0x15FCB4AA, 842 },
+    { 123059, 0x0D7745F5, 446 },
+    { 123255, 0xC8AE082F, 571 },
+    { 123344, 0xCFC21202, 530 },
+    { 123368, 0xA32990B5, 281 },
+    { 123496, 0xBACA2E78, 872 },
+    { 123520, 0x7EAAB34D, 875 },
+    { 125115, 0xA3599864, 532 },
+    { 125199, 0x00E1B0EE, 323 },
+    { 125302, 0xD9E25143, 737 },
+    { 125448, 0x5AD5B6BD, 299 },
+    { 125587, 0x59286F2C, 621 },
+    { 125825, 0x1AD206C6, 620 },
+    { 126147, 0x2EE444D6, 497 },
+    { 126664, 0x6F079BEF, 529 },
+    { 127060, 0x83522163, 721 },
+    { 127588, 0x3F202537, 14 },
+    { 128121, 0xE93CCF7A, 261 },
+    { 128283, 0xA803103F, 332 },
+    { 128867, 0xC34DE2BB, 465 },
+    { 129075, 0xB6A44B9A, 828 },
+    { 129817, 0x0C18EADE, 725 },
+    { 129856, 0x59FE4320, 135 },
+    { 130909, 0x7173B43C, 388 },
+    { 131455, 0xE16F0B80, 48 },
+    { 132180, 0x1375E371, 786 },
+    { 132502, 0x343D34BF, 264 },
+    { 132523, 0xFCC78600, 211 },
+    { 132867, 0x932FA0D1, 685 },
+    { 133433, 0xF51C6063, 817 },
+    { 134394, 0xBA4379B4, 681 },
+    { 134625, 0x3D7DF950, 776 },
+    { 134915, 0xD3E0FFC0, 468 },
+    { 135018, 0xB68783F8, 46 },
+    { 135856, 0xE70B3396, 407 },
+    { 136219, 0x2A81C603, 50 },
+    { 136239, 0xC64CE2D2, 715 },
+    { 136431, 0x3DFB6C14, 370 },
+    { 136431, 0x3DFB6C14, 371 },
+    { 136512, 0x079456A3, 733 },
+    { 137036, 0x74016D40, 550 },
+    { 137240, 0x0E121CEE, 684 },
+    { 137737, 0xAF60A284, 451 },
+    { 137769, 0x1C27149F, 43 },
+    { 137845, 0xEC44337F, 724 },
+    { 137856, 0x41D5F21F, 57 },
+    { 137858, 0x978E75F6, 702 },
+    { 138390, 0x38A7D705, 619 },
+    { 138499, 0x027971C8, 386 },
+    { 138507, 0x27D9697A, 115 },
+    { 139282, 0x53E7B6F7, 511 },
+    { 139556, 0xA56DAF6D, 505 },
+    { 139792, 0xF31961A1, 367 },
+    { 139809, 0x23DA7B5A, 64 },
+    { 139961, 0xBC2D1D4F, 586 },
+    { 140261, 0xC8A6F113, 824 },
+    { 141152, 0xA4C11471, 355 },
+    { 141225, 0x3B6F794B, 683 },
+    { 141232, 0x8D918E82, 262 },
+    { 141312, 0x1E3128CD, 561 },
+    { 141333, 0xAB88A3F4, 293 },
+    { 141676, 0x1AF92E81, 198 },
+    { 142071, 0xC043CAF6, 583 },
+    { 142144, 0xF310C8BB, 750 },
+    { 143368, 0xF859A37C, 697 },
+    { 144374, 0x106195A8, 66 },
+    { 144390, 0xF8293A7F, 65 },
+    { 144836, 0xB1D1CCD3, 403 },
+    { 144836, 0xB1D1CCD3, 514 },
+    { 145376, 0x8F017F95, 761 },
+    { 145743, 0xF9DD7737, 216 },
+    { 146590, 0xB6A6F22D, 203 },
+    { 146593, 0x193113D1, 315 },
+    { 146727, 0x91635F21, 607 },
+    { 146915, 0xCE92C22C, 125 },
+    { 147124, 0xB044BAEF, 835 },
+    { 147387, 0x252C6B75, 545 },
+    { 148061, 0x08F8C953, 3 },
+    { 148069, 0x621F23D0, 178 },
+    { 148086, 0x25CA1D68, 119 },
+    { 148149, 0xE0FD1053, 179 },
+    { 148618, 0x3551C8CE, 485 },
+    { 150141, 0x1C0D2712, 333 },
+    { 151190, 0xE5FDAE10, 223 },
+    { 151686, 0xE80CF0E6, 214 },
+    { 151716, 0x687A816C, 699 },
+    { 151968, 0xB43F9145, 228 },
+    { 153639, 0xEEABB662, 691 },
+    { 153675, 0x0AFFEFF1, 395 },
+    { 154555, 0x68B46E82, 644 },
+    { 154658, 0xFA10C2A5, 450 },
+    { 154723, 0x5EF58360, 12 },
+    { 155088, 0x5DB6CD9B, 24 },
+    { 155135, 0x8BCE578E, 841 },
+    { 155414, 0xBB976578, 449 },
+    { 156024, 0xF05135F0, 197 },
+    { 156064, 0x695A09FB, 319 },
+    { 156514, 0xB2250664, 350 },
+    { 156568, 0xF5BA072E, 834 },
+    { 156832, 0x78606D26, 318 },
+    { 156928, 0x6C46081F, 698 },
+    { 157308, 0x2340FD93, 533 },
+    { 157408, 0xC254CE1E, 578 },
+    { 157463, 0xEAF2D2C5, 695 },
+    { 157625, 0xD44C5920, 445 },
+    { 157962, 0xDF2EC0E4, 756 },
+    { 158669, 0x4E4F2955, 4 },
+    { 159184, 0xA81768DE, 400 },
+    { 159593, 0x76EADCE6, 336 },
+    { 160629, 0xBA184E61, 251 },
+    { 162885, 0x20BB317D, 729 },
+    { 164166, 0x396AC362, 527 },
+    { 165218, 0xA0558ED7, 198 },
+    { 165248, 0xFA84EC5B, 626 },
+    { 166185, 0x17453FCF, 286 },
+    { 166250, 0xD78900FE, 870 },
+    { 167168, 0x73C8D9AC, 161 },
+    { 167848, 0x332D346F, 199 },
+    { 167874, 0xD0804B0A, 857 },
+    { 168002, 0xA8383D4A, 858 },
+    { 168028, 0x7C91D9BC, 856 },
+    { 168095, 0x369FD13D, 829 },
+    { 168257, 0x5D5906E8, 447 },
+    { 170177, 0x7342D58C, 654 },
+    { 170496, 0x2CE73CC4, 688 },
+    { 171330, 0xF326299C, 606 },
+    { 172842, 0x6FE5C327, 603 },
+    { 172918, 0xEDF9045B, 436 },
+    { 172940, 0x9F70B2AD, 435 },
+    { 173380, 0xBBFFC2FD, 186 },
+    { 174155, 0xC426E44B, 387 },
+    { 174429, 0xB2857498, 736 },
+    { 174438, 0x4826D59E, 434 },
+    { 174448, 0x5CE3D0C6, 696 },
+    { 176140, 0xBD6B04FE, 416 },
+    { 176275, 0xC62F9C7B, 115 },
+    { 177008, 0x07101A95, 859 },
+    { 177644, 0x0C728B2A, 740 },
+    { 178082, 0xB5E2027F, 243 },
+    { 178721, 0x188A9414, 389 },
+    { 178726, 0xDB95FC08, 389 },
+    { 179492, 0x6CC7ECC2, 239 },
+    { 181185, 0xF02BF5F5, 27 },
+    { 181872, 0x636B43B5, 319 },
+    { 181966, 0x8187A150, 625 },
+    { 182414, 0x3501D3DA, 518 },
+    { 182414, 0x3501D3DA, 643 },
+    { 182656, 0xBA26F8FA, 318 },
+    { 183351, 0x66A87964, 16 },
+    { 184069, 0x5BFF4464, 151 },
+    { 184069, 0x5BFF4464, 153 },
+    { 184069, 0x5BFF4464, 154 },
+    { 184069, 0x5BFF4464, 156 },
+    { 185024, 0xABE585F0, 4 },
+    { 185078, 0x2EE53596, 764 },
+    { 185336, 0x8711B511, 818 },
+    { 185336, 0x8711B511, 819 },
+    { 185574, 0x79C579F8, 361 },
+    { 185894, 0x65764D93, 852 },
+    { 187200, 0x03F6FAF8, 821 },
+    { 187860, 0x94904DDD, 405 },
+    { 188279, 0x4619D072, 845 },
+    { 188760, 0x722BD493, 365 },
+    { 188768, 0xCB23B26B, 629 },
+    { 188980, 0xF58B75E2, 850 },
+    { 189663, 0x41495C02, 739 },
+    { 190446, 0x9400A172, 482 },
+    { 191325, 0x023DB8C1, 6 },
+    { 191845, 0x2461FF7F, 613 },
+    { 191973, 0x209673A3, 494 },
+    { 192000, 0x51F0385E, 284 },
+    { 194309, 0x3152911C, 290 },
+    { 194936, 0x590CE605, 409 },
+    { 195144, 0xFBC571AE, 353 },
+    { 195979, 0xA9072DF9, 536 },
+    { 196775, 0x7C9206F7, 107 },
+    { 196834, 0xFDF465DC, 552 },
+    { 198125, 0xF91A08A8, 127 },
+    { 198662, 0x49C8F01E, 89 },
+    { 198862, 0x9B6F5BE7, 149 },
+    { 199913, 0x7AC456E6, 12 },
+    { 200630, 0x5B5E75A0, 379 },
+    { 200630, 0x5B5E75A0, 380 },
+    { 201909, 0x1EB69D0D, 254 },
+    { 202928, 0x3EEB4F80, 235 },
+    { 204096, 0x75176ED7, 357 },
+    { 204112, 0x3FFF0F6C, 358 },
+    { 204174, 0xD5345AFB, 360 },
+    { 204593, 0x05F385EA, 175 },
+    { 205686, 0x6A93AB92, 611 },
+    { 206105, 0xE998163C, 520 },
+    { 206400, 0x424DC60A, 648 },
+    { 206636, 0xC52CA6D9, 356 },
+    { 207551, 0x4F51ED92, 406 },
+    { 209410, 0xC691FE02, 489 },
+    { 210071, 0x5DCFEB7B, 82 },
+    { 210240, 0x4901E2BA, 582 },
+    { 210385, 0x302702A1, 524 },
+    { 211008, 0x6237FE7B, 430 },
+    { 211008, 0x6237FE7B, 431 },
+    { 212448, 0xA22E6CA6, 775 },
+    { 212448, 0xF4D6A5AF, 26 },
+    { 212529, 0xB23C5688, 83 },
+    { 213045, 0x2DC94687, 132 },
+    { 213200, 0xC138629D, 694 },
+    { 213471, 0x5C0D2344, 352 },
+    { 214281, 0x9C94D559, 772 },
+    { 214959, 0xE0C82D56, 526 },
+    { 216804, 0x7899CC28, 359 },
+    { 217632, 0xC9A83207, 578 },
+    { 219628, 0xFABA5982, 445 },
+    { 220100, 0x521D2E80, 674 },
+    { 220123, 0x1E1B1424, 746 },
+    { 220544, 0x17CCC00B, 746 },
+    { 222304, 0x1A66C8AF, 505 },
+    { 222304, 0x69CE4FE3, 506 },
+    { 222673, 0xD7A57B0A, 241 },
+    { 223722, 0x625D72AA, 321 },
+    { 224736, 0x7AA3D258, 363 },
+    { 225020, 0x003DCC9C, 581 },
+    { 227328, 0x9CA953E4, 349 },
+    { 227723, 0x4437AA36, 294 },
+    { 228034, 0x2EA42BF7, 611 },
+    { 228292, 0xCA8AA643, 92 },
+    { 229719, 0x167CEB0D, 825 },
+    { 231158, 0xD0331DA5, 778 },
+    { 231852, 0x977240A1, 705 },
+    { 231936, 0xDC95C016, 727 },
+    { 232813, 0x7D923066, 44 },
+    { 234860, 0xBF8C3C02, 573 },
+    { 234860, 0xDD9FBD9B, 574 },
+    { 236914, 0xFB5F0D86, 29 },
+    { 237640, 0x0B36ECE9, 343 },
+    { 237821, 0x42C8CD81, 402 },
+    { 238962, 0x768211C2, 791 },
+    { 239301, 0x2BAD195D, 481 },
+    { 239616, 0xAC6EA9B5, 352 },
+    { 239872, 0x6C91A6EC, 351 },
+    { 241696, 0xB8A30D65, 610 },
+    { 242231, 0xACC910E8, 335 },
+    { 244854, 0xD2905BC2, 478 },
+    { 245201, 0xC0C36091, 336 },
+    { 245571, 0xF28E32F7, 692 },
+    { 247952, 0x4481C735, 381 },
+    { 247952, 0x4481C735, 382 },
+    { 248685, 0x6E6F64C8, 724 },
+    { 249600, 0xFF851CD8, 44 },
+    { 252469, 0x11B0EE11, 180 },
+    { 252948, 0xAF499161, 595 },
+    { 253509, 0x8AE5EF54, 88 },
+    { 258007, 0x7B756D01, 102 },
+    { 258513, 0xD2B2AC39, 413 },
+    { 259782, 0x2E706D81, 34 },
+    { 259785, 0xEB4AD986, 678 },
+    { 260162, 0x0A1B21C8, 314 },
+    { 260553, 0x0090D981, 361 },
+    { 260553, 0x01AB4162, 356 },
+    { 260553, 0x01AB4162, 359 },
+    { 260553, 0x24DA85CF, 357 },
+    { 261425, 0xF6D116A3, 256 },
+    { 261425, 0xF6D116A3, 257 },
+    { 262144, 0xF6326BF6, 851 },
+    { 262190, 0xF12EAD7C, 56 },
+    { 262707, 0x767FEEA2, 822 },
+    { 263396, 0x4982E016, 182 },
+    { 263884, 0x0759F3CE, 358 },
+    { 263884, 0x0759F3CE, 360 },
+    { 264177, 0x0EA18761, 635 },
+    { 264468, 0x29FB3CCD, 679 },
+    { 264929, 0x86888923, 702 },
+    { 265276, 0x00C4302B, 739 },
+    { 265286, 0xAF7DEBF9, 285 },
+    { 266147, 0xEFA4717C, 483 },
+    { 266560, 0x1FB8D86F, 799 },
+    { 266909, 0xB89E31F7, 408 },
+    { 267984, 0x6264C862, 6 },
+    { 268480, 0x262BE580, 195 },
+    { 268850, 0x24F5B099, 553 },
+    { 269031, 0x3A49AA98, 108 },
+    { 270384, 0xF859A894, 584 },
+    { 272137, 0xBBF9562B, 160 },
+    { 273597, 0x64405448, 488 },
+    { 273648, 0xAFA516ED, 755 },
+    { 275053, 0x639AB115, 670 },
+    { 276480, 0x27D97873, 55 },
+    { 278528, 0xF865D2D4, 591 },
+    { 278608, 0x33F37A1F, 354 },
+    { 279577, 0xD19D950D, 300 },
+    { 279577, 0xD19D950D, 301 },
+    { 279729, 0xD4FBF151, 406 },
+    { 280280, 0x28C0EF4B, 395 },
+    { 281119, 0xCD57E526, 607 },
+    { 281540, 0xFE0067ED, 234 },
+    { 281934, 0x0BC13EA5, 475 },
+    { 282464, 0x232D19A7, 730 },
+    { 282913, 0x5B1E614E, 617 },
+    { 282913, 0x5B1E614E, 618 },
+    { 285065, 0x439B90D4, 789 },
+    { 289344, 0x27476507, 805 },
+    { 289565, 0x101D943E, 20 },
+    { 290415, 0x8332201B, 531 },
+    { 290656, 0x09E48BF7, 275 },
+    { 291871, 0x1FD26125, 671 },
+    { 292223, 0x5D350BBB, 19 },
+    { 292684, 0xCA0C22D5, 197 },
+    { 295166, 0x2238D4E8, 527 },
+    { 296437, 0x52F18C89, 347 },
+    { 297088, 0x858DEEF0, 184 },
+    { 299238, 0x53B66C08, 168 },
+    { 302251, 0x68E2A70D, 17 },
+    { 302259, 0x57698016, 18 },
+    { 302982, 0x40D34607, 122 },
+    { 302982, 0xFAAD94AA, 121 },
+    { 302988, 0xCD814D20, 87 },
+    { 303264, 0x3BF41FF6, 429 },
+    { 303264, 0x534E3F06, 428 },
+    { 303350, 0x037F9632, 433 },
+    { 304322, 0x53E63825, 729 },
+    { 304352, 0x032A6ED8, 626 },
+    { 304976, 0x0A45CE7C, 831 },
+    { 305024, 0x013AFED4, 841 },
+    { 305030, 0x92248218, 123 },
+    { 305267, 0x6DB62E95, 830 },
+    { 305830, 0xD2D3CAAB, 114 },
+    { 306338, 0x6806E7E9, 679 },
+    { 307840, 0x5047BA8C, 20 },
+    { 308080, 0x1AB383E5, 564 },
+    { 308224, 0x97363F2C, 244 },
+    { 308280, 0xF1212CBB, 150 },
+    { 309569, 0x9B1B78D8, 81 },
+    { 313497, 0x5A5E4B0D, 300 },
+    { 314772, 0x33407EB0, 621 },
+    { 316360, 0x4A4395FD, 823 },
+    { 317123, 0x54BD2835, 699 },
+    { 317204, 0x56E93260, 696 },
+    { 317317, 0x21C398B8, 765 },
+    { 317720, 0x6A6C0B88, 813 },
+    { 318364, 0x2EE15ADB, 751 },
+    { 319291, 0xA3EE9116, 815 },
+    { 319482, 0x1049E846, 344 },
+    { 319814, 0x99D4CC26, 498 },
+    { 320904, 0x93E3FF53, 9 },
+    { 321139, 0x70FE5B5C, 754 },
+    { 321920, 0xFF466388, 809 },
+    { 323584, 0x68011F20, 668 },
+    { 328171, 0x2FF6A683, 437 },
+    { 330953, 0x4082F39D, 278 },
+    { 332640, 0x429C9D24, 619 },
+    { 332840, 0x41DBF066, 864 },
+    { 333296, 0xF0D50E98, 248 },
+    { 333328, 0x8F6B81BD, 249 },
+    { 333328, 0xD3A4D75F, 250 },
+    { 333654, 0xDC4DEC33, 887 },
+    { 335969, 0x8C8D9023, 731 },
+    { 337681, 0x506BD3A2, 73 },
+    { 337738, 0xE7552905, 728 },
+    { 338997, 0x55EED144, 678 },
+    { 339369, 0x9CB04B04, 408 },
+    { 340736, 0xA617DB89, 601 },
+    { 340947, 0x39396524, 147 },
+    { 340961, 0x819F9CA0, 378 },
+    { 341025, 0x3E750F8C, 10 },
+    { 342640, 0x3E017FB5, 367 },
+    { 342800, 0x0AD77AA8, 855 },
+    { 342819, 0x126D0616, 652 },
+    { 342939, 0x5CF3E7A8, 698 },
+    { 343971, 0x29F4EEE4, 240 },
+    { 344830, 0xD3AB06FD, 403 },
+    { 347341, 0x79C41FA4, 565 },
+    { 347622, 0xF4B8AA0D, 283 },
+    { 348331, 0x7807636D, 401 },
+    { 348640, 0xACA8A760, 726 },
+    { 351712, 0xC385F0BC, 203 },
+    { 352635, 0xA1A085D2, 409 },
+    { 354400, 0x3A033890, 835 },
+    { 354400, 0x3A033890, 837 },
+    { 356700, 0x0B05003A, 241 },
+    { 356911, 0xB3998C2A, 878 },
+    { 357395, 0x00C6CF3B, 293 },
+    { 357688, 0x29A5DB3F, 577 },
+    { 358400, 0x66F2C5C9, 744 },
+    { 358921, 0x61AC3ED7, 650 },
+    { 360368, 0x8B2E8425, 757 },
+    { 360674, 0x1E6F7967, 693 },
+    { 360783, 0x68BB3B48, 787 },
+    { 361690, 0xE4C1DCDD, 177 },
+    { 361755, 0xF2E46CBE, 477 },
+    { 361808, 0x3F01857C, 833 },
+    { 361815, 0x01C665F4, 393 },
+    { 361983, 0xC923A927, 84 },
+    { 362044, 0x7840DB5C, 745 },
+    { 362496, 0x34041C09, 675 },
+    { 362496, 0x41A201EA, 855 },
+    { 362496, 0xFB658C0D, 672 },
+    { 362496, 0xFB658C0D, 673 },
+    { 363600, 0x4F3200FC, 834 },
+    { 363600, 0x4F3200FC, 836 },
+    { 363696, 0xA0331E4E, 832 },
+    { 363696, 0xA0331E4E, 833 },
+    { 364196, 0x5F4AC220, 231 },
+    { 365256, 0xD1DB3B70, 383 },
+    { 365256, 0xD1DB3B70, 384 },
+    { 366900, 0x08137698, 867 },
+    { 366912, 0x89017192, 27 },
+    { 367822, 0x9334EDE1, 368 },
+    { 368544, 0xA932DE88, 471 },
+    { 368640, 0x23041A6E, 844 },
+    { 368640, 0x40591636, 53 },
+    { 368640, 0x7E8F46AA, 509 },
+    { 369365, 0xEABE9FC5, 669 },
+    { 371650, 0xE835952F, 227 },
+    { 373024, 0xB95669DB, 648 },
+    { 374133, 0x55AE4816, 374 },
+    { 374621, 0x88D83050, 181 },
+    { 381660, 0x40F76324, 557 },
+    { 382922, 0xF24ABB4B, 780 },
+    { 382957, 0x5E304972, 868 },
+    { 384591, 0x9C5F96FA, 513 },
+    { 387482, 0xA22065E9, 301 },
+    { 389305, 0x4B475731, 288 },
+    { 391915, 0x595C612A, 646 },
+    { 402576, 0xAFF26F73, 427 },
+    { 404480, 0xCB6FCA15, 542 },
+    { 406538, 0x30DCB846, 116 },
+    { 409600, 0x3BC26700, 539 },
+    { 409600, 0x3BC26700, 540 },
+    { 409600, 0x3BC26700, 541 },
+    { 411445, 0x57C984A2, 555 },
+    { 411824, 0x0684FAC1, 638 },
+    { 411824, 0x0684FAC1, 639 },
+    { 411838, 0xABCBB92F, 790 },
+    { 412364, 0xA3303AA3, 61 },
+    { 413723, 0x32D6FF5F, 196 },
+    { 414419, 0x5F59EBA3, 869 },
+    { 415456, 0x941627C9, 586 },
+    { 416813, 0x2BDC45DC, 192 },
+    { 418201, 0x2374E389, 8 },
+    { 424388, 0xACE55E0C, 877 },
+    { 425468, 0xC8A9C0DD, 558 },
+    { 426851, 0x36FBF301, 560 },
+    { 441377, 0x10828195, 411 },
+    { 443439, 0xF5D8E380, 425 },
+    { 449664, 0x6FF649F4, 734 },
+    { 456048, 0xD7B6AA1D, 52 },
+    { 456526, 0x7DD418F1, 734 },
+    { 456722, 0x7FA5E23E, 397 },
+    { 457168, 0xD05BDD2F, 747 },
+    { 461272, 0xEC99E1B8, 856 },
+    { 462609, 0x1BCFC957, 857 },
+    { 464313, 0xB4C245CD, 656 },
+    { 464662, 0x3D5149DF, 131 },
+    { 466303, 0x4C1BC904, 616 },
+    { 468573, 0xC6223576, 551 },
+    { 469883, 0x1B10B0E8, 668 },
+    { 470411, 0xDC2737EB, 511 },
+    { 471226, 0x21FD7C67, 124 },
+    { 471754, 0x4AE6A0FC, 407 },
+    { 473519, 0x2765D59D, 41 },
+    { 475349, 0x1867DA78, 274 },
+    { 479241, 0x0633CB47, 60 },
+    { 481869, 0xA50D7DA8, 441 },
+    { 481869, 0xA50D7DA8, 556 },
+    { 489560, 0x2C490FB6, 148 },
+    { 493273, 0xACA392CF, 612 },
+    { 493309, 0xB97E86F2, 865 },
+    { 493597, 0x9229906C, 329 },
+    { 494910, 0x1E4368BB, 608 },
+    { 496601, 0x2F964C58, 777 },
+    { 499805, 0x03719307, 35 },
+    { 501816, 0x2454D561, 59 },
+    { 503785, 0x36B9BF47, 779 },
+    { 505277, 0x39CFA200, 554 },
+    { 509525, 0xF80F8F4C, 516 },
+    { 511280, 0xC21800DA, 682 },
+    { 512934, 0x5A4C6CA7, 240 },
+    { 515788, 0x8053A408, 732 },
+    { 516592, 0x5E145F91, 831 },
+    { 518713, 0xD426C33D, 708 },
+    { 519639, 0x49B9FDFA, 858 },
+    { 520581, 0x4ACFD648, 129 },
+    { 523871, 0x0496112A, 353 },
+    { 530301, 0xACBC151C, 176 },
+    { 532398, 0x380FA38B, 859 },
+    { 536838, 0x3701B09C, 507 },
+    { 541845, 0x9A83616A, 325 },
+    { 542311, 0x6EF5E3F8, 329 },
+    { 542531, 0x26383048, 435 },
+    { 543420, 0xE3B4FE15, 563 },
+    { 546000, 0x9CCA08D1, 515 },
+    { 547248, 0xF2BF2527, 801 },
+    { 552180, 0xA7FE6E80, 434 },
+    { 552289, 0x3B2225CE, 877 },
+    { 553068, 0x482BFF93, 216 },
+    { 553529, 0x9E0B4E8E, 706 },
+    { 553696, 0x4B789F54, 561 },
+    { 557056, 0x7CF76EE2, 229 },
+    { 557056, 0x7CF76EE2, 230 },
+    { 560888, 0xA0F5F7C5, 49 },
+    { 562539, 0xE2467CCC, 564 },
+    { 568305, 0x422C6182, 436 },
+    { 570263, 0xE48F6BF0, 490 },
+    { 572501, 0xA6479C2D, 543 },
+    { 572595, 0x47AD94C1, 91 },
+    { 572623, 0xA1D42B59, 91 },
+    { 573664, 0xA70F84E2, 130 },
+    { 573681, 0x38F6006D, 390 },
+    { 576639, 0x5288F18F, 221 },
+    { 578039, 0xB4A6E4E4, 691 },
+    { 578487, 0xE97B34D5, 694 },
+    { 578507, 0x4501D4A4, 90 },
+    { 578535, 0x25AD4BAE, 90 },
+    { 584067, 0xFDB924B4, 337 },
+    { 584450, 0xB3E3F689, 280 },
+    { 585282, 0xD50BF2E3, 28 },
+    { 585827, 0x541CB4C9, 172 },
+    { 586188, 0x13422B16, 646 },
+    { 587843, 0x64DE8603, 275 },
+    { 594916, 0x14A85307, 671 },
+    { 595504, 0x1F314F1D, 467 },
+    { 595897, 0x79217FA6, 622 },
+    { 596832, 0x68EE7D14, 292 },
+    { 597879, 0x506B9FC4, 410 },
+    { 598588, 0x46D1F45C, 760 },
+    { 598992, 0xF593697A, 476 },
+    { 609117, 0x330147DD, 30 },
+    { 611408, 0x29E8592C, 173 },
+    { 611408, 0x29E8592C, 174 },
+    { 612488, 0x34279DC0, 276 },
+    { 613968, 0x0FA98F6D, 417 },
+    { 616716, 0xCA0E940D, 68 },
+    { 619778, 0x3B1F0195, 705 },
+    { 620599, 0x26794CEB, 720 },
+    { 621249, 0xC0D73B83, 845 },
+    { 624104, 0xD1A32E4F, 192 },
+    { 624695, 0xE995B3E9, 719 },
+    { 626202, 0x7E6266E3, 313 },
+    { 629438, 0x081CF7F5, 612 },
+    { 631807, 0xF2AD3F81, 417 },
+    { 634416, 0x192FFE45, 175 },
+    { 640483, 0xF643FD71, 544 },
+    { 640896, 0x311F95B7, 110 },
+    { 644832, 0xE13826E6, 8 },
+    { 645120, 0xC3D6ED51, 880 },
+    { 648158, 0x996096C7, 521 },
+    { 650437, 0x09676204, 812 },
+    { 650437, 0xBF9D9BAE, 811 },
+    { 654000, 0x3E16A68E, 124 },
+    { 657559, 0x62E5F25E, 624 },
+    { 658979, 0xCFA5C9D9, 725 },
+    { 661089, 0xBD82AF78, 255 },
+    { 662203, 0x86757A5F, 712 },
+    { 665851, 0xA0BCC88C, 71 },
+    { 666873, 0xD7565C4A, 162 },
+    { 668005, 0xDF7C4762, 182 },
+    { 668059, 0xE0CB23EA, 594 },
+    { 673056, 0x0268EC59, 775 },
+    { 673437, 0x11815D89, 748 },
+    { 673942, 0xBA52D33E, 524 },
+    { 675184, 0xC824FB97, 803 },
+    { 675280, 0xADD43DCC, 846 },
+    { 679558, 0x06D1ADF3, 195 },
+    { 684377, 0x16F286F3, 628 },
+    { 689248, 0xA1122B73, 793 },
+    { 691303, 0x0DAD4F67, 74 },
+    { 691697, 0x303586DD, 259 },
+    { 692384, 0x30EE0B69, 280 },
+    { 696056, 0x2F0494F2, 185 },
+    { 697943, 0xC8F708C3, 870 },
+    { 703731, 0xC60BBBD6, 111 },
+    { 707591, 0x010780A7, 385 },
+    { 707833, 0xB7B029FF, 759 },
+    { 709905, 0xBE91C727, 202 },
+    { 709905, 0xBE91C727, 204 },
+    { 709905, 0xBE91C727, 205 },
+    { 709905, 0xBE91C727, 206 },
+    { 709905, 0xBE91C727, 207 },
+    { 709905, 0xBE91C727, 209 },
+    { 709905, 0xBE91C727, 210 },
+    { 709905, 0xC8A600AF, 208 },
+    { 710310, 0x8262F686, 846 },
+    { 712449, 0x6FBA475D, 879 },
+    { 713017, 0xDD3E1573, 117 },
+    { 713017, 0xDD3E1573, 118 },
+    { 715493, 0xB5CEB8AC, 201 },
+    { 715493, 0xB5CEB8AC, 202 },
+    { 715777, 0x6ECAC695, 640 },
+    { 717089, 0xC4C98345, 832 },
+    { 717089, 0xC4C98345, 836 },
+    { 717089, 0xC4C98345, 837 },
+    { 722629, 0x12EE2811, 265 },
+    { 722629, 0x12EE2811, 267 },
+    { 722629, 0x12EE2811, 268 },
+    { 722629, 0x12EE2811, 270 },
+    { 722629, 0x503D9154, 266 },
+    { 722629, 0x503D9154, 269 },
+    { 724251, 0x55FBF4D9, 774 },
+    { 727298, 0x6A744E90, 865 },
+    { 727758, 0x30C20CF0, 375 },
+    { 728031, 0x3B15558C, 304 },
+    { 728031, 0xE8A84E57, 302 },
+    { 728031, 0xE8A84E57, 303 },
+    { 728618, 0xABD6620D, 164 },
+    { 737280, 0x1D0EE2CB, 183 },
+    { 738064, 0xF8E4FC86, 112 },
+    { 739710, 0x0208EC9D, 288 },
+    { 741480, 0xF3F91B96, 878 },
+    { 743613, 0xF10D0362, 337 },
+    { 747537, 0x0CF166F5, 235 },
+    { 750800, 0x69E57F17, 399 },
+    { 752691, 0xA4498079, 680 },
+    { 756960, 0x9FF6E6D1, 518 },
+    { 762618, 0xBFA220F0, 597 },
+    { 762618, 0xBFA220F0, 598 },
+    { 762618, 0xBFA220F0, 599 },
+    { 762618, 0xBFA220F0, 600 },
+    { 763696, 0xFE6FE08E, 816 },
+    { 767662, 0x3E49E1BD, 525 },
+    { 768611, 0x12DA0292, 771 },
+    { 768611, 0x12DA0292, 772 },
+    { 776483, 0xD30CBD07, 548 },
+    { 778295, 0x04B9FBD1, 633 },
+    { 781379, 0xD10F6762, 22 },
+    { 781656, 0xF8DF863D, 196 },
+    { 793989, 0xC348D9DD, 223 },
+    { 796776, 0x916DEEC3, 98 },
+    { 816980, 0x2D5602DB, 263 },
+    { 818966, 0xBEBF9963, 526 },
+    { 836040, 0x8B203A72, 519 },
+    { 840753, 0x79F05838, 274 },
+    { 841223, 0x3881E7D8, 767 },
+    { 845795, 0x5534B7D6, 326 },
+    { 854881, 0x1459FE90, 457 },
+    { 861008, 0x222F8596, 801 },
+    { 873739, 0x5A17B7F3, 771 },
+    { 878119, 0x66D37BB0, 814 },
+    { 881832, 0x07BA1051, 271 },
+    { 886592, 0xC8777AE6, 311 },
+    { 890703, 0xA28C1B99, 263 },
+    { 905741, 0xF587661F, 19 },
+    { 915654, 0xFE3D8C83, 848 },
+    { 919267, 0x48CA4215, 873 },
+    { 920919, 0x8A8ACF85, 70 },
+    { 923019, 0xBBC55DF2, 309 },
+    { 932247, 0xDDB60023, 423 },
+    { 932827, 0xA8CD6E0F, 348 },
+    { 934930, 0xC8E10C4F, 816 },
+    { 935440, 0xF8FADB87, 806 },
+    { 935440, 0xF8FADB87, 807 },
+    { 935440, 0xF8FADB87, 808 },
+    { 937303, 0x3D009620, 788 },
+    { 937760, 0x421E2C0C, 839 },
+    { 940595, 0x79BB584B, 670 },
+    { 941398, 0xF6409404, 766 },
+    { 942697, 0x022A3D8D, 643 },
+    { 947420, 0x34BA0DDB, 190 },
+    { 947953, 0xBECDCA89, 654 },
+    { 952832, 0xD049FB63, 311 },
+    { 952832, 0xD049FB63, 312 },
+    { 961234, 0x5A1BD139, 24 },
+    { 963714, 0x29EAB76C, 338 },
+    { 964067, 0xC5327436, 478 },
+    { 968055, 0x28FB1EEE, 684 },
+    { 977184, 0x77888AC3, 623 },
+    { 978766, 0x53BB1241, 534 },
+    { 978766, 0x53BB1241, 535 },
+    { 983617, 0x6639F781, 546 },
+    { 986911, 0x540004FF, 126 },
+    { 991878, 0x09E186BF, 149 },
+    { 991878, 0x09E186BF, 150 },
+    { 992640, 0x4B3A140D, 486 },
+    { 1001792, 0x72BE5073, 491 },
+    { 1004023, 0xAF809A55, 474 },
+    { 1005584, 0xC9271B29, 148 },
+    { 1009955, 0x64400915, 456 },
+    { 1022011, 0x12EC08ED, 418 },
+    { 1027593, 0xC6EF9266, 847 },
+    { 1027593, 0xC6EF9266, 848 },
+    { 1029024, 0xDF8963C0, 491 },
+    { 1038757, 0xFA687C02, 637 },
+    { 1038870, 0x1C4A37DD, 566 },
+    { 1038870, 0x1C4A37DD, 567 },
+    { 1040331, 0x3D6C3585, 677 },
+    { 1048773, 0x99DF5F0D, 21 },
+    { 1049640, 0x9CC27CD2, 803 },
+    { 1067467, 0x97B04853, 712 },
+    { 1072866, 0x1C0D69C9, 458 },
+    { 1073041, 0x70299134, 31 },
+    { 1076865, 0xAEB90925, 575 },
+    { 1081856, 0x9BA24ED4, 633 },
+    { 1083437, 0xE6390B12, 474 },
+    { 1088224, 0x44BA535F, 74 },
+    { 1097715, 0x88766EE4, 13 },
+    { 1101785, 0xEA12C8B9, 189 },
+    { 1101785, 0xEA12C8B9, 190 },
+    { 1101785, 0xEA12C8B9, 191 },
+    { 1109655, 0x05F36E83, 15 },
+    { 1109725, 0x7E69AC5E, 62 },
+    { 1111000, 0x805F4E18, 871 },
+    { 1111226, 0x30C0D655, 396 },
+    { 1111536, 0x33E75AB3, 615 },
+    { 1111536, 0x5C67F7B0, 614 },
+    { 1113981, 0x36BB14B4, 113 },
+    { 1118400, 0xFE5ECD5A, 531 },
+    { 1120953, 0x6C623F96, 111 },
+    { 1123344, 0x0A581B6A, 62 },
+    { 1131233, 0x6017935A, 574 },
+    { 1132633, 0xAB5B070F, 187 },
+    { 1137646, 0xFF5D8E7A, 398 },
+    { 1142371, 0x5B8B39A3, 338 },
+    { 1146357, 0xECC70C2E, 260 },
+    { 1147008, 0xCBE6CFF5, 496 },
+    { 1150433, 0x9E12AD99, 573 },
+    { 1157222, 0xEF0DA4AD, 467 },
+    { 1161243, 0x4ADB6245, 420 },
+    { 1162853, 0xCC24D560, 139 },
+    { 1172219, 0x6DCF1C66, 172 },
+    { 1172333, 0x455DE2CD, 566 },
+    { 1176686, 0x5981AD38, 758 },
+    { 1178495, 0x80A79D0B, 10 },
+    { 1178963, 0xB1757729, 222 },
+    { 1179131, 0x1B50472D, 221 },
+    { 1189325, 0xE4027C76, 655 },
+    { 1190375, 0xC76AFDDC, 762 },
+    { 1196787, 0xA32A321E, 517 },
+    { 1202048, 0x4599DF31, 687 },
+    { 1204791, 0x778AD5BE, 92 },
+    { 1205706, 0xB460F8A3, 49 },
+    { 1213262, 0xB19B78F5, 636 },
+    { 1217346, 0xF16FE4FB, 533 },
+    { 1222987, 0x80EEF853, 306 },
+    { 1227764, 0x5DF4D7CC, 14 },
+    { 1228254, 0xF688E31D, 51 },
+    { 1229697, 0xC108EB60, 282 },
+    { 1238417, 0x5296E523, 452 },
+    { 1253543, 0xC43528F7, 295 },
+    { 1254195, 0x54DD6408, 710 },
+    { 1254591, 0x04F1CCA1, 753 },
+    { 1257475, 0x6709DB51, 752 },
+    { 1263801, 0xE8610730, 9 },
+    { 1264343, 0x923F6F25, 808 },
+    { 1267305, 0xD9A3D97C, 144 },
+    { 1274232, 0x75BA825F, 628 },
+    { 1275321, 0x1A8224D6, 807 },
+    { 1280559, 0x1E97A686, 68 },
+    { 1282805, 0xBA8E8BE9, 594 },
+    { 1296103, 0x49B5A6ED, 743 },
+    { 1297071, 0x3FEB6FD0, 624 },
+    { 1308939, 0xE3ADE97E, 143 },
+    { 1310138, 0x5097E6BA, 227 },
+    { 1318440, 0x1B70563A, 418 },
+    { 1337856, 0x4763C436, 419 },
+    { 1351205, 0x217E1FA8, 279 },
+    { 1351431, 0x9BACB58F, 93 },
+    { 1354232, 0xFB1B9B59, 543 },
+    { 1359939, 0x504D18A7, 142 },
+    { 1366155, 0xD507C4D4, 138 },
+    { 1370208, 0x7D6C5AB3, 562 },
+    { 1386650, 0x2C546540, 96 },
+    { 1397067, 0x1F788B9B, 475 },
+    { 1403731, 0x307521C0, 567 },
+    { 1403824, 0x6331FF9C, 806 },
+    { 1425761, 0x2E5CF95E, 572 },
+    { 1426038, 0xD9915A7A, 510 },
+    { 1427418, 0xDBCCC690, 95 },
+    { 1427418, 0xFA2FBFCA, 96 },
+    { 1429644, 0x9C5E4D78, 752 },
+    { 1442103, 0x03D22085, 69 },
+    { 1442592, 0xA4D48FDE, 742 },
+    { 1442615, 0x76B5C5C3, 70 },
+    { 1443028, 0xB052E828, 298 },
+    { 1444428, 0x2140C8C9, 421 },
+    { 1444432, 0xB45DD2A7, 298 },
+    { 1445944, 0xFACB6C6A, 47 },
+    { 1489682, 0x765482DB, 412 },
+    { 1498058, 0xBAD93C1B, 256 },
+    { 1498090, 0x40DA952D, 257 },
+    { 1498254, 0x7B1FACD7, 348 },
+    { 1503974, 0x31708061, 307 },
+    { 1507821, 0x183F70F3, 188 },
+    { 1526315, 0x3B8C3BE9, 264 },
+    { 1537368, 0xC8C1225F, 753 },
+    { 1543695, 0xEC0FBC52, 711 },
+    { 1544376, 0xE610C664, 853 },
+    { 1564160, 0x6EFED6B7, 432 },
+    { 1570444, 0xAB452DA7, 750 },
+    { 1579672, 0xC8223D0F, 765 },
+    { 1588083, 0xB7C64CFE, 440 },
+    { 1607234, 0x06FC69B3, 33 },
+    { 1616544, 0x591CC4DC, 645 },
+    { 1619463, 0x82CA72D9, 587 },
+    { 1646723, 0xF833E410, 609 },
+    { 1652150, 0x550EA6E1, 364 },
+    { 1655539, 0x72D443F6, 766 },
+    { 1675537, 0xD9407895, 237 },
+    { 1675637, 0x35AA8EDE, 176 },
+    { 1720594, 0xC53D91EC, 13 },
+    { 1721979, 0x06A2D426, 763 },
+    { 1738520, 0x71E43ADE, 95 },
+    { 1741642, 0x0DA70A7F, 709 },
+    { 1747625, 0xC5D8988E, 292 },
+    { 1753104, 0xAAC43B8A, 246 },
+    { 1753104, 0xAAC43B8A, 247 },
+    { 1784149, 0x546DFE58, 864 },
+    { 1798020, 0xE747FA68, 476 },
+    { 1835769, 0x994F8363, 866 },
+    { 1859531, 0xC98EFCC6, 430 },
+    { 1859531, 0xC98EFCC6, 431 },
+    { 1864183, 0xC08225D9, 737 },
+    { 1867860, 0xEA1DABEE, 709 },
+    { 1887321, 0x0AC5BD49, 213 },
+    { 1888714, 0x2602DA43, 814 },
+    { 1899256, 0x347B9B9E, 735 },
+    { 1920801, 0x3E81D0F3, 593 },
+    { 1921695, 0x47D688B6, 828 },
+    { 1923995, 0x23365A08, 230 },
+    { 1934962, 0x98C4E727, 760 },
+    { 1935083, 0xBAC24E89, 291 },
+    { 1935909, 0xC808D317, 349 },
+    { 1982751, 0x30B6061B, 229 },
+    { 1992445, 0x6DD6ED6D, 141 },
+    { 2000132, 0xB31BC686, 324 },
+    { 2051884, 0x0E14DAD8, 200 },
+    { 2053204, 0x1B5003A1, 651 },
+    { 2053204, 0x1B5003A1, 652 },
+    { 2103560, 0xAEAE0356, 346 },
+    { 2202936, 0x31E86D7E, 669 },
+    { 2211582, 0xB15F1751, 191 },
+    { 2212179, 0x3273A623, 789 },
+    { 2213377, 0xDB943043, 622 },
+    { 2216607, 0xE0C59CE4, 656 },
+    { 2242182, 0x8DEAD58A, 420 },
+    { 2244774, 0x77A012D1, 480 },
+    { 2267004, 0x01E2DDC7, 17 },
+    { 2267004, 0x01E2DDC7, 18 },
+    { 2276340, 0xA8CA4626, 391 },
+    { 2323389, 0x01CAD068, 597 },
+    { 2323389, 0x9F8CF135, 598 },
+    { 2323389, 0x9F8CF135, 599 },
+    { 2324000, 0xFF722CD4, 600 },
+    { 2423910, 0x0EE63DA5, 686 },
+    { 2426283, 0xAFD68ACF, 777 },
+    { 2426283, 0xAFD68ACF, 778 },
+    { 2429047, 0xAF3D4FED, 30 },
+    { 2433616, 0xEA930ACA, 411 },
+    { 2450932, 0x043FD539, 757 },
+    { 2456619, 0xE37E92F3, 372 },
+    { 2464255, 0x43794FA6, 560 },
+    { 2474590, 0x92A47A2D, 868 },
+    { 2474590, 0x92A47A2D, 869 },
+    { 2487314, 0x3A90518D, 824 },
+    { 2598847, 0xB326A02F, 307 },
+    { 2598921, 0x3BA26903, 428 },
+    { 2598921, 0x3BA26903, 429 },
+    { 2629981, 0x254400E9, 614 },
+    { 2629981, 0xDB03F42E, 615 },
+    { 2644842, 0x69A173DC, 432 },
+    { 2720432, 0x021A470A, 717 },
+    { 2764551, 0x96A88E0D, 3 },
+    { 2767080, 0x069F1D34, 64 },
+    { 2771272, 0xBE073DB6, 767 },
+    { 2791989, 0x2CD9C50F, 563 },
+    { 2847942, 0xF874F9B0, 51 },
+    { 2885752, 0x8CF84F5E, 58 },
+    { 2902220, 0x89CC8CAE, 35 },
+    { 2946944, 0xF65074F4, 558 },
+    { 2948975, 0x3EBCC6C8, 453 },
+    { 3016766, 0xC5D95C20, 26 },
+    { 3050273, 0x0B430EFB, 769 },
+    { 3057215, 0x4A9EFDC7, 748 },
+    { 3075327, 0x492CC028, 225 },
+    { 3088376, 0x5C523776, 173 },
+    { 3088376, 0x5C523776, 174 },
+    { 3100733, 0xCEEC3DD4, 330 },
+    { 3124163, 0x6A8A5846, 762 },
+    { 3195112, 0x61BA741F, 65 },
+    { 3195112, 0x61BA741F, 66 },
+    { 3238826, 0xB95853AF, 21 },
+    { 3248198, 0xE5512052, 41 },
+    { 3252367, 0x06A082F8, 2 },
+    { 3266517, 0xC98D8C1B, 499 },
+    { 3282102, 0xABD80358, 875 },
+    { 3340008, 0x9F5DF167, 587 },
+    { 3370704, 0xCB8C1FB3, 549 },
+    { 3374810, 0xEC425595, 710 },
+    { 3374810, 0xEC425595, 711 },
+    { 3390188, 0x3036124E, 535 },
+    { 3415552, 0x9ABC20F0, 472 },
+    { 3430389, 0x3F81A95F, 448 },
+    { 3481282, 0xFDCF9F23, 569 },
+    { 3611522, 0x36518235, 706 },
+    { 3611522, 0x36518235, 707 },
+    { 3611522, 0x36518235, 708 },
+    { 3626745, 0x7966242F, 768 },
+    { 3646931, 0x20C4744A, 25 },
+    { 3691327, 0x114D4AA6, 755 },
+    { 3692848, 0xBBBFDA41, 747 },
+    { 3757470, 0xEA9407A3, 623 },
+    { 3808216, 0x0B0D700B, 438 },
+    { 3913628, 0x1D1C63D2, 7 },
+    { 3945602, 0x11DD9519, 555 },
+    { 3968816, 0x535C19FB, 410 },
+    { 3977143, 0xD2D99C9A, 413 },
+    { 3987844, 0xA2B110EF, 296 },
+    { 4009500, 0xC6254B12, 113 },
+    { 4059462, 0x3359482B, 415 },
+    { 4067446, 0x0308D0D1, 815 },
+    { 4123462, 0xCD21FEAD, 277 },
+    { 4128774, 0xA99E9424, 452 },
+    { 4143279, 0x1B6F7FDE, 843 },
+    { 4143949, 0x86072783, 31 },
+    { 4147732, 0x9D86DE4D, 562 },
+    { 4156750, 0xEC5662E8, 214 },
+    { 4162851, 0xF96ECE49, 114 },
+    { 4196020, 0x162B696A, 210 },
+    { 4325376, 0xDE532DAA, 63 },
+    { 5259205, 0x7220334E, 682 },
+    { 6819610, 0xE7F5C641, 322 },
+    { 7585664, 0x30AAB11E, 118 },
+    { 7841568, 0xE33BA00E, 602 },
+    { 8197521, 0x18F8CDF2, 69 },
+    { 8836276, 0x8282AF18, 838 },
+    { 11159840, 0x723E60F9, 209 },
+    { 12361532, 0x298DD5B5, 117 },
+    { 12408292, 0xBF0EAAC0, 201 },
+    { 14604584, 0xEC8725DB, 202 },
+    { 14604584, 0xEC8725DB, 207 },
+    { 17420824, 0x48D1453C, 265 },
+    { 17420824, 0x48D1453C, 267 },
+    { 18195736, 0x903DCC27, 268 },
+    { 18195736, 0x903DCC27, 270 },
+    { 18240172, 0x15CD1448, 266 },
+    { 18654796, 0xD4BB05C0, 269 },
+    { 18689235, 0x74E3B084, 542 },
+    { 26656768, 0x3B6306D9, 510 },
+    { 33867776, 0x04C1E113, 800 },
+    { 33867776, 0x04C1E113, 802 },
+    { 34257856, 0x2E803216, 539 },
+    { 35527205, 0xD17835FB, 541 },
+    { 37875279, 0x38B70CE8, 540 },
+    { 49089114, 0x76EF5D5A, 312 },
+    { 421502976, 0xAD2EE449, 139 },
+    { 610662512, 0x21FFAFB4, 213 },
+    { 1862948864, 0x1D642B10, 838 },
 };
 
-const int k_game_database_key_count = 1055;
+const int k_game_database_key_count = 1752;
 
 #endif /* GAME_DB_H */

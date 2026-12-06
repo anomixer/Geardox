@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = Microsoft Flight Simulator
+folder = C:\
+
+[run]
+exe = FLTSIM5\FS5.COM
+args = x

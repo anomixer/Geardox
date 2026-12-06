@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Lakers versus Celtics and the NBA Playoffs
+folder = C:\LAKERSVE
+
+[run]
+exe = BBALL.EXE
+
+[machine]
+video = ega

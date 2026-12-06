@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = NASCAR Racing 2
+folder = C:\NAS50TH
+
+[run]
+exe = NASCAR50.EXE
+
+[machine]
+ram_mb = 16

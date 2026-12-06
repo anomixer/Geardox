@@ -1,0 +1,13 @@
+[geardox]
+version = 1
+
+[game]
+name = Alien Cabal
+folder = C:\ALIENCAB
+
+[run]
+exe = ACABAL.EXE
+
+[machine]
+model = pentium_90
+ram_mb = 16

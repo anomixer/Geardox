@@ -1,0 +1,14 @@
+[geardox]
+version = 1
+
+[game]
+name = Super Hang-On
+folder = C:\SUPERHAN
+
+[run]
+exe = SHANGON.EXE
+
+[machine]
+model = 386sx_20
+cpu_mhz = 16
+turbo = off

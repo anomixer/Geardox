@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Super Solvers Treasure MathStorm
+folder = C:\SSTMS
+
+[run]
+exe = TMPROG.EXE

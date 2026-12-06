@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Lucky Luke
+folder = C:\LUCKY
+
+[run]
+exe = LUCKY.EXE

@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Lotus - The Ultimate Challenge
+folder = C:\LOTUSTHE
+
+[run]
+exe = LOTUS.EXE

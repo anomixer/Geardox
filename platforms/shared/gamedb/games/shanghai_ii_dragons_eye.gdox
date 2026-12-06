@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Shanghai II - Dragon's Eye
+folder = C:\SHNGHAI2
+
+[run]
+exe = DE.EXE

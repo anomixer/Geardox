@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Where in Time is Carmen Sandiego
+folder = C:\WTCS
+
+[run]
+exe = CARMEN.EXE

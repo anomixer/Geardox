@@ -1,0 +1,13 @@
+[geardox]
+version = 1
+
+[game]
+name = EF2000
+folder = C:\EF2000SP
+
+[run]
+exe = EF2000V2\EF2000.EXE
+
+[machine]
+model = pentium_75
+ram_mb = 16

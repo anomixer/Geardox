@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Karateka
+folder = C:\KARATEKA
+
+[run]
+exe = KARATEKA.EXE
+
+[machine]
+video = cga

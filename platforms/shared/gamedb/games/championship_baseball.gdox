@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Championship Baseball
+folder = C:\CHAMPBS
+
+[run]
+exe = BASEBALL.BAT
+
+[machine]
+video = cga

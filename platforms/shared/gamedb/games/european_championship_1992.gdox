@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = European Championship 1992
+folder = C:\EC92
+
+[run]
+exe = FOOTBALL.EXE
+args = 0

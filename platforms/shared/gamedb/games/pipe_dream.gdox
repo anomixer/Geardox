@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Pipe Dream
+folder = C:\PIPEDREA
+
+[run]
+exe = PIPE.EXE
+
+[machine]
+video = ega

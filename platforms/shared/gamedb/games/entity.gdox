@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Entity
+folder = C:\ENTITY
+
+[run]
+exe = ENTITE.EXE

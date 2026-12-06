@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Number Munchers
+folder = C:\NUMBMUNC
+
+[run]
+exe = NM.EXE

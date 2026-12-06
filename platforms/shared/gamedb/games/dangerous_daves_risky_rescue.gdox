@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Dangerous Dave's Risky Rescue
+folder = C:\DANGDAVR
+
+[run]
+exe = DAVE.EXE
+
+[machine]
+video = ega

@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Serf City - Life is Feudal
+folder = C:\SETTLERS
+
+[run]
+exe = SETT.EXE

@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Pinball Dreams
+folder = C:\DREAMS
+
+[run]
+exe = PD.EXE

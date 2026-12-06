@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = PC Basket 4.5
+folder = C:\PCBASK4
+
+[run]
+exe = BASKET45.EXE

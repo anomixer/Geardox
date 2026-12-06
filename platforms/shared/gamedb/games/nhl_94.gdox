@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = NHL '94
+folder = C:\NHL94
+
+[run]
+exe = HOCKEY.EXE
+
+[dos]
+ems_kb = 4096

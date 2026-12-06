@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Super Solvers Treasure Cove
+folder = C:\SSTC
+
+[run]
+exe = COVE.EXE

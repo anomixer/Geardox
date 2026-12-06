@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = The Adventures of Maddog Williams
+folder = C:\MADDOGW
+
+[run]
+exe = MDWVGA.EXE
+
+[autoexec]
+SOUND.COM

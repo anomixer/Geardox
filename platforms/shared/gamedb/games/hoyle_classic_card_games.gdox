@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = Hoyle Classic Card Games
+folder = C:\HOYLECC
+
+[run]
+exe = SIERRA.EXE
+args = -aw 0 0 199 319

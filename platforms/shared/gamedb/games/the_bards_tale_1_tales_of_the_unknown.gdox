@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = The Bard's Tale - Tales of the Unknown
+folder = C:\BARDTAL1
+
+[run]
+exe = BARD.EXE
+
+[machine]
+video = ega

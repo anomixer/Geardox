@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Paperboy 2
+folder = C:\PAPERBO2
+
+[run]
+exe = GAME.EXE

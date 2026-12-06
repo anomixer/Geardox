@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = HardBall III
+folder = C:\HARDBALL
+
+[run]
+exe = HARDBALL.EXE

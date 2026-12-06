@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Scorched Earth (Shareware)
+folder = C:\SCORCHED
+
+[run]
+exe = SCORCH.EXE

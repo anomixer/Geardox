@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Out of This World
+folder = C:\OUTOFTHI
+
+[run]
+exe = WORLD.EXE

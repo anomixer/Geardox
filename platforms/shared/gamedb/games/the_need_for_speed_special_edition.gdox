@@ -1,0 +1,13 @@
+[geardox]
+version = 1
+
+[game]
+name = The Need for Speed - Special Edition
+folder = C:\TNFSSE
+
+[run]
+exe = NFSSE\NFS.EXE
+
+[machine]
+model = pentium_75
+ram_mb = 16

@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Ski or Die
+folder = C:\SKIORDIE
+
+[run]
+exe = SKI.EXE
+
+[dos]
+memory = none

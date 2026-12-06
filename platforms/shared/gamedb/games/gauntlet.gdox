@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Gauntlet
+folder = C:\GAUNTLET
+
+[run]
+exe = GAUNTLET.EXE
+
+[machine]
+video = ega

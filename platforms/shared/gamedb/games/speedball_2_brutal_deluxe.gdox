@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Speedball 2 - Brutal Deluxe
+folder = C:\SPEEDBL2
+
+[run]
+exe = SB2.EXE

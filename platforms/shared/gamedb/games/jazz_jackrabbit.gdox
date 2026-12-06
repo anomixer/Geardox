@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Jazz Jackrabbit
+folder = C:\JAZZJACK
+
+[run]
+exe = JAZZ.EXE

@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = The Incredible Machine
+folder = C:\TINCM1
+
+[run]
+exe = TIM.EXE

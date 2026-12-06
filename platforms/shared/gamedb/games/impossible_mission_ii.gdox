@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Impossible Mission II
+folder = C:\IMPOSSIB
+
+[run]
+exe = IM.COM

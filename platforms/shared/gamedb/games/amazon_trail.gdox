@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = The Amazon Trail
+folder = C:\AMAZTRAI
+
+[run]
+exe = AMAZON.EXE

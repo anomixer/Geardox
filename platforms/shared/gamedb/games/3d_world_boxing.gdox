@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = 3D World Boxing
+folder = C:\3DWORLDB
+
+[run]
+exe = BCVGA.EXE
+
+[autoexec]
+NEWMIDIL

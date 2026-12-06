@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Chuck Yeager's Advanced Flight Trainer
+folder = C:\CHUKYAFT
+
+[run]
+exe = AFT.EXE
+
+[machine]
+video = cga

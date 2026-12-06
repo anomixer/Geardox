@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Indiana Jones and the Temple of Doom
+folder = C:\INDIJTD
+
+[run]
+exe = INDY.EXE
+
+[machine]
+video = ega

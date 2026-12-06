@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Conflict
+folder = C:\CONFLICT
+
+[run]
+exe = CONFLICT.EXE

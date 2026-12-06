@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Jump 'n Bump
+folder = C:\JUMPBUMP
+
+[run]
+exe = JUMPBUMP.EXE

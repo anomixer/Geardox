@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Sensible World of Soccer
+folder = C:\SENSWOS
+
+[run]
+exe = SWOS\SWS.EXE

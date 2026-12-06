@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = IndyCar Racing II
+folder = C:\ICR2
+
+[run]
+exe = INDYCAR.EXE
+args = -h

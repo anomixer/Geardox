@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Super Munchers - The Challenge Continues...
+folder = C:\SUPERMUN
+
+[run]
+exe = SM.EXE

@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Ken's Labyrinth
+folder = C:\KENSLABY
+
+[run]
+exe = KENSBFIX.EXE

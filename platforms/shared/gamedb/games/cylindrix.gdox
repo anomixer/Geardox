@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Cylindrix
+folder = C:\CYLINDRI
+
+[run]
+exe = CYLINDRX.COM

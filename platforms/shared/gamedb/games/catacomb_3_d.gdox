@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Catacomb 3-D
+folder = C:\CATACO3D
+
+[run]
+exe = CAT3D.EXE
+
+[machine]
+video = ega

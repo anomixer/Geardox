@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Lords of the Realm II
+folder = C:\LORDORM2
+
+[run]
+exe = L2D.EXE

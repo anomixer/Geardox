@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Centurion - Defender of Rome
+folder = C:\CENTDOR
+
+[run]
+exe = CENTURIO.EXE

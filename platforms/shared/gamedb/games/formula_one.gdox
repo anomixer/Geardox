@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Formula One
+folder = C:\FORMULAO
+
+[run]
+exe = F1.EXE

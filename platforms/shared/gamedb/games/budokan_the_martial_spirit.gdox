@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Budokan The Martial Spirit
+folder = C:\BUDOKANT
+
+[run]
+exe = BUDO.COM

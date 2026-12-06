@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = LHX Attack Chopper
+folder = C:\LHXATTAC
+
+[run]
+exe = LHX.EXE

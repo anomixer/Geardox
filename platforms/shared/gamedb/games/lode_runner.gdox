@@ -1,0 +1,15 @@
+[geardox]
+version = 1
+
+[game]
+name = Lode Runner
+folder = C:\LODERU83
+
+[run]
+exe = LODERUN.COM
+
+[machine]
+model = 386sx_20
+cpu_mhz = 16
+turbo = off
+video = cga

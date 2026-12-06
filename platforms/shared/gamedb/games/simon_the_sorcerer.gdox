@@ -1,0 +1,11 @@
+[geardox]
+version = 1
+
+[game]
+name = Simon the Sorcerer
+folder = C:\SIMON1
+
+[run]
+exe = DOS\RUNVGA.EXE
+args = gamepc /1
+cwd = DOS

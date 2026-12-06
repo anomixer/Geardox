@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Nitemare-3D
+folder = C:\NITEMARE
+
+[run]
+exe = N3D.EXE

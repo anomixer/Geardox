@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = Wizardry: Proving Grounds of the Mad Overlord
+folder = C:\WIZARDRY
+
+[run]
+exe = WIZDOS.COM
+args = wiz1.dsk

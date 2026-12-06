@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Hidden Agenda
+folder = C:\HIDDAGEN
+
+[run]
+exe = AGENDA.COM

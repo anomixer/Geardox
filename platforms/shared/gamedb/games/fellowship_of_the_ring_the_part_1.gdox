@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Fellowship of the Ring, The - Part 1
+folder = C:\FOTR1
+
+[run]
+exe = FOR1.EXE
+
+[machine]
+video = cga

@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Dinopark Tycoon
+folder = C:\DINOPARK
+
+[run]
+exe = DINOPARK.EXE

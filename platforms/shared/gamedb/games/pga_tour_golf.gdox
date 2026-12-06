@@ -1,0 +1,15 @@
+[geardox]
+version = 1
+
+[game]
+name = PGA Tour Golf
+folder = C:\PGATOURG
+
+[run]
+exe = GOLF.EXE
+
+[machine]
+video = ega
+
+[autoexec]
+SOUND.COM

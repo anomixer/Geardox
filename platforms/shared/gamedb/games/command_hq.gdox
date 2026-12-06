@@ -1,0 +1,13 @@
+[geardox]
+version = 1
+
+[game]
+name = Command HQ
+folder = C:\COMMHQ
+
+[run]
+exe = HQ2.COM
+args = /GE /AA
+
+[machine]
+video = ega

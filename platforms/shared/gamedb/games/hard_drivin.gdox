@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Hard Drivin'
+folder = C:\HARDDRIV
+
+[run]
+exe = HARD.EXE

@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = 3 Point Basketball
+folder = C:\3POINTBA
+
+[run]
+exe = BBALL.EXE

@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Dragon's Lair
+folder = C:\DLAIR93
+
+[run]
+exe = DRAGON.EXE
+
+[dos]
+ems_kb = 4000

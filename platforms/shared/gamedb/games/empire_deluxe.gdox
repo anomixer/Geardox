@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Empire Deluxe
+folder = C:\EMPIDLX
+
+[run]
+exe = EMPIRE.EXE
+
+[sound]
+midi = mt32

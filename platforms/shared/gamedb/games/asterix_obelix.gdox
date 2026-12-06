@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Asterix & Obelix
+folder = C:\OBELIX
+
+[run]
+exe = OBELIX.EXE

@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = RoboCop 3
+folder = C:\ROBO3
+
+[run]
+exe = START.EXE
+args = SOUND=S DID=C:\ROBO3

@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Hugo's House of Horrors
+folder = C:\HUGOHOUS
+
+[run]
+exe = HHH.EXE
+
+[machine]
+video = ega

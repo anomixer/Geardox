@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Indianapolis 500 The Simulation
+folder = C:\INDIANAP
+
+[run]
+exe = INDY.EXE

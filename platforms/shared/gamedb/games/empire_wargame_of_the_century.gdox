@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Empire - Wargame of the Century
+folder = C:\EMPIRWC
+
+[run]
+exe = EMPIRE.EXE

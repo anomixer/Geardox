@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Bust-A-Move
+folder = C:\BUSTMOV1
+
+[run]
+exe = BAM.EXE

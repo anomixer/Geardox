@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Lords of the Realm
+folder = C:\LORDS1
+
+[run]
+exe = LORDS.EXE

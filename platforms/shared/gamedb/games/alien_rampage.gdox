@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Alien Rampage (Shareware)
+folder = C:\RAMPAGE
+
+[run]
+exe = RAMPAGE.EXE

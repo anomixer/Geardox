@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Jetpack
+folder = C:\JETPACK
+
+[run]
+exe = JETPACK.EXE

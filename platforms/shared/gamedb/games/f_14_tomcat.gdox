@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = F-14 Tomcat
+folder = C:\F-14TOMC
+
+[run]
+exe = TC.EXE

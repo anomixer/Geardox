@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Gettysburg
+folder = C:\GETTYBRG
+
+[run]
+exe = GETBRG.EXE

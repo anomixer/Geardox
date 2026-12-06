@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Titus the Fox - To Marrakech and Back
+folder = C:\TITUSTHE
+
+[run]
+exe = FOX.COM

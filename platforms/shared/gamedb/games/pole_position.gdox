@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Pole Position
+folder = C:\POLEPOSI
+
+[run]
+exe = DRIVE.COM
+
+[machine]
+video = cga

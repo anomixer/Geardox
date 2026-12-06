@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Life & Death 2 - The Brain
+folder = C:\LANDD2
+
+[run]
+exe = LD2.EXE

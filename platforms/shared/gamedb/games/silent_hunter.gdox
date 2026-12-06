@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Silent Hunter
+folder = C:\SILHNT
+
+[run]
+exe = SILENT\SH.EXE
+
+[machine]
+ram_mb = 16

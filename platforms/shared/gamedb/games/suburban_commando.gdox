@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Suburban Commando
+folder = C:\SUBURBAN
+
+[run]
+exe = COMMANDO.EXE

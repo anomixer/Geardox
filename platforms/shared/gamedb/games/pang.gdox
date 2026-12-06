@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Pang
+folder = C:\PANG
+
+[run]
+exe = BALL.EXE

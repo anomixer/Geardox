@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Bandit Kings of Ancient China
+folder = C:\BANDIT
+
+[run]
+exe = MAIN.EXE
+
+[machine]
+video = cga

@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Cool World
+folder = C:\COOLWORL
+
+[run]
+exe = COOLWRLD.EXE

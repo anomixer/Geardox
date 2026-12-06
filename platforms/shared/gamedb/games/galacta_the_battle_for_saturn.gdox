@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = Galacta - The Battle for Saturn
+folder = C:\GALACTAT
+
+[run]
+exe = GAME.EXE
+args = galacta1.dat

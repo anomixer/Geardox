@@ -1,0 +1,13 @@
+[geardox]
+version = 1
+
+[game]
+name = Teenage Mutant Ninja Turtles
+folder = C:\TMNT
+
+[machine]
+video = ega
+
+[run]
+exe = TMNTEGA.EXE
+args = AD

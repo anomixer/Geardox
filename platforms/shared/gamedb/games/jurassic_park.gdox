@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Jurassic Park
+folder = C:\JURASSIC
+
+[run]
+exe = JP\JP.EXE
+
+[dos]
+memory = ems

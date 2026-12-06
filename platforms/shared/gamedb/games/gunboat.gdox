@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Gunboat
+folder = C:\GUNBOAT
+
+[run]
+exe = GB.EXE

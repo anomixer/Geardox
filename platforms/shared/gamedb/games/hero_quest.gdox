@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Hero Quest
+folder = C:\HEROQUES
+
+[run]
+exe = HERO.EXE

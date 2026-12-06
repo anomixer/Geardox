@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Earthworm Jim
+folder = C:\EWJ
+
+[run]
+exe = EWJ1.EXE

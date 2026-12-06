@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = The Smurfs
+folder = C:\THESMURF
+
+[run]
+exe = SMURFS.EXE

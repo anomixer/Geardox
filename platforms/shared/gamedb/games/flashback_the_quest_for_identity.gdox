@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = Flashback - The Quest for Identity
+folder = C:\FLASHBAC
+
+[run]
+exe = D:\FB.EXE
+cwd = FB

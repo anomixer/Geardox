@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Romance of the Three Kingdoms
+folder = C:\ROM3K
+
+[run]
+exe = MAIN.EXE
+
+[machine]
+video = cga

@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Battle Chess Enhanced
+folder = C:\BCHESSCD
+
+[run]
+exe = CDCHESS.EXE
+
+[dos]
+memory = ems

@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Ugh!
+folder = C:\UGH
+
+[run]
+exe = UGH.EXE

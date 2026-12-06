@@ -1,0 +1,15 @@
+[geardox]
+version = 1
+
+[game]
+name = Rick Dangerous
+folder = C:\RICKDANG
+
+[run]
+exe = RICK.COM
+
+[dos]
+memory = none
+
+[machine]
+video = ega

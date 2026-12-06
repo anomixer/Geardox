@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Wheel of Fortune
+folder = C:\WHEELF
+
+[run]
+exe = MENU.EXE

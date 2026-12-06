@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = The Oregon Trail Deluxe
+folder = C:\OREGONTD
+
+[run]
+exe = OREGON.EXE

@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = Leather Goddesses of Phobos 2
+folder = C:\LEATHERG
+
+[run]
+exe = MADE.EXE
+args = -a -b LGOP2

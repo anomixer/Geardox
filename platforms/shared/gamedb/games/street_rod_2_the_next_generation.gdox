@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Street Rod 2 The Next Generation
+folder = C:\STREETRO
+
+[run]
+exe = SR.EXE

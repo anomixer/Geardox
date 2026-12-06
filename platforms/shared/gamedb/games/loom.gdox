@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Loom
+folder = C:\LOOM
+
+[run]
+exe = D:\LOOM.EXE

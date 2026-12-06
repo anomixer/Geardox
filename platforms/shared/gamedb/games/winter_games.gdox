@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Winter Games
+folder = C:\WINTERGA
+
+[run]
+exe = WINTER.COM

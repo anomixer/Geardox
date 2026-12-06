@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Lemmings 2 – The Tribes
+folder = C:\LEMMINGS
+
+[run]
+exe = L2.EXE

@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Family Feud
+folder = C:\FAMIFEUD
+
+[run]
+exe = MENU.EXE

@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Test Drive II - The Collection
+folder = C:\TSTDRIV2
+
+[run]
+exe = TD2EGA.EXE

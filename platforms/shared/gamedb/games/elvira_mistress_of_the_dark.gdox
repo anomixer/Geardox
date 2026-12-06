@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = Elvira - Mistress of the Dark
+folder = C:\ELVIRA1
+
+[run]
+exe = RUNVGA.EXE
+args = gamepc /s >tmp.txt

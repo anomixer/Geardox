@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Clash of Steel - World War 2 - Europe 1939-45
+folder = C:\CLASHSW2
+
+[run]
+exe = COS2.EXE
+
+[dos]
+memory = ems

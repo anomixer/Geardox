@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = One Must Fall 2097 (Shareware)
+folder = C:\OMF
+
+[run]
+exe = OMF.EXE

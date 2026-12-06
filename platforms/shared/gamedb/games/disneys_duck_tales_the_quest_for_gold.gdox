@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Disney's Duck Tales - The Quest for Gold
+folder = C:\DISNEYSD
+
+[run]
+exe = DUCKTALE.EXE
+
+[machine]
+video = ega

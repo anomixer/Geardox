@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Tapper
+folder = C:\TAPPER
+
+[run]
+exe = TAPPER.COM

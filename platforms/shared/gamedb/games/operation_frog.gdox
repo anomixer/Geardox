@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Operation Frog
+folder = C:\OPFROG
+
+[run]
+exe = OPFROG.EXE

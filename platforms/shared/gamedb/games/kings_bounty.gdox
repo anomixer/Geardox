@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = King's Bounty
+folder = C:\KINGBOUN
+
+[run]
+exe = KB.EXE

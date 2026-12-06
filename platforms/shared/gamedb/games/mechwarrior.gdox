@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = MechWarrior
+folder = C:\MECHWAR
+
+[run]
+exe = MW.EXE

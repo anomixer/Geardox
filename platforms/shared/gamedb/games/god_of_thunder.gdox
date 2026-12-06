@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = God of Thunder
+folder = C:\GODTHUND
+
+[run]
+exe = GOT.EXE

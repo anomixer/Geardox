@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Lamborghini - American Challenge
+folder = C:\LAMBORGH
+
+[run]
+exe = LAC.EXE

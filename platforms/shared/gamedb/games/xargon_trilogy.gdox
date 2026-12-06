@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Xargon Trilogy
+folder = C:\XARGONTR
+
+[run]
+exe = XARGON.BAT

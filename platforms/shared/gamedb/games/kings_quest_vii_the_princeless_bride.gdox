@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = King's Quest VII - The Princeless Bride
+folder = C:\KQ7
+
+[run]
+exe = SIERRA.EXE
+args = -o .\resource.cfg

@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Stunts
+folder = C:\STUNTS
+
+[run]
+exe = STUNTS.COM

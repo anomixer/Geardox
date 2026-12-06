@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Redneck Rampage Rides Again
+folder = C:\REDRAMRA
+
+[machine]
+ram_mb = 16
+
+[run]
+exe = RIDES\RA.EXE

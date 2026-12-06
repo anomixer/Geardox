@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Quarantine
+folder = C:\QUARANT
+
+[run]
+exe = Q\SKIPIT.EXE

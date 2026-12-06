@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Caveman Ugh-Lympics
+folder = C:\CAVEMANU
+
+[run]
+exe = CAVEMAN.COM
+
+[machine]
+video = ega

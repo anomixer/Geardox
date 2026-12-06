@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Dangerous Dave
+folder = C:\DANGEROU
+
+[run]
+exe = DAVE.EXE
+
+[machine]
+video = ega

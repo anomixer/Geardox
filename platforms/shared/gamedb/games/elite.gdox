@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Elite
+folder = C:\ELITE
+
+[run]
+exe = ELITE.EXE

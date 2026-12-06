@@ -1,0 +1,16 @@
+[geardox]
+version = 1
+
+[game]
+name = Bruce Lee
+folder = C:\BRUCELEE
+
+[run]
+exe = BRUCELEE.EXE
+
+[machine]
+model = 386sx_20
+cpu_mhz = 16
+turbo = off
+video = cga
+cga_output = composite

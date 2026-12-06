@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Home Alone
+folder = C:\HOMEALON
+
+[run]
+exe = HA.EXE
+
+[sound]
+midi = mt32

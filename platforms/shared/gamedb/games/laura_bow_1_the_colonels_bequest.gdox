@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Laura Bow 1 - The Colonel's Bequest
+folder = C:\LBOW1
+
+[run]
+exe = SIERRA.COM
+
+[machine]
+video = ega

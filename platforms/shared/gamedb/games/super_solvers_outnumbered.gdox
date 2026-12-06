@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Super Solvers OutNumbered
+folder = C:\SSOUTN
+
+[run]
+exe = SSO.EXE

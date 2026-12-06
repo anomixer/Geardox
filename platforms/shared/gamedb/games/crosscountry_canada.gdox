@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Crosscountry Canada
+folder = C:\CROSSCOU
+
+[run]
+exe = CCAN.EXE
+
+[machine]
+video = cga

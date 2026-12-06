@@ -1,0 +1,13 @@
+[geardox]
+version = 1
+
+[game]
+name = Stormlord
+folder = C:\STORMLOR
+
+[run]
+exe = STRMLORD.COM
+
+[machine]
+model = 386sx_20
+turbo = off

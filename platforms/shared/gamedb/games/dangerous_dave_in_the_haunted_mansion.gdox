@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Dangerous Dave in the Haunted Mansion
+folder = C:\DANGDAVH
+
+[run]
+exe = DAVE.EXE
+
+[machine]
+video = ega

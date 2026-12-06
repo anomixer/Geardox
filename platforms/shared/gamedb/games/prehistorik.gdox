@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Prehistorik
+folder = C:\PREHISTO
+
+[run]
+exe = HISTORIK.EXE

@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Magic Carpet Plus
+folder = C:\MAGCARP
+
+[run]
+exe = CARPET.EXE

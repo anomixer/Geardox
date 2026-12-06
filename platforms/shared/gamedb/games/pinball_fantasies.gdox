@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Pinball Fantasies
+folder = C:\FANTASY
+
+[run]
+exe = PF.EXE

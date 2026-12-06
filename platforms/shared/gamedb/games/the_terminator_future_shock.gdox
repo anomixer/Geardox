@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = The Terminator - Future Shock
+folder = C:\SHOCK
+
+[run]
+exe = SHOCK.EXE

@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Donald Duck's Playground
+folder = C:\DONALDDU
+
+[run]
+exe = SIERRA.EXE
+
+[machine]
+video = ega

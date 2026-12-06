@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = A.J.'s World of Discovery
+folder = C:\AJSWORLD
+
+[run]
+exe = GO.EXE

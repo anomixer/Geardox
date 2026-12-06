@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Body Blows
+folder = C:\BODYBLOW
+
+[run]
+exe = BODYBLOW.EXE

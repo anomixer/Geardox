@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Arkanoid II - Revenge of Doh
+folder = C:\ARKANOI2
+
+[run]
+exe = ARK2.COM
+
+[machine]
+video = ega

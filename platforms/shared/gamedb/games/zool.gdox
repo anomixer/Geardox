@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Zool
+folder = C:\ZOOL
+
+[run]
+exe = START.EXE

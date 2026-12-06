@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Apache Strike
+folder = C:\APACHE
+
+[run]
+exe = APACHE.EXE

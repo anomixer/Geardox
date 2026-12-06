@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = American Gladiators
+folder = C:\AMERGLAD
+
+[run]
+exe = GLAD.EXE

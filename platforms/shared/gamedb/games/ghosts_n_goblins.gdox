@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Ghosts 'N Goblins
+folder = C:\GHOSTSNG
+
+[run]
+exe = GHOST.EXE
+
+[machine]
+video = ega

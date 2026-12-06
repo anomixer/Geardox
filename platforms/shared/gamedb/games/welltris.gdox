@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Welltris
+folder = C:\WELLTRIS
+
+[run]
+exe = WELLTRIS.EXE
+
+[machine]
+video = ega

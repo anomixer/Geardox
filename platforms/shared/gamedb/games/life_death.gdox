@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Life & Death
+folder = C:\LANDD1
+
+[run]
+exe = L&D.EXE

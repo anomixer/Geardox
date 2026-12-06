@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Das Boot German U-Boat Simulation
+folder = C:\DASBOOTG
+
+[run]
+exe = DASBOOT.EXE
+
+[dos]
+memory = none

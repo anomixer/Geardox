@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Rise of the Dragon
+folder = C:\RDRAGON
+
+[run]
+exe = DRAGON.EXE

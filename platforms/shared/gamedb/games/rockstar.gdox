@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Rockstar
+folder = C:\ROCKSTAR
+
+[run]
+exe = ROCKSTAR.EXE

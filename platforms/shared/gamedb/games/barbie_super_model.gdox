@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Barbie Super Model
+folder = C:\BARBIE
+
+[run]
+exe = BARBIE.EXE

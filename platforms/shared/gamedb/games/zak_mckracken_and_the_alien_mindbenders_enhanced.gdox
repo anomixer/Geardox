@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = Zak McKracken and the Alien Mindbenders Enhanced
+folder = C:\ZAKENH
+
+[run]
+exe = ZAK.EXE
+args = prefs

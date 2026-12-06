@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Floor 13
+folder = C:\FLOOR13
+
+[run]
+exe = FLOOR13.EXE

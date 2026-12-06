@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Color Lines
+folder = C:\COLOLINE
+
+[run]
+exe = LINES.EXE

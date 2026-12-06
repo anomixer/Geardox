@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = The Lion King
+folder = C:\THELIONK
+
+[run]
+exe = LIONKING.EXE

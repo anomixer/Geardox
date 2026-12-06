@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = WWF WrestleMania - The Arcade Game
+folder = C:\WWFARC
+
+[run]
+exe = ACCLAIM\WMANIA\WWF4.EXE

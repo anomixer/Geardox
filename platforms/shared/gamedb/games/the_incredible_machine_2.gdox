@@ -1,0 +1,15 @@
+[geardox]
+version = 1
+
+[game]
+name = The Incredible Machine 2
+folder = C:\TINCM2
+
+[run]
+exe = TIM2.EXE
+
+[sound]
+midi = mt32
+
+[dos]
+ems_kb = 256

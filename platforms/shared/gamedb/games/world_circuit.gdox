@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = World Circuit
+folder = C:\GPRIX
+
+[run]
+exe = GP.EXE
+args = /c

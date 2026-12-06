@@ -1,0 +1,18 @@
+[geardox]
+version = 1
+
+[game]
+name = Joust
+folder = C:\JOUST
+
+[run]
+exe = JOUST.COM
+
+[machine]
+model = 386sx_20
+cpu_mhz = 16
+turbo = off
+video = cga
+
+[dos]
+memory = none

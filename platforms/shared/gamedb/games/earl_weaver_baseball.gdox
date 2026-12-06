@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Earl Weaver Baseball
+folder = C:\ERLWEAV1
+
+[run]
+exe = WEAVER.EXE

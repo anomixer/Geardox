@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Kiloblaster Trilogy
+folder = C:\KILOBLAS
+
+[run]
+exe = KILO.BAT

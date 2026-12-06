@@ -1,0 +1,15 @@
+[geardox]
+version = 1
+
+[game]
+name = Qbert
+folder = C:\QBERT
+
+[run]
+exe = PCQBERT.EXE
+
+[machine]
+model = 386sx_20
+cpu_mhz = 16
+turbo = off
+video = cga

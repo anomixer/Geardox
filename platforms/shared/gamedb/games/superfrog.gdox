@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Superfrog
+folder = C:\SUPERFRO
+
+[run]
+exe = SF.EXE

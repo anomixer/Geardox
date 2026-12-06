@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = Championship Manager 93-94
+folder = C:\CHMPMN93
+
+[run]
+exe = CMEXE.EXE
+args = a

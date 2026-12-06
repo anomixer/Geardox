@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = Tetris Classic
+folder = C:\TETRISCL
+
+[run]
+exe = TETRISC.EXE
+args = S

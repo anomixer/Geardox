@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Championship Manager 96-97
+folder = C:\CHMPMN96
+
+[run]
+exe = _CM2.EXE

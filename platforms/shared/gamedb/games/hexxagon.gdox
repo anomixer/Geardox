@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Hexxagon (Shareware)
+folder = C:\HEXXAGN
+
+[run]
+exe = HEXX.EXE

@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Dungeon Master
+folder = C:\DUMAST1
+
+[run]
+exe = DM.EXE

@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Conquests of the Longbow - The Legend of Robin Hood
+folder = C:\LONGBOW
+
+[run]
+exe = SCIDHUV.EXE

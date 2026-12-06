@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Disney's Aladdin
+folder = C:\DISNEYSA
+
+[run]
+exe = ALADDIN.EXE
+
+[dos]
+memory = ems

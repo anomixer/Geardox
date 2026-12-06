@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = BurgerTime
+folder = C:\BURGERTI
+
+[run]
+exe = BURGER.EXE
+
+[machine]
+video = cga

@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Space Rogue
+folder = C:\SPACROGU
+
+[run]
+exe = SR.EXE

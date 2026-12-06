@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Super Solvers Midnight Rescue
+folder = C:\SSMR
+
+[run]
+exe = SSR.EXE
+
+[machine]
+video = ega

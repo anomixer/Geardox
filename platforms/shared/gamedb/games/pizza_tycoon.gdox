@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Pizza Tycoon
+folder = C:\PIZZA
+
+[run]
+exe = PT.EXE
+
+[autoexec]
+SOUND\SOUND.COM >NUL

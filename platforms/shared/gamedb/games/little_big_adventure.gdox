@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = Little Big Adventure
+folder = C:\LBA
+
+[run]
+exe = LBA.EXE
+setup_exe = SETUP.EXE

@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Golden Axe
+folder = C:\GOLDENAX
+
+[run]
+exe = GOLD.EXE

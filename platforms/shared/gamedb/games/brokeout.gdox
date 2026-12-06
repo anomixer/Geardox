@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Brokeout
+folder = C:\BROKEOUT
+
+[run]
+exe = BROKEOUT.COM

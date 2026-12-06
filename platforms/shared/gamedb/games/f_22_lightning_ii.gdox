@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = F-22 Lightning II
+folder = C:\
+
+[run]
+exe = F22\F22.EXE

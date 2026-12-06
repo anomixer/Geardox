@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Might and Magic IV: Clouds of Xeen
+folder = C:\MM4
+
+[run]
+exe = XEEN.EXE
+
+[sound]
+midi = mt32

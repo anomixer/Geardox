@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Turbo Out Run
+folder = C:\TURBOOUT
+
+[run]
+exe = OUTRUN.COM

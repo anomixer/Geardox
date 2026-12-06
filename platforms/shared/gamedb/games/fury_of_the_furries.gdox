@@ -1,0 +1,13 @@
+[geardox]
+version = 1
+
+[game]
+name = Fury of the Furries
+folder = C:\FURYOFTH
+
+[run]
+exe = FURY.EXE
+
+[autoexec]
+INTRO.EXE
+LANG.EXE

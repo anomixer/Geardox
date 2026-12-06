@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Shinobi
+folder = C:\SHINOBI
+
+[run]
+exe = SH.EXE

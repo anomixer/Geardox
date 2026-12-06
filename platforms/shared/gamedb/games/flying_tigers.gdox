@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Flying Tigers (Shareware)
+folder = C:\FLYINGTI
+
+[run]
+exe = TGR.EXE

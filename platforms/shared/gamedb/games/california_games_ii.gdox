@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = California Games II
+folder = C:\CALGAM2
+
+[run]
+exe = CGII.EXE

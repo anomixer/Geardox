@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Redneck Rampage
+folder = C:\REDRAM
+
+[machine]
+ram_mb = 16
+
+[run]
+exe = REDNECK\RR.EXE

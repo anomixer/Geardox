@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Tank Wars
+folder = C:\TANKWARS
+
+[run]
+exe = TANK.EXE

@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Sherlock
+folder = C:\SHLOCK91
+
+[run]
+exe = SHERLOCK.EXE

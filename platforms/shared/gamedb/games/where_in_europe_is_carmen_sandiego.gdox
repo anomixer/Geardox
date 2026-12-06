@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Where in Europe is Carmen Sandiego
+folder = C:\WECS
+
+[run]
+exe = CARMEN.EXE

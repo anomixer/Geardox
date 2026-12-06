@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Defender of the Crown
+folder = C:\DEFCROWN
+
+[run]
+exe = DEFENDER.COM
+
+[machine]
+video = ega

@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = Seven Cities of Gold
+folder = C:\SEVENCIT
+
+[run]
+exe = 7CITIES.EXE
+args = -a

@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = TeenAgent
+folder = C:\TAGENT
+
+[run]
+exe = TEENAGNT.EXE

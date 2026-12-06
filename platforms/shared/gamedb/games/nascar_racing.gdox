@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = NASCAR Racing
+folder = C:\NASCAR
+
+[run]
+exe = NASCAR.EXE
+args = -h

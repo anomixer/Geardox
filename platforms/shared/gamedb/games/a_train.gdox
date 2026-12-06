@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = A-Train
+folder = C:\A-TRAIN
+
+[run]
+exe = AT.EXE
+args = /480 /c /BLAST

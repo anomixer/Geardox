@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Blockout
+folder = C:\BLKOUT
+
+[run]
+exe = BL.EXE
+
+[machine]
+video = ega

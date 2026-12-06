@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Championship Manager 2
+folder = C:\CHAMPMN2
+
+[run]
+exe = CM2.EXE

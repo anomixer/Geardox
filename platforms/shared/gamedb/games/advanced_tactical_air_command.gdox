@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Advanced Tactical Air Command
+folder = C:\ADVANCED
+
+[run]
+exe = GAME.EXE

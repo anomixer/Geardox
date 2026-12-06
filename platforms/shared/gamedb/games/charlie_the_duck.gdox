@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Charlie the Duck (Shareware)
+folder = C:\CHARLIET
+
+[run]
+exe = CHARLIE.EXE

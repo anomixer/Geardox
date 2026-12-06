@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = The Games - Summer Challenge
+folder = C:\SUMMER
+
+[run]
+exe = SUMMER.EXE

@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = JRR Tolkien's War in Middle Earth
+folder = C:\JRRTWIME
+
+[run]
+exe = LORD.EXE
+
+[machine]
+video = ega

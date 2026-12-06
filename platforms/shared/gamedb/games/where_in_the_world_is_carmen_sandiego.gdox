@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Where in the World is Carmen Sandiego
+folder = C:\WWCS
+
+[run]
+exe = CARMEN.EXE

@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Lords of Conquest
+folder = C:\LORDOFCQ
+
+[run]
+exe = LOC.EXE
+
+[machine]
+video = cga

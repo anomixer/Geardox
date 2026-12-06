@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Wings of Fury
+folder = C:\WINGSOFF
+
+[run]
+exe = WOFE.EXE

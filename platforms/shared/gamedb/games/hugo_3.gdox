@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = Hugo 3
+folder = C:\HUGO3
+
+[autoexec]
+CD 4HUGO
+D:\HUGO.EXE

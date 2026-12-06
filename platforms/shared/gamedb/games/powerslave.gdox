@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Powerslave
+folder = C:\PWRSLAVE
+
+[run]
+exe = PS.EXE

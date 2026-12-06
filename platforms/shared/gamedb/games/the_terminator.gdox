@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = The Terminator
+folder = C:\TERM
+
+[run]
+exe = TERM.EXE
+args = sblaster

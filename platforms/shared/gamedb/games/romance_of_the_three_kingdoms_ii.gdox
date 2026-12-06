@@ -1,0 +1,15 @@
+[geardox]
+version = 1
+
+[game]
+name = Romance of the Three Kingdoms II
+folder = C:\ROM3K2
+
+[run]
+exe = RTK2.COM
+
+[machine]
+video = ega
+
+[autoexec]
+C:\ROM3K2\FMDRV.COM

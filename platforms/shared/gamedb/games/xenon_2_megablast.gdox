@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Xenon 2 - Megablast
+folder = C:\XENON2ME
+
+[run]
+exe = XENON2.EXE

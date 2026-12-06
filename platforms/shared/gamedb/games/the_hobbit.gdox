@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = The Hobbit
+folder = C:\THOBBIT
+
+[run]
+exe = HOBBIT.COM

@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Speed Racer in The Challenge of Racer X
+folder = C:\SPEED
+
+[run]
+exe = SRV10.EXE

@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Oil's Well
+folder = C:\OILSWELL
+
+[run]
+exe = OILSWELL.EXE

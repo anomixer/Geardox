@@ -1,0 +1,13 @@
+[geardox]
+version = 1
+
+[game]
+name = 3D Lemmings Winterland
+folder = C:\LEMMI3D
+
+[run]
+exe = L3D.EXE
+
+[dos]
+memory = ems
+ems_kb = 2800

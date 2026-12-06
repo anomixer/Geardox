@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Street Rod
+folder = C:\STRTRODS
+
+[run]
+exe = SR.EXE

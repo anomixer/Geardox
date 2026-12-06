@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Monty Python's Flying Circus
+folder = C:\MONTYPYT
+
+[run]
+exe = PEGA.EXE

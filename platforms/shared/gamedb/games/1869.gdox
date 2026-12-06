@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = 1869
+folder = C:\1869
+
+[run]
+exe = 1869.EXE

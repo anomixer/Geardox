@@ -1,0 +1,13 @@
+[geardox]
+version = 1
+
+[game]
+name = Microsoft Space Simulator
+folder = C:\SPACESIM
+
+[run]
+exe = SPACESIM.EXE
+setup_exe = SETUP.EXE
+
+[dos]
+memory = ems

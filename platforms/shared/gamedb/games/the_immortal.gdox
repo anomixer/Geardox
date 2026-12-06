@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = The Immortal
+folder = C:\TIMMORTA
+
+[run]
+exe = IMMORTAL.COM

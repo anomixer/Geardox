@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Carnage
+folder = C:\CARNAGE
+
+[run]
+exe = CARNAGE.EXE

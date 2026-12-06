@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = C-Dogs
+folder = C:\CDOGS
+
+[run]
+exe = CDOGS.EXE

@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = The Manager
+folder = C:\THEMANAG
+
+[run]
+exe = BMP.EXE

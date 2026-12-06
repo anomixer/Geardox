@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Road Runner
+folder = C:\ROADRUNN
+
+[run]
+exe = ROAD.EXE
+
+[machine]
+video = ega

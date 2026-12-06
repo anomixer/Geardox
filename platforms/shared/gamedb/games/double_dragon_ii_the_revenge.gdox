@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Double Dragon II - The Revenge
+folder = C:\DDRAGON2
+
+[run]
+exe = DRAGON.EXE

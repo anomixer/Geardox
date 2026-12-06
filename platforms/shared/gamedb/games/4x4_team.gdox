@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = 4x4 Team
+folder = C:\4X4TEAM
+
+[run]
+exe = 4X4TEAM.EXE
+
+[machine]
+model = 386sx_20

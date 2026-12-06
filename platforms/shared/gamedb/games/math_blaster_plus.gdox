@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = New Math Blaster Plus!
+folder = C:\MATHBLAP
+
+[run]
+exe = MATH.EXE
+
+[machine]
+video = ega

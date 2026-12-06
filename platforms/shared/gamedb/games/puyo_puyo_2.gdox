@@ -1,0 +1,13 @@
+[geardox]
+version = 1
+
+[game]
+name = Puyo Puyo 2
+folder = C:\PUYO2
+
+[run]
+exe = PP2.COM
+args = /AT /TF /JF
+
+[dos]
+memory = ems

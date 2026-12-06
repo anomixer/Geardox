@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Save Larisa
+folder = C:\SAVELARI
+
+[run]
+exe = SVLARISA.EXE

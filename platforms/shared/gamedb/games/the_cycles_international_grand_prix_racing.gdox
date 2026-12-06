@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = The Cycles - International Grand Prix Racing
+folder = C:\THECYCLE
+
+[run]
+exe = GPEGA.EXE
+args = n ADLIB

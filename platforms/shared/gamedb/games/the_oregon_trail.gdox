@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = The Oregon Trail
+folder = C:\OREGONT
+
+[run]
+exe = OREGON.EXE

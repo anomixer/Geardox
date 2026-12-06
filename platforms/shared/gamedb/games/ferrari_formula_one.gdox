@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = Ferrari Formula One
+folder = C:\FERRARIF
+
+[run]
+exe = F1.COM
+args = 2

@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Micro Machines
+folder = C:\MICROMAC
+
+[run]
+exe = MICRO.COM

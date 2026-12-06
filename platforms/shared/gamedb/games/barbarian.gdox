@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Barbarian
+folder = C:\BARBARIA
+
+[run]
+exe = BARB.EXE

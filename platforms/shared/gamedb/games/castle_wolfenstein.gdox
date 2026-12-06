@@ -1,0 +1,15 @@
+[geardox]
+version = 1
+
+[game]
+name = Castle Wolfenstein
+folder = C:\CASTLEWO
+
+[run]
+exe = CW.EXE
+
+[machine]
+model = 386sx_20
+cpu_mhz = 16
+turbo = off
+video = cga

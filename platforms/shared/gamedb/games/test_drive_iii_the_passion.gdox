@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Test Drive III The Passion
+folder = C:\TSTDRIV3
+
+[sound]
+midi = mt32
+
+[run]
+exe = TD3.EXE

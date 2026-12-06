@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = The Amazing Spider-Man
+folder = C:\AMZSMAN
+
+[run]
+exe = SPIDEY.EXE

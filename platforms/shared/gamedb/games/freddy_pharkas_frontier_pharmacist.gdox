@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Freddy Pharkas, Frontier Pharmacist
+folder = C:\FREDDYPH
+
+[run]
+exe = SIERRA.EXE

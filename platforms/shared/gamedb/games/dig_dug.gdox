@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Dig Dug
+folder = C:\DIGDUG
+
+[run]
+exe = DIGDUG.COM
+
+[machine]
+video = cga

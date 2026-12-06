@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Test Drive
+folder = C:\TSTDRIV
+
+[dos]
+memory = none
+
+[run]
+exe = TD.EXE

@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Ancient Art of War
+folder = C:\ANCIAW
+
+[run]
+exe = WARET.EXE

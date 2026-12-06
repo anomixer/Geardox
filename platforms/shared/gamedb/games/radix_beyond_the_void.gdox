@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Radix - Beyond the Void
+folder = C:\RADIXBEY
+
+[run]
+exe = RADIX.EXE

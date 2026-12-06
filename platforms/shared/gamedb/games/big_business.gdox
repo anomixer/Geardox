@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = Big Business
+folder = C:\BIGBUSI
+
+[run]
+exe = BBIZ.EXE
+args = A

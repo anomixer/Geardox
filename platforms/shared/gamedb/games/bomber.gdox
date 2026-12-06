@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Bomber
+folder = C:\BOMBER
+
+[run]
+exe = BOMBER.EXE

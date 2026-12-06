@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Betrayal at Krondor
+folder = C:\KRONDOR
+
+[dos]
+ems_kb = 1024
+
+[run]
+exe = KRONDOR.EXE

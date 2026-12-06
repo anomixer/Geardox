@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = Ghostbusters II
+folder = C:\GHOSTBU2
+
+[run]
+exe = GBII.COM
+args = EGA ADLIB MOUSE

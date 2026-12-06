@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = FIFA International Soccer
+folder = C:\FIFAINTE
+
+[run]
+exe = FIFA\FIFA.EXE

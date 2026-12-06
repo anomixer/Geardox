@@ -1,0 +1,13 @@
+[geardox]
+version = 1
+
+[game]
+name = 'Nam 1965-1975
+folder = C:\NAM6575
+
+[run]
+exe = NAM.EXE
+args = -e
+
+[machine]
+video = ega

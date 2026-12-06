@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = The Bard's Tale III - Thief of Fate
+folder = C:\BARDTAL3
+
+[run]
+exe = THIEF.EXE
+
+[machine]
+video = ega

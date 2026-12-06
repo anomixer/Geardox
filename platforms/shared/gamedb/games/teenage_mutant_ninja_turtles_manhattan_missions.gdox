@@ -1,0 +1,13 @@
+[geardox]
+version = 1
+
+[game]
+name = Teenage Mutant Ninja Turtles - Manhattan Missions
+folder = C:\TMNTMM
+
+[run]
+exe = TMNT2EGA.EXE
+args = 2
+
+[machine]
+video = ega

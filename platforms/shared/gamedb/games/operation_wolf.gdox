@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Operation Wolf
+folder = C:\OPWOLF
+
+[run]
+exe = OPWOLF.COM

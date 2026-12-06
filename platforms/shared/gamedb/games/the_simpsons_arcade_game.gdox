@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = The Simpsons Arcade Game
+folder = C:\SIMPARC
+
+[run]
+exe = PRG\SIMPSONS.EXE

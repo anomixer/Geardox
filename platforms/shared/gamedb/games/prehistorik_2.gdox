@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Prehistorik 2
+folder = C:\PREHIST2
+
+[run]
+exe = PRE2.EXE

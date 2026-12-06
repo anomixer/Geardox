@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Classic Concentration
+folder = C:\CLASSCON
+
+[run]
+exe = CLASSIC.EXE
+
+[machine]
+video = cga

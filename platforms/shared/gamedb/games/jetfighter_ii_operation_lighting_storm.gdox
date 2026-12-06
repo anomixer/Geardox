@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = JetFighter II Operation Lighting Storm
+folder = C:\JFIGHT2O
+
+[run]
+exe = JF2.EXE

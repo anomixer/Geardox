@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Invaders 1978
+folder = C:\SPACEINV
+
+[run]
+exe = INV78.EXE

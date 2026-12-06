@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Super Solvers Operation Neptune
+folder = C:\SSON
+
+[run]
+exe = ON.EXE
+
+[machine]
+video = ega

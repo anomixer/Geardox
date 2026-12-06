@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Dune 2 - The Building of a Dynasty
+folder = C:\DUNE2
+
+[run]
+exe = DUNE2.EXE

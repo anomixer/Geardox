@@ -1,0 +1,13 @@
+[geardox]
+version = 1
+
+[game]
+name = Alien Trilogy
+folder = C:\ALIENTRI
+
+[run]
+exe = ACCLAIM\TRILOGY\TRILOGY.EXE
+
+[machine]
+model = pentium_75
+ram_mb = 16

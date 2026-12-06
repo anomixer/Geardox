@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Where in the USA is Carmen Sandiego Deluxe
+folder = C:\WUCSD
+
+[run]
+exe = CARMEN.EXE

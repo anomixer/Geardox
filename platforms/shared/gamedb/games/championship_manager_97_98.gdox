@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Championship Manager 97-98
+folder = C:\CHMPMN97
+
+[run]
+exe = LAUNCH.EXE

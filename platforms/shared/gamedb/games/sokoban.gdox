@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Sokoban
+folder = C:\SOKOBAN
+
+[run]
+exe = SKB.EXE
+
+[machine]
+video = cga

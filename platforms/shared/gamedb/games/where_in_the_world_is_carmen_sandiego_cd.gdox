@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Where in the World is Carmen Sandiego CD
+folder = C:\WWCSCD
+
+[run]
+exe = DELUXE\CARMEN.BAT

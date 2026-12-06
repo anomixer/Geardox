@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = Championship Manager
+folder = C:\CHAMPMN
+
+[run]
+exe = EUROPE.EXE
+args = a

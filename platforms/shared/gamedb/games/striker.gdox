@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = Striker
+folder = C:\STRIKER
+
+[run]
+exe = STRIKER.EXE
+args = D

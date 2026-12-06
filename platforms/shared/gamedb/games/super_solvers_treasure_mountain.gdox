@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Super Solvers Treasure Mountain
+folder = C:\SSTM
+
+[run]
+exe = SST.EXE

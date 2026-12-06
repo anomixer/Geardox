@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = RoboCop
+folder = C:\ROBOCOP
+
+[run]
+exe = ROBOCOP.EXE
+
+[machine]
+video = ega

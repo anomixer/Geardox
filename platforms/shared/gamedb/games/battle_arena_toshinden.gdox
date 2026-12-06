@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = Battle Arena Toshinden
+folder = C:\BATTLEAR
+
+[run]
+exe = TSD\TSD.EXE
+args = -no3d

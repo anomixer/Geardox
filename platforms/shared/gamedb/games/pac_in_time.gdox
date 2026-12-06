@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Pac-in-Time
+folder = C:\PACIN-T
+
+[run]
+exe = PAC.EXE
+
+[dos]
+ems_kb = 256

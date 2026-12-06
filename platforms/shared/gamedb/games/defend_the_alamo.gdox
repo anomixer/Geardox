@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Defend the Alamo
+folder = C:\DEFTALAM
+
+[run]
+exe = DTA.EXE

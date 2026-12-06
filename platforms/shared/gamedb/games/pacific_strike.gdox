@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Pacific Strike
+folder = C:\PS
+
+[run]
+exe = PACIFIC.EXE
+
+[dos]
+ems_kb = 4500

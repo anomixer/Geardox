@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Where in the USA is Carmen Sandiego
+folder = C:\FLOPPY
+
+[run]
+exe = CARMEN.EXE
+
+[machine]
+video = cga

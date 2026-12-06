@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Wizardry VII - Crusaders of the Dark Savant
+folder = C:\WIZAR7
+
+[run]
+exe = DS.EXE

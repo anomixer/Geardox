@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Nuclear War
+folder = C:\NUCLEARW
+
+[run]
+exe = NUKEWAR.EXE

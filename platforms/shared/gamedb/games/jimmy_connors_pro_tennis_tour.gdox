@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Jimmy Connors Pro Tennis Tour
+folder = C:\JIMMYCON
+
+[run]
+exe = PTT2.EXE

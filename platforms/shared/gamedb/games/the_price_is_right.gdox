@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = The Price is Right
+folder = C:\THEPRICE
+
+[run]
+exe = PRICE.EXE

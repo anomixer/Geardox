@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Card Sharks
+folder = C:\CARDSHKS
+
+[run]
+exe = CARDS.EXE
+
+[machine]
+video = cga

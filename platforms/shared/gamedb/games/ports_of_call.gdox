@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Ports of Call (Shareware)
+folder = C:\PORTSOFC
+
+[run]
+exe = POCUS.EXE

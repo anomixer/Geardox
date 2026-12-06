@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Galactix
+folder = C:\GALACTIX
+
+[run]
+exe = GX1.EXE

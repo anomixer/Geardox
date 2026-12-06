@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = WolfPack
+folder = C:\WOLFPACK
+
+[run]
+exe = WOLFPACK.EXE

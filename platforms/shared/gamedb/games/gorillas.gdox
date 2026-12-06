@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = Gorillas
+folder = C:\GORILLAS
+
+[run]
+exe = QBASIC.EXE
+args = /RUN GORILLA.BAS

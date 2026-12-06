@@ -1,0 +1,13 @@
+[geardox]
+version = 1
+
+[game]
+name = Return to Zork
+folder = C:\RETURNTO
+
+[run]
+exe = MADECD.EXE
+args = RTZCD -O -X -L -M:DRIVERS\ADLIB -P:C:\ -F
+
+[autoexec]
+DRIVERS\SB16

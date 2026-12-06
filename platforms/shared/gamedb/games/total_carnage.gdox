@@ -1,0 +1,13 @@
+[geardox]
+version = 1
+
+[game]
+name = Total Carnage
+folder = C:\TOTALCAR
+
+[run]
+exe = CARNAGE.EXE
+args = %1 %2 %3 %4
+
+[dos]
+memory = ems

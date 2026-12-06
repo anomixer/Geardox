@@ -1,0 +1,13 @@
+[geardox]
+version = 1
+
+[game]
+name = Moon Patrol
+folder = C:\MOONPATR
+
+[run]
+exe = PATROL.COM
+
+[machine]
+model = 386sx_20
+turbo = off

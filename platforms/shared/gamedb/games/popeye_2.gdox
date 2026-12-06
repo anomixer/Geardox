@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Popeye 2
+folder = C:\POPEYE2
+
+[run]
+exe = POPEYE.COM

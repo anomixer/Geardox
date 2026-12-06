@@ -1,0 +1,13 @@
+[geardox]
+version = 1
+
+[game]
+name = Chasm - The Rift
+folder = C:\CHASMTHE
+
+[run]
+exe = CHASM\CHASM.EXE
+
+[machine]
+model = pentium_90
+ram_mb = 16

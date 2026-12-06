@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = Mixed-Up Mother Goose
+folder = C:\MUGOOSE
+
+[run]
+exe = SCIDHUV.EXE
+args = -w 0 0 159 262 C:resource.cfg

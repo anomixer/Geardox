@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = Terminator 2 - Judgment Day
+folder = C:\TERMINAT
+
+[run]
+exe = TERM.EXE
+args = adlib

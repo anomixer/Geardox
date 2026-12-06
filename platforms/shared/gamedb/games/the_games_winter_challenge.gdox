@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = The Games - Winter Challenge
+folder = C:\TGAMEWNC
+
+[run]
+exe = WINTER.EXE

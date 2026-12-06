@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = The Lost Vikings
+folder = C:\THELOSTV
+
+[run]
+exe = VIKINGS.EXE

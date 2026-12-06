@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Su-27 Flanker
+folder = C:\SU27
+
+[run]
+exe = SU27DOS.EXE

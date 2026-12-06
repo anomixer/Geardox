@@ -1,0 +1,15 @@
+[geardox]
+version = 1
+
+[game]
+name = Press Your Luck
+folder = C:\PRESSYOU
+
+[run]
+exe = PSI_PYLP.EXE
+
+[machine]
+model = 386sx_20
+cpu_mhz = 16
+turbo = off
+video = cga

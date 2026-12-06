@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = John Madden Football
+folder = C:\JMADD
+
+[run]
+exe = MFB.EXE

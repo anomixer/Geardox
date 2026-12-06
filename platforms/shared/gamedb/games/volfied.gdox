@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = Volfied
+folder = C:\VOLFIED
+
+[run]
+exe = VOLFIED.EXE
+args = V A

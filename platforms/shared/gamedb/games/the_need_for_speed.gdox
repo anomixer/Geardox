@@ -1,0 +1,13 @@
+[geardox]
+version = 1
+
+[game]
+name = The Need for Speed
+folder = C:\TNFS
+
+[machine]
+ram_mb = 16
+
+[run]
+exe = NFS\TNFS.EXE
+args = SB16

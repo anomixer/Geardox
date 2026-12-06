@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Hovertank 3-D
+folder = C:\HOVERTAN
+
+[run]
+exe = START.EXE

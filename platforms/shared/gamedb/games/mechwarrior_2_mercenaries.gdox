@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = MechWarrior 2 Mercenaries
+folder = C:\MECHW2M
+
+[run]
+exe = MERCS\MERCS.EXE

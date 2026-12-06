@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Scorched Planet
+folder = C:\SCOPLAN
+
+[machine]
+ram_mb = 16
+
+[run]
+exe = SPLANET\SPLANET.EXE
