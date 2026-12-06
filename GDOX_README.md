@@ -242,17 +242,22 @@ there, or a `geardox/Games/<name>.<id>` folder under RetroArch's save directory.
 | `C` | Files written elsewhere on C: |
 | `C.hdd` | Working copy of a [hard disk image](#use-a-hard-disk-image) |
 | `FreeDOS`, `MS-DOS` | Changes to DOS files, including [startup files](#files-on-the-dos-c-drive) |
-| `Disk` | Pending writes and disk history for save states |
+| `Disk` | The drive's layout and the writes not yet saved |
 | `Settings.ini`, `Keys.ini` | Per-game settings and keyboard mappings on desktop |
 
 **Game > Game Files > Show Saves Folder** opens the game's save folder. **Show Game Folder** opens the source
 location. **Game > Last Save Report...** shows which files Geardox saved when the last game closed.
 
 Desktop save states go to `Save States` by default. To store them in the game's `<name>.<id>` folder, choose
-**Emulator > Directories > Save States > With the Game or Disk**. When you load a state for a folder-based game,
-Geardox uses the disk history to restore the drive as it was when you saved the state. Later writes go back as
-usual, and files the game leaves untouched keep their newest version. The history covers up to 100 sessions.
-Geardox reports when old history or changes outside the emulator prevent a state from loading.
+**Emulator > Directories > Save States > With the Game or Disk**. On desktop, a state of a game from a folder or ZIP
+carries what it needs of the drive: the files DOS wrote, and the names, sizes and dates of the game's own files. It
+loads wherever the game is, on this computer or another, as long as those files are the same; when one isn't,
+Geardox names it and doesn't load the state. Before a state loads, what the game saved since goes to its folder, so a
+save made after the state is still there. A state made with other hardware restarts the game with that hardware
+until the game closes, without changing the game's settings.
+
+In RetroArch, states hold no disk. A state from the same session, or from the end of the last one, finds the drive
+as it was; any other loads with a notice, and until the game closes Geardox writes back only the files DOS saved.
 
 ## Adjust a Game's Settings
 

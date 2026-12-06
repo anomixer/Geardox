@@ -69,9 +69,9 @@ public:
     u64 GetSession() const;
     u64 GetLastWrite() const;
     bool Restore(u64 session, u64 write);
-    bool CanRestore(u64 session, u64 write) const;
-    u64 GetOpenSession() const;
     void SetPrevious(u64 session, u64 write);
+    bool SaveEndMark(const char* folder) const;
+    void LoadEndMark(const char* folder);
     bool IsResumed() const;
     static bool Create(const char* path, u64 size, bool formatted);
     static bool IsImage(const char* path);
@@ -88,6 +88,8 @@ private:
     bool WriteImage(const char* path);
     void StoreBlock(u32 lba, const u8* buffer);
     bool CreateWorkingCopy();
+    std::string GetEndMarkPath(const char* folder) const;
+    bool GetDataInfo(u64* size, s64* modified) const;
     bool FindUndo(u64 write, u32* newer) const;
     bool FindRedo(u64 write, size_t* older) const;
     bool Undo(u64 write);
@@ -105,6 +107,7 @@ private:
     std::string m_path;
     std::string m_file_name;
     std::string m_working_path;
+    std::string m_data_path;
     u32 m_blocks;
     u32 m_heads;
     u32 m_sectors;

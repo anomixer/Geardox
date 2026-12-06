@@ -505,6 +505,7 @@ bool FatImage::WalkOverlay(const std::string& path, u32 directory, int depth)
         u32 entry = found >= 0 ? (u32)found : AddEntry(directory, files[i], false);
         m_entries[entry].source = item;
         m_entries[entry].size = size;
+        m_entries[entry].modified = modified;
         m_entries[entry].memory = -1;
         m_entries[entry].base = -1;
         m_entries[entry].layer = m_layer;
@@ -981,7 +982,7 @@ bool FatImage::GetEntryData(u32 index, std::string* data)
     return (index < m_entries.size()) && !m_entries[index].directory && ReadEntry(m_entries[index], data);
 }
 
-u32 FatImage::AddRecorded(u32 directory, const FatImage_Entry& entry, const std::string* base)
+u32 FatImage::AddRecorded(u32 directory, const FatImage_Entry& entry, const std::string* data, const std::string* base)
 {
     u32 index = (u32)m_entries.size();
     m_entries.push_back(entry);
@@ -989,6 +990,13 @@ u32 FatImage::AddRecorded(u32 directory, const FatImage_Entry& entry, const std:
     added.children.clear();
     added.memory = -1;
     added.base = -1;
+
+    if (IsValidPointer(data))
+    {
+        m_memory.push_back(*data);
+        added.memory = (int)m_memory.size() - 1;
+        added.source.clear();
+    }
 
     if (IsValidPointer(base))
     {
@@ -1481,6 +1489,7 @@ void FatImage::Clear()
     m_entries.resize(1);
     m_entries[0].directory = true;
     m_entries[0].size = 0;
+    m_entries[0].modified = 0;
     m_entries[0].date = k_dos_default_date;
     m_entries[0].time = k_dos_default_time;
     m_entries[0].first_cluster = 0;
@@ -1521,6 +1530,7 @@ bool FatImage::WalkFolder(const std::string& path, u32 directory, int depth)
         u32 entry = AddEntry(directory, files[i], false);
         m_entries[entry].source = item;
         m_entries[entry].size = size;
+        m_entries[entry].modified = modified;
         host_time_to_dos(modified, &m_entries[entry].date, &m_entries[entry].time);
     }
 
@@ -1561,6 +1571,7 @@ u32 FatImage::AddEntry(u32 directory, const std::string& name, bool is_directory
     memset(entry.short_name, ' ', sizeof(entry.short_name));
     entry.directory = is_directory;
     entry.size = 0;
+    entry.modified = 0;
     entry.date = k_dos_default_date;
     entry.time = k_dos_default_time;
     entry.first_cluster = 0;

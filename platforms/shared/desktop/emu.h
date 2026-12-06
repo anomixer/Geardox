@@ -190,6 +190,10 @@ EXTERN bool emu_save_state_slot(int index);
 EXTERN bool emu_load_state_slot(int index);
 EXTERN bool emu_save_state_file(const char* file_path);
 EXTERN bool emu_load_state_file(const char* file_path);
+EXTERN void emu_merge_state_machine(GDOX_Machine_Settings* settings);
+EXTERN void emu_clear_state_machine(void);
+EXTERN bool emu_load_pending_state(bool started);
+EXTERN bool emu_is_state_pending(void);
 EXTERN void update_savestates_data(void);
 
 EXTERN void emu_get_runtime(GDOX_Runtime_Info& runtime);

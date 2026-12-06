@@ -107,7 +107,7 @@ void gui_game_menu(void)
         open_write_back = true;
 
     if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-        ImGui::SetTooltip("What the last game saved on closing:\nfiles saved, deleted, conflicts.");
+        ImGui::SetTooltip("What the last game saved on closing:\nfiles saved, deleted, not saved.");
 
     ImGui::Separator();
     menu_options();
@@ -483,9 +483,13 @@ void gui_game_loaded(void)
     {
         std::string message("Unable to open the game:\n");
         message += emu_game_get_error();
+        emu_load_pending_state(false);
         gui_set_error_message(message.c_str());
         return;
     }
+
+    if (emu_load_pending_state(true))
+        return;
 
     gui_notify(gui_NotificationInfo, ICON_MD_VIDEOGAME_ASSET, emu_game_get_name(), NULL, "power");
 

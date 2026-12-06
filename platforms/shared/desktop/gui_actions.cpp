@@ -296,10 +296,15 @@ void gui_action_load_state(const char* path)
 
     if (IsValidPointer(path) && path[0] != '\0')
     {
-        if (emu_load_state_file(path))
+        bool loaded = emu_load_state_file(path);
+
+        if (loaded && emu_is_state_pending())
+            gui_notify(gui_NotificationInfo, ICON_MD_RESTORE, "The game restarts with the state's machine");
+        else if (loaded)
             gui_notify(gui_NotificationSuccess, ICON_MD_RESTORE, "State loaded", path);
         else
-            gui_notify(gui_NotificationError, NULL, "Unable to load state", path);
+            gui_notify(gui_NotificationError, NULL, "Unable to load state", emu_get_core()->GetStateError()[0] != 0 ?
+                emu_get_core()->GetStateError() : path);
 
         return;
     }
@@ -313,8 +318,11 @@ void gui_action_load_state_slot(int slot)
         return;
 
     char message[64];
+    bool loaded = emu_load_state_slot(slot);
 
-    if (emu_load_state_slot(slot))
+    if (loaded && emu_is_state_pending())
+        gui_notify(gui_NotificationInfo, ICON_MD_RESTORE, "The game restarts with the state's machine");
+    else if (loaded)
     {
         snprintf(message, sizeof(message), "State loaded from slot %d", slot);
         gui_notify(gui_NotificationSuccess, ICON_MD_RESTORE, message);
@@ -322,7 +330,7 @@ void gui_action_load_state_slot(int slot)
     else
     {
         snprintf(message, sizeof(message), "Unable to load state from slot %d", slot);
-        gui_notify(gui_NotificationError, NULL, message);
+        gui_notify(gui_NotificationError, NULL, message, emu_get_core()->GetStateError());
     }
 }
 

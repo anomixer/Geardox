@@ -79,6 +79,8 @@ std::string dos_fs_pad(const std::string& text, size_t size);
 void dos_fs_assign_names(const std::vector<std::string>& names, const std::vector<bool>& directories,
     const DosFs_Name_Policy& policy, std::vector<std::string>* short_names);
 bool dos_is_short_name(const std::string& name, bool extension_needed);
+bool dos_fs_read_list(const std::string& path, std::vector<std::string>* lines);
+bool dos_fs_write_list(const std::string& path, const std::vector<std::string>& lines);
 bool dos_fs_read_deleted(const std::string& folder, std::vector<std::string>* paths);
 bool dos_fs_write_deleted(const std::string& folder, const std::vector<std::string>& paths);
 std::string dos_fs_join(const std::string& base, const std::string& name);

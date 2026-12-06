@@ -59,6 +59,7 @@ struct Rewind_Dirty_Region
     const u8* data;
     size_t size;
     const u8* pages;
+    u8 mask;
     u32 page_count;
     u32 page_shift;
     const char* name;
@@ -208,10 +209,11 @@ void rewind_push(bool frame_completed)
 
     Memory* memory = emu_get_core()->GetMemory();
     Audio* audio = emu_get_core()->GetAudio();
-    memory->SetDirtyTracking(true);
+    memory->SetDirtyTracking(k_memory_dirty_rewind, true);
     dirty_regions[0].data = memory->GetMainRAM();
     dirty_regions[0].size = memory->GetMainRAMSize();
-    dirty_regions[0].pages = memory->IsDirtyMapValid() ? memory->GetDirtyPages() : NULL;
+    dirty_regions[0].pages = memory->IsDirtyMapValid(k_memory_dirty_rewind) ? memory->GetDirtyPages() : NULL;
+    dirty_regions[0].mask = k_memory_dirty_rewind;
     dirty_regions[0].page_count = memory->GetDirtyPageCount();
     dirty_regions[0].page_shift = 12;
     dirty_regions[0].name = "main RAM";
@@ -224,6 +226,7 @@ void rewind_push(bool frame_completed)
         dirty_regions[1].data = gus->GetDRAM();
         dirty_regions[1].size = ULTRASOUND_DRAM_SIZE;
         dirty_regions[1].pages = gus->GetDirtyPages();
+        dirty_regions[1].mask = 0xFF;
         dirty_regions[1].page_count = ULTRASOUND_PAGES;
         dirty_regions[1].page_shift = ULTRASOUND_PAGE_SHIFT;
         dirty_regions[1].name = "GUS DRAM";
@@ -241,12 +244,14 @@ void rewind_push(bool frame_completed)
         dirty_regions[2].data = (const u8*)voodoo->GetFrameBuffer();
         dirty_regions[2].size = VOODOO_FB_SIZE;
         dirty_regions[2].pages = voodoo->GetDirtyPages();
+        dirty_regions[2].mask = 0xFF;
         dirty_regions[2].page_count = VOODOO_FB_PAGES;
         dirty_regions[2].page_shift = 12;
         dirty_regions[2].name = "Voodoo frame buffer";
         dirty_regions[3].data = voodoo->GetTrex()->GetMemory();
         dirty_regions[3].size = VOODOO_TREX_MEMORY_SIZE;
         dirty_regions[3].pages = voodoo->GetTrex()->GetDirtyPages();
+        dirty_regions[3].mask = 0xFF;
         dirty_regions[3].page_count = VOODOO_TREX_PAGES;
         dirty_regions[3].page_shift = 12;
         dirty_regions[3].name = "Voodoo texture memory";
@@ -1071,7 +1076,7 @@ static void set_dirty_tracking(bool enabled)
 {
     Audio* audio = emu_get_core()->GetAudio();
     Video* video = emu_get_core()->GetVideo();
-    emu_get_core()->GetMemory()->SetDirtyTracking(enabled);
+    emu_get_core()->GetMemory()->SetDirtyTracking(k_memory_dirty_rewind, enabled);
     audio->GetUltraSound()->SetDirtyTracking(enabled && audio->HasGUS());
 
     if (video->HasVoodoo())
@@ -1082,7 +1087,7 @@ static void clear_dirty_pages(void)
 {
     Audio* audio = emu_get_core()->GetAudio();
     Video* video = emu_get_core()->GetVideo();
-    emu_get_core()->GetMemory()->ClearDirtyPages();
+    emu_get_core()->GetMemory()->ClearDirtyPages(k_memory_dirty_rewind);
 
     if (audio->HasGUS())
         audio->GetUltraSound()->ClearDirtyPages();
@@ -1103,7 +1108,7 @@ static bool delta_compare_dirty(const Rewind_Dirty_Region& region, const u8* sou
             break;
 
         size_t length = MIN(size - start, page_size);
-        bool dirty = region.pages[page] != 0;
+        bool dirty = (region.pages[page] & region.mask) != 0;
 
 #if defined(REWIND_CHECK)
         if (!dirty && (memcmp(newest + delta_position + start, source + start, length) != 0))

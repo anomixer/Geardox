@@ -154,7 +154,7 @@ The mapper's **This Game** and **All Games** buttons choose where your changes g
 [Attaching disks and discs](INSTRUCTIONS.md#attaching-disks-and-discs) explains what each file does and where its changes go. Also:
 - **Hard Disk Positions**: `h0`-`h3` images go to Primary Master, Primary Slave, Secondary Master or Secondary Slave. Other images replace the built-in C: or take the first free position. The CD-ROM drive takes one position.
 - **Disk Writes**: Saved about 2 seconds after the machine stops writing. A `chd` hard disk gets a raw working copy in the `Save Files` folder at its first write.
-- **Save States**: Save states, rewind and run-ahead hold no disk data. Loading one undoes the disk writes made since then (the last 32 MB per disk), and warns when it can't.
+- **Save States**: Rewind and run-ahead undo and redo the disk writes of the session (the last 32 MB per disk). On desktop, a game's save state also carries the files DOS wrote on its drive, so it loads exactly, also on another computer with the same game. A hard disk image's state loads exactly in its session and from the end of the last one, and warns otherwise.
 - **CD-ROM**: CUE audio tracks can be raw BIN, WAV and FLAC (44100 Hz, 16-bit, stereo) or Ogg Vorbis.
 - **Floppy Drives**: **Emulator → Machine → Floppy A** and **Floppy B** on **Auto** fit the smallest drive for the disk at power on, and a 1.44 MB drive for an empty B:.
 

@@ -569,6 +569,7 @@ bool GameDisk::OpenFromDatabase(const GameDisk_Found& found)
 
     const GameDatabase_Match& match = matches[chosen];
     const char* text = GameDatabase::GetDescriptor(match.entry);
+    m_key = "database|" + id;
     std::string name = path_join(found.path, id + ".gdox");
 
     if (!m_base.Parse(name.c_str(), text, strlen(text)))
@@ -715,8 +716,10 @@ bool GameDisk::Open(const GameDisk_Found& found, const char* save_directory, con
     if (!MediaFile::Exists(m_source.c_str()))
         return Fail("The game's %s isn't there: %s", m_source_image ? "hard disk image" : "folder or ZIP", m_source.c_str());
 
-    std::string source = m_zip_prefix.empty() ? m_source : m_source + "|" + m_zip_prefix;
-    m_folder = FolderDisk::GetDataFolder(m_save_directory.c_str(), base.name, crc_key(source + "|" + base.name));
+    if (m_key.empty())
+        m_key = base.name + "|" + base.folder;
+
+    m_folder = FolderDisk::GetDataFolder(m_save_directory.c_str(), base.name, crc_key(m_key));
 
     if (!MediaFile::MakeDirectories(m_folder.c_str()))
         return Fail("Unable to make the game's folder %s", m_folder.c_str());
@@ -813,6 +816,7 @@ void GameDisk::Close()
     m_save_directory.clear();
     m_disks_directory.clear();
     m_temp_directory.clear();
+    m_key.clear();
     m_folder.clear();
     m_overrides_path.clear();
     m_source.clear();
@@ -1137,7 +1141,8 @@ bool GameDisk::Prepare(const GDOX_Machine_Config& machine)
 
     if (m_source_zip)
     {
-        m_extracted = path_join(m_temp_directory, path_filename(m_folder));
+        m_extracted = path_join(m_temp_directory, path_filename(m_folder) +
+            (m_machine_slot > 1 ? format_string(" %d", m_machine_slot) : std::string()));
         MediaFile::RemoveTree(m_extracted.c_str());
         MediaZip zip;
         Log("Unpacking %s to %s", m_source.c_str(), m_extracted.c_str());
@@ -1214,8 +1219,10 @@ bool GameDisk::Prepare(const GDOX_Machine_Config& machine)
             continue;
 
         std::string error;
+        std::string key = m_key + format_string("|disk %d", i) +
+            (m_machine_slot > 1 ? format_string("|machine %d", m_machine_slot) : std::string());
         m_hard_disk_sources[i] = FolderDisk::OpenSource(m_hard_disks[i].c_str(), m_disks_directory.c_str(),
-            m_temp_directory.c_str(), &error);
+            m_temp_directory.c_str(), &error, key.c_str());
 
         if (!IsValidPointer(m_hard_disk_sources[i]))
         {
@@ -1261,7 +1268,7 @@ bool GameDisk::Prepare(const GDOX_Machine_Config& machine)
             SafeDelete(tree);
             ok = false;
         }
-        else if (!disk->Recover(tree, layers, m_disk_folder, m_extracted))
+        else if (!disk->Recover(tree, layers, m_disk_folder, m_extracted, m_source))
             ok = Fail("%s", disk->GetError());
     }
 

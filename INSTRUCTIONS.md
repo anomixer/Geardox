@@ -134,7 +134,9 @@ unless **Emulator > Pause When Inactive** is off or a network session is on.
 **Save states** keep the whole PC at one moment, to come back to it later. **Geardox > Savestates > Save**
 (Ctrl+Shift+S) and **Load** (Ctrl+Shift+L) use one of five slots, picked in **Savestates > Slot** or with Ctrl+1 to
 Ctrl+5. **Save As...** and **Load From...** use a file of your choosing. The slots belong to what's open: each game,
-and each disc or disk image opened without one, has five of its own.
+and each disc or disk image opened without one, has five of its own. A game's save state also carries what DOS wrote
+on its drive, so it loads on another computer with the same game, and a state made with other hardware restarts the
+PC with it until the game closes.
 
 **Fast Forward** (Ctrl+Shift+F) runs the PC faster, 2x unless **Geardox > Fast Forward > Speed** says otherwise.
 
@@ -536,15 +538,13 @@ four folders go there:
   - `FreeDOS` and `MS-DOS` hold the changes to each DOS's own files, `AUTOEXEC.BAT` and `CONFIG.SYS` among them, with
     the version they were edited from in `.base`. Your edits win at the next launch; when the `.gdox` or a setting such
     as the sound card's IRQ later changes the same file, Geardox joins both and tells you.
-  - `Conflicts` holds changes that couldn't go back, such as those of a session left behind by loading an older save
-    state.
-  - `Disk` is Geardox's record of the drive, so a save state still loads at the next launch. While the game runs, it
-    also holds what DOS has written so far, so if Geardox stops without closing the game, the next launch writes it
-    back.
+  - `Disk` is Geardox's record of the drive between launches. While the game runs, it also holds what DOS has written
+    so far, so if Geardox stops without closing the game, the next launch writes it back.
   - `Settings.ini` and `Keys.ini` keep the game's own settings and key map, and `<name>.gdox` is the `.gdox` that
     **Save Descriptor...** suggests when it can't go in the game's folder.
-- `Disks` holds the working copies of floppy and CHD images, and a `<name>.<id>` folder like a game's for each folder
-  or ZIP attached as a hard disk.
+- `Disks` holds the working copies of floppy and CHD images, a `<name>.<id>` folder like a game's for each folder or
+  ZIP attached as a hard disk, and a `.mark` file for each hard disk image, so the save state from the end of a session
+  loads at the next launch.
 - `CMOS` holds a `.cmos` file for each PC model, with its BIOS settings.
 - `Key Maps` holds the key maps made with no game open, in `.keys` files named after the disc, floppy or hard disk
   image, and `PC.keys` with the All Games changes.

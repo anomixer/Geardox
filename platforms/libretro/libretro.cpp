@@ -440,6 +440,7 @@ void retro_init(void)
 
     core = new GeardoxCore();
     core->Init();
+    core->SetHardDiskMarkFolder(get_save_folder("Disks").c_str());
     core->EnableHostHotkeys(true);
     core->LockRAMSize(true);
     core->GetRuntimeInfo(runtime_info);
@@ -786,15 +787,10 @@ bool retro_unserialize(const void *data, size_t size)
         load_input_state(buffer + savestate_size);
         core->GetKeyMap()->Resync();
         bool changed = core->GetHardDiskStateChanges() != 0;
-        bool mismatch = false;
-
-        for (int i = 0; i < GDOX_MAX_HARD_DISKS; i++)
-            mismatch = mismatch || (IS_SET_BIT(core->GetHardDiskStateChanges(), i) && IsValidPointer(core->GetFolderDisk(i)));
 
         if (changed && !hard_disk_state_warned)
         {
-            const char* message = mismatch ? "The hard disk changed since this state was saved, its changes go to its "
-                "Conflicts folder until it closes" : "The hard disk changed since this state was saved";
+            const char* message = "The hard disk changed since this state was saved";
             log_cb(RETRO_LOG_WARN, "%s\n", message);
             show_message(message, 3, RETRO_LOG_WARN);
         }

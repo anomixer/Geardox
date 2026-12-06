@@ -330,51 +330,60 @@ bool dos_is_short_name(const std::string& name, bool extension_needed)
     return true;
 }
 
-bool dos_fs_read_deleted(const std::string& folder, std::vector<std::string>* paths)
+bool dos_fs_read_list(const std::string& path, std::vector<std::string>* lines)
 {
-    std::string list = folder;
-    append_path_component(list, k_dos_deleted_list);
-    std::vector<std::string> lines;
+    std::vector<std::string> parts;
     std::string text;
     u64 size = 0;
     s64 modified = 0;
-    paths->clear();
+    lines->clear();
 
-    if (!MediaFile::GetFileInfo(list.c_str(), &size, &modified))
+    if (!MediaFile::GetFileInfo(path.c_str(), &size, &modified))
         return true;
 
-    if (!MediaFile::ReadFile(list.c_str(), k_media_file_no_limit, &text, true))
+    if (!MediaFile::ReadFile(path.c_str(), k_media_file_no_limit, &text, true))
         return false;
 
-    split_string(text, '\n', &lines);
+    split_string(text, '\n', &parts);
 
-    for (size_t i = 0; i < lines.size(); i++)
+    for (size_t i = 0; i < parts.size(); i++)
     {
-        std::string line = lines[i];
+        std::string line = parts[i];
 
         if (!line.empty() && (line[line.size() - 1] == '\r'))
             line.resize(line.size() - 1);
 
         if (!line.empty())
-            paths->push_back(line);
+            lines->push_back(line);
     }
 
     return true;
 }
 
-bool dos_fs_write_deleted(const std::string& folder, const std::vector<std::string>& paths)
+bool dos_fs_write_list(const std::string& path, const std::vector<std::string>& lines)
 {
-    std::string list = path_join(folder, k_dos_deleted_list);
-
-    if (paths.empty())
-        return !MediaFile::Exists(list.c_str()) || MediaFile::RemoveFile(list.c_str());
+    if (lines.empty())
+        return !MediaFile::Exists(path.c_str()) || MediaFile::RemoveFile(path.c_str());
 
     std::string text;
 
-    for (size_t i = 0; i < paths.size(); i++)
-        text += paths[i] + "\n";
+    for (size_t i = 0; i < lines.size(); i++)
+        text += lines[i] + "\n";
 
-    return MediaFile::MakeDirectories(folder.c_str()) && MediaFile::WriteFileAtomic(list.c_str(), text.data(), text.size());
+    return MediaFile::MakeDirectories(path_directory(path).c_str()) &&
+        MediaFile::WriteFileAtomic(path.c_str(), text.data(), text.size());
+}
+
+bool dos_fs_read_deleted(const std::string& folder, std::vector<std::string>* paths)
+{
+    std::string list = folder;
+    append_path_component(list, k_dos_deleted_list);
+    return dos_fs_read_list(list, paths);
+}
+
+bool dos_fs_write_deleted(const std::string& folder, const std::vector<std::string>& paths)
+{
+    return dos_fs_write_list(path_join(folder, k_dos_deleted_list), paths);
 }
 
 std::string dos_fs_join(const std::string& base, const std::string& name)

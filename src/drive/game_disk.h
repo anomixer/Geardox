@@ -160,6 +160,7 @@ private:
     std::string m_save_directory;
     std::string m_disks_directory;
     std::string m_temp_directory;
+    std::string m_key;
     std::string m_folder;
     std::string m_disk_folder;
     std::string m_source_lock;

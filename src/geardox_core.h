@@ -130,6 +130,7 @@ public:
     bool AttachHardDisk(int id, FolderDisk* disk);
     bool AttachHardDisk(int id, HardDiskImage* image, bool write_protected, const char* working_path);
     FolderDisk* GetFolderDisk(int id);
+    void SetHardDiskMarkFolder(const char* folder);
     const FolderDisk_Result& GetHardDiskResult(int id) const;
     u32 TakeClosedHardDisks();
     void DetachHardDisk(int id);
@@ -139,6 +140,7 @@ public:
     bool IsPendingHardDiskWriteProtected(int id) const;
     u32 GetHardDiskStateChanges() const;
     const char* GetStateError() const;
+    const char* GetStateMachine(GDOX_Machine_Config* config) const;
     void SetBootDevice(GDOX_Boot_Device device);
     GDOX_Boot_Device GetBootDevice() const;
     void LockRAMSize(bool locked);
@@ -263,7 +265,7 @@ private:
     void ApplyHardDisks();
     bool AttachFolderDisk(int id, FolderDisk* disk);
     void CloseHardDisk(int id);
-    bool RebaseFolderDisk(int id, u64 session, u64 write);
+    void MarkHardDisk(int id);
     bool HasMemoryHole() const;
     u32 GetMemoryHoleStart() const;
     bool HasPCIBus() const;
@@ -345,8 +347,11 @@ private:
     FolderDisk* m_pending_folder_disks[GDOX_MAX_HARD_DISKS];
     HardDiskImage* m_pending_images[GDOX_MAX_HARD_DISKS];
     FolderDisk_Result* m_hard_disk_results[GDOX_MAX_HARD_DISKS];
+    std::string m_hard_disk_mark_folder;
     u32 m_hard_disk_state_changes;
     char m_state_error[160];
+    GDOX_Machine_Config m_state_machine;
+    std::string m_state_machine_differences;
     u32 m_closed_hard_disks;
     GDOX_Boot_Device m_boot_device;
     bool m_ram_size_locked;

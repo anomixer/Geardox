@@ -46,6 +46,7 @@
 #include "emu_synth.h"
 #include "events.h"
 #include "gui_notifications.h"
+#include "gui_game.h"
 #include "input_macro.h"
 #include "mcp/mcp_manager.h"
 #include "rewind.h"
@@ -129,6 +130,7 @@ static void load_cmos(int model);
 static void save_cmos(void);
 static void sync_cmos(void);
 static void notify_machine(void);
+static bool restart_for_state(const char* path, int index);
 static void update_key_map(void);
 static std::string get_key_map_path(std::string* title);
 static std::string get_global_key_map_path(void);
@@ -138,6 +140,13 @@ static void destroy_debug(void);
 #if defined(GDOX_ENABLE_PHYSICAL_CDROM)
 static void stop_physical_cdrom_after_error(void);
 #endif
+
+static GDOX_Machine_Config state_machine;
+static std::string state_machine_content;
+static std::string state_machine_differences;
+static std::string state_pending_path;
+static int state_pending_index = -1;
+static bool state_pending = false;
 
 bool emu_init(void)
 {
@@ -176,6 +185,7 @@ bool emu_init(void)
 
     geardox->Init();
     geardox->GetMedia()->SetTempPath(config_temp_path);
+    geardox->SetHardDiskMarkFolder(emu_get_save_folder(Save_Folder_Disks, NULL).c_str());
     emu_floppy_init();
 
     sound_queue_init();
@@ -417,7 +427,10 @@ void emu_update(void)
             result = GDOX_RUN_FRAME_READY;
         }
         else
+        {
+            runahead_stop();
             result = geardox->RunToFrame(emu_frame_buffer, audio_buffer, &sample_count);
+        }
 
         frame_executed = result != GDOX_RUN_NOT_READY;
         frame_completed = result == GDOX_RUN_FRAME_READY;
@@ -820,6 +833,7 @@ bool emu_power_on(void)
 
     gui_debug_trace_logger_reset("power");
     sync_cmos();
+    geardox->SetHardDiskMarkFolder(emu_get_save_folder(Save_Folder_Disks, NULL).c_str());
     emu_hard_disk_boot_default();
 
     if (!geardox->PowerOn())
@@ -1032,6 +1046,10 @@ void emu_apply_machine_settings(void)
 
     GDOX_Machine_Settings settings;
     emu_game_config_to_settings(config_machine, &settings);
+
+    if (!emu_game_is_open())
+        emu_merge_state_machine(&settings);
+
     geardox->SetMachineSettings(settings);
     emu_game_apply_machine();
 }
@@ -1130,7 +1148,7 @@ bool emu_load_state_slot(int index)
     }
 
     if (!geardox->LoadState(dir, index))
-        return false;
+        return restart_for_state(dir, index);
 
     after_state_loaded(dir, index);
     return true;
@@ -1146,11 +1164,103 @@ bool emu_save_state_file(const char* file_path)
 
 bool emu_load_state_file(const char* file_path)
 {
-    if (emu_is_empty() || !geardox->LoadState(file_path))
+    if (emu_is_empty())
         return false;
+
+    if (!geardox->LoadState(file_path))
+        return restart_for_state(file_path, -1);
 
     after_state_loaded(file_path, -1);
     return true;
+}
+
+void emu_merge_state_machine(GDOX_Machine_Settings* settings)
+{
+    const GDOX_Machine_Config& machine = state_machine;
+
+    if (state_machine_content.empty() || (state_machine_content != emu_get_content_name(true)))
+        return;
+
+    settings->model = machine.model;
+    settings->ram_mb = (int)(machine.ram_size / (1024 * 1024));
+    settings->fpu = machine.fpu ? 1 : 0;
+    settings->floppy_type[0] = machine.floppy_type[0];
+    settings->floppy_type[1] = machine.floppy_type[1];
+    settings->sound_card = machine.sound_card;
+    settings->sound_irq = machine.sound_irq;
+    settings->sound_dma = machine.sound_dma;
+    settings->mpu = machine.mpu;
+    settings->gus = machine.gus;
+    settings->video_card = machine.video_card;
+    settings->voodoo = machine.voodoo;
+    settings->mouse = machine.mouse;
+    settings->cdrom = machine.cdrom;
+    settings->cdrom_speed = machine.cdrom_speed;
+    settings->drive_timing = machine.drive_timing;
+    settings->network_card = machine.network_card;
+    settings->network_base = machine.network_base;
+    settings->network_irq = machine.network_irq;
+    settings->com_link[0] = machine.com_link[0];
+    settings->com_link[1] = machine.com_link[1];
+}
+
+void emu_clear_state_machine(void)
+{
+    if (!state_pending)
+        state_machine_content.clear();
+}
+
+bool emu_load_pending_state(bool started)
+{
+    if (!state_pending)
+        return false;
+
+    state_pending = false;
+
+    if (!started || !geardox->LoadState(state_pending_path.empty() ? NULL : state_pending_path.c_str(), state_pending_index))
+    {
+        state_machine_content.clear();
+        emu_apply_machine_settings();
+        gui_notify(gui_NotificationError, NULL, "Unable to load the state", started ? geardox->GetStateError() : NULL);
+        return false;
+    }
+
+    after_state_loaded(state_pending_path.empty() ? NULL : state_pending_path.c_str(), state_pending_index);
+    gui_notify(gui_NotificationInfo, ICON_MD_RESTORE, "Machine set as in the state", state_machine_differences.c_str());
+    return true;
+}
+
+bool emu_is_state_pending(void)
+{
+    return state_pending;
+}
+
+static bool restart_for_state(const char* path, int index)
+{
+    GDOX_Machine_Config machine;
+    const char* differences = geardox->GetStateMachine(&machine);
+
+    if (!IsValidPointer(differences))
+        return false;
+
+    Log("The state is for another machine, the PC restarts with it: %s", differences);
+    state_machine = machine;
+    state_machine_differences = differences;
+    state_machine_content = emu_get_content_name(true);
+    state_pending_path = IsValidPointer(path) ? path : "";
+    state_pending_index = index;
+    state_pending = true;
+
+    if (emu_game_is_open())
+        emu_game_refresh_settings();
+    else
+        emu_apply_machine_settings();
+
+    if (gui_game_restart_if_needed())
+        return true;
+
+    emu_reset();
+    return emu_load_pending_state(true);
 }
 
 void emu_debug_state_restored(void)

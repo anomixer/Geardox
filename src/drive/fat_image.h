@@ -35,6 +35,7 @@ struct FatImage_Entry
     u8 short_name[11];
     bool directory;
     u64 size;
+    s64 modified;
     u16 date;
     u16 time;
     u32 first_cluster;
@@ -137,7 +138,7 @@ public:
     u32 GetBaseIndex() const;
     const std::string& GetBase(u32 index) const;
     bool GetEntryData(u32 index, std::string* data);
-    u32 AddRecorded(u32 directory, const FatImage_Entry& entry, const std::string* base);
+    u32 AddRecorded(u32 directory, const FatImage_Entry& entry, const std::string* data, const std::string* base);
     void SetBaseIndex(u32 index);
     void SetRootLayer(u8 layer);
     void ListEntries(std::vector<FatImage_Listed>* listed) const;

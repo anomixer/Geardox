@@ -304,6 +304,8 @@ bool emu_game_close(bool force)
     if (!disk.IsOpen())
         return true;
 
+    emu_clear_state_machine();
+
     GeardoxCore* core = emu_get_core();
 
     for (int i = 0; !force && (i < GDOX_MAX_HARD_DISKS); i++)
@@ -1386,7 +1388,14 @@ static void apply_game_settings(void)
     GDOX_Machine_Settings game;
     emu_game_config_to_settings(config_machine, &user);
     disk.GetGameSettings(user, &game);
+    emu_merge_state_machine(&game);
     emu_get_core()->SetGameSettings(game, disk.GetName());
+}
+
+void emu_game_refresh_settings(void)
+{
+    if (emu_game_is_open())
+        apply_game_settings();
 }
 
 static std::string relative_path(const std::string& path, const std::string& folder)

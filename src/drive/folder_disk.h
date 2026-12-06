@@ -21,6 +21,7 @@
 #define FOLDER_DISK_H
 
 #include <map>
+#include <set>
 #include <string>
 #include <vector>
 #include "../common/common.h"
@@ -28,6 +29,7 @@
 #include "hard_disk_image.h"
 
 class MediaFile;
+struct FolderDisk_Point;
 
 struct FolderDisk_Layer
 {
@@ -68,36 +70,28 @@ struct FolderDisk_Rest
     u32 skip;
 };
 
-struct FolderDisk_Rebase
-{
-    std::vector<FolderDisk_Layer> layers;
-    std::string data;
-    std::string path;
-    std::string temporary;
-};
-
 class FolderDisk : public HardDiskSource
 {
 public:
     FolderDisk();
     ~FolderDisk();
     static FolderDisk* OpenSource(const char* source, const char* save_folder, const char* temp_folder,
-        std::string* error);
+        std::string* error, const char* key = NULL);
     static std::string GetDataFolder(const char* save_folder, const std::string& name, const std::string& key);
     static bool IsWritable(const std::string& folder);
     static bool HasSession(const std::string& data_folder);
     static bool IsLockedElsewhere(const std::string& data_folder);
     bool Recover(FatImage* tree, const std::vector<FolderDisk_Layer>& layers, const std::string& data_folder,
-        const std::string& temporary);
+        const std::string& temporary, const std::string& path);
     bool Open(FatImage* tree, const std::vector<FolderDisk_Layer>& layers, const std::string& data_folder,
         const std::string& temporary, u64 free_size, const std::string& path);
     void SetTemporary(const std::string& folder);
-    void Begin(u64 session);
-    void Mark(u64 session, u64 write);
-    bool CanRebase(u64 session, u64 write, u32* blocks, std::string* reason);
-    void TakeRebase(FolderDisk_Rebase* rebase);
-    static FolderDisk* Rebase(const FolderDisk_Rebase& rebase, u64 session, u64 write, std::string* error);
-    static FolderDisk* Reopen(const FolderDisk_Rebase& rebase, u64 session, std::string* error);
+    bool NeedsCheckpoint() const;
+    bool Checkpoint(u64 session, u64 write, FolderDisk_Result* result);
+    bool SavePoint(u64 session, u64 write, std::string* part, std::string* reason);
+    bool LoadPoint(const std::string& part, bool open, std::string* reason);
+    void SetGuarded();
+    bool IsGuarded() const;
     bool Close(u64 session, u64 write, bool resumed, FolderDisk_Result* result);
     void Discard();
     bool GetEndMark(u64* session, u64* write) const;
@@ -122,32 +116,32 @@ private:
     void AddItems();
     bool LoadLayout(bool strict);
     bool LoadLayoutData(const std::string& data, bool strict);
-    bool SaveLayout(const FatImage& disk, u64 session, u64 write);
-    bool RecordTree(u64 session);
-    FatImage* LoadTree(u64 session, std::string* reason, std::vector<FolderDisk_Layer>* layers, bool* rebased);
-    FatImage* LoadLogTree(std::string* layout, std::vector<FolderDisk_Layer>* layers, bool* rebased, std::string* reason);
-    bool LoadPoint(u64 session, u64 write, std::vector<FolderDisk_Layer>* layers, std::string* reason);
-    std::string FindLog(u64 session) const;
-    bool ReplayLog(u64 session, u64 write);
-    bool StoreBlob(const std::string& data, std::string* path);
-    bool SaveVersion(const std::string& target);
+    bool MakeLayout(const FatImage& disk, u64 session, u64 write, const std::set<int>* freed, std::string* data);
+    bool SaveLayout(const std::string& data);
+    void GetRest(const FatImage& disk, const std::vector<FatImage_Extent>& extents, bool old, const std::set<int>* freed,
+        std::vector<FatImage_Extent>* rest);
+    bool MakePoint(u64 session, u64 write, u64 budget, std::string* part, std::string* reason);
+    bool ReadPoint(const std::string& part, FolderDisk_Point* point, std::string* reason);
+    void UsePoint(FolderDisk_Point* point);
+    bool LoadPointFile(std::string* reason);
+    bool Rebuild(FatImage* disk, const std::map<std::string, FolderDisk_Item>& items,
+        const std::map<std::string, std::string>& written, const std::set<std::string>& held);
     bool IsPresented(int entry, const std::string& path);
-    bool Archive(u64 session);
-    void Prune();
-    void GetRest(const FatImage& disk, const std::vector<FatImage_Extent>& extents, bool old, std::vector<FatImage_Extent>* rest);
+    void LoadWritten();
     bool SaveSession(u64 session, u64 write);
     void LoadSession(u64* session, u64* write) const;
+    void RemoveSession();
     void SetAside();
     bool LoadChanges();
-    bool WriteBack(u64 session, u64 write, FolderDisk_Result* result);
+    bool WriteChanges(const std::string& slots);
+    void DropChanges();
+    bool WriteBack(u64 session, u64 write, FolderDisk_Result* result, std::map<std::string, std::string>* written,
+        std::map<std::string, FolderDisk_Item>* routed, std::set<std::string>* held);
     bool Route(const std::string& path, std::map<std::string, FolderDisk_Item>* items, FolderDisk_Item* item) const;
-    bool IsTouched(const std::vector<FatImage_Extent>& extents, size_t* next, int file) const;
-    std::string GetChangesPath() const;
+    u8 GetKind(const std::string& path, std::string* rest) const;
+    std::string GetKindPath(u8 kind, const std::string& rest) const;
     std::string GetLayoutPath() const;
-    std::string GetLockPath() const;
-    std::string GetSessionPath() const;
-    std::string GetHistoryPath(const char* name) const;
-    std::string GetHistoryPath(u64 session, const char* extension) const;
+    std::string GetDiskPath(const char* name) const;
 
 private:
     FatImage* m_tree;
@@ -156,21 +150,25 @@ private:
     std::string m_path;
     std::string m_temporary;
     FatImage_Volume m_volume;
+    std::string m_layout;
     std::map<std::string, FolderDisk_Item> m_items;
+    std::set<std::string> m_carried;
+    std::map<std::string, u64> m_written;
+    std::map<std::string, FolderDisk_Item> m_loaded;
+    std::map<u32, u32> m_fresh;
+    u64 m_loaded_time;
     MediaFile* m_changes;
     std::map<u32, u32> m_slots;
-    u32 m_log_slots;
-    u64 m_log_session;
-    u64 m_session;
-    u64 m_marked;
-    bool m_rebased;
-    bool m_prune;
     std::map<u32, FolderDisk_Rest> m_rest;
     u64 m_end_session;
     u64 m_end_write;
     bool m_locked;
     bool m_left;
     bool m_resumed;
+    bool m_guarded;
+    bool m_point;
+    bool m_based;
+    bool m_stale;
     FolderDisk_Result m_recovery;
     std::string m_error;
 };

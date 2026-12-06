@@ -19,7 +19,7 @@
 
 #include <stdarg.h>
 #include <algorithm>
-#include <set>
+#include <chrono>
 #include "folder_disk.h"
 #include "dos_fs.h"
 #include "../media/media_file.h"
@@ -32,80 +32,103 @@ static const u32 k_folder_disk_layout_magic = 0x4C584447;
 static const u32 k_folder_disk_layout_version = 2;
 static const u32 k_folder_disk_layout_header = 36;
 static const u32 k_folder_disk_session_size = 16;
+static const u32 k_folder_disk_point_magic = 0x50584447;
+static const u32 k_folder_disk_point_header = 12;
+static const u64 k_folder_disk_point_limit = 1024 * 1024 * 1024;
+static const u64 k_folder_disk_carry_budget = 32 * 1024 * 1024;
+static const u64 k_folder_disk_checkpoint_size = 8 * 1024 * 1024;
+static const s64 k_folder_disk_time_slack = 2;
+static const u32 k_folder_disk_max_blocks = (2048 * 1024) * 2;
 static const char k_folder_disk_folder[] = "Disk";
 static const char k_folder_disk_changes[] = "Changes";
 static const char k_folder_disk_layout[] = "Layout";
 static const char k_folder_disk_lock[] = "Lock";
 static const char k_folder_disk_session[] = "Session";
+static const char k_folder_disk_point[] = "Point";
+static const char k_folder_disk_written[] = "Written";
+static const char k_folder_disk_guarded[] = "Guarded";
 static const char k_folder_disk_saves[] = "Saves";
 static const char k_folder_disk_base[] = ".base";
-static const char k_folder_disk_history[] = "History";
-static const char k_folder_disk_blobs[] = "Blobs";
-static const char k_folder_disk_versions[] = "Versions";
-static const char k_folder_disk_sessions[] = "Sessions";
-static const char k_folder_disk_tree[] = ".tree";
-static const char k_folder_disk_log[] = ".log";
-static const char k_folder_disk_layout_copy[] = ".layout";
 static const char k_folder_disk_staging[] = ".gdxtmp";
-static const u32 k_folder_disk_mark = 0xFFFFFFFF;
-static const u32 k_folder_disk_header = 0xFFFFFFFE;
-static const u32 k_folder_disk_tree_magic = 0x54584447;
-static const u32 k_folder_disk_tree_version = 2;
-static const u32 k_folder_disk_tree_header = 16;
-static const size_t k_folder_disk_history_sessions = 100;
 
 enum FolderDisk_Content
 {
     FOLDER_DISK_NONE = 0,
-    FOLDER_DISK_HOST,
+    FOLDER_DISK_GAME,
+    FOLDER_DISK_DATA,
     FOLDER_DISK_TEMPORARY,
-    FOLDER_DISK_BLOB
+    FOLDER_DISK_MEMORY,
+    FOLDER_DISK_CARRIED
 };
 
-struct FolderDisk_Version
+struct FolderDisk_Record
+{
+    u32 parent;
+    bool directory;
+    u8 attributes;
+    u8 layer;
+    u16 date;
+    u16 time;
+    u64 size;
+    u8 short_name[11];
+    std::string name;
+    std::string host;
+    u8 content;
+    std::string where;
+    s64 modified;
+    u32 blob;
+    u32 base;
+};
+
+struct FolderDisk_Point
 {
     u64 session;
-    std::string blob;
+    u64 write;
+    u64 time;
+    FolderDisk disk;
+    std::string slots;
+};
+
+struct FolderDisk_Write
+{
+    size_t file;
+    FolderDisk_Item item;
     std::string target;
-    s64 modified;
 };
 
-struct FolderDisk_TreeHead
+static void put_u8(std::string* out, u8 value)
 {
-    bool rebased;
-    std::string archive;
-    u64 archive_size;
-    s64 archive_modified;
-    std::vector<FolderDisk_Layer> layers;
-};
-
-static void put_u8(std::vector<u8>* out, u8 value)
-{
-    out->push_back(value);
+    out->push_back((char)value);
 }
 
-static void put_u16(std::vector<u8>* out, u16 value)
+static void put_u16(std::string* out, u16 value)
 {
-    out->push_back((u8)value);
-    out->push_back((u8)(value >> 8));
+    put_u8(out, (u8)value);
+    put_u8(out, (u8)(value >> 8));
 }
 
-static void put_u32(std::vector<u8>* out, u32 value)
+static void put_u32(std::string* out, u32 value)
 {
     put_u16(out, (u16)value);
     put_u16(out, (u16)(value >> 16));
 }
 
-static void put_u64(std::vector<u8>* out, u64 value)
+static void put_u64(std::string* out, u64 value)
 {
     put_u32(out, (u32)value);
     put_u32(out, (u32)(value >> 32));
 }
 
-static void put_text(std::vector<u8>* out, const std::string& text)
+static void put_text(std::string* out, const std::string& text)
 {
     put_u16(out, (u16)text.size());
-    out->insert(out->end(), text.begin(), text.end());
+    out->append(text);
+}
+
+static void put_data(std::string* out, const std::string& data)
+{
+    put_u32(out, (u32)data.size());
+    out->append(data);
 }
 
 class FolderDiskReader
@@ -122,11 +145,6 @@ public:
     bool IsOk() const
     {
         return m_ok;
-    }
-
-    bool AtEnd() const
-    {
-        return m_offset >= m_size;
     }
 
     u8 U8()
@@ -157,14 +175,17 @@ public:
 
     std::string Text()
     {
-        u16 size = U16();
+        return Data(U16());
+    }
 
+    std::string Data(size_t size)
+    {
         if (!Has(size))
             return std::string();
 
-        std::string text((const char*)m_data + m_offset, size);
+        std::string data((const char*)m_data + m_offset, size);
         m_offset += size;
-        return text;
+        return data;
     }
 
     void Bytes(u8* out, size_t size)
@@ -189,20 +210,6 @@ private:
     bool m_ok;
 };
 
-static std::string session_name(u64 session)
-{
-    char name[17];
-    snprintf(name, sizeof(name), "%016llX", (unsigned long long)session);
-    return name;
-}
-
-static std::string blob_name(u32 crc, u32 adler, u64 size)
-{
-    char name[40];
-    snprintf(name, sizeof(name), "%08X-%08X-%llX", crc, adler, (unsigned long long)size);
-    return name;
-}
-
 static bool same_path(const std::string& a, const std::string& b)
 {
 #if defined(_WIN32)
@@ -212,112 +219,127 @@ static bool same_path(const std::string& a, const std::string& b)
 #endif
 }
 
-static bool append_file(const std::string& path, const std::vector<u8>& data)
-{
-    MediaFile* file = MediaFile::Exists(path.c_str()) ? MediaFile::OpenFile(path.c_str(), true) :
-        MediaFile::OpenNewFile(path.c_str());
-    s64 size = IsValidPointer(file) ? file->GetSize() : -1;
-    bool ok = (size >= 0) && file->WriteAt((u64)size, data.data(), data.size()) && file->Flush();
-    SafeDelete(file);
-    return ok;
-}
-
-static void make_log_header(u8* record, u64 session, bool rebased)
-{
-    memset(record, 0, k_folder_disk_slot);
-    write_u32_le(record, k_folder_disk_header);
-    write_u64_le(record + 4, session);
-    record[12] = rebased ? 1 : 0;
-}
-
-static bool log_headers(const std::string& path, std::vector<u64>* sessions, bool* rebased)
-{
-    MediaFile* log = MediaFile::OpenFile(path.c_str());
-    s64 size = IsValidPointer(log) ? log->GetSize() : -1;
-    u32 count = size > 0 ? (u32)(size / k_folder_disk_slot) : 0;
-    bool ok = size >= 0;
-    u8 record[13];
-    sessions->clear();
-    *rebased = false;
-
-    for (u32 slot = 0; ok && (slot < count); slot++)
-    {
-        ok = log->ReadAt((u64)slot * k_folder_disk_slot, record, sizeof(record));
-
-        if (ok && (read_u32_le(record) == k_folder_disk_header))
-        {
-            sessions->push_back(read_u64_le(record + 4));
-            *rebased = record[12] != 0;
-        }
-    }
-
-    SafeDelete(log);
-    return ok;
-}
-
-static bool read_sessions(const std::string& path, std::vector<u64>* sessions)
-{
-    std::vector<u8> data;
-    sessions->clear();
-
-    if (!MediaFile::Exists(path.c_str()))
-        return true;
-
-    if (!MediaFile::ReadFile(path.c_str(), k_media_file_no_limit, &data, true))
-        return false;
-
-    for (size_t offset = 0; offset + 8 <= data.size(); offset += 8)
-        sessions->push_back(read_u64_le(data.data() + offset));
-
-    return true;
-}
-
-static bool starts_with_folder(const std::string& path, const std::string& folder, std::string* rest)
+static bool relative_to(const std::string& path, const std::string& folder, std::string* rest)
 {
     if (folder.empty() || (path.size() <= folder.size() + 1) || (path.compare(0, folder.size(), folder) != 0) ||
         ((path[folder.size()] != '/') && (path[folder.size()] != '\\')))
         return false;
 
-    *rest = path.substr(folder.size() + 1);
+    *rest = path_forward_slashes(path.substr(folder.size() + 1));
     return true;
 }
 
-static bool read_versions(const std::string& path, std::vector<FolderDisk_Version>* versions)
+static bool is_safe_name(const std::string& name)
 {
-    std::vector<u8> data;
-    versions->clear();
+    return !name.empty() && (name != ".") && (name != "..") && (name.find_first_of("/\\:") == std::string::npos);
+}
 
-    if (!MediaFile::Exists(path.c_str()))
-        return true;
+static bool is_safe_relative(const std::string& path)
+{
+    std::vector<std::string> parts;
+    split_string(path_forward_slashes(path), '/', &parts);
 
-    if (!MediaFile::ReadFile(path.c_str(), k_media_file_no_limit, &data, true))
+    if (is_absolute_path(path) || (path.find(':') != std::string::npos))
         return false;
 
-    FolderDiskReader reader(data.data(), data.size());
-
-    while (!reader.AtEnd())
+    for (size_t i = 0; i < parts.size(); i++)
     {
-        FolderDisk_Version version;
-        version.session = reader.U64();
-        version.blob = reader.Text();
-        version.target = reader.Text();
-        version.modified = (s64)reader.U64();
-
-        if (!reader.IsOk())
-            break;
-
-        versions->push_back(version);
+        if (parts[i] == "..")
+            return false;
     }
 
     return true;
 }
 
-struct FolderDisk_Write
+static bool is_inflatable(u64 raw_size, u64 packed_size)
 {
-    size_t file;
-    FolderDisk_Item item;
-    std::string target;
-};
+    return (raw_size <= (packed_size * 1032) + 1024) && (raw_size <= k_folder_disk_point_limit);
+}
+
+static bool close_times(s64 a, s64 b)
+{
+    return (a >= b - k_folder_disk_time_slack) && (a <= b + k_folder_disk_time_slack);
+}
+
+static bool has_path(u8 content)
+{
+    return (content == FOLDER_DISK_GAME) || (content == FOLDER_DISK_DATA) || (content == FOLDER_DISK_TEMPORARY);
+}
+
+static bool has_blob(u8 content)
+{
+    return (content == FOLDER_DISK_MEMORY) || (content == FOLDER_DISK_CARRIED);
+}
+
+static std::string parent_path(const std::string& path)
+{
+    size_t slash = path.find_last_of('\\');
+    return slash == std::string::npos ? std::string() : path.substr(0, slash);
+}
+
+static void make_short_name(const std::string& name, u8* short_name)
+{
+    memset(short_name, ' ', 11);
+    size_t dot = name.find('.');
+    std::string base = to_upper_ascii(name.substr(0, dot));
+    std::string extension = dot == std::string::npos ? std::string() : to_upper_ascii(name.substr(dot + 1));
+    memcpy(short_name, base.data(), MIN(base.size(), (size_t)8));
+    memcpy(short_name + 8, extension.data(), MIN(extension.size(), (size_t)3));
+}
+
+static bool newer_first(const std::pair<s64, size_t>& a, const std::pair<s64, size_t>& b)
+{
+    return a.first > b.first;
+}
+
+static u64 wall_time(void)
+{
+    return (u64)std::chrono::duration_cast<std::chrono::microseconds>(
+        std::chrono::system_clock::now().time_since_epoch()).count();
+}
+
+static std::string written_key(u8 kind, const std::string& rest)
+{
+    return std::string(kind == FOLDER_DISK_DATA ? "D" : "G") + rest;
+}
+
+static bool by_offset(const FatImage_Run& a, const FatImage_Run& b)
+{
+    return a.offset < b.offset;
+}
+
+static bool overlaps(const std::vector<FatImage_Extent>& extents, size_t begin, size_t end, const std::map<u32, u32>& sectors)
+{
+    for (size_t i = begin; i < end; i++)
+    {
+        std::map<u32, u32>::const_iterator it = sectors.lower_bound(extents[i].first);
+
+        if ((it != sectors.end()) && (it->first <= extents[i].last))
+            return true;
+    }
+
+    return false;
+}
+
+static bool same_chain(const std::vector<FatImage_Extent>& extents, size_t begin, size_t end,
+    const std::vector<FatImage_Run>* runs)
+{
+    if (!IsValidPointer(runs))
+        return begin == end;
+
+    if (runs->size() != end - begin)
+        return false;
+
+    for (size_t i = begin; i < end; i++)
+    {
+        const FatImage_Run& run = (*runs)[i - begin];
+
+        if ((run.first != extents[i].first) || (run.first + run.count != extents[i].last + 1))
+            return false;
+    }
+
+    return true;
+}
 
 class FolderDiskView : public MediaFile
 {
@@ -487,17 +509,16 @@ FolderDisk::FolderDisk()
 {
     InitPointer(m_tree);
     InitPointer(m_changes);
-    m_log_slots = 0;
-    m_log_session = 0;
-    m_session = 0;
-    m_marked = 0;
-    m_rebased = false;
-    m_prune = true;
     m_end_session = 0;
     m_end_write = 0;
     m_locked = false;
     m_left = false;
     m_resumed = true;
+    m_guarded = false;
+    m_point = false;
+    m_based = false;
+    m_stale = false;
+    m_loaded_time = 0;
     m_volume.blocks = 0;
     m_recovery = FolderDisk_Result();
 }
@@ -508,12 +529,12 @@ FolderDisk::~FolderDisk()
 }
 
 FolderDisk* FolderDisk::OpenSource(const char* source, const char* save_folder, const char* temp_folder,
-    std::string* error)
+    std::string* error, const char* key_text)
 {
     std::string path = trim_trailing_separators(source);
     bool zip = ends_with_no_case(path.c_str(), ".zip");
     std::string name = path_strip_extension(path_filename(path), ".zip");
-    std::string key = crc_key(path + "|disk");
+    std::string key = crc_key(IsValidPointer(key_text) ? std::string(key_text) : path + "|disk");
     std::string data = GetDataFolder(save_folder, name, key);
     std::string base = path;
     FolderDisk* disk = new FolderDisk();
@@ -543,7 +564,7 @@ FolderDisk* FolderDisk::OpenSource(const char* source, const char* save_folder, 
     if (HasSession(data))
     {
         FatImage* tree = build_folder_tree(base, saves, name);
-        ok = IsValidPointer(tree) && disk->Recover(tree, layers, data, zip ? base : std::string());
+        ok = IsValidPointer(tree) && disk->Recover(tree, layers, data, zip ? base : std::string(), path);
     }
 
     FatImage* tree = ok ? build_folder_tree(base, saves, name) : NULL;
@@ -588,16 +609,17 @@ bool FolderDisk::HasSession(const std::string& data_folder)
 }
 
 bool FolderDisk::Recover(FatImage* tree, const std::vector<FolderDisk_Layer>& layers, const std::string& data_folder,
-    const std::string& temporary)
+    const std::string& temporary, const std::string& path)
 {
     Clear();
     m_tree = tree;
     m_layers = layers;
     m_data = data_folder;
+    m_path = path;
 
     if (!TakeLock())
     {
-        Fail("This disk is open in another Geardox: %s", GetLockPath().c_str());
+        Fail("This disk is open in another Geardox: %s", GetDiskPath(k_folder_disk_lock).c_str());
         Clear();
         return false;
     }
@@ -606,54 +628,33 @@ bool FolderDisk::Recover(FatImage* tree, const std::vector<FolderDisk_Layer>& la
     FolderDisk_Result recovery = FolderDisk_Result();
     u64 session = 0;
     u64 write = 0;
-    LoadSession(&session, &write);
-    std::vector<FolderDisk_Layer> recorded;
-    std::string layout;
     std::string reason;
-    bool rebased = false;
+    LoadSession(&session, &write);
+    LoadWritten();
+    m_guarded = MediaFile::Exists(GetDiskPath(k_folder_disk_guarded).c_str());
+    bool point = MediaFile::Exists(GetDiskPath(k_folder_disk_point).c_str());
     m_temporary = temporary;
-    FatImage* presented = LoadLogTree(&layout, &recorded, &rebased, &reason);
-    m_temporary.clear();
-    bool ok = IsValidPointer(presented) || !rebased;
-
-    if (IsValidPointer(presented))
-    {
-        SafeDelete(m_tree);
-        m_tree = presented;
-        m_layers = recorded;
-        m_rebased = rebased;
-    }
-
     AddItems();
+    bool ok = point ? LoadPointFile(&reason) : LoadLayout(false);
+    m_temporary.clear();
 
-    if (!ok)
-    {
-        recovery.refused = true;
-        recovery.notes.push_back("Its disk can't be rebuilt: " + reason);
-    }
-    else if (!(IsValidPointer(presented) ? LoadLayoutData(layout, false) : LoadLayout(false)) || !LoadChanges())
+    if (!ok || !LoadChanges())
     {
         ok = false;
         recovery.refused = true;
-        recovery.notes.push_back("The last session's layout can't be read: " + GetLayoutPath());
+        recovery.notes.push_back(point ? "Its disk can't be rebuilt: " + reason :
+            "The last session's layout can't be read: " + GetLayoutPath());
     }
     else
-    {
-        m_session = m_log_session;
-        ok = WriteBack(session, write, &recovery);
-    }
+        ok = WriteBack(session, write, &recovery, NULL, NULL, NULL);
 
     SafeDelete(m_changes);
 
     if (ok)
-    {
-        Archive(m_session);
-        MediaFile::RemoveFile(GetSessionPath().c_str());
-        Prune();
-    }
+        RemoveSession();
     else if (!recovery.refused)
         Fail("The last session's changes can't all be written back: %s",
-            recovery.notes.empty() ? GetChangesPath().c_str() : recovery.notes.back().c_str());
+            recovery.notes.empty() ? GetDiskPath(k_folder_disk_changes).c_str() : recovery.notes.back().c_str());
 
     std::string error = m_error;
     Clear();
@@ -678,62 +679,42 @@ bool FolderDisk::Open(FatImage* tree, const std::vector<FolderDisk_Layer>& layer
         return Fail("Unable to make the folder %s", path_join(m_data, k_folder_disk_folder).c_str());
 
     if (!TakeLock())
-        return Fail("This disk is open in another Geardox: %s", GetLockPath().c_str());
+        return Fail("This disk is open in another Geardox: %s", GetDiskPath(k_folder_disk_lock).c_str());
+
+    LoadWritten();
+    std::string point_path = GetDiskPath(k_folder_disk_point);
+    AddItems();
 
     if (HasSession(m_data))
     {
-        std::vector<FolderDisk_Layer> recorded;
-        std::string layout;
         std::string reason;
-        bool rebased = false;
+        bool point = MediaFile::Exists(point_path.c_str());
         m_temporary = temporary;
-        FatImage* presented = LoadLogTree(&layout, &recorded, &rebased, &reason);
+        bool ok = point ? LoadPointFile(&reason) : LoadLayout(true);
         m_temporary.clear();
 
-        if (IsValidPointer(presented) || !rebased)
+        if (ok && LoadChanges())
         {
-            FatImage* today = m_tree;
-
-            if (IsValidPointer(presented))
-            {
-                m_tree = presented;
-                m_layers = recorded;
-                m_rebased = rebased;
-            }
-
-            AddItems();
-
-            if ((IsValidPointer(presented) ? LoadLayoutData(layout, true) : LoadLayout(true)) && LoadChanges())
-            {
-                if (IsValidPointer(presented))
-                    SafeDelete(today);
-
-                LoadSession(&m_end_session, &m_end_write);
-                m_left = true;
-                m_recovery.kept = true;
-                Log("The last session's disk of %s is used as it was left", m_path.c_str());
-                return true;
-            }
-
-            if (IsValidPointer(presented))
-            {
-                SafeDelete(m_tree);
-                m_tree = today;
-                m_layers = layers;
-                m_rebased = false;
-            }
+            LoadSession(&m_end_session, &m_end_write);
+            m_guarded = MediaFile::Exists(GetDiskPath(k_folder_disk_guarded).c_str());
+            m_left = true;
+            m_recovery.kept = true;
+            Log("The last session's disk of %s is used as it was left", m_path.c_str());
+            return true;
         }
-        else
+
+        if (ok && point)
+            return Fail("Unable to read %s", GetDiskPath(k_folder_disk_changes).c_str());
+
+        if (point)
             Log("The last session's disk of %s can't be rebuilt: %s", m_path.c_str(), reason.c_str());
 
         SetAside();
     }
 
-    MediaFile::RemoveFile(GetSessionPath().c_str());
-    AddItems();
-    bool layout = LoadLayout(true);
+    RemoveSession();
 
-    if (layout)
+    if (LoadLayout(true))
         return true;
 
     u64 size = m_tree->GetRequiredSize(free_size);
@@ -749,8 +730,9 @@ bool FolderDisk::Open(FatImage* tree, const std::vector<FolderDisk_Layer>& layer
     m_end_write = 0;
     FolderDiskView view(this, &m_volume, false);
     FatImage disk;
+    std::string layout;
 
-    if (!disk.Read(&view) || !SaveLayout(disk, 0, 0))
+    if (!disk.Read(&view) || !MakeLayout(disk, 0, 0, NULL, &layout) || !SaveLayout(layout))
         return Fail("Unable to write %s", GetLayoutPath().c_str());
 
     return true;
@@ -761,872 +743,144 @@ void FolderDisk::SetTemporary(const std::string& folder)
     m_temporary = folder;
 }
 
-void FolderDisk::Begin(u64 session)
+bool FolderDisk::NeedsCheckpoint() const
 {
-    m_session = session;
-    m_marked = 0;
-
-    if (IsValidPointer(m_changes))
-    {
-        u8 header[k_folder_disk_slot];
-        make_log_header(header, session, m_rebased);
-
-        if (m_changes->WriteAt((u64)m_log_slots * k_folder_disk_slot, header, sizeof(header)))
-            m_log_slots++;
-
-        m_log_session = session;
-    }
-
-    std::vector<u64> sessions;
-    std::vector<u8> record;
-    std::string layout;
-    std::string list = GetHistoryPath(k_folder_disk_sessions);
-    put_u64(&record, session);
-    bool ok = MediaFile::MakeDirectories(GetHistoryPath(k_folder_disk_blobs).c_str()) && read_sessions(list, &sessions) &&
-        ((!sessions.empty() && (sessions.back() == session)) || append_file(list, record)) && RecordTree(session) &&
-        MediaFile::ReadFile(GetLayoutPath().c_str(), k_media_file_no_limit, &layout) &&
-        MediaFile::WriteFileAtomic(GetHistoryPath(session, k_folder_disk_layout_copy).c_str(), layout.data(),
-        layout.size());
-
-    if (!ok)
-        Log("Unable to keep the history of %s: its states from this session won't load after it", m_path.c_str());
+    return !m_guarded && ((u64)m_slots.size() * k_folder_disk_sector > k_folder_disk_checkpoint_size);
 }
 
-void FolderDisk::Mark(u64 session, u64 write)
+bool FolderDisk::Checkpoint(u64 session, u64 write, FolderDisk_Result* result)
 {
-    if ((m_session == 0) || (session != m_session) || (write == m_marked) || !IsValidPointer(m_changes))
-        return;
+    *result = FolderDisk_Result();
+    result->path = m_path;
 
-    u8 record[k_folder_disk_slot] = { };
-    write_u32_le(record, k_folder_disk_mark);
-    write_u64_le(record + 4, write);
-
-    if (m_changes->WriteAt((u64)m_log_slots * k_folder_disk_slot, record, sizeof(record)) && m_changes->Flush())
-    {
-        m_log_slots++;
-        m_marked = write;
-    }
-}
-
-static bool scan_log(MediaFile* log, u64 session, u64 write, u32 blocks, std::map<u32, u32>* slots)
-{
-    s64 size = log->GetSize();
-    u32 count = size > 0 ? (u32)(size / k_folder_disk_slot) : 0;
-    u64 current = 0;
-    u8 record[12];
-
-    for (u32 slot = 0; slot < count; slot++)
-    {
-        if (!log->ReadAt((u64)slot * k_folder_disk_slot, record, sizeof(record)))
-            return false;
-
-        u32 lba = read_u32_le(record);
-
-        if (lba == k_folder_disk_header)
-        {
-            current = read_u64_le(record + 4);
-
-            if ((current == session) && (write == 0))
-                return true;
-        }
-        else if (lba == k_folder_disk_mark)
-        {
-            if ((current == session) && (read_u64_le(record + 4) == write))
-                return true;
-        }
-        else if (IsValidPointer(slots) && (lba < blocks))
-            (*slots)[lba] = slot;
-    }
-
-    return false;
-}
-
-bool FolderDisk::CanRebase(u64 session, u64 write, u32* blocks, std::string* reason)
-{
-    FolderDisk scratch;
-    scratch.m_data = m_data;
-    scratch.m_path = m_path;
-    scratch.m_temporary = m_temporary;
-    std::vector<FolderDisk_Layer> layers;
-    bool ok = scratch.LoadPoint(session, write, &layers, reason);
-
-    if (ok)
-    {
-        FolderDiskView view(&scratch, &scratch.m_volume, true);
-        FatImage parser;
-        ok = parser.Read(&view);
-        *reason = ok ? *reason : std::string("the disk doesn't add up: ") + parser.GetReadError();
-        *blocks = scratch.m_volume.blocks;
-        parser.CloseRead();
-    }
-
-    scratch.m_temporary.clear();
-    scratch.Clear();
-    return ok;
-}
-
-bool FolderDisk::LoadPoint(u64 session, u64 write, std::vector<FolderDisk_Layer>* layers, std::string* reason)
-{
-    std::string layout;
-    bool rebased = false;
-
-    if (!MediaFile::Exists(GetHistoryPath(session, k_folder_disk_tree).c_str()) ||
-        !MediaFile::ReadFile(GetHistoryPath(session, k_folder_disk_layout_copy).c_str(), k_media_file_no_limit, &layout))
-    {
-        *reason = "its session is no longer in the disk's history";
-        return false;
-    }
-
-    m_tree = LoadTree(session, reason, layers, &rebased);
-
-    if (!IsValidPointer(m_tree))
+    if (!IsValidPointer(m_tree) || m_guarded)
         return false;
 
-    m_layers = *layers;
-    AddItems();
-
-    if (!LoadLayoutData(layout, true))
+    if (m_slots.empty())
     {
-        *reason = "its layout can't be read";
+        result->done = true;
+        return true;
+    }
+
+    std::map<std::string, std::string> written;
+    std::map<std::string, FolderDisk_Item> routed;
+    std::set<std::string> held;
+    std::string layout = m_layout;
+
+    if (!WriteBack(session, write, result, &written, &routed, &held))
         return false;
-    }
 
-    if (!ReplayLog(session, write))
-    {
-        *reason = "the disk's history has no record of that moment";
-        return false;
-    }
-
-    return true;
-}
-
-FatImage* FolderDisk::LoadLogTree(std::string* layout, std::vector<FolderDisk_Layer>* layers, bool* rebased,
-    std::string* reason)
-{
-    std::vector<u64> sessions;
-
-    if (!log_headers(GetChangesPath(), &sessions, rebased) || sessions.empty())
-    {
-        *reason = "its changes can't be read";
-        return NULL;
-    }
-
-    bool flag = *rebased;
-    u64 session = sessions.back();
-    FatImage* tree = LoadTree(session, reason, layers, rebased);
-
-    if (IsValidPointer(tree) && !MediaFile::ReadFile(GetHistoryPath(session, k_folder_disk_layout_copy).c_str(),
-        k_media_file_no_limit, layout))
-    {
-        *reason = "its session is no longer in the disk's history";
-        SafeDelete(tree);
-    }
-
-    if (!IsValidPointer(tree))
-        *rebased = flag;
-
-    return tree;
-}
-
-std::string FolderDisk::FindLog(u64 session) const
-{
-    std::vector<u64> sessions;
-    std::vector<u64> headers;
-    std::vector<std::string> logs;
-    bool rebased = false;
-    logs.push_back(GetChangesPath());
-    logs.push_back(GetHistoryPath(session, k_folder_disk_log));
-
-    if (read_sessions(GetHistoryPath(k_folder_disk_sessions), &sessions))
-    {
-        std::vector<u64>::const_iterator it = std::find(sessions.begin(), sessions.end(), session);
-
-        while ((it != sessions.end()) && (++it != sessions.end()))
-            logs.push_back(GetHistoryPath(*it, k_folder_disk_log));
-    }
-
-    for (size_t i = 0; i < logs.size(); i++)
-    {
-        if (MediaFile::Exists(logs[i].c_str()) && log_headers(logs[i], &headers, &rebased) &&
-            (std::find(headers.begin(), headers.end(), session) != headers.end()))
-            return logs[i];
-    }
-
-    return std::string();
-}
-
-void FolderDisk::TakeRebase(FolderDisk_Rebase* rebase)
-{
-    rebase->layers = m_layers;
-    rebase->data = m_data;
-    rebase->path = m_path;
-    rebase->temporary = m_temporary;
-    m_temporary.clear();
-    m_prune = false;
-}
-
-static void make_short_name(const std::string& name, u8* short_name)
-{
-    memset(short_name, ' ', 11);
-    size_t dot = name.find('.');
-    std::string base = to_upper_ascii(name.substr(0, dot));
-    std::string extension = dot == std::string::npos ? std::string() : to_upper_ascii(name.substr(dot + 1));
-    memcpy(short_name, base.data(), MIN(base.size(), (size_t)8));
-    memcpy(short_name + 8, extension.data(), MIN(extension.size(), (size_t)3));
-}
-
-FolderDisk* FolderDisk::Rebase(const FolderDisk_Rebase& rebase, u64 session, u64 write, std::string* error)
-{
-    FolderDisk scratch;
-    scratch.m_data = rebase.data;
-    scratch.m_path = rebase.path;
-    scratch.m_temporary = rebase.temporary;
-    std::vector<FolderDisk_Layer> layers;
-    std::string reason;
-    bool ok = scratch.LoadPoint(session, write, &layers, &reason);
-    const FatImage* old = scratch.m_tree;
-    FatImage* tree = NULL;
-
-    FolderDiskView view(&scratch, &scratch.m_volume, true);
+    FolderDiskView view(this, &m_volume, true);
     FatImage parser;
 
-    if (ok && !parser.Read(&view))
+    if (!parser.Read(&view) || !Rebuild(&parser, routed, written, held))
     {
-        reason = std::string("the disk doesn't add up: ") + parser.GetReadError();
-        ok = false;
-    }
-
-    if (ok)
-    {
-        tree = new FatImage();
-        tree->SetRootLayer(old->GetEntry(0).layer);
-        const std::vector<FatImage_File>& files = parser.GetFiles();
-        std::vector<FatImage_Extent> extents;
-        parser.GetSectorMap(&extents, true);
-        std::map<std::string, FolderDisk_Item> items = scratch.m_items;
-        std::map<std::string, u32> directories;
-        std::string base_path;
-        u32 base_index = 0;
-        size_t next = 0;
-        directories[""] = 0;
-
-        for (std::map<std::string, FolderDisk_Item>::const_iterator it = items.begin(); it != items.end(); ++it)
-        {
-            if ((it->second.entry > 0) && ((u32)it->second.entry == old->GetBaseIndex()))
-                base_path = it->first;
-        }
-
-        for (size_t i = 0; ok && (i < files.size()); i++)
-        {
-            const FatImage_File& file = files[i];
-            bool touched = scratch.IsTouched(extents, &next, (int)i);
-            std::map<std::string, FolderDisk_Item>::iterator found = items.find(file.path);
-            bool known = (found != items.end()) && (found->second.directory == file.directory) && (found->second.entry > 0);
-            size_t slash = file.path.find_last_of('\\');
-            std::string parent = slash == std::string::npos ? std::string() : file.path.substr(0, slash);
-            std::string name = slash == std::string::npos ? file.path : file.path.substr(slash + 1);
-            std::map<std::string, u32>::const_iterator directory = directories.find(parent);
-            FatImage_Entry entry = known ? old->GetEntry((u32)found->second.entry) : FatImage_Entry();
-            FolderDisk_Item item = known ? found->second : FolderDisk_Item();
-            std::string base;
-
-            if ((directory == directories.end()) || (!known && !scratch.Route(file.path, &items, &item)))
-            {
-                reason = "no place for " + file.path;
-                ok = false;
-                break;
-            }
-
-            if (!known)
-            {
-                entry.name = name;
-                make_short_name(name, entry.short_name);
-                entry.host = item.host;
-                entry.layer = item.layer;
-                entry.source.clear();
-                items[file.path] = item;
-            }
-
-            bool same = known && !touched && (item.size == file.size) && (item.date == file.date) &&
-                (item.time == file.time) && (item.first_cluster == file.first_cluster);
-            entry.directory = file.directory;
-            entry.size = file.size;
-            entry.date = file.date;
-            entry.time = file.time;
-            entry.attributes = file.attributes;
-            entry.first_cluster = 0;
-
-            if (!file.directory && !same)
-            {
-                std::string copy = scratch.GetHistoryPath("Rebase.tmp");
-                std::string data;
-                ok = parser.CopyOut(file, copy.c_str()) &&
-                    MediaFile::ReadFile(copy.c_str(), k_media_file_no_limit, &data, true) &&
-                    scratch.StoreBlob(data, &entry.source);
-                MediaFile::RemoveFile(copy.c_str());
-                reason = ok ? reason : "unable to keep " + file.path;
-            }
-
-            if (known)
-                base = old->GetBase((u32)found->second.entry);
-
-            u32 index = tree->AddRecorded(directory->second, entry, base.empty() ? NULL : &base);
-
-            if (file.directory)
-                directories[file.path] = index;
-
-            if (file.path == base_path)
-                base_index = index;
-        }
-
-        tree->SetBaseIndex(base_index);
-        ok = ok && scratch.SaveLayout(parser, session, write);
-        reason = ok ? reason : (reason.empty() ? std::string("unable to write its layout") : reason);
+        m_layout = layout;
+        Log("The disk of %s was written back but can't follow its files, its changes stay", m_path.c_str());
+        result->done = false;
+        result->notes.push_back("The disk can't follow the files it wrote");
+        return false;
     }
 
     parser.CloseRead();
-    scratch.m_temporary.clear();
-    scratch.Clear();
-    FolderDisk* disk = ok ? new FolderDisk() : NULL;
-    u64 end_session = 0;
-    u64 end_write = 0;
+    DropChanges();
+    m_left = false;
+    m_based = false;
+    m_loaded.clear();
+    m_fresh.clear();
 
-    if (ok && (!disk->Open(tree, layers, rebase.data, rebase.temporary, 0, rebase.path) ||
-        !disk->GetEndMark(&end_session, &end_write) || (end_session != session) || (end_write != write)))
+    if (m_point)
     {
-        reason = disk->GetError()[0] != 0 ? std::string(disk->GetError()) : std::string("its layout doesn't match");
-        SafeDelete(disk);
-        ok = false;
-    }
-    else if (!ok)
-        SafeDelete(tree);
+        std::string part;
+        std::string reason;
 
-    if (!ok)
-    {
-        *error = reason;
-        return NULL;
+        if (!MakePoint(session, write, 0, &part, &reason) ||
+            !MediaFile::WriteFileAtomic(GetDiskPath(k_folder_disk_point).c_str(), part.data(), part.size()))
+            Log("Unable to keep the disk of %s for a crash: %s", m_path.c_str(), reason.c_str());
     }
 
-    disk->m_rebased = true;
-    disk->SetTemporary(rebase.temporary);
-    Log("The disk of %s is back as it was at session %s, write %llu", rebase.path.c_str(), session_name(session).c_str(),
-        (unsigned long long)write);
-    return disk;
+    Log("The disk of %s wrote back %u files while it runs", m_path.c_str(), result->written);
+    return true;
 }
 
-FolderDisk* FolderDisk::Reopen(const FolderDisk_Rebase& rebase, u64 session, std::string* error)
+bool FolderDisk::SavePoint(u64 session, u64 write, std::string* part, std::string* reason)
 {
-    FolderDisk scratch;
-    scratch.m_data = rebase.data;
-    scratch.m_path = rebase.path;
-    scratch.m_temporary = rebase.temporary;
-    std::vector<FolderDisk_Layer> layers;
-    bool rebased = false;
-    FatImage* tree = scratch.LoadTree(session, error, &layers, &rebased);
-    scratch.m_temporary.clear();
-
-    if (!IsValidPointer(tree))
-        return NULL;
-
-    FolderDisk* disk = new FolderDisk();
-
-    if (!disk->Open(tree, layers, rebase.data, rebase.temporary, 0, rebase.path))
-    {
-        *error = disk->GetError();
-        SafeDelete(disk);
-        return NULL;
-    }
-
-    disk->m_rebased = rebased;
-    disk->SetTemporary(rebase.temporary);
-    return disk;
+    return MakePoint(session, write, k_folder_disk_carry_budget, part, reason);
 }
 
-static void list_preorder(const FatImage& tree, u32 directory, u32 parent, std::vector<u32>* indices,
-    std::vector<u32>* parents)
+bool FolderDisk::LoadPoint(const std::string& part, bool open, std::string* reason)
 {
-    const std::vector<u32>& children = tree.GetEntry(directory).children;
+    FolderDisk_Point point;
+    FolderDisk_Result result;
 
-    for (size_t i = 0; i < children.size(); i++)
-    {
-        indices->push_back(children[i]);
-        parents->push_back(parent);
+    if (open && m_guarded && !m_slots.empty() && !WriteBack(0, 0, &result, NULL, NULL, NULL))
+        Log("The disk of %s can't write back what DOS saved before the state: %s", m_path.c_str(),
+            result.notes.empty() ? "" : result.notes.back().c_str());
 
-        if (tree.GetEntry(children[i]).directory)
-            list_preorder(tree, children[i], (u32)indices->size(), indices, parents);
-    }
-}
-
-bool FolderDisk::RecordTree(u64 session)
-{
-    std::vector<u32> indices;
-    std::vector<u32> parents;
-    std::vector<u8> raw;
-    std::string blobs = GetHistoryPath(k_folder_disk_blobs);
-    u32 base = 0;
-    list_preorder(*m_tree, 0, 0, &indices, &parents);
-
-    for (size_t i = 0; i < indices.size(); i++)
-    {
-        if (indices[i] == m_tree->GetBaseIndex())
-            base = (u32)i + 1;
-    }
-
-    std::string archive = m_temporary.empty() ? std::string() : m_path;
-    u64 archive_size = 0;
-    s64 archive_modified = 0;
-
-    if (!archive.empty() && !MediaFile::GetFileInfo(archive.c_str(), &archive_size, &archive_modified))
+    if (!ReadPoint(part, &point, reason))
         return false;
 
-    put_u8(&raw, m_rebased ? 1 : 0);
-    put_text(&raw, archive);
-    put_u64(&raw, archive_size);
-    put_u64(&raw, (u64)archive_modified);
-    put_u32(&raw, (u32)m_layers.size());
-
-    for (size_t l = 0; l < m_layers.size(); l++)
-    {
-        put_text(&raw, m_layers[l].folder);
-        put_u8(&raw, m_layers[l].deletions ? 1 : 0);
-        put_u32(&raw, (u32)m_layers[l].names.size());
-
-        for (size_t n = 0; n < m_layers[l].names.size(); n++)
-            put_text(&raw, m_layers[l].names[n]);
-    }
-
-    put_u32(&raw, base);
-    put_u8(&raw, m_tree->GetEntry(0).layer);
-    put_u32(&raw, (u32)indices.size());
-
-    for (size_t i = 0; i < indices.size(); i++)
-    {
-        const FatImage_Entry& entry = m_tree->GetEntry(indices[i]);
-        put_u32(&raw, parents[i]);
-        put_u8(&raw, entry.directory ? 1 : 0);
-        put_u8(&raw, entry.attributes);
-        put_u8(&raw, entry.layer);
-        put_u16(&raw, entry.date);
-        put_u16(&raw, entry.time);
-        put_u64(&raw, entry.size);
-        raw.insert(raw.end(), entry.short_name, entry.short_name + sizeof(entry.short_name));
-        put_text(&raw, entry.name);
-        put_text(&raw, entry.host);
-        std::string rest;
-        u64 size = 0;
-        s64 modified = 0;
-
-        if (entry.directory)
-            put_u8(&raw, FOLDER_DISK_NONE);
-        else if (entry.memory >= 0)
-        {
-            std::string data;
-            std::string blob;
-
-            if (!m_tree->GetEntryData(indices[i], &data) || !StoreBlob(data, &blob))
-                return false;
-
-            put_u8(&raw, FOLDER_DISK_BLOB);
-            put_text(&raw, path_filename(blob));
-        }
-        else if (starts_with_folder(entry.source, blobs, &rest))
-        {
-            put_u8(&raw, FOLDER_DISK_BLOB);
-            put_text(&raw, rest);
-        }
-        else if (starts_with_folder(entry.source, m_temporary, &rest))
-        {
-            put_u8(&raw, FOLDER_DISK_TEMPORARY);
-            put_text(&raw, rest);
-        }
-        else
-        {
-            MediaFile::GetFileInfo(entry.source.c_str(), &size, &modified);
-            put_u8(&raw, FOLDER_DISK_HOST);
-            put_text(&raw, entry.source);
-            put_u64(&raw, (u64)modified);
-        }
-
-        const std::string& text = m_tree->GetBase(indices[i]);
-        std::string blob;
-
-        if (!text.empty() && !StoreBlob(text, &blob))
-            return false;
-
-        put_text(&raw, text.empty() ? std::string() : path_filename(blob));
-    }
-
-    mz_ulong packed_size = mz_compressBound((mz_ulong)raw.size());
-    std::vector<u8> out(k_folder_disk_tree_header + packed_size);
-
-    if (mz_compress2(out.data() + k_folder_disk_tree_header, &packed_size, raw.data(), (mz_ulong)raw.size(),
-        MZ_DEFAULT_LEVEL) != MZ_OK)
-        return false;
-
-    write_u32_le(out.data(), k_folder_disk_tree_magic);
-    write_u32_le(out.data() + 4, k_folder_disk_tree_version);
-    write_u32_le(out.data() + 8, (u32)raw.size());
-    write_u32_le(out.data() + 12, (u32)packed_size);
-    out.resize(k_folder_disk_tree_header + packed_size);
-    return MediaFile::WriteFileAtomic(GetHistoryPath(session, k_folder_disk_tree).c_str(), out.data(), out.size());
-}
-
-static bool read_tree(const std::string& path, std::vector<u8>* raw)
-{
-    std::vector<u8> data;
-
-    if (!MediaFile::ReadFile(path.c_str(), k_media_file_no_limit, &data) || (data.size() < k_folder_disk_tree_header) ||
-        (read_u32_le(data.data()) != k_folder_disk_tree_magic) ||
-        (read_u32_le(data.data() + 4) != k_folder_disk_tree_version))
-        return false;
-
-    mz_ulong raw_size = read_u32_le(data.data() + 8);
-    u32 packed_size = read_u32_le(data.data() + 12);
-    raw->resize((size_t)raw_size);
-
-    return (packed_size <= data.size() - k_folder_disk_tree_header) &&
-        (mz_uncompress(raw->data(), &raw_size, data.data() + k_folder_disk_tree_header, packed_size) == MZ_OK) &&
-        (raw_size == raw->size());
-}
-
-static void read_tree_head(FolderDiskReader* reader, FolderDisk_TreeHead* head)
-{
-    head->rebased = reader->U8() != 0;
-    head->archive = reader->Text();
-    head->archive_size = reader->U64();
-    head->archive_modified = (s64)reader->U64();
-    u32 count = reader->U32();
-    head->layers.clear();
-
-    for (u32 l = 0; reader->IsOk() && (l < count); l++)
-    {
-        FolderDisk_Layer layer;
-        layer.folder = reader->Text();
-        layer.deletions = reader->U8() != 0;
-        u32 names = reader->U32();
-
-        for (u32 n = 0; reader->IsOk() && (n < names); n++)
-            layer.names.push_back(reader->Text());
-
-        head->layers.push_back(layer);
-    }
-}
-
-FatImage* FolderDisk::LoadTree(u64 session, std::string* reason, std::vector<FolderDisk_Layer>* layers, bool* rebased)
-{
-    std::vector<u8> raw;
-    std::vector<FolderDisk_Version> versions;
-    std::vector<u64> sessions;
-
-    if (!read_tree(GetHistoryPath(session, k_folder_disk_tree), &raw) ||
-        !read_versions(GetHistoryPath(k_folder_disk_versions), &versions) ||
-        !read_sessions(GetHistoryPath(k_folder_disk_sessions), &sessions))
-    {
-        *reason = "the disk's history can't be read";
-        return NULL;
-    }
-
-    std::map<u64, size_t> order;
-
-    for (size_t i = 0; i < sessions.size(); i++)
-        order[sessions[i]] = i;
-
-    std::map<u64, size_t>::const_iterator own = order.find(session);
-    FolderDiskReader reader(raw.data(), raw.size());
-    FolderDisk_TreeHead head;
-    read_tree_head(&reader, &head);
-    *rebased = head.rebased;
-    *layers = head.layers;
-    u64 archive_size = 0;
-    s64 archive_modified = 0;
-
-    if (own == order.end())
-    {
-        *reason = "its session is no longer in the disk's history";
-        return NULL;
-    }
-
-    if (!head.archive.empty() && (!MediaFile::GetFileInfo(head.archive.c_str(), &archive_size, &archive_modified) ||
-        (archive_size != head.archive_size) || (archive_modified != head.archive_modified)))
-    {
-        *reason = head.archive + " changed outside Geardox";
-        return NULL;
-    }
-
-    u32 base = reader.U32();
-    u8 root_layer = reader.U8();
-    u32 count = reader.U32();
-    FatImage* tree = new FatImage();
-    std::vector<u32> indices(1, 0);
-    std::string blobs = GetHistoryPath(k_folder_disk_blobs);
-    tree->SetRootLayer(root_layer);
-
-    for (u32 i = 0; reader.IsOk() && (i < count); i++)
-    {
-        FatImage_Entry entry = FatImage_Entry();
-        u32 parent = reader.U32();
-        entry.directory = reader.U8() != 0;
-        entry.attributes = reader.U8();
-        entry.layer = reader.U8();
-        entry.date = reader.U16();
-        entry.time = reader.U16();
-        entry.size = reader.U64();
-        reader.Bytes(entry.short_name, sizeof(entry.short_name));
-        entry.name = reader.Text();
-        entry.host = reader.Text();
-        u8 content = reader.U8();
-        std::string where = content != FOLDER_DISK_NONE ? reader.Text() : std::string();
-        s64 modified = content == FOLDER_DISK_HOST ? (s64)reader.U64() : 0;
-        std::string base_blob = reader.Text();
-        std::string base;
-        bool versioned = false;
-        bool edited = false;
-        u64 size = 0;
-        s64 time = 0;
-
-        if (!reader.IsOk() || (parent >= indices.size()))
-            break;
-
-        if (content == FOLDER_DISK_BLOB)
-            entry.source = path_join(blobs, where);
-        else if (content == FOLDER_DISK_TEMPORARY)
-            entry.source = path_join(m_temporary, where);
-        else if (content == FOLDER_DISK_HOST)
-        {
-            entry.source = where;
-
-            for (size_t v = 0; !versioned && (v < versions.size()); v++)
-            {
-                std::map<u64, size_t>::const_iterator at = order.find(versions[v].session);
-                bool later = (at != order.end()) && (at->second >= own->second);
-
-                if (later && same_path(versions[v].target, where))
-                {
-                    versioned = true;
-                    edited = versions[v].modified != modified;
-                    entry.source = path_join(blobs, versions[v].blob);
-                }
-            }
-        }
-
-        bool checked = (content == FOLDER_DISK_NONE) || (MediaFile::GetFileInfo(entry.source.c_str(), &size, &time) &&
-            (size == entry.size) && ((content != FOLDER_DISK_HOST) || versioned || (time == modified)));
-
-        if (edited || !checked || (!base_blob.empty() && !MediaFile::ReadFile(path_join(blobs, base_blob).c_str(),
-            k_media_file_no_limit, &base, true)))
-        {
-            *reason = (content == FOLDER_DISK_HOST) && (edited || !versioned) ? where + " changed outside Geardox" :
-                "the disk's history misses a file";
-            SafeDelete(tree);
-            return NULL;
-        }
-
-        indices.push_back(tree->AddRecorded(indices[parent], entry, base_blob.empty() ? NULL : &base));
-    }
-
-    if (!reader.IsOk() || (indices.size() != (size_t)count + 1) || (base >= indices.size()))
-    {
-        *reason = "the disk's history can't be read";
-        SafeDelete(tree);
-        return NULL;
-    }
-
-    tree->SetBaseIndex(indices[base]);
-    return tree;
-}
-
-bool FolderDisk::ReplayLog(u64 session, u64 write)
-{
-    SafeDelete(m_changes);
-    m_slots.clear();
-    std::string log = FindLog(session);
-
-    if (log.empty())
-        return write == 0;
-
-    m_changes = MediaFile::OpenFile(log.c_str());
-    return IsValidPointer(m_changes) && scan_log(m_changes, session, write, m_volume.blocks, &m_slots);
-}
-
-bool FolderDisk::StoreBlob(const std::string& data, std::string* path)
-{
-    u32 crc = CalculateCRC32(0, data.data(), data.size());
-    u32 adler = (u32)mz_adler32(MZ_ADLER32_INIT, (const u8*)data.data(), data.size());
-    std::string folder = GetHistoryPath(k_folder_disk_blobs);
-    std::string name = blob_name(crc, adler, data.size());
-
-    for (u32 copy = 0; ; copy++)
-    {
-        std::string stored;
-        *path = path_join(folder, copy == 0 ? name : name + format_string(".%u", copy));
-
-        if (!MediaFile::Exists(path->c_str()))
-            return MediaFile::MakeDirectories(folder.c_str()) &&
-                MediaFile::WriteFileAtomic(path->c_str(), data.data(), data.size());
-
-        if (!MediaFile::ReadFile(path->c_str(), k_media_file_no_limit, &stored, true))
-            return false;
-
-        if (stored == data)
-            return true;
-    }
-}
-
-bool FolderDisk::SaveVersion(const std::string& target)
-{
-    std::string data;
-    std::string blob;
-    u64 size = 0;
-    s64 modified = 0;
-
-    if ((m_session == 0) || !MediaFile::GetFileInfo(target.c_str(), &size, &modified))
+    if (!open)
         return true;
 
-    if (!MediaFile::ReadFile(target.c_str(), k_media_file_no_limit, &data, true) || !StoreBlob(data, &blob))
+    if (!m_slots.empty() && !m_guarded)
+    {
+        *reason = "The game is writing to the disk, try again";
         return false;
+    }
 
-    std::vector<u8> record;
-    put_u64(&record, m_session);
-    put_text(&record, path_filename(blob));
-    put_text(&record, target);
-    put_u64(&record, (u64)modified);
-    return append_file(GetHistoryPath(k_folder_disk_versions), record);
+    std::string point_path = GetDiskPath(k_folder_disk_point);
+
+    if (!MediaFile::WriteFileAtomic(point_path.c_str(), part.data(), part.size()) || !WriteChanges(point.slots))
+    {
+        MediaFile::RemoveFile(point_path.c_str());
+        *reason = "Unable to write " + point_path;
+        return false;
+    }
+
+    UsePoint(&point);
+    m_end_session = 0;
+    m_end_write = 0;
+    m_left = false;
+    m_guarded = false;
+    MediaFile::RemoveFile(GetDiskPath(k_folder_disk_guarded).c_str());
+    FolderDiskView view(this, &m_volume, true);
+    FatImage parser;
+    m_loaded.clear();
+    m_fresh.clear();
+    m_loaded_time = point.time;
+    m_based = parser.Read(&view);
+
+    for (size_t i = 0; m_based && (i < parser.GetFiles().size()); i++)
+    {
+        const FatImage_File& file = parser.GetFiles()[i];
+        FolderDisk_Item item = FolderDisk_Item();
+        item.directory = file.directory;
+        item.size = file.size;
+        item.date = file.date;
+        item.time = file.time;
+        item.first_cluster = file.first_cluster;
+        m_loaded[file.path] = item;
+    }
+
+    Log("The disk of %s is back as it was in the state, %u sectors pending", m_path.c_str(), (u32)m_slots.size());
+    return true;
 }
 
-bool FolderDisk::Archive(u64 session)
+void FolderDisk::SetGuarded()
 {
-    SafeDelete(m_changes);
-    std::string log = GetHistoryPath(session, k_folder_disk_log);
+    if (m_guarded)
+        return;
 
-    if ((session == 0) || !MediaFile::Exists(GetChangesPath().c_str()))
-        return true;
-
-    MediaFile::RemoveFile(log.c_str());
-
-    if (MediaFile::MakeDirectories(GetHistoryPath("").c_str()) &&
-        MediaFile::RenameFile(GetChangesPath().c_str(), log.c_str()))
-        return true;
-
-    Log("Unable to keep %s in the disk's history", GetChangesPath().c_str());
-    return false;
+    m_guarded = true;
+    m_left = false;
+    MediaFile::WriteFileAtomic(GetDiskPath(k_folder_disk_guarded).c_str(), "", 0);
+    Log("A state of another moment of %s was loaded, its write-back keeps to the files DOS saves", m_path.c_str());
 }
 
-static void tree_blobs(const std::string& path, std::set<std::string>* blobs)
+bool FolderDisk::IsGuarded() const
 {
-    std::vector<u8> raw;
-
-    if (!read_tree(path, &raw))
-        return;
-
-    FolderDiskReader reader(raw.data(), raw.size());
-    FolderDisk_TreeHead head;
-    read_tree_head(&reader, &head);
-    reader.U32();
-    reader.U8();
-    u32 count = reader.U32();
-    u8 skipped[11];
-
-    for (u32 i = 0; reader.IsOk() && (i < count); i++)
-    {
-        reader.U32();
-        reader.U8();
-        reader.U8();
-        reader.U8();
-        reader.U16();
-        reader.U16();
-        reader.U64();
-        reader.Bytes(skipped, sizeof(skipped));
-        reader.Text();
-        reader.Text();
-        u8 content = reader.U8();
-        std::string where = content != FOLDER_DISK_NONE ? reader.Text() : std::string();
-
-        if (content == FOLDER_DISK_HOST)
-            reader.U64();
-
-        std::string base = reader.Text();
-
-        if (content == FOLDER_DISK_BLOB)
-            blobs->insert(where);
-
-        if (!base.empty())
-            blobs->insert(base);
-    }
-}
-
-void FolderDisk::Prune()
-{
-    std::vector<u64> sessions;
-    std::string list = GetHistoryPath(k_folder_disk_sessions);
-    size_t recorded = 0;
-    size_t cut = 0;
-
-    if (!read_sessions(list, &sessions))
-        return;
-
-    for (size_t i = sessions.size(); (cut == 0) && (i > 0); i--)
-    {
-        if (MediaFile::Exists(GetHistoryPath(sessions[i - 1], k_folder_disk_tree).c_str()))
-            recorded++;
-
-        if (recorded > k_folder_disk_history_sessions)
-            cut = i;
-    }
-
-    if (cut == 0)
-        return;
-
-    for (size_t i = 0; i < cut; i++)
-    {
-        MediaFile::RemoveFile(GetHistoryPath(sessions[i], k_folder_disk_tree).c_str());
-        MediaFile::RemoveFile(GetHistoryPath(sessions[i], k_folder_disk_layout_copy).c_str());
-        MediaFile::RemoveFile(GetHistoryPath(sessions[i], k_folder_disk_log).c_str());
-    }
-
-    sessions.erase(sessions.begin(), sessions.begin() + cut);
-    std::set<u64> kept(sessions.begin(), sessions.end());
-    std::vector<u8> order;
-
-    for (size_t i = 0; i < sessions.size(); i++)
-        put_u64(&order, sessions[i]);
-
-    std::vector<FolderDisk_Version> versions;
-    std::vector<u8> records;
-    std::set<std::string> used;
-
-    if (!MediaFile::WriteFileAtomic(list.c_str(), order.data(), order.size()) ||
-        !read_versions(GetHistoryPath(k_folder_disk_versions), &versions))
-        return;
-
-    for (size_t i = 0; i < versions.size(); i++)
-    {
-        if (kept.count(versions[i].session) == 0)
-            continue;
-
-        put_u64(&records, versions[i].session);
-        put_text(&records, versions[i].blob);
-        put_text(&records, versions[i].target);
-        put_u64(&records, (u64)versions[i].modified);
-        used.insert(versions[i].blob);
-    }
-
-    if (!MediaFile::WriteFileAtomic(GetHistoryPath(k_folder_disk_versions).c_str(), records.data(), records.size()))
-        return;
-
-    for (size_t i = 0; i < sessions.size(); i++)
-        tree_blobs(GetHistoryPath(sessions[i], k_folder_disk_tree), &used);
-
-    std::vector<std::string> blob_folders;
-    std::vector<std::string> blob_files;
-
-    if (!MediaFile::ListDirectory(GetHistoryPath(k_folder_disk_blobs).c_str(), blob_folders, blob_files))
-        return;
-
-    for (size_t i = 0; i < blob_files.size(); i++)
-    {
-        if (used.count(blob_files[i]) == 0)
-            MediaFile::RemoveFile(path_join(GetHistoryPath(k_folder_disk_blobs), blob_files[i]).c_str());
-    }
+    return m_guarded;
 }
 
 bool FolderDisk::Close(u64 session, u64 write, bool resumed, FolderDisk_Result* result)
@@ -1637,40 +891,44 @@ bool FolderDisk::Close(u64 session, u64 write, bool resumed, FolderDisk_Result* 
     if (!IsValidPointer(m_tree))
         return true;
 
-    bool changed = IsValidPointer(m_changes) && !m_slots.empty();
+    bool changed = (IsValidPointer(m_changes) && !m_slots.empty()) || m_point;
     bool ok = true;
 
     if (changed)
-        ok = WriteBack(session, write, result);
+        ok = WriteBack(session, write, result, NULL, NULL, NULL);
     else
     {
         FolderDiskView view(this, &m_volume, false);
         FatImage parser;
-        bool same = !m_rebased && (session == m_end_session) && (write == m_end_write);
-        ok = same || !parser.Read(&view) || SaveLayout(parser, m_rebased ? 0 : session, m_rebased ? 0 : write);
+        std::string layout;
+        bool same = (session == m_end_session) && (write == m_end_write);
+        ok = same || !parser.Read(&view) || (MakeLayout(parser, session, write, NULL, &layout) && SaveLayout(layout));
         result->done = ok;
     }
 
-    if (ok)
-        Mark(session, write);
-
-    SafeDelete(m_changes);
     result->path = m_path;
 
     if (ok)
     {
-        Archive(m_session);
-        MediaFile::RemoveFile(GetSessionPath().c_str());
-
-        if (m_prune)
-            Prune();
+        SafeDelete(m_changes);
+        RemoveSession();
     }
     else if (changed)
     {
+        std::string part;
+        std::string reason;
         result->kept = true;
         SaveSession(session, write);
-        Log("The changes of %s stay in %s, the next launch tries again: %s", m_path.c_str(), GetChangesPath().c_str(),
-            result->notes.empty() ? "" : result->notes.back().c_str());
+
+        if (!IsValidPointer(m_changes))
+            MediaFile::WriteFileAtomic(GetDiskPath(k_folder_disk_changes).c_str(), "", 0);
+
+        if (!MakePoint(session, write, 0, &part, &reason) ||
+            !MediaFile::WriteFileAtomic(GetDiskPath(k_folder_disk_point).c_str(), part.data(), part.size()))
+            Log("Unable to keep the disk of %s for the next launch: %s", m_path.c_str(), reason.c_str());
+
+        Log("The changes of %s stay in %s, the next launch tries again: %s", m_path.c_str(),
+            GetDiskPath(k_folder_disk_changes).c_str(), result->notes.empty() ? "" : result->notes.back().c_str());
     }
 
     Clear();
@@ -1755,34 +1013,35 @@ bool FolderDisk::Read(u32 lba, u8* buffer, u32 count)
 bool FolderDisk::Store(u32 lba, const u8* buffer)
 {
     if (m_left)
-        MediaFile::RemoveFile(GetSessionPath().c_str());
+        MediaFile::RemoveFile(GetDiskPath(k_folder_disk_session).c_str());
 
     m_left = false;
 
+    if (m_based)
+        m_fresh[lba] = 0;
+
     if (!IsValidPointer(m_changes))
     {
-        m_changes = MediaFile::OpenNewFile(GetChangesPath().c_str());
-        u8 header[k_folder_disk_slot];
-        make_log_header(header, m_session, m_rebased);
+        m_changes = MediaFile::OpenNewFile(GetDiskPath(k_folder_disk_changes).c_str());
 
-        if (!IsValidPointer(m_changes) || !m_changes->WriteAt(0, header, sizeof(header)))
-        {
-            SafeDelete(m_changes);
+        if (!IsValidPointer(m_changes))
             return false;
-        }
-
-        m_log_slots = 1;
-        m_log_session = m_session;
     }
 
+    std::map<u32, u32>::iterator found = m_slots.find(lba);
+
+    if (found != m_slots.end())
+        return m_changes->WriteAt(((u64)found->second * k_folder_disk_slot) + 4, buffer, k_folder_disk_sector);
+
+    u32 slot = (u32)m_slots.size();
     u8 record[k_folder_disk_slot];
     write_u32_le(record, lba);
     memcpy(record + 4, buffer, k_folder_disk_sector);
 
-    if (!m_changes->WriteAt((u64)m_log_slots * k_folder_disk_slot, record, sizeof(record)))
+    if (!m_changes->WriteAt((u64)slot * k_folder_disk_slot, record, sizeof(record)))
         return false;
 
-    m_slots[lba] = m_log_slots++;
+    m_slots[lba] = slot;
     return true;
 }
 
@@ -1876,14 +1135,14 @@ bool FolderDisk::IsLockedElsewhere(const std::string& data_folder)
 
 bool FolderDisk::TakeLock()
 {
-    m_locked = MediaFile::TakeLock(GetLockPath().c_str());
+    m_locked = MediaFile::TakeLock(GetDiskPath(k_folder_disk_lock).c_str());
     return m_locked;
 }
 
 void FolderDisk::ReleaseLock()
 {
     if (m_locked)
-        MediaFile::RemoveFile(GetLockPath().c_str());
+        MediaFile::RemoveFile(GetDiskPath(k_folder_disk_lock).c_str());
 
     m_locked = false;
 }
@@ -1892,12 +1151,6 @@ void FolderDisk::Clear()
 {
     SafeDelete(m_changes);
     m_slots.clear();
-    m_log_slots = 0;
-    m_log_session = 0;
-    m_session = 0;
-    m_marked = 0;
-    m_rebased = false;
-    m_prune = true;
     m_rest.clear();
     ReleaseLock();
 
@@ -1911,11 +1164,21 @@ void FolderDisk::Clear()
     m_path.clear();
     m_volume = FatImage_Volume();
     m_volume.blocks = 0;
+    m_layout.clear();
     m_items.clear();
+    m_carried.clear();
+    m_written.clear();
+    m_loaded.clear();
+    m_fresh.clear();
+    m_loaded_time = 0;
     m_end_session = 0;
     m_end_write = 0;
     m_left = false;
     m_resumed = true;
+    m_guarded = false;
+    m_point = false;
+    m_based = false;
+    m_stale = false;
     m_recovery = FolderDisk_Result();
     m_error.clear();
 }
@@ -1971,7 +1234,8 @@ bool FolderDisk::LoadLayoutData(const std::string& data, bool strict)
     u64 session = read_u64_le(header + 20);
     u64 write = read_u64_le(header + 28);
 
-    if (packed_size > data.size() - k_folder_disk_layout_header)
+    if ((packed_size > data.size() - k_folder_disk_layout_header) || !is_inflatable(raw_size, packed_size) ||
+        (blocks == 0) || (blocks > k_folder_disk_max_blocks))
         return false;
 
     std::vector<u8> raw((size_t)raw_size);
@@ -2096,12 +1360,13 @@ bool FolderDisk::LoadLayoutData(const std::string& data, bool strict)
     m_volume = volume;
     m_rest = rest;
     m_items = items;
+    m_layout = data;
     m_end_session = session;
     m_end_write = write;
     return true;
 }
 
-bool FolderDisk::SaveLayout(const FatImage& disk, u64 session, u64 write)
+bool FolderDisk::MakeLayout(const FatImage& disk, u64 session, u64 write, const std::set<int>* freed, std::string* data)
 {
     std::vector<FatImage_Extent> extents;
     std::vector<FatImage_Extent> kept;
@@ -2110,7 +1375,7 @@ bool FolderDisk::SaveLayout(const FatImage& disk, u64 session, u64 write)
     disk.GetSectorMap(&extents, true);
 
     if (session != 0)
-        GetRest(disk, extents, m_resumed || ((session == m_end_session) && (write == m_end_write)), &rest);
+        GetRest(disk, extents, m_resumed || ((session == m_end_session) && (write == m_end_write)), freed, &rest);
 
     for (size_t i = 0; i < extents.size(); i++)
     {
@@ -2137,28 +1402,39 @@ bool FolderDisk::SaveLayout(const FatImage& disk, u64 session, u64 write)
     }
 
     mz_ulong packed_size = mz_compressBound((mz_ulong)raw.size());
-    std::vector<u8> out(k_folder_disk_layout_header + packed_size);
+    data->resize(k_folder_disk_layout_header + packed_size);
+    u8* out = (u8*)&(*data)[0];
 
-    if (mz_compress2(out.data() + k_folder_disk_layout_header, &packed_size, raw.data(), (mz_ulong)raw.size(),
+    if (mz_compress2(out + k_folder_disk_layout_header, &packed_size, raw.data(), (mz_ulong)raw.size(),
         MZ_DEFAULT_LEVEL) != MZ_OK)
         return false;
 
-    write_u32_le(out.data(), k_folder_disk_layout_magic);
-    write_u32_le(out.data() + 4, k_folder_disk_layout_version);
-    write_u32_le(out.data() + 8, m_volume.blocks);
-    write_u32_le(out.data() + 12, (u32)raw.size());
-    write_u32_le(out.data() + 16, (u32)packed_size);
-    write_u64_le(out.data() + 20, session);
-    write_u64_le(out.data() + 28, write);
-    out.resize(k_folder_disk_layout_header + packed_size);
-    return MediaFile::WriteFileAtomic(GetLayoutPath().c_str(), out.data(), out.size());
+    write_u32_le(out, k_folder_disk_layout_magic);
+    write_u32_le(out + 4, k_folder_disk_layout_version);
+    write_u32_le(out + 8, m_volume.blocks);
+    write_u32_le(out + 12, (u32)raw.size());
+    write_u32_le(out + 16, (u32)packed_size);
+    write_u64_le(out + 20, m_stale ? 0 : session);
+    write_u64_le(out + 28, m_stale ? 0 : write);
+    data->resize(k_folder_disk_layout_header + packed_size);
+    return true;
+}
+
+bool FolderDisk::SaveLayout(const std::string& data)
+{
+    if (!MediaFile::WriteFileAtomic(GetLayoutPath().c_str(), data.data(), data.size()))
+        return false;
+
+    m_layout = data;
+    return true;
 }
 
 void FolderDisk::GetRest(const FatImage& disk, const std::vector<FatImage_Extent>& extents, bool old,
-    std::vector<FatImage_Extent>* rest)
+    const std::set<int>* freed, std::vector<FatImage_Extent>* rest)
 {
     const std::vector<FatImage_File>& files = disk.GetFiles();
     std::vector<FatImage_Run> owners;
+    std::vector<u32> lbas;
     u64 consumed = 0;
 
     for (size_t i = 0; i < extents.size(); i++)
@@ -2174,21 +1450,29 @@ void FolderDisk::GetRest(const FatImage& disk, const std::vector<FatImage_Extent
     }
 
     FatImage::SortRuns(&owners);
-    std::map<u32, u32>::const_iterator slot = m_slots.begin();
-    std::map<u32, FolderDisk_Rest>::const_iterator kept = old ? m_rest.begin() : m_rest.end();
+
+    for (std::map<u32, u32>::const_iterator it = m_slots.begin(); it != m_slots.end(); ++it)
+        lbas.push_back(it->first);
+
+    for (std::map<u32, FolderDisk_Rest>::const_iterator it = m_rest.begin(); old && (it != m_rest.end()); ++it)
+        lbas.push_back(it->first);
+
+    for (size_t i = 0; IsValidPointer(freed) && (i < m_volume.runs.size()); i++)
+    {
+        const FatImage_Run& run = m_volume.runs[i];
+
+        for (u32 j = 0; (run.entry > 0) && (freed->count(run.entry) != 0) && (j < run.count); j++)
+            lbas.push_back(run.first + j);
+    }
+
+    std::sort(lbas.begin(), lbas.end());
+    lbas.erase(std::unique(lbas.begin(), lbas.end()), lbas.end());
     size_t next = 0;
 
-    while ((slot != m_slots.end()) || (kept != m_rest.end()))
+    for (size_t i = 0; i < lbas.size(); i++)
     {
-        bool changed = (slot != m_slots.end()) && ((kept == m_rest.end()) || (slot->first <= kept->first));
-        u32 lba = changed ? slot->first : kept->first;
+        u32 lba = lbas[i];
         u32 skip = 0;
-
-        if ((kept != m_rest.end()) && (kept->first == lba))
-            ++kept;
-
-        if (changed)
-            ++slot;
 
         while ((next < owners.size()) && (owners[next].first + owners[next].count <= lba))
             next++;
@@ -2228,45 +1512,556 @@ void FolderDisk::GetRest(const FatImage& disk, const std::vector<FatImage_Extent
     }
 }
 
+bool FolderDisk::MakePoint(u64 session, u64 write, u64 budget, std::string* part, std::string* reason)
+{
+    std::vector<FatImage_Listed> listed;
+    std::vector<std::pair<s64, size_t> > candidates;
+    std::vector<bool> carry;
+    std::map<std::string, u32> positions;
+    std::vector<std::string> blobs;
+    std::string records;
+    std::string body;
+    std::string rest;
+    u64 archive_size = 0;
+    s64 archive_modified = 0;
+    u32 base = 0;
+    u64 total = 0;
+    part->clear();
+    m_tree->ListEntries(&listed);
+    carry.assign(listed.size(), false);
+
+    if (!m_temporary.empty() && !MediaFile::GetFileInfo(m_path.c_str(), &archive_size, &archive_modified))
+    {
+        *reason = m_path + " can't be read";
+        return false;
+    }
+
+    for (size_t i = 0; i < listed.size(); i++)
+    {
+        const FatImage_Entry& entry = m_tree->GetEntry(listed[i].index);
+        u8 kind = entry.directory || (entry.memory >= 0) ? (u8)FOLDER_DISK_NONE : GetKind(entry.source, &rest);
+
+        if ((kind == FOLDER_DISK_DATA) || ((kind == FOLDER_DISK_GAME) && (m_written.count(written_key(kind, rest)) != 0)))
+            candidates.push_back(std::make_pair(entry.modified, i));
+    }
+
+    std::stable_sort(candidates.begin(), candidates.end(), newer_first);
+
+    for (size_t i = 0; i < candidates.size(); i++)
+    {
+        u64 size = m_tree->GetEntry(listed[candidates[i].second].index).size;
+
+        if (total + size > budget)
+            continue;
+
+        carry[candidates[i].second] = true;
+        total += size;
+    }
+
+    for (size_t i = 0; i < listed.size(); i++)
+    {
+        u32 index = listed[i].index;
+        const FatImage_Entry& entry = m_tree->GetEntry(index);
+        std::string dos_path = to_upper_ascii(listed[i].dos_path);
+        std::map<std::string, u32>::const_iterator parent = positions.find(parent_path(dos_path));
+        std::string where;
+        std::string data;
+        u8 content = FOLDER_DISK_NONE;
+        positions[dos_path] = (u32)i + 1;
+
+        if (index == m_tree->GetBaseIndex())
+            base = (u32)i + 1;
+
+        if (entry.directory)
+            content = FOLDER_DISK_NONE;
+        else if (entry.memory >= 0)
+            content = m_carried.count(dos_path) != 0 ? FOLDER_DISK_CARRIED : FOLDER_DISK_MEMORY;
+        else if (!carry[i])
+            content = GetKind(entry.source, &where);
+
+        if (!entry.directory && (content == FOLDER_DISK_NONE))
+            content = FOLDER_DISK_CARRIED;
+
+        if (has_blob(content) && !m_tree->GetEntryData(index, &data))
+        {
+            *reason = entry.source + " can't be read";
+            return false;
+        }
+
+        put_u32(&records, parent != positions.end() ? parent->second : 0);
+        put_u8(&records, entry.directory ? 1 : 0);
+        put_u8(&records, entry.attributes);
+        put_u8(&records, entry.layer);
+        put_u16(&records, entry.date);
+        put_u16(&records, entry.time);
+        put_u64(&records, entry.size);
+        records.append((const char*)entry.short_name, sizeof(entry.short_name));
+        put_text(&records, entry.name);
+        put_text(&records, entry.host);
+        put_u8(&records, content);
+
+        if (has_path(content))
+        {
+            put_text(&records, where);
+            put_u64(&records, (u64)entry.modified);
+        }
+
+        if (has_blob(content))
+        {
+            put_u32(&records, (u32)blobs.size());
+            blobs.push_back(data);
+        }
+
+        const std::string& text = m_tree->GetBase(index);
+        put_u32(&records, text.empty() ? 0 : (u32)blobs.size() + 1);
+
+        if (!text.empty())
+            blobs.push_back(text);
+    }
+
+    put_u64(&body, session);
+    put_u64(&body, write);
+    put_u64(&body, wall_time());
+    put_u8(&body, m_temporary.empty() ? 0 : 1);
+    put_u64(&body, archive_size);
+    put_u64(&body, (u64)archive_modified);
+    put_u32(&body, base);
+    put_u8(&body, m_tree->GetEntry(0).layer);
+    put_u32(&body, (u32)listed.size());
+    body.append(records);
+    put_data(&body, m_layout);
+    put_u32(&body, (u32)m_slots.size());
+
+    for (std::map<u32, u32>::const_iterator it = m_slots.begin(); it != m_slots.end(); ++it)
+    {
+        size_t offset = body.size();
+        body.resize(offset + k_folder_disk_slot);
+        write_u32_le((u8*)&body[offset], it->first);
+
+        if (!m_changes->ReadAt(((u64)it->second * k_folder_disk_slot) + 4, &body[offset + 4], k_folder_disk_sector))
+        {
+            *reason = GetDiskPath(k_folder_disk_changes) + " can't be read";
+            return false;
+        }
+    }
+
+    put_u32(&body, (u32)blobs.size());
+
+    for (size_t i = 0; i < blobs.size(); i++)
+        put_data(&body, blobs[i]);
+
+    if (body.size() > k_folder_disk_point_limit)
+    {
+        *reason = "its changes are too large to carry";
+        return false;
+    }
+
+    mz_ulong packed_size = mz_compressBound((mz_ulong)body.size());
+    part->resize(k_folder_disk_point_header + packed_size);
+    u8* out = (u8*)&(*part)[0];
+
+    if (mz_compress2(out + k_folder_disk_point_header, &packed_size, (const u8*)body.data(), (mz_ulong)body.size(),
+        MZ_BEST_SPEED) != MZ_OK)
+    {
+        part->clear();
+        *reason = "it can't be packed";
+        return false;
+    }
+
+    write_u32_le(out, k_folder_disk_point_magic);
+    write_u32_le(out + 4, (u32)body.size());
+    write_u32_le(out + 8, (u32)packed_size);
+    part->resize(k_folder_disk_point_header + packed_size);
+    return true;
+}
+
+bool FolderDisk::ReadPoint(const std::string& part, FolderDisk_Point* point, std::string* reason)
+{
+    const u8* bytes = (const u8*)part.data();
+    bool header = (part.size() >= k_folder_disk_point_header) && (read_u32_le(bytes) == k_folder_disk_point_magic);
+    mz_ulong raw_size = header ? read_u32_le(bytes + 4) : 0;
+    u32 packed_size = header ? read_u32_le(bytes + 8) : 0;
+    std::vector<u8> body;
+    *reason = "The state's disk can't be read";
+
+    if (!header || (packed_size > part.size() - k_folder_disk_point_header) || !is_inflatable(raw_size, packed_size))
+        return false;
+
+    body.resize((size_t)raw_size);
+
+    if ((mz_uncompress(body.data(), &raw_size, bytes + k_folder_disk_point_header, packed_size) != MZ_OK) ||
+        (raw_size != body.size()))
+        return false;
+
+    FolderDiskReader reader(body.data(), body.size());
+    point->session = reader.U64();
+    point->write = reader.U64();
+    point->time = reader.U64();
+    bool archive = reader.U8() != 0;
+    u64 archive_size = reader.U64();
+    s64 archive_modified = (s64)reader.U64();
+    u32 base = reader.U32();
+    u8 root_layer = reader.U8();
+    u32 count = reader.U32();
+    std::vector<FolderDisk_Record> records;
+    std::vector<std::string> names(1);
+
+    if (!reader.IsOk() || (count > body.size()) || (root_layer >= m_layers.size()) || (base > count))
+        return false;
+
+    for (u32 i = 0; i < count; i++)
+    {
+        FolderDisk_Record record;
+        record.parent = reader.U32();
+        record.directory = reader.U8() != 0;
+        record.attributes = reader.U8();
+        record.layer = reader.U8();
+        record.date = reader.U16();
+        record.time = reader.U16();
+        record.size = reader.U64();
+        reader.Bytes(record.short_name, sizeof(record.short_name));
+        record.name = reader.Text();
+        record.host = reader.Text();
+        record.content = reader.U8();
+        record.where = has_path(record.content) ? reader.Text() : std::string();
+        record.modified = has_path(record.content) ? (s64)reader.U64() : 0;
+        record.blob = has_blob(record.content) ? reader.U32() : 0;
+        record.base = reader.U32();
+        bool content = record.directory ? (record.content == FOLDER_DISK_NONE) :
+            (has_blob(record.content) || (has_path(record.content) && is_safe_relative(record.where)));
+
+        if (!reader.IsOk() || (record.parent > i) || ((record.parent > 0) && !records[record.parent - 1].directory) ||
+            (record.layer >= m_layers.size()) || !is_safe_name(record.name) || !is_safe_relative(record.host) ||
+            !content || (record.size > 0xFFFFFFFFULL))
+            return false;
+
+        names.push_back(dos_fs_join(names[record.parent], dos_fs_entry_name(record.short_name)));
+        records.push_back(record);
+    }
+
+    std::string layout = reader.Data(reader.U32());
+    u32 slots = reader.U32();
+
+    if (!reader.IsOk() || (slots > body.size() / k_folder_disk_slot))
+        return false;
+
+    point->slots = reader.Data((size_t)slots * k_folder_disk_slot);
+    u32 blob_count = reader.U32();
+    std::vector<std::string> blobs;
+
+    for (u32 i = 0; reader.IsOk() && (i < blob_count) && (i <= body.size()); i++)
+        blobs.push_back(reader.Data(reader.U32()));
+
+    if (!reader.IsOk() || (blobs.size() != blob_count))
+        return false;
+
+    std::vector<bool> used(blobs.size(), false);
+
+    for (u32 i = 0; i < count; i++)
+    {
+        const FolderDisk_Record& record = records[i];
+
+        if ((has_blob(record.content) && ((record.blob >= blobs.size()) || (blobs[record.blob].size() != record.size) ||
+            used[record.blob])) || (record.base > blobs.size()) || ((record.base > 0) && used[record.base - 1]))
+            return false;
+
+        if (has_blob(record.content))
+            used[record.blob] = true;
+
+        if (record.base > 0)
+            used[record.base - 1] = true;
+    }
+
+    std::set<std::string> checked;
+
+    for (u32 i = 0; i < count; i++)
+    {
+        std::vector<std::string> parts;
+        std::string prefix;
+        split_string(path_forward_slashes(records[i].host), '/', &parts);
+
+        for (size_t k = 0; k + (records[i].directory ? 0 : 1) < parts.size(); k++)
+        {
+            prefix = k == 0 ? parts[k] : prefix + "/" + parts[k];
+            std::string folder = path_join(m_layers[records[i].layer].folder, prefix);
+
+            if (checked.insert(folder).second && MediaFile::IsFolderLink(folder.c_str()))
+                return false;
+        }
+    }
+
+    u64 size = 0;
+    s64 modified = 0;
+
+    if (archive && (m_temporary.empty() || !MediaFile::GetFileInfo(m_path.c_str(), &size, &modified) ||
+        (size != archive_size) || !close_times(modified, archive_modified)))
+    {
+        *reason = path_filename(m_path) + " changed since this state was saved";
+        return false;
+    }
+
+    FatImage* tree = new FatImage();
+    std::vector<u32> indices(1, 0);
+    tree->SetRootLayer(root_layer);
+    point->disk.m_tree = tree;
+    point->disk.m_layers = m_layers;
+
+    for (u32 i = 0; i < count; i++)
+    {
+        const FolderDisk_Record& record = records[i];
+        FatImage_Entry entry = FatImage_Entry();
+        entry.directory = record.directory;
+        entry.attributes = record.attributes;
+        entry.layer = record.layer;
+        entry.date = record.date;
+        entry.time = record.time;
+        entry.size = record.size;
+        memcpy(entry.short_name, record.short_name, sizeof(entry.short_name));
+        entry.name = record.name;
+        entry.host = record.host;
+        entry.memory = -1;
+        entry.base = -1;
+
+        if (has_path(record.content))
+        {
+            entry.source = GetKindPath(record.content, record.where);
+            bool found = MediaFile::GetFileInfo(entry.source.c_str(), &size, &modified);
+            bool same = found && (size == record.size) &&
+                ((record.content == FOLDER_DISK_TEMPORARY) || close_times(modified, record.modified));
+            entry.modified = modified;
+
+            if (!same)
+            {
+                *reason = names[i + 1] + (found ? " changed since this state was saved" : " is missing");
+                return false;
+            }
+        }
+
+        if (record.content == FOLDER_DISK_CARRIED)
+            point->disk.m_carried.insert(names[i + 1]);
+
+        indices.push_back(tree->AddRecorded(indices[record.parent], entry,
+            has_blob(record.content) ? &blobs[record.blob] : NULL, record.base > 0 ? &blobs[record.base - 1] : NULL));
+    }
+
+    tree->SetBaseIndex(base > 0 ? indices[base] : 0);
+    point->disk.AddItems();
+
+    if (!point->disk.LoadLayoutData(layout, true))
+        return false;
+
+    for (u32 i = 0; i < slots; i++)
+    {
+        if (read_u32_le((const u8*)point->slots.data() + ((size_t)i * k_folder_disk_slot)) >= point->disk.m_volume.blocks)
+            return false;
+    }
+
+    reason->clear();
+    return true;
+}
+
+void FolderDisk::UsePoint(FolderDisk_Point* point)
+{
+    std::swap(m_tree, point->disk.m_tree);
+    m_items.swap(point->disk.m_items);
+    m_carried.swap(point->disk.m_carried);
+    std::swap(m_volume, point->disk.m_volume);
+    m_rest.swap(point->disk.m_rest);
+    m_layout.swap(point->disk.m_layout);
+    m_point = true;
+}
+
+bool FolderDisk::LoadPointFile(std::string* reason)
+{
+    std::string part;
+    FolderDisk_Point point;
+
+    if (!MediaFile::ReadFile(GetDiskPath(k_folder_disk_point).c_str(), k_media_file_no_limit, &part))
+    {
+        *reason = GetDiskPath(k_folder_disk_point) + " can't be read";
+        return false;
+    }
+
+    if (!ReadPoint(part, &point, reason))
+        return false;
+
+    UsePoint(&point);
+    return true;
+}
+
+bool FolderDisk::Rebuild(FatImage* disk, const std::map<std::string, FolderDisk_Item>& items,
+    const std::map<std::string, std::string>& written, const std::set<std::string>& held)
+{
+    const std::vector<FatImage_File>& files = disk->GetFiles();
+    std::string staging = GetDiskPath(k_folder_disk_point) + k_folder_disk_staging;
+    FolderDisk_Point point;
+    FatImage* tree = new FatImage();
+    std::map<std::string, u32> directories;
+    std::string base_path;
+    u32 base_index = 0;
+    directories[""] = 0;
+    tree->SetRootLayer(m_tree->GetEntry(0).layer);
+    point.disk.m_tree = tree;
+    point.disk.m_layers = m_layers;
+
+    for (std::map<std::string, FolderDisk_Item>::const_iterator it = m_items.begin(); it != m_items.end(); ++it)
+    {
+        if ((it->second.entry > 0) && ((u32)it->second.entry == m_tree->GetBaseIndex()))
+            base_path = it->first;
+    }
+
+    for (size_t i = 0; i < files.size(); i++)
+    {
+        const FatImage_File& file = files[i];
+        std::string parent = parent_path(file.path);
+        std::string name = parent.empty() ? file.path : file.path.substr(parent.size() + 1);
+        std::map<std::string, u32>::const_iterator directory = directories.find(parent);
+        std::map<std::string, FolderDisk_Item>::const_iterator old = m_items.find(file.path);
+        std::map<std::string, FolderDisk_Item>::const_iterator item = items.find(file.path);
+        std::map<std::string, std::string>::const_iterator target = written.find(file.path);
+        bool known = (old != m_items.end()) && (old->second.entry > 0) && (old->second.directory == file.directory);
+        FatImage_Entry entry = known ? m_tree->GetEntry((u32)old->second.entry) : FatImage_Entry();
+        const std::string* base = known && !m_tree->GetBase((u32)old->second.entry).empty() ?
+            &m_tree->GetBase((u32)old->second.entry) : NULL;
+        std::string data;
+        const std::string* content = NULL;
+        u64 size = 0;
+
+        if ((directory == directories.end()) || (item == items.end()) ||
+            (!file.directory && !known && (target == written.end()) && (held.count(file.path) == 0)))
+            return false;
+
+        if (!known)
+        {
+            entry.name = name;
+            make_short_name(name, entry.short_name);
+            entry.host = item->second.host;
+            entry.layer = item->second.layer;
+            entry.memory = -1;
+            entry.base = -1;
+        }
+
+        entry.directory = file.directory;
+        entry.size = file.size;
+        entry.date = file.date;
+        entry.time = file.time;
+        entry.attributes = file.attributes;
+        entry.first_cluster = 0;
+
+        if (target != written.end())
+        {
+            entry.source = target->second;
+            MediaFile::GetFileInfo(entry.source.c_str(), &size, &entry.modified);
+        }
+        else if (held.count(file.path) != 0)
+        {
+            bool copied = disk->CopyOut(file, staging.c_str()) &&
+                MediaFile::ReadFile(staging.c_str(), k_media_file_no_limit, &data, true);
+            MediaFile::RemoveFile(staging.c_str());
+
+            if (!copied)
+                return false;
+
+            content = &data;
+            point.disk.m_carried.insert(file.path);
+        }
+        else if (known && (entry.memory >= 0))
+        {
+            if (!m_tree->GetEntryData((u32)old->second.entry, &data))
+                return false;
+
+            content = &data;
+
+            if (m_carried.count(file.path) != 0)
+                point.disk.m_carried.insert(file.path);
+        }
+
+        u32 index = tree->AddRecorded(directory->second, entry, content, base);
+
+        if (file.directory)
+            directories[file.path] = index;
+
+        if (file.path == base_path)
+            base_index = index;
+    }
+
+    tree->SetBaseIndex(base_index);
+    point.disk.AddItems();
+
+    if (!point.disk.LoadLayoutData(m_layout, true))
+        return false;
+
+    m_tree->CloseSources();
+    std::swap(m_tree, point.disk.m_tree);
+    m_items.swap(point.disk.m_items);
+    m_carried.swap(point.disk.m_carried);
+    std::swap(m_volume, point.disk.m_volume);
+    m_rest.swap(point.disk.m_rest);
+    m_end_session = point.disk.m_end_session;
+    m_end_write = point.disk.m_end_write;
+    return true;
+}
+
+void FolderDisk::LoadWritten()
+{
+    std::vector<std::string> lines;
+    dos_fs_read_list(GetDiskPath(k_folder_disk_written), &lines);
+    for (size_t i = 0; i < lines.size(); i++)
+    {
+        size_t space = lines[i].find(' ');
+
+        if (space != std::string::npos)
+            m_written[lines[i].substr(space + 1)] = strtoull(lines[i].substr(0, space).c_str(), NULL, 10);
+    }
+}
+
 bool FolderDisk::SaveSession(u64 session, u64 write)
 {
     u8 data[k_folder_disk_session_size];
     write_u64_le(data, session);
     write_u64_le(data + 8, write);
-    return MediaFile::WriteFileAtomic(GetSessionPath().c_str(), data, sizeof(data));
+    return MediaFile::WriteFileAtomic(GetDiskPath(k_folder_disk_session).c_str(), data, sizeof(data));
 }
 
 void FolderDisk::LoadSession(u64* session, u64* write) const
 {
     std::string data;
-    bool valid = MediaFile::ReadFile(GetSessionPath().c_str(), k_folder_disk_session_size, &data, true) &&
-        (data.size() == k_folder_disk_session_size);
+    bool valid = MediaFile::ReadFile(GetDiskPath(k_folder_disk_session).c_str(), k_folder_disk_session_size, &data,
+        true) && (data.size() == k_folder_disk_session_size);
     const u8* bytes = (const u8*)data.data();
     *session = valid ? read_u64_le(bytes) : 0;
     *write = valid ? read_u64_le(bytes + 8) : 0;
 }
 
+void FolderDisk::RemoveSession()
+{
+    MediaFile::RemoveFile(GetDiskPath(k_folder_disk_changes).c_str());
+    MediaFile::RemoveFile(GetDiskPath(k_folder_disk_session).c_str());
+    MediaFile::RemoveFile(GetDiskPath(k_folder_disk_point).c_str());
+    MediaFile::RemoveFile(GetDiskPath(k_folder_disk_guarded).c_str());
+}
+
 void FolderDisk::SetAside()
 {
-    std::string changes = GetChangesPath();
+    std::string changes = GetDiskPath(k_folder_disk_changes);
     SafeDelete(m_changes);
     m_slots.clear();
     MediaFile::RemoveFile((changes + ".refused").c_str());
     MediaFile::RenameFile(changes.c_str(), (changes + ".refused").c_str());
-    MediaFile::RemoveFile(GetSessionPath().c_str());
+    RemoveSession();
     Log("The changes in %s can't be used, they're kept as %s.refused", m_data.c_str(), changes.c_str());
 }
 
 bool FolderDisk::LoadChanges()
 {
-    m_changes = MediaFile::OpenFile(GetChangesPath().c_str(), true);
+    m_changes = MediaFile::OpenFile(GetDiskPath(k_folder_disk_changes).c_str(), true);
 
     if (!IsValidPointer(m_changes))
         return false;
 
     s64 size = m_changes->GetSize();
     u32 slots = size > 0 ? (u32)(size / k_folder_disk_slot) : 0;
-    u8 record[12];
+    u8 record[4];
 
     for (u32 slot = 0; slot < slots; slot++)
     {
@@ -2275,17 +2070,53 @@ bool FolderDisk::LoadChanges()
 
         u32 lba = read_u32_le(record);
 
-        if (lba == k_folder_disk_header)
-            m_log_session = read_u64_le(record + 4);
-        else if (lba < m_volume.blocks)
+        if (lba < m_volume.blocks)
             m_slots[lba] = slot;
     }
 
-    m_log_slots = slots;
     return true;
 }
 
-bool FolderDisk::WriteBack(u64 session, u64 write, FolderDisk_Result* result)
+bool FolderDisk::WriteChanges(const std::string& slots)
+{
+    std::string path = GetDiskPath(k_folder_disk_changes);
+    std::string staging = path + k_folder_disk_staging;
+
+    if (!slots.empty() && !MediaFile::WriteFileAtomic(staging.c_str(), slots.data(), slots.size()))
+    {
+        MediaFile::RemoveFile(staging.c_str());
+        return false;
+    }
+
+    DropChanges();
+
+    if (slots.empty())
+        return true;
+
+    if (!MediaFile::RenameFile(staging.c_str(), path.c_str()))
+        return false;
+
+    m_changes = MediaFile::OpenFile(path.c_str(), true);
+
+    if (!IsValidPointer(m_changes))
+        return false;
+
+    for (u32 slot = 0; slot < slots.size() / k_folder_disk_slot; slot++)
+        m_slots[read_u32_le((const u8*)slots.data() + ((size_t)slot * k_folder_disk_slot))] = slot;
+
+    return true;
+}
+
+void FolderDisk::DropChanges()
+{
+    SafeDelete(m_changes);
+    m_slots.clear();
+    MediaFile::RemoveFile(GetDiskPath(k_folder_disk_changes).c_str());
+}
+
+bool FolderDisk::WriteBack(u64 session, u64 write, FolderDisk_Result* result,
+    std::map<std::string, std::string>* written, std::map<std::string, FolderDisk_Item>* routed,
+    std::set<std::string>* held)
 {
     *result = FolderDisk_Result();
     FolderDiskView view(this, &m_volume, true);
@@ -2306,10 +2137,25 @@ bool FolderDisk::WriteBack(u64 session, u64 write, FolderDisk_Result* result)
     std::vector<bool> lists(m_layers.size(), false);
     std::set<std::string> present;
     std::vector<FolderDisk_Write> writes;
+    std::vector<FolderDisk_Item> removals;
+    std::set<int> freed;
+    std::map<int, std::vector<FatImage_Run> > chains;
+    std::string layout;
+    bool listed = false;
+    u64 now = wall_time();
     size_t next = 0;
 
     for (size_t l = 0; l < m_layers.size(); l++)
         dos_fs_read_deleted(m_layers[l].folder, &deleted[l]);
+
+    for (size_t i = 0; i < m_volume.runs.size(); i++)
+    {
+        if (m_volume.runs[i].entry > 0)
+            chains[m_volume.runs[i].entry].push_back(m_volume.runs[i]);
+    }
+
+    for (std::map<int, std::vector<FatImage_Run> >::iterator it = chains.begin(); it != chains.end(); ++it)
+        std::sort(it->second.begin(), it->second.end(), by_offset);
 
     for (size_t i = 0; i < files.size(); i++)
     {
@@ -2317,8 +2163,19 @@ bool FolderDisk::WriteBack(u64 session, u64 write, FolderDisk_Result* result)
         present.insert(file.path);
         std::map<std::string, FolderDisk_Item>::iterator found = items.find(file.path);
         bool known = (found != items.end()) && (found->second.directory == file.directory);
-        bool touched = IsTouched(extents, &next, (int)i);
         FolderDisk_Item item = known ? found->second : FolderDisk_Item();
+
+        while ((next < extents.size()) && (extents[next].file < (int)i))
+            next++;
+
+        size_t begin = next;
+
+        while ((next < extents.size()) && (extents[next].file == (int)i))
+            next++;
+
+        std::map<int, std::vector<FatImage_Run> >::const_iterator chain = chains.find(item.entry);
+        bool touched = overlaps(extents, begin, next, m_slots) || (known && (item.entry > 0) &&
+            !same_chain(extents, begin, next, chain != chains.end() ? &chain->second : NULL));
 
         if (file.directory)
         {
@@ -2349,8 +2206,14 @@ bool FolderDisk::WriteBack(u64 session, u64 write, FolderDisk_Result* result)
             continue;
         }
 
-        if (known && !touched && (item.size == file.size) && (item.date == file.date) && (item.time == file.time) &&
-            (item.first_cluster == file.first_cluster))
+        bool same = known && (item.size == file.size) && (item.date == file.date) && (item.time == file.time) &&
+            (item.first_cluster == file.first_cluster);
+        bool carried = known && (item.entry > 0) && (m_tree->GetEntry((u32)item.entry).memory >= 0) &&
+            (m_carried.count(file.path) != 0);
+        bool missing = same && !touched && !m_guarded && carried &&
+            !MediaFile::Exists(path_join(m_layers[item.layer].folder, item.host).c_str());
+
+        if (same && (!touched || m_guarded) && !missing && (!m_based || !carried))
             continue;
 
         if (!known && !Route(file.path, &items, &item))
@@ -2360,10 +2223,43 @@ bool FolderDisk::WriteBack(u64 session, u64 write, FolderDisk_Result* result)
             continue;
         }
 
+        std::map<std::string, FolderDisk_Item>::const_iterator loaded = m_loaded.find(file.path);
+        std::string target = path_join(m_layers[item.layer].folder, item.host);
+
+        if (m_based && (loaded != m_loaded.end()) && !loaded->second.directory && (loaded->second.size == file.size) &&
+            (loaded->second.date == file.date) && (loaded->second.time == file.time) &&
+            (loaded->second.first_cluster == file.first_cluster) && !overlaps(extents, begin, next, m_fresh) &&
+            MediaFile::Exists(target.c_str()))
+        {
+            std::string rest;
+            u8 kind = GetKind(target, &rest);
+            std::map<std::string, u64>::const_iterator when = m_written.find(written_key(kind, rest));
+            std::string data;
+            std::string host;
+            items[file.path] = item;
+
+            if ((when != m_written.end()) && (when->second > m_loaded_time))
+            {
+                m_stale = true;
+
+                if (IsValidPointer(held) && (!same || touched))
+                    held->insert(file.path);
+
+                continue;
+            }
+
+            if (same && !touched && m_tree->GetEntryData((u32)item.entry, &data) &&
+                MediaFile::ReadFile(target.c_str(), k_media_file_no_limit, &host, true) && (host == data))
+                continue;
+
+            missing = true;
+        }
+
+        items[file.path] = item;
         FolderDisk_Write copy;
         copy.file = i;
         copy.item = item;
-        copy.target = path_join(m_layers[item.layer].folder, item.host);
+        copy.target = target;
         writes.push_back(copy);
         std::string staging = copy.target + k_folder_disk_staging;
         bool dated = (item.date != file.date) || (item.time != file.time);
@@ -2373,7 +2269,7 @@ bool FolderDisk::WriteBack(u64 session, u64 write, FolderDisk_Result* result)
             result->failed++;
             result->notes.push_back("Unable to write " + copy.target);
         }
-        else if (known && (item.entry > 0) && (item.size == file.size) && IsPresented(item.entry, staging) &&
+        else if (!missing && known && (item.entry > 0) && (item.size == file.size) && IsPresented(item.entry, staging) &&
             (!dated || (MediaFile::Exists(copy.target.c_str()) &&
             !same_path(m_tree->GetEntry((u32)item.entry).source, copy.target))))
         {
@@ -2382,7 +2278,33 @@ bool FolderDisk::WriteBack(u64 session, u64 write, FolderDisk_Result* result)
         }
     }
 
+    for (std::map<std::string, FolderDisk_Item>::reverse_iterator it = m_items.rbegin(); !m_guarded &&
+        (it != m_items.rend()); ++it)
+    {
+        if (!it->first.empty() && !it->second.host.empty() && (present.count(it->first) == 0) &&
+            (!m_based || (m_loaded.count(it->first) != 0)))
+            removals.push_back(it->second);
+    }
+
     m_tree->CloseSources();
+
+    for (size_t i = 0; i < writes.size(); i++)
+    {
+        if (writes[i].item.entry > 0)
+            freed.insert(writes[i].item.entry);
+    }
+
+    for (size_t i = 0; i < removals.size(); i++)
+    {
+        if (removals[i].entry > 0)
+            freed.insert(removals[i].entry);
+    }
+
+    if ((result->failed == 0) && !m_guarded && !MakeLayout(parser, session, write, &freed, &layout))
+    {
+        result->failed++;
+        result->notes.push_back("Unable to lay out " + GetLayoutPath());
+    }
 
     if (result->failed != 0)
     {
@@ -2398,14 +2320,7 @@ bool FolderDisk::WriteBack(u64 session, u64 write, FolderDisk_Result* result)
         const FolderDisk_Item& item = writes[i].item;
         const std::string& target = writes[i].target;
         std::string temporary = target + k_folder_disk_staging;
-
-        if (!SaveVersion(target))
-        {
-            MediaFile::RemoveFile(temporary.c_str());
-            result->failed++;
-            result->notes.push_back("Unable to keep the old " + target + " in the disk's history");
-            continue;
-        }
+        std::string rest;
 
         if (!MediaFile::MoveIntoPlace(temporary.c_str(), target.c_str()))
         {
@@ -2418,6 +2333,17 @@ bool FolderDisk::WriteBack(u64 session, u64 write, FolderDisk_Result* result)
         MediaFile::SetModified(target.c_str(), dos_time_to_host(file.date, file.time));
         result->written++;
         lists[item.layer] = unlist(&deleted[item.layer], item.host) || lists[item.layer];
+
+        if (IsValidPointer(written))
+            (*written)[file.path] = target;
+
+        u8 kind = GetKind(target, &rest);
+
+        if ((kind == FOLDER_DISK_GAME) || (kind == FOLDER_DISK_DATA))
+        {
+            m_written[written_key(kind, rest)] = now;
+            listed = true;
+        }
 
         if ((item.entry > 0) && !m_tree->GetBase((u32)item.entry).empty())
         {
@@ -2433,28 +2359,27 @@ bool FolderDisk::WriteBack(u64 session, u64 write, FolderDisk_Result* result)
         }
     }
 
+    std::vector<std::string> lines;
+
+    for (std::map<std::string, u64>::const_iterator it = m_written.begin(); listed && (it != m_written.end()); ++it)
+        lines.push_back(format_string("%llu ", (unsigned long long)it->second) + it->first);
+
+    if (listed && !dos_fs_write_list(GetDiskPath(k_folder_disk_written), lines))
+        Log("Unable to write %s, states won't carry the files written to %s", GetDiskPath(k_folder_disk_written).c_str(),
+            m_path.c_str());
+
     if (result->failed != 0)
         return false;
 
-    for (std::map<std::string, FolderDisk_Item>::reverse_iterator it = m_items.rbegin(); it != m_items.rend(); ++it)
+    for (size_t i = 0; i < removals.size(); i++)
     {
-        const FolderDisk_Item& item = it->second;
-
-        if (it->first.empty() || item.host.empty() || (present.count(it->first) != 0))
-            continue;
-
+        const FolderDisk_Item& item = removals[i];
         std::string target = path_join(m_layers[item.layer].folder, item.host);
 
         if (item.directory)
         {
             MediaFile::DeleteDirectory(target.c_str());
             result->directories++;
-        }
-        else if (!SaveVersion(target))
-        {
-            result->failed++;
-            result->notes.push_back("Unable to keep the old " + target + " in the disk's history");
-            continue;
         }
         else
         {
@@ -2482,12 +2407,17 @@ bool FolderDisk::WriteBack(u64 session, u64 write, FolderDisk_Result* result)
     if (result->failed != 0)
         return false;
 
-    if (!SaveLayout(parser, m_rebased ? 0 : session, m_rebased ? 0 : write))
+    if (m_guarded)
+        MediaFile::RemoveFile(GetLayoutPath().c_str());
+    else if (!SaveLayout(layout))
     {
         result->failed++;
         result->notes.push_back("Unable to write " + GetLayoutPath());
         return false;
     }
+
+    if (IsValidPointer(routed))
+        *routed = items;
 
     result->done = true;
     return true;
@@ -2516,9 +2446,8 @@ bool FolderDisk::IsPresented(int entry, const std::string& path)
 bool FolderDisk::Route(const std::string& path, std::map<std::string, FolderDisk_Item>* items, FolderDisk_Item* item)
     const
 {
-    size_t slash = path.find_last_of('\\');
-    std::string parent = slash == std::string::npos ? std::string() : path.substr(0, slash);
-    std::string name = slash == std::string::npos ? path : path.substr(slash + 1);
+    std::string parent = parent_path(path);
+    std::string name = parent.empty() ? path : path.substr(parent.size() + 1);
     std::map<std::string, FolderDisk_Item>::const_iterator found = items->find(parent);
 
     if (found == items->end())
@@ -2539,49 +2468,32 @@ bool FolderDisk::Route(const std::string& path, std::map<std::string, FolderDisk
     return item->layer < m_layers.size();
 }
 
-bool FolderDisk::IsTouched(const std::vector<FatImage_Extent>& extents, size_t* next, int file) const
+u8 FolderDisk::GetKind(const std::string& path, std::string* rest) const
 {
-    bool touched = false;
+    if (relative_to(path, m_temporary, rest))
+        return FOLDER_DISK_TEMPORARY;
 
-    while ((*next < extents.size()) && (extents[*next].file < file))
-        (*next)++;
+    if (relative_to(path, m_data, rest))
+        return FOLDER_DISK_DATA;
 
-    for (; (*next < extents.size()) && (extents[*next].file == file); (*next)++)
-    {
-        std::map<u32, u32>::const_iterator it = m_slots.lower_bound(extents[*next].first);
-        touched = touched || ((it != m_slots.end()) && (it->first <= extents[*next].last));
-    }
+    if (relative_to(path, m_path, rest))
+        return FOLDER_DISK_GAME;
 
-    return touched;
+    return FOLDER_DISK_NONE;
 }
 
-std::string FolderDisk::GetChangesPath() const
+std::string FolderDisk::GetKindPath(u8 kind, const std::string& rest) const
 {
-    return path_join(path_join(m_data, k_folder_disk_folder), k_folder_disk_changes);
+    const std::string& root = kind == FOLDER_DISK_DATA ? m_data : (kind == FOLDER_DISK_TEMPORARY ? m_temporary : m_path);
+    return path_join(root, rest);
 }
 
 std::string FolderDisk::GetLayoutPath() const
 {
-    return path_join(path_join(m_data, k_folder_disk_folder), k_folder_disk_layout);
+    return GetDiskPath(k_folder_disk_layout);
 }
 
-std::string FolderDisk::GetLockPath() const
+std::string FolderDisk::GetDiskPath(const char* name) const
 {
-    return path_join(path_join(m_data, k_folder_disk_folder), k_folder_disk_lock);
-}
-
-std::string FolderDisk::GetSessionPath() const
-{
-    return path_join(path_join(m_data, k_folder_disk_folder), k_folder_disk_session);
-}
-
-std::string FolderDisk::GetHistoryPath(const char* name) const
-{
-    std::string history = path_join(path_join(m_data, k_folder_disk_folder), k_folder_disk_history);
-    return name[0] != 0 ? path_join(history, name) : history;
-}
-
-std::string FolderDisk::GetHistoryPath(u64 session, const char* extension) const
-{
-    return GetHistoryPath((session_name(session) + extension).c_str());
+    return path_join(path_join(m_data, k_folder_disk_folder), name);
 }
