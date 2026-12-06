@@ -3679,7 +3679,22 @@ new file mode 100644
      regs->ax = 0x004f;
  }
  
-@@ -431,7 +443,7 @@ static void
+@@ -125,8 +137,12 @@ vbe_104f01(struct bregs *regs)
+     u16 mode_attr = VBE_MODE_ATTRIBUTE_SUPPORTED |
+                     VBE_MODE_ATTRIBUTE_EXTENDED_INFORMATION_AVAILABLE |
+                     VBE_MODE_ATTRIBUTE_COLOR_MODE |
+-                    VBE_MODE_ATTRIBUTE_GRAPHICS_MODE |
+-                    VBE_MODE_ATTRIBUTE_NOT_VGA_COMPATIBLE;
++                    VBE_MODE_ATTRIBUTE_GRAPHICS_MODE;
++    // The VGA and the CL-GD542x keep the VGA registers and the A0000h window
++    // in every mode (VBE 3.0 p32; CL-GD542X Technical Reference Manual,
++    // January 1994, p569-p570: bits 5-15 reserved)
++    if (!CONFIG_VGA_STANDARD_VGA && !CONFIG_VGA_CIRRUS)
++        mode_attr |= VBE_MODE_ATTRIBUTE_NOT_VGA_COMPATIBLE;
+     u32 framebuffer = 0;
+     int planes = 1, banks = 1;
+     u32 pages = GET_GLOBAL(VBE_total_memory) / ALIGN(height * linesize, 64*1024);
+@@ -431,7 +447,7 @@ static void
  vbe_104f0a(struct bregs *regs)
  {
      debug_stub(regs);
@@ -3950,7 +3965,26 @@ new file mode 100644
      if (CONFIG_VGA_CIRRUS && regs->bl >= 0x80) {
          clext_1012(regs);
          return;
-@@ -1103,6 +1218,12 @@ handle_10(struct bregs *regs)
+@@ -1010,7 +1125,8 @@ static void
+ handle_101a00(struct bregs *regs)
+ {
+     regs->bx = GET_BDA(dcc_index);
+-    regs->al = 0x1a;
++    // AH=00h too, as IBM's VGA BIOS and the CL-GD5428's return
++    regs->ax = 0x001a;
+ }
+ 
+ static void
+@@ -1018,7 +1134,7 @@ handle_101a01(struct bregs *regs)
+ {
+     SET_BDA(dcc_index, regs->bl);
+     dprintf(1, "Alternate Display code (%02x) was discarded\n", regs->bh);
+-    regs->al = 0x1a;
++    regs->ax = 0x001a;
+ }
+ 
+ static void
+@@ -1103,6 +1219,12 @@ handle_10(struct bregs *regs)
      debug_enter(regs, DEBUG_VGA_10);
      swcursor_pre_handle10(regs);
  
