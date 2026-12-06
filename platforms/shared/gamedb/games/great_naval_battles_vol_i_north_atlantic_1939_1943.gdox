@@ -6,4 +6,4 @@ name = Great Naval Battles Vol I - North Atlantic 1939-1943
 folder = C:\GNB1NA
 
 [run]
-exe = GNBNA386.EXE
+exe = GNBNA.BAT

@@ -4351,7 +4351,7 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "folder = C:\\GNB1NA\n"
         "\n"
         "[run]\n"
-        "exe = GNBNA386.EXE\n" },
+        "exe = GNBNA.BAT\n" },
     { "great_naval_battles_vol_ii_guadalcanal_1942_43", "Great Naval Battles Vol II - Guadalcanal 1942-43",
         "[geardox]\n"
         "version = 1\n"
