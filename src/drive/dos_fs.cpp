@@ -411,8 +411,8 @@ std::string dos_fs_shell_line(bool msdos)
 std::string dos_fs_autoexec_header(bool msdos)
 {
     std::string out = msdos ? "@ECHO OFF\r\nC:\\GEARDOX\\GDXPAD.COM\r\nSET PATH=C:\\DOS;C:\\GEARDOX\r\n" :
-        "@ECHO OFF\r\nC:\\FREEDOS\\BIN\\GDXENV.COM\r\nC:\\FREEDOS\\BIN\\GDXPAD.COM\r\nSET DOSDIR=C:\\FREEDOS\r\n"
-        "SET PATH=C:\\FREEDOS\\BIN\r\n";
+        "@ECHO OFF\r\nC:\\FREEDOS\\BIN\\GDXENV.COM\r\nC:\\FREEDOS\\BIN\\GDXEXEP.COM\r\nC:\\FREEDOS\\BIN\\GDXPAD.COM\r\n"
+        "SET DOSDIR=C:\\FREEDOS\r\nSET PATH=C:\\FREEDOS\\BIN\r\n";
     return out + "SET TEMP=C:\\TEMP\r\nSET DIRCMD=/OGN\r\n";
 }
 
