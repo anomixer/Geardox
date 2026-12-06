@@ -132,7 +132,7 @@ Don't hesitate to report bugs or ask for new features by [opening an issue](http
   - Memory editor, trace logger and profiler.
   - i386 registers, descriptor tables, paging and x87 FPU.
   - VGA and Cirrus registers, BitBLT engine and hardware cursor, palettes, VRAM, 3dfx Voodoo registers, pipeline and buffers, OPL, Sound Blaster, Gravis UltraSound voices and DRAM, CD-ROM, floppy, IDE, interrupts, timers, DMA, system control, RTC, BIOS log, keyboard, mouse, joystick, serial and parallel ports, network card.
-- [MS-DOS development](DEV_README.md): run programs built on the host through GDXDBG, read their output and exit code, debug them with gdb or VS Code, and test them headless.
+- [MS-DOS development](https://github.com/drhelius/Geardox/wiki/MS-DOS-Development): run programs built on the host through GDXDBG, read their output and exit code, debug them with gdb or VS Code, and test them headless.
 - MCP server for AI-assisted debugging with Claude Code, Codex and similar.
 - *Portable Mode*, [programmable shader chain](platforms/shared/desktop/shaders/README.md), command line and drag & drop loading, and modern game controllers through [gamecontrollerdb.txt](https://github.com/mdqinc/SDL_GameControllerDB) beside the binary.
 

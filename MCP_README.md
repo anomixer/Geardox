@@ -88,7 +88,7 @@ The HTTP transport mode runs the emulator with an embedded web server on `127.0.
 
 ### Headless Mode
 
-Add `--headless` to run without a GUI window. This is useful for servers, CLI agents, or any machine without a display. All MCP tools work identically in headless mode. Requires `--mcp-stdio` or `--mcp-http`, or a development run with `--run`, `--target debug` or `--gdb` ([DEV_README.md](DEV_README.md)).
+Add `--headless` to run without a GUI window. This is useful for servers, CLI agents, or any machine without a display. All MCP tools work identically in headless mode. Requires `--mcp-stdio` or `--mcp-http`, or a development run with `--run`, `--target debug` or `--gdb` ([MS-DOS Development](https://github.com/drhelius/Geardox/wiki/MS-DOS-Development)).
 
 Media and machine can be set at launch too, for example `--cd game.cue --fd1 disk.img --model pentium_90 --ram 32 --sound sb16 --load-state 1`, or a game descriptor, folder or ZIP as the media argument with `--target game`, `voodoo` (its 3dfx program), `setup` or `prompt`. The machine options (`--model`, `--cpu-mhz`, `--ram`, `--fpu`, `--sound`, `--gus`, `--video`, `--mouse`, `--cdrom`, `--joystick`) apply to that run only; run `geardox --help` for the full list.
 
@@ -98,7 +98,7 @@ While the MCP server is running, the emulator keeps running when its window lose
 
 ### Start Paused
 
-`--mcp-stdio` and `--mcp-http` turn the debugger on. Loads and resets then follow **Start Paused** in the **Emulator** menu, as outside the debugger: with it off (the default) the game runs, with it on the debugger stops before the first instruction. `load_media` and `debug_reset` take an optional `stop_at_start` to choose for one call, which also turns the debugger on, and their answers say whether emulation is `paused`. For `load_media` it applies when the load starts or resets the machine; a floppy or disc that goes into a running machine leaves it as it is. A development run (`--run`, see [DEV_README.md](DEV_README.md)) keeps its own rule, `--stop-at-entry`.
+`--mcp-stdio` and `--mcp-http` turn the debugger on. Loads and resets then follow **Start Paused** in the **Emulator** menu, as outside the debugger: with it off (the default) the game runs, with it on the debugger stops before the first instruction. `load_media` and `debug_reset` take an optional `stop_at_start` to choose for one call, which also turns the debugger on, and their answers say whether emulation is `paused`. For `load_media` it applies when the load starts or resets the machine; a floppy or disc that goes into a running machine leaves it as it is. A development run (`--run`, see [MS-DOS Development](https://github.com/drhelius/Geardox/wiki/MS-DOS-Development)) keeps its own rule, `--stop-at-entry`.
 
 ### Concurrent Clients
 
