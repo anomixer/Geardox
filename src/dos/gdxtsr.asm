@@ -1,7 +1,9 @@
 ; GDXTSR.COM: stays resident on FreeDOS and does what programs expect from MS-DOS. Programs packed by early EXEPACK run
 ; when INT 21h AX=4B01h or 4B03h loads them below 64 KB: their unpacker needs the address wrap at 1 MB, and FreeDOS turns
 ; A20 off only for AX=4B00h, so the unpacker's first instruction becomes a call here that turns A20 off through XMS, as
-; FreeDOS does for 4B00h. A CD's volume label of exactly eight characters gets the dot after them that MS-DOS gives it
+; FreeDOS does for 4B00h. A CD's volume label of exactly eight characters gets the dot after them that MS-DOS gives it.
+; EXE programs copy the shell's CP/M CALL 5 address at PSP offset 5, which FreeDOS leaves at 0000:00C0, so the size of
+; the first segment at offset 6 reads 00C0h; the shell's PSPs get MS-DOS's F01D:FEF0, which also reaches 000C0h
 org 100h
     jmp install
 
@@ -110,8 +112,12 @@ patch:
     cmp di, 12h
     jne .x
 .stub:
-    cmp word [es:di - 2], 'RB'
-    jne .x
+    mov ax, [es:di - 2]
+    cmp ax, 'RB'
+    je .code
+    test ax, ax
+    jnz .x
+.code:
     cmp dword [es:di], 1005C08Ch
     jne .x
     cmp byte [es:di + 4], 0
@@ -162,6 +168,22 @@ fix:
     retf
 
 install:
+    mov ax, [16h]
+    mov cx, 8
+.shell:
+    test ax, ax
+    jz .psp
+    mov es, ax
+    cmp dword [es:6], 0C0h
+    jne .next
+    mov dword [es:6], 0F01DFEF0h
+.next:
+    mov bx, [es:16h]
+    cmp bx, ax
+    je .psp
+    mov ax, bx
+    loop .shell
+.psp:
     mov ax, 4300h
     int 2Fh
     cmp al, 80h
