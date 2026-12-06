@@ -159,7 +159,7 @@ information.
 
 ## 4. How a Project Works
 
-A project is a folder with a **game descriptor**, a `.gdox` file ([GDOX_README.md](GDOX_README.md) has every key):
+A project is a folder with a **game descriptor**, a `.gdox` file (the [Game Descriptor Reference](https://github.com/drhelius/Geardox/wiki/Game-Descriptor-Reference) has every key):
 
 ```ini
 [geardox]
