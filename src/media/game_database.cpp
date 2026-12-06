@@ -164,7 +164,7 @@ static bool list_zip(const char* path, std::vector<GameDatabase_File>* files)
             continue;
 
         GameDatabase_File item;
-        item.path = stat.m_filename;
+        item.path = legacy_to_utf8(stat.m_filename);
         item.size = (u32)stat.m_uncomp_size;
         item.crc = (u32)stat.m_crc32;
         item.has_crc = true;

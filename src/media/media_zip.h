@@ -42,6 +42,7 @@ public:
     bool ExtractTo(mz_uint index, MediaFile* file, u64 offset);
     bool ExtractToFile(mz_uint index, const char* path);
     bool ExtractAll(const char* folder);
+    u32 GetLeftOut() const;
     bool BeginArchive();
     bool AddEntry(const char* name, const void* data, size_t size, int level, const s64* modified = NULL);
     bool FinishArchive();
@@ -52,6 +53,7 @@ private:
     MediaZip& operator=(const MediaZip&);
     static size_t ReadCallback(void* opaque, mz_uint64 offset, void* buffer, size_t size);
     static size_t WriteCallback(void* opaque, mz_uint64 offset, const void* buffer, size_t size);
+    bool WriteNewFile(mz_uint index, MediaFile* file, const std::string& temporary, const char* path);
 
 private:
     mz_zip_archive m_zip;
@@ -60,6 +62,7 @@ private:
     u64 m_output_offset;
     void* m_archive;
     size_t m_archive_size;
+    u32 m_left_out;
     bool m_reading;
     bool m_writing;
 };

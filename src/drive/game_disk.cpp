@@ -1153,6 +1153,7 @@ bool GameDisk::Prepare(const GDOX_Machine_Config& machine)
             return Fail("Unable to unpack the game's ZIP: %s", m_source.c_str());
         }
 
+        m_left_out = zip.GetLeftOut();
         m_root = m_zip_prefix.empty() ? m_extracted : find_host(m_extracted, m_zip_prefix);
     }
     else
@@ -1299,7 +1300,7 @@ bool GameDisk::Prepare(const GDOX_Machine_Config& machine)
         Log("%s: %s%s%s", GetName(), m_voodoo_note.title.c_str(), m_voodoo_note.detail.empty() ? "" : ", ",
             m_voodoo_note.detail.c_str());
 
-    m_left_out = disk->GetLeftOut();
+    m_left_out += disk->GetLeftOut();
     disk->SetTemporary(m_extracted);
     m_extracted.clear();
     m_disk = disk;

@@ -29,6 +29,7 @@ MediaZip::MediaZip()
     InitPointer(m_archive);
     m_output_offset = 0;
     m_archive_size = 0;
+    m_left_out = 0;
     m_reading = false;
     m_writing = false;
 }
@@ -161,7 +162,11 @@ bool MediaZip::ExtractTo(mz_uint index, MediaFile* file, u64 offset)
 bool MediaZip::ExtractToFile(mz_uint index, const char* path)
 {
     std::string temporary = std::string(path) + ".tmp";
-    MediaFile* file = MediaFile::OpenNewFile(temporary.c_str());
+    return WriteNewFile(index, MediaFile::OpenNewFile(temporary.c_str()), temporary, path);
+}
+
+bool MediaZip::WriteNewFile(mz_uint index, MediaFile* file, const std::string& temporary, const char* path)
+{
     bool ok = IsValidPointer(file) && ExtractTo(index, file, 0) && file->Flush();
     SafeDelete(file);
     ok = ok && MediaFile::MoveIntoPlace(temporary.c_str(), path);
@@ -174,6 +179,8 @@ bool MediaZip::ExtractToFile(mz_uint index, const char* path)
 
 bool MediaZip::ExtractAll(const char* folder)
 {
+    m_left_out = 0;
+
     if (!m_reading || !MediaFile::MakeDirectories(folder))
         return false;
 
@@ -184,31 +191,45 @@ bool MediaZip::ExtractAll(const char* folder)
         if (!mz_zip_reader_file_stat(&m_zip, i, &stat))
             return false;
 
-        std::string name = path_forward_slashes(stat.m_filename);
+        std::string name = path_forward_slashes(legacy_to_utf8(stat.m_filename));
 
         if (!is_safe_zip_entry_name(name.c_str()))
         {
-            Log("Skipping an unsafe ZIP entry: %s", stat.m_filename);
+            Log("Skipping an unsafe ZIP entry: %s", name.c_str());
             continue;
         }
 
         std::string path = path_join(folder, name);
+        std::string temporary = path + ".tmp";
+        MediaFile* file = NULL;
 
         if (stat.m_is_directory)
         {
-            if (!MediaFile::MakeDirectories(trim_trailing_separators(path).c_str()))
-                return false;
+            if (MediaFile::MakeDirectories(trim_trailing_separators(path).c_str()))
+                continue;
+        }
+        else if (MediaFile::MakeDirectories(path_directory(path).c_str()))
+            file = MediaFile::OpenNewFile(temporary.c_str());
 
+        if (!IsValidPointer(file))
+        {
+            Log("Leaving out a ZIP entry this system can't create: %s", name.c_str());
+            m_left_out++;
             continue;
         }
 
-        if (!MediaFile::MakeDirectories(path_directory(path).c_str()) || !ExtractToFile(i, path.c_str()))
+        if (!WriteNewFile(i, file, temporary, path.c_str()))
             return false;
 
         MediaFile::SetModified(path.c_str(), (s64)stat.m_time);
     }
 
     return true;
+}
+
+u32 MediaZip::GetLeftOut() const
+{
+    return m_left_out;
 }
 
 bool MediaZip::BeginArchive()
