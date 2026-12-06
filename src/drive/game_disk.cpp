@@ -1497,8 +1497,8 @@ std::string GameDisk::GetBatch(const GDOX_Machine_Config& machine) const
     if (!info.cds.empty() && msdos && HasCDExtension())
         out += "LH C:\\DOS\\MSCDEX.EXE /D:FDCD0001\r\n";
     else if (!info.cds.empty())
-        out += msdos ? "LH C:\\GEARDOX\\SHSUCDX.COM /QQ /D:FDCD0001\r\nC:\\GEARDOX\\GDXCD.COM\r\n" :
-            "LH SHSUCDX /QQ /D:FDCD0001\r\nGDXCD\r\n";
+        out += msdos ? "LH C:\\GEARDOX\\SHSUCDX.COM /C /QQ /D:FDCD0001\r\nC:\\GEARDOX\\GDXCD.COM\r\n" :
+            "LH SHSUCDX /C /QQ /D:FDCD0001\r\nGDXCD\r\n";
 
     // Read caching only, after the CD extension so SMARTDRV caches the disc too: a write is never held back
     if (info.cache && (info.memory != GDOX_GAME_MEMORY_NONE) && (!msdos || !m_msdos_loaded || m_msdos.cache))

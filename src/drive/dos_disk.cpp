@@ -112,7 +112,7 @@ std::string DosDisk::GetAutoexec(int system, const DosImport_System* msdos, cons
         out += dos_fs_keyb_line(to_upper_ascii(layout), ms);
 
     out += "LH CTMOUSE\r\n";
-    out += (ms && msdos->cd_extension) ? "LH MSCDEX /D:FDCD0001\r\n" : "LH SHSUCDX /QQ /D:FDCD0001\r\nGDXCD\r\n";
+    out += (ms && msdos->cd_extension) ? "LH MSCDEX /D:FDCD0001\r\n" : "LH SHSUCDX /C /QQ /D:FDCD0001\r\nGDXCD\r\n";
 
     if (ms)
         out += dos_fs_doskey_line();
