@@ -7,4 +7,3 @@ folder = C:\SSGG
 
 [run]
 exe = SSG.EXE
-args = -gv

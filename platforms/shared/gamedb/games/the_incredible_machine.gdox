@@ -7,3 +7,6 @@ folder = C:\TINCM1
 
 [run]
 exe = TIM.EXE
+
+[input]
+mouse = serial

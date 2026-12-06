@@ -10159,8 +10159,7 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "folder = C:\\SSGG\n"
         "\n"
         "[run]\n"
-        "exe = SSG.EXE\n"
-        "args = -gv\n" },
+        "exe = SSG.EXE\n" },
     { "super_solvers_midnight_rescue", "Super Solvers Midnight Rescue",
         "[geardox]\n"
         "version = 1\n"
@@ -10871,7 +10870,10 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "folder = C:\\TINCM1\n"
         "\n"
         "[run]\n"
-        "exe = TIM.EXE\n" },
+        "exe = TIM.EXE\n"
+        "\n"
+        "[input]\n"
+        "mouse = serial\n" },
     { "the_incredible_machine_2", "The Incredible Machine 2",
         "[geardox]\n"
         "version = 1\n"
@@ -11904,8 +11906,7 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "folder = C:\\VOLFIED\n"
         "\n"
         "[run]\n"
-        "exe = VOLFIED.EXE\n"
-        "args = V A\n" },
+        "exe = VOLFIED.EXE\n" },
     { "wacky_wheels", "Wacky Wheels",
         "[geardox]\n"
         "version = 1\n"
@@ -14208,7 +14209,8 @@ const GDOX_DB_Release k_game_database_releases[] =
         "irq = 7\n" },
     { 795, 1771, 2, 0, 0, NULL, NULL, NULL },
     { 796, 1773, 2, 0, 0, NULL, NULL, NULL },
-    { 797, 1775, 2, 0, 0, NULL, NULL, NULL },
+    { 797, 1775, 2, 0, 0, NULL, NULL, "[drives]\n"
+        "cdrom = ../cd/SU-27 Flanker - Squadron Commanders Edition.iso\n" },
     { 798, 1777, 2, 0, 0, NULL, NULL, NULL },
     { 799, 1779, 2, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
