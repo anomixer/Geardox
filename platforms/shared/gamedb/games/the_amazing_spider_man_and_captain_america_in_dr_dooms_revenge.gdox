@@ -1,0 +1,15 @@
+[geardox]
+version = 1
+
+[game]
+name = The Amazing Spider-Man and Captain America in Dr. Doom's Revenge!
+folder = C:\AMZSAC
+
+[run]
+exe = MARVEL.COM
+
+[machine]
+video = ega
+
+[autoexec]
+SOUND BA000

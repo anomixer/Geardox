@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Frederik Pohl's Gateway
+folder = C:\GATEWAY
+
+[run]
+exe = GATE.EXE

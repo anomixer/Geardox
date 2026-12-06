@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Conquest of the New World Deluxe Edition
+folder = C:\CONQSTND
+
+[machine]
+ram_mb = 16
+
+[run]
+exe = CNWMAIN.EXE

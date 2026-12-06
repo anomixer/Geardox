@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Corncob 3-D: The Other Worlds Campaign
+folder = C:\CORNCOB3
+
+[run]
+exe = CORNCOB.BAT

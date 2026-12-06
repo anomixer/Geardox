@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Corncob 3D Deluxe
+folder = C:\CORNCOBD
+
+[run]
+exe = CORNCOB.BAT

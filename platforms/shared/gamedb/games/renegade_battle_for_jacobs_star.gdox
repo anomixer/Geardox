@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Renegade - Battle for Jacob's Star
+folder = C:\RENBFJS
+
+[run]
+exe = RENEGADE\R.EXE

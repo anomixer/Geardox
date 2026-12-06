@@ -1,0 +1,13 @@
+[geardox]
+version = 1
+
+[game]
+name = Aces of the Pacific
+folder = C:\DYNAMIX\AOTP
+
+[run]
+exe = GCD.COM
+args = -nC:\DYNAMIX\AOTP
+
+[dos]
+ems_kb = 1024

@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Jungle Strike
+folder = C:\JUNGLE
+
+[run]
+exe = JUNGLE.EXE
+
+[dos]
+memory = ems

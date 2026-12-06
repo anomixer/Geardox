@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Conquest of the New World
+folder = C:\CONQESTN
+
+[machine]
+ram_mb = 16
+
+[run]
+exe = CNWMAIN.EXE

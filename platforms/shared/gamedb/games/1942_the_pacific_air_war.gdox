@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = 1942: The Pacific Air War
+folder = C:\MPS\1942
+
+[run]
+exe = 1942.EXE
+
+[dos]
+ems_kb = 1536

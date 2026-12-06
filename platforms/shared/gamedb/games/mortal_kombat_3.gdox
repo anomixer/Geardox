@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Mortal Kombat 3
+folder = C:\
+
+[run]
+exe = MK3\MK3.EXE

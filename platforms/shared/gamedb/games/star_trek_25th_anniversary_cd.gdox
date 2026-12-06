@@ -1,0 +1,13 @@
+[geardox]
+version = 1
+
+[game]
+name = Star Trek: 25th Anniversary Enhanced CD-ROM
+folder = C:\TREKCD
+
+[run]
+exe = STARTREK.EXE
+setup_exe = SETUP.EXE
+
+[dos]
+ems_kb = 1024

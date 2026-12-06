@@ -1,0 +1,13 @@
+[geardox]
+version = 1
+
+[game]
+name = 1942: The Pacific Air War Gold
+folder = C:\MPS\1942
+
+[run]
+exe = 1942.EXE
+setup_exe = INSTALL.EXE
+
+[dos]
+ems_kb = 1600

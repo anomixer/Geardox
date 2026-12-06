@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = Wingstar
+folder = C:\
+
+[run]
+exe = WINGSTAR\WINGSTAR.EXE
+setup_exe = WINGSTAR\SETUP.EXE

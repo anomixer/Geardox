@@ -1,0 +1,15 @@
+[geardox]
+version = 1
+
+[game]
+name = Sid & Al's Incredible Toons
+folder = C:\TOONS
+
+[run]
+exe = TOONS.EXE
+
+[sound]
+midi = mt32
+
+[dos]
+ems_kb = 720

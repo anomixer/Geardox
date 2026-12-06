@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Eddy & Co
+folder = C:\EDDYCO
+
+[run]
+exe = EISMANN.EXE

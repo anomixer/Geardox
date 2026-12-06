@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Rescue Rover 2
+folder = C:\RESCUER2
+
+[run]
+exe = ROVER2.EXE
+
+[machine]
+video = ega

@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Igor - Objective Uikokahonia
+folder = C:\IGOR
+
+[run]
+exe = IGOR.EXE

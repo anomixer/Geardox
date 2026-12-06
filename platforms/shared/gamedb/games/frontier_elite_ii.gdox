@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Frontier: Elite II
+folder = C:\FRONTIER
+
+[run]
+exe = FRONTIER.EXE
+
+[dos]
+ems_kb = 768

@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = Eric the Unready
+folder = C:\ERICUN
+
+[run]
+exe = ERIC.EXE
+args = BLASTER 5 220
