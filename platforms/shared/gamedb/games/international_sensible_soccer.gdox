@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = International Sensible Soccer
+folder = C:\INTSSOC
+
+[run]
+exe = SOCCER\SOC_K.EXE
+
+[machine]
+model = 386dx_33

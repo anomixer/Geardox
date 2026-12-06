@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = The Punisher
+folder = C:\THEPUNIS
+
+[run]
+exe = PUNISHER.COM
+
+[autoexec]
+SOUND BA000

@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = 688 Attack Sub
+folder = C:\688ATTAC
+
+[run]
+exe = 688.BAT

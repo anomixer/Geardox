@@ -1,0 +1,15 @@
+[geardox]
+version = 1
+
+[game]
+name = Strike Commander
+folder = C:\STRIKCOC
+
+[run]
+exe = SC\SCCD.EXE
+
+[input]
+joystick = none
+
+[dos]
+memory = ems

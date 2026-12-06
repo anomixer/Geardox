@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Star Wars
+folder = C:\STARWARS
+
+[run]
+exe = STARWARS.EXE
+
+[machine]
+video = cga

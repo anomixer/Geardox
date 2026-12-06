@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Stunt Track Racer
+folder = C:\STUNTTRA
+
+[run]
+exe = STUNTEGA.COM
+
+[machine]
+video = ega

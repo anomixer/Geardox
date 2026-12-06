@@ -1,0 +1,15 @@
+[geardox]
+version = 1
+
+[game]
+name = Flight Unlimited
+folder = C:\FLIGHT
+
+[run]
+exe = GENPILE\FLIGHT.EXE
+cwd = .
+setup_exe = D:\CDROM\UVCONFIG.EXE
+setup_args = -gen -p C:\FLIGHT
+
+[autoexec]
+SET DOS4G=quiet

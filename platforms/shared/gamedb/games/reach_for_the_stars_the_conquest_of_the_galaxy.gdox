@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Reach for the Stars - The Conquest of the Galaxy
+folder = C:\REACHFOR
+
+[run]
+exe = RFTS.EXE
+
+[machine]
+video = ega

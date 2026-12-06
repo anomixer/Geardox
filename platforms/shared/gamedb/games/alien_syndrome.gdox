@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Alien Syndrome
+folder = C:\ALIENSYN
+
+[run]
+exe = ALIEN.EXE

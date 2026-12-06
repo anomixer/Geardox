@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = The Bard's Tale 2 - The Destiny Knight
+folder = C:\BARDTAL2
+
+[run]
+exe = DK.EXE

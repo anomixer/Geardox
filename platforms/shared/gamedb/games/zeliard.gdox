@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Zeliard
+folder = C:\ZELIARD
+
+[run]
+exe = ZELIARD.EXE

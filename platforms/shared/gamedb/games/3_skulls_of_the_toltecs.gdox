@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = 3 Skulls of the Toltecs
+folder = C:\3SKULLS
+
+[run]
+exe = PICTURE.EXE
+args = D:\ENGLISH.PDI\WESTERN

@@ -1,0 +1,14 @@
+[geardox]
+version = 1
+
+[game]
+name = Marble Madness
+folder = C:\MARBLEMA
+
+[run]
+exe = MARBLE.COM
+
+[machine]
+video = cga
+model = 386sx_20
+turbo = off

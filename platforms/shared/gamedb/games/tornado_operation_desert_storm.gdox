@@ -1,0 +1,23 @@
+[geardox]
+version = 1
+
+[game]
+name = Tornado Operation Desert Storm
+folder = C:\
+
+[run]
+exe = D:\TORNADO.CD\AMP\AMP.EXE
+
+[machine]
+ram_mb = 16
+
+[sound]
+midi = mt32
+
+[dos]
+memory = umb
+
+[autoexec]
+D:
+CD \TORNADO.CD
+LH CDPATCH C:

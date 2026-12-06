@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = MegaTraveller 1 - The Zhodani Conspiracy
+folder = C:\MEGATRA1
+
+[run]
+exe = TRAV.COM

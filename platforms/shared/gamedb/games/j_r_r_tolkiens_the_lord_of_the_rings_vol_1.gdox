@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = J.R.R. Tolkien's The Lord of the Rings Vol 1
+folder = C:\
+
+[run]
+exe = LORD-CD\GAME\TITLE.EXE
+
+[dos]
+memory = ems

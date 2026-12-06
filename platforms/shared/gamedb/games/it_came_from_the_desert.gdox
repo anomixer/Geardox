@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = It Came from the Desert
+folder = C:\DESERT
+
+[run]
+exe = HUGE.EXE
+
+[machine]
+model = 386dx_33

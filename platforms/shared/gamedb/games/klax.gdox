@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Klax
+folder = C:\KLAX
+
+[run]
+exe = KLAX.EXE

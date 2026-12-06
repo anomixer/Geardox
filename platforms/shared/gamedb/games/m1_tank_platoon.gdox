@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = M1 Tank Platoon
+folder = C:\M1TANK
+
+[run]
+exe = TANK.COM

@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Zaxxon
+folder = C:\ZAXXON
+
+[run]
+exe = ZAXXONP.COM
+
+[machine]
+video = cga

@@ -1,0 +1,13 @@
+[geardox]
+version = 1
+
+[game]
+name = Archer Maclean's Pool
+folder = C:\ARCHERMA
+
+[run]
+exe = POOL256.EXE
+args = M1 L0
+
+[dos]
+memory = ems

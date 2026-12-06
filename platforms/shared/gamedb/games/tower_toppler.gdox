@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Tower Toppler
+folder = C:\TOWERTOP
+
+[run]
+exe = NEBEGA.EXE
+
+[machine]
+video = ega

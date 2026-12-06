@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Uncharted Waters 2 - New Horizons
+folder = C:\UNCHWAT2
+
+[run]
+exe = KOEI.COM

@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Microprose Pro Soccer
+folder = C:\MICROPS
+
+[run]
+exe = SOCCER.COM
+
+[machine]
+video = ega

@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Gettysburg - The Turning Point
+folder = C:\GETTYSTP
+
+[run]
+exe = START.EXE
+
+[machine]
+video = cga

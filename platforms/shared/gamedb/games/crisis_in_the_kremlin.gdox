@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Crisis in the Kremlin
+folder = C:\CRISISKR
+
+[run]
+exe = CRISIS.EXE

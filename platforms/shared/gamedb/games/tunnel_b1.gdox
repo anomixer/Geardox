@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Tunnel B1
+folder = C:\TUNNELB1
+
+[machine]
+ram_mb = 16
+
+[run]
+exe = D:\B1.EXE

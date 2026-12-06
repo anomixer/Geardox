@@ -1,0 +1,13 @@
+[geardox]
+version = 1
+
+[game]
+name = Kick Off 2
+folder = C:\KICKOFF2
+
+[run]
+exe = PROG.EXE
+args = 0
+
+[machine]
+video = ega

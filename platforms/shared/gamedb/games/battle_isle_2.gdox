@@ -1,0 +1,13 @@
+[geardox]
+version = 1
+
+[game]
+name = Battle Isle 2
+folder = C:\BISLE2
+
+[run]
+exe = BATTLE2.EXE
+args = ENG
+
+[dos]
+memory = ems

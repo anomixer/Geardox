@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Genghis Khan II - Clan of the Grey Wolf
+folder = C:\GHENKHN2
+
+[run]
+exe = KOEI.COM

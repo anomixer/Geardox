@@ -1,0 +1,11 @@
+[geardox]
+version = 1
+
+[game]
+name = Space Hulk
+folder = C:\SPCHULK
+
+[run]
+exe = HULKCD\MAIN.EXE
+args = sb16 D E 220 5 1 -1
+cwd = HULKCD

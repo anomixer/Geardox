@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = JetFighter The Adventure
+folder = C:\JETFIGHT
+
+[run]
+exe = JF.EXE

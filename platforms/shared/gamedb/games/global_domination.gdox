@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Global Domination
+folder = C:\GLOBDOMI
+
+[run]
+exe = GLOBAL.EXE
+
+[sound]
+midi = mt32

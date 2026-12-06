@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Carrier Command
+folder = C:\CARICOMM
+
+[run]
+exe = CARRIER.EXE

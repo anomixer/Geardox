@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Spellcross
+folder = C:\SPELL
+
+[run]
+exe = SPELCROS.EXE
+
+[machine]
+ram_mb = 16

@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = Starlord
+folder = C:\STARLORD
+
+[run]
+exe = STARLORD\SUPER.EXE
+cwd = STARLORD

@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Megafortress
+folder = C:\MEGAFORT
+
+[run]
+exe = MEGA.EXE

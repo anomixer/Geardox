@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Conan - The Cimmerian
+folder = C:\CONANTHE
+
+[run]
+exe = CONAN.EXE

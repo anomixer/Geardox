@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = MiG-29M Super Fulcrum
+folder = C:\MIG-29MS
+
+[run]
+exe = MIG29M.EXE

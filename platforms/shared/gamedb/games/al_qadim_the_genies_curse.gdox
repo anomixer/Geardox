@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Al-Qadim - the Genie's Curse
+folder = C:\ALQADIM
+
+[run]
+exe = GENIER.EXE
+
+[sound]
+midi = mt32

@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Legacy of the Ancients
+folder = C:\LEGAANCI
+
+[run]
+exe = MENU.EXE

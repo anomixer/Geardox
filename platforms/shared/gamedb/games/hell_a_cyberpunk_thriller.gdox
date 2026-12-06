@@ -1,0 +1,13 @@
+[geardox]
+version = 1
+
+[game]
+name = Hell - A Cyberpunk Thriller
+folder = C:\HELL
+
+[run]
+exe = HELL\HELL.COM
+cwd = HELL
+
+[dos]
+memory = ems

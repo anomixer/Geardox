@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Nobunaga's Ambition II
+folder = C:\NOBUAMB2
+
+[run]
+exe = MAIN.EXE
+
+[machine]
+video = ega

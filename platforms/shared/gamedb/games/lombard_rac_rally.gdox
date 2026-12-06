@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Lombard RAC Rally
+folder = C:\LOMBARDR
+
+[run]
+exe = RALLY.EXE
+
+[machine]
+video = ega

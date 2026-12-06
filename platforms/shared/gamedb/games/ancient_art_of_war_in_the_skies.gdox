@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Ancient Art of War in the Skies
+folder = C:\ANCIAWSK
+
+[run]
+exe = SKIES.EXE

@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Cadaver
+folder = C:\CADAVER
+
+[run]
+exe = CAD.EXE

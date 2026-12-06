@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Big Red Racing
+folder = C:\BIGRED
+
+[run]
+exe = RACING.EXE

@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Ecstatica
+folder = C:\ECSTATIC
+
+[run]
+exe = ECST8MEG.EXE
+
+[autoexec]
+SET DOS4G=quiet

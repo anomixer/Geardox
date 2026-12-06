@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Starglider
+folder = C:\STRGLID
+
+[run]
+exe = SGLIDER.EXE
+
+[machine]
+video = cga

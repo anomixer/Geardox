@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Kampfgruppe
+folder = C:\KAMPGRUP
+
+[run]
+exe = START.EXE
+
+[machine]
+video = cga

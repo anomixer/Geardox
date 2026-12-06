@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Sega Outrun PC DOS Version
+folder = C:\SEGAOUTR
+
+[run]
+exe = OUTRUN.EXE
+
+[machine]
+video = ega

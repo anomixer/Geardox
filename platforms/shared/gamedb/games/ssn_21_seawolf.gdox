@@ -1,0 +1,18 @@
+[geardox]
+version = 1
+
+[game]
+name = SSN-21 Seawolf
+folder = C:\SEAWOLF
+
+[run]
+exe = 688II.EXE
+
+[dos]
+memory = ems
+
+[autoexec]
+MULTIP
+SOUNDRV
+MIDPAK 12
+MWAIT

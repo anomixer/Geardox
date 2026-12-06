@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Vette!
+folder = C:\VETTE
+
+[run]
+exe = VETTE.EXE
+
+[machine]
+video = ega

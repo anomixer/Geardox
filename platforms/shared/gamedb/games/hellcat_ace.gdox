@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Hellcat Ace
+folder = C:\HELLCATA
+
+[run]
+boot = a
+
+[machine]
+video = cga

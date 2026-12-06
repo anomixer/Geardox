@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Race Drivin'
+folder = C:\RACEDRIV
+
+[run]
+exe = RACEVGA.EXE

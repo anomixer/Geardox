@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Return of the Phantom
+folder = C:\RPHANTOM
+
+[run]
+exe = OPERA.COM
+
+[dos]
+memory = ems

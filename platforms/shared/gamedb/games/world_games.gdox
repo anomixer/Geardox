@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = World Games
+folder = C:\WORLDGAM
+
+[run]
+exe = WORLD.COM
+
+[machine]
+video = cga

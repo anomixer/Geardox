@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Utopia - The Creation of a Nation
+folder = C:\UTOPIA
+
+[run]
+exe = UTOPIA.EXE

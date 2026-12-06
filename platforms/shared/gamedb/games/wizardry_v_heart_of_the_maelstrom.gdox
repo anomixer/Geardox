@@ -1,0 +1,13 @@
+[geardox]
+version = 1
+
+[game]
+name = Wizardry V - Heart of the Maelstrom
+folder = C:\WIZAR5
+
+[run]
+exe = WIZDOS.COM
+args = wiz5.dsk
+
+[machine]
+video = cga

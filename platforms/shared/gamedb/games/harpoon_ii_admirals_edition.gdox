@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Harpoon II - Admiral's Edition
+folder = C:\HARPOON2
+
+[run]
+exe = HARPOON2.EXE

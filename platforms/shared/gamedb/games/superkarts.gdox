@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = SuperKarts
+folder = C:\SUPERKAR
+
+[run]
+exe = KART.EXE

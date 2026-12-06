@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = World Rally Fever - Born on the Road
+folder = C:\WORLDRAL
+
+[run]
+exe = RALLY.EXE

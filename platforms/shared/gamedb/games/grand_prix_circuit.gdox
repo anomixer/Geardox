@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Grand Prix Circuit
+folder = C:\GRANDPRI
+
+[run]
+exe = GP.EXE
+
+[machine]
+video = ega

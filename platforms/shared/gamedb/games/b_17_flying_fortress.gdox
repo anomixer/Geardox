@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = B-17 Flying Fortress
+folder = C:\
+
+[run]
+exe = D:\MPS.CD\B17\B17.EXE
+
+[autoexec]
+D:\MPS.CD\B17\CDPATCH.EXE C:

@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Solo Flight
+folder = C:\SOLOFLY
+
+[run]
+exe = SOLO.COM
+
+[machine]
+video = cga

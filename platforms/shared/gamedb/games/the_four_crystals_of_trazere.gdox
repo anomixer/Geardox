@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = The Four Crystals of Trazere
+folder = C:\4CRYSTR
+
+[run]
+exe = LBOOT.EXE

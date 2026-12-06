@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Advanced Civilization
+folder = C:\ADVCIVI
+
+[run]
+exe = AC_MAIN.EXE
+
+[autoexec]
+AC_START

@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Magic Pockets
+folder = C:\MAGICPOC
+
+[run]
+exe = GAME.EXE

@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Special Forces
+folder = C:\SPFORCES
+
+[run]
+exe = SFORCES.EXE
+
+[autoexec]
+SINTRO

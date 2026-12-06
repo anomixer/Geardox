@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Veil of Darkness
+folder = C:\VEILDARK
+
+[run]
+exe = VEIL.COM

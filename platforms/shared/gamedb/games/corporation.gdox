@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Corporation
+folder = C:\CORPORAT
+
+[run]
+exe = CORP.EXE

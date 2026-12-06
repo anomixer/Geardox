@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = F40 Pursuit Simulator
+folder = C:\F40PURSU
+
+[run]
+exe = CC2EGA.EXE
+
+[machine]
+video = ega

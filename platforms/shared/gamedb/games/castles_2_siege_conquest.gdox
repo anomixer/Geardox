@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Castles 2 - Siege & Conquest
+folder = C:\CASTLES2
+
+[run]
+exe = CASTLES2.EXE

@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Shufflepuck Cafe
+folder = C:\SHUFFLEP
+
+[run]
+exe = SHUFFLE.COM
+
+[machine]
+video = ega

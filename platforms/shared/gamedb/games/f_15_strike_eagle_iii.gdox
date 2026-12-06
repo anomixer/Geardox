@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = F-15 Strike Eagle III
+folder = C:\F15SE3
+
+[run]
+exe = F15CD\F15.EXE

@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Flight of the Intruder
+folder = C:\FLIGHTOF
+
+[run]
+exe = EFLIGHT.EXE
+
+[machine]
+video = ega

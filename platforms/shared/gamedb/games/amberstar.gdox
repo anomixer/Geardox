@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Amberstar
+folder = C:\AMBRSTAR
+
+[run]
+exe = AMBERSTA.EXE

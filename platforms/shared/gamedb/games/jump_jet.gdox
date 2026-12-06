@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Harrier Jump Jet
+folder = C:\JUMPJET
+
+[run]
+exe = HARR.COM

@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Gary Grigsby's War in Russia
+folder = C:\GGRIGWR
+
+[run]
+exe = WIR2.EXE

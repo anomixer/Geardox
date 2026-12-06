@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Spitfire Ace
+folder = C:\SPITFACE
+
+[run]
+boot = a
+
+[machine]
+video = cga

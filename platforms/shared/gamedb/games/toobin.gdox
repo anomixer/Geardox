@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Toobin'
+folder = C:\TOOBIN
+
+[run]
+exe = TOOBIN.EXE

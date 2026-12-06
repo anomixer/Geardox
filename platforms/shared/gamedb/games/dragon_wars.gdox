@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Dragon Wars
+folder = C:\DRAGONWA
+
+[run]
+exe = DRAGON.COM
+
+[machine]
+video = ega

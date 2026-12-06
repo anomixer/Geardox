@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Deathtrack
+folder = C:\DEATHTRA
+
+[run]
+exe = DTRACK.EXE
+
+[sound]
+midi = mt32

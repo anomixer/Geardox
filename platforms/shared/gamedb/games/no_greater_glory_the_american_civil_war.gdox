@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = No Greater Glory - The American Civil War
+folder = C:\NOGREATE
+
+[run]
+exe = BCOF.EXE
+
+[machine]
+video = ega

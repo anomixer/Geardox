@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Comanche CD
+folder = C:\COMANCHE
+
+[run]
+exe = COMANCHE.EXE

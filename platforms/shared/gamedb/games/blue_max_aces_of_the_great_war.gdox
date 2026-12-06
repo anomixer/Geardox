@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Blue Max - Aces of the Great War
+folder = C:\BMAXAGW
+
+[run]
+exe = BLUEMAX.EXE

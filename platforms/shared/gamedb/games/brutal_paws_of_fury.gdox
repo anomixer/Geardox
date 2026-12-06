@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Brutal - Paws of Fury
+folder = C:\BRUTALPA
+
+[run]
+exe = BRUTAL.EXE

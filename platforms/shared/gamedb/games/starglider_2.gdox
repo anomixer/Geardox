@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Starglider 2
+folder = C:\STRGLID2
+
+[run]
+exe = SG2.EXE

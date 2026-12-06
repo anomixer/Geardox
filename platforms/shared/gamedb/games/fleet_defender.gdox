@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Fleet Defender
+folder = C:\F14GOLD
+
+[run]
+exe = F14.COM
+
+[dos]
+memory = ems

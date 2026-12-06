@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Ascendancy
+folder = C:\ASCENDY
+
+[run]
+exe = ASCEND.EXE

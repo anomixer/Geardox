@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = Sherlock Holmes - The Case of the Serrated Scalpel
+folder = C:\SHCSS
+
+[run]
+exe = HOLMES\GAME.EXE
+cwd = HOLMES

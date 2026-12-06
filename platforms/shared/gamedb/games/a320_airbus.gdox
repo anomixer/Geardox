@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = A320 Airbus
+folder = C:\A320USA
+
+[run]
+exe = A320.COM

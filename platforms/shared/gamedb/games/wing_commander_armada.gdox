@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Wing Commander Armada
+folder = C:\WINGCOMM
+
+[dos]
+memory = ems
+
+[run]
+exe = ARMADA\ARMADA.EXE

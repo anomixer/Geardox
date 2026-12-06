@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Hyperspeed
+folder = C:\HYPERSPD
+
+[run]
+exe = HYPERSPD.EXE

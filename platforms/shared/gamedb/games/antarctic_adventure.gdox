@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Antarctic Adventure
+folder = C:\ANTADV
+
+[run]
+exe = ANTADV.EXE

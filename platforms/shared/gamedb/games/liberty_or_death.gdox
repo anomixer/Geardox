@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Liberty or Death
+folder = C:\LIBDEATH
+
+[run]
+exe = KOEI.COM

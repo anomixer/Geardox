@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Top Gun
+folder = C:\TOPGUN
+
+[run]
+exe = TOPGUN.EXE
+
+[machine]
+video = cga

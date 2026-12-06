@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Ys - The Vanished Omens
+folder = C:\YVANOME
+
+[run]
+exe = YS.EXE

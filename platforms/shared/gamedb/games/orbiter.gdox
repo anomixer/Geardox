@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Orbiter
+folder = C:\ORBITER
+
+[run]
+exe = ORBITER.EXE
+
+[machine]
+video = cga

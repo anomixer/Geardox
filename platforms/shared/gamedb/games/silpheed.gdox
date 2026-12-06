@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Silpheed
+folder = C:\SILPHEED
+
+[run]
+exe = SIERRA.EXE
+
+[machine]
+video = ega

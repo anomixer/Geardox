@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = Top Gun: Fire at Will
+folder = C:\
+
+[run]
+exe = TOPGUN\TOPGUN.EXE
+setup_exe = TOPGUN\SETUP.EXE

@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Conflict in Vietnam
+folder = C:\CONFV
+
+[run]
+exe = VIETNAM.COM

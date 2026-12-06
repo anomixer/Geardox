@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Midwinter
+folder = C:\MIDWINTE
+
+[run]
+exe = MIDWINTR.EXE

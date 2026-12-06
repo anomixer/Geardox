@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = The Hunt for Red October
+folder = C:\TREDOCT
+
+[run]
+exe = HFROVGA.EXE

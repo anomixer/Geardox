@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = QIX
+folder = C:\QIX
+
+[run]
+exe = QIX.EXE
+args = /E /K /A

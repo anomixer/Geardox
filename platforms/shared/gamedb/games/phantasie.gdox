@@ -1,0 +1,14 @@
+[geardox]
+version = 1
+
+[game]
+name = Phantasie
+folder = C:\PHANTASI
+
+[run]
+exe = PHANTASI.EXE
+
+[autoexec]
+R32768.COM
+M1.COM
+M2.COM

@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = BattleTech - The Crescent Hawk's Inception
+folder = C:\BATLTECH
+
+[run]
+exe = INCEPTIO\BTECH.EXE

@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = Great Naval Battles Vol II - Guadalcanal 1942-43
+folder = C:\GNB2G
+
+[run]
+exe = GNBG.EXE
+args = VESA480.DLL

@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = James Pond 2 - Codename - RoboCod
+folder = C:\JAMESPON
+
+[run]
+exe = ROBOCOD.EXE
+args = +S

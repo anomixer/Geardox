@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Heart of China
+folder = C:\HOC
+
+[run]
+exe = HOC.EXE

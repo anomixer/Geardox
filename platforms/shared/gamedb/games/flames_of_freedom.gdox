@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Flames of Freedom
+folder = C:\FLAMES
+
+[run]
+exe = FLAMES.EXE

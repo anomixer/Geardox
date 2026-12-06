@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Ikari Warriors
+folder = C:\IKARIWAR
+
+[run]
+exe = IKARI.COM
+
+[machine]
+video = ega

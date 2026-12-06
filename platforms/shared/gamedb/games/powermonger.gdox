@@ -1,0 +1,13 @@
+[geardox]
+version = 1
+
+[game]
+name = PowerMonger
+folder = C:\POWER
+
+[run]
+exe = GAME.EXE
+args = /1lrM
+
+[sound]
+midi = mt32

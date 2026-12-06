@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Jack Nicklaus' Greatest 18 Holes of Major Championship Golf
+folder = C:\JACKG18
+
+[run]
+exe = GOLFE.EXE
+
+[machine]
+video = ega

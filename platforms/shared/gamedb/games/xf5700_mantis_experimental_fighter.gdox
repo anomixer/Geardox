@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = XF5700 Mantis Experimental Fighter
+folder = C:\MANTIS
+
+[run]
+exe = MANTIS.COM

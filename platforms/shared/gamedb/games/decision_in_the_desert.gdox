@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Decision in the Desert
+folder = C:\DECDES
+
+[run]
+exe = DESERT.COM

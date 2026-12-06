@@ -1,0 +1,15 @@
+[geardox]
+version = 1
+
+[game]
+name = Subwar 2050
+folder = C:\SUBWARCD
+
+[run]
+exe = SUBWAR\SW.EXE
+
+[sound]
+midi = mt32
+
+[dos]
+memory = ems

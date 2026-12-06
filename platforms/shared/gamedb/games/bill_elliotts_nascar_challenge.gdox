@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Bill Elliott's NASCAR Challenge
+folder = C:\BILLELLI
+
+[run]
+exe = NASCAR.COM

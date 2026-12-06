@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = BattleTech - The Crescent Hawk's Revenge
+folder = C:\BATLTEC2
+
+[run]
+exe = REVENGE\REVENGE.EXE

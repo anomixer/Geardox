@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = World Class Leader Board
+folder = C:\WCLB
+
+[run]
+exe = GOLF.EXE

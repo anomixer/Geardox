@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Mean 18
+folder = C:\MEAN18
+
+[run]
+exe = GOLF.EXE
+
+[machine]
+video = ega

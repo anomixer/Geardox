@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = S.T.U.N. Runner
+folder = C:\STUNRUNN
+
+[run]
+exe = STUN.EXE

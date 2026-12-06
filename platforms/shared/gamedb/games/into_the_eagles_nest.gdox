@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Into the Eagle's Nest
+folder = C:\INTOTHEE
+
+[run]
+exe = MAIN.EXE
+
+[machine]
+video = ega

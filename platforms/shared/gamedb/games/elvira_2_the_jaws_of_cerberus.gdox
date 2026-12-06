@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = Elvira 2 - The Jaws of Cerberus
+folder = C:\ELVIRA2
+
+[run]
+exe = RUNIT.EXE
+args = gamepc /p

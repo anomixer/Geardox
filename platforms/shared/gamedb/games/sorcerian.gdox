@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Sorcerian
+folder = C:\SIERRA
+
+[run]
+exe = SIERRA.EXE
+
+[machine]
+video = ega

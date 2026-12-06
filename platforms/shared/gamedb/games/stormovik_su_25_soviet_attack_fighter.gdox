@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Stormovik - SU-25 Soviet Attack Fighter
+folder = C:\STORMOVI
+
+[run]
+exe = SU25.EXE

@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Cool Spot
+folder = C:\COOLSPOT
+
+[run]
+exe = SPOT.EXE

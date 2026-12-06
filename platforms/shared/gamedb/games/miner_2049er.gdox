@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Miner 2049er
+folder = C:\MINER204
+
+[run]
+exe = MINER.EXE
+
+[machine]
+video = cga

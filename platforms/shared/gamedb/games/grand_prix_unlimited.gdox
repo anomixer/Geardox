@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Grand Prix Unlimited
+folder = C:\GPRIXU
+
+[run]
+exe = GPU.EXE

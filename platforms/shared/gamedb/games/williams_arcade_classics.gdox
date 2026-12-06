@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Williams Arcade Classics
+folder = C:\ARCADE
+
+[run]
+exe = ARCADE.EXE

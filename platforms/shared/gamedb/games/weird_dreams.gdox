@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Weird Dreams
+folder = C:\WDREAMS
+
+[run]
+exe = WEIRD.EXE

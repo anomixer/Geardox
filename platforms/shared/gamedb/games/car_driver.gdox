@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Car & Driver
+folder = C:\CARDRIVE
+
+[run]
+exe = C&D.EXE

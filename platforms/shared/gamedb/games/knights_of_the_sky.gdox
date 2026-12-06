@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Knights of the Sky
+folder = C:\KOTS
+
+[run]
+exe = KNIGHTS.COM

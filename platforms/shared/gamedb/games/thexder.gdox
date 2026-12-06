@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Thexder
+folder = C:\THEXDER
+
+[run]
+exe = THEXDER.COM
+
+[dos]
+memory = none

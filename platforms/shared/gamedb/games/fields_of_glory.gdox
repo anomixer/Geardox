@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Fields of Glory
+folder = C:\FIELDGLO
+
+[run]
+exe = FOG32.EXE

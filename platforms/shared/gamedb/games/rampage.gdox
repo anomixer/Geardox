@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Rampage
+folder = C:\RAMPAGE
+
+[run]
+exe = RAMPAGE.EXE
+
+[machine]
+video = ega

@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Tracon II
+folder = C:\TRACONII
+
+[run]
+exe = TRACON.EXE

@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Battlehawks 1942
+folder = C:\BATTLEHA
+
+[run]
+exe = BH.EXE

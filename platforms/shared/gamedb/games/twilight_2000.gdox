@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Twilight - 2000
+folder = C:\TWSP
+
+[run]
+exe = 2000.COM

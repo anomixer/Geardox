@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Network Q RAC Rally
+folder = C:\NETWORKQ
+
+[run]
+exe = RALLY.EXE
+
+[dos]
+memory = ems

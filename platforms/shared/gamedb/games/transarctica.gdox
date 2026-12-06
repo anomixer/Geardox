@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Transarctica
+folder = C:\TRANS
+
+[run]
+exe = START.EXE

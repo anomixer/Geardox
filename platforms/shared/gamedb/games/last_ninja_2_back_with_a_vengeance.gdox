@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Last Ninja 2 - Back with a Vengeance
+folder = C:\LASTNINJ
+
+[run]
+exe = NINJA.COM
+
+[machine]
+video = ega

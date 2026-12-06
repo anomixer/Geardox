@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Speedball
+folder = C:\SPEEDBL
+
+[run]
+exe = EGA.EXE
+
+[machine]
+video = ega

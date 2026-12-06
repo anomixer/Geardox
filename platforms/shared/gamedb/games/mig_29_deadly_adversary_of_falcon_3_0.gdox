@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = MiG-29 - Deadly Adversary of Falcon 3.0
+folder = C:\MIG29DAF
+
+[run]
+exe = MIG29.EXE
+
+[dos]
+memory = ems

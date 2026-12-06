@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Bloodnet
+folder = C:\BLOODNET
+
+[run]
+exe = BLOODNET.COM
+
+[dos]
+memory = ems

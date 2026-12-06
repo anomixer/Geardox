@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Star Trek The Next Generation - A Final Unity
+folder = C:\
+
+[run]
+exe = STTNG\STTNG.EXE

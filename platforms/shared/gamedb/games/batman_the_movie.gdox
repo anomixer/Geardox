@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Batman - The Movie
+folder = C:\BATMANTH
+
+[run]
+exe = BATMAN.EXE

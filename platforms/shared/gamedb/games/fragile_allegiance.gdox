@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Fragile Allegiance
+folder = C:\FRAGALLE
+
+[run]
+exe = FRAGILE.EXE

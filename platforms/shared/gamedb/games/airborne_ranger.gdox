@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Airborne Ranger
+folder = C:\AIRBORNE
+
+[run]
+exe = AR.EXE

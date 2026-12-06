@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = The Perfect General
+folder = C:\GENERAL
+
+[run]
+exe = GENERAL.EXE

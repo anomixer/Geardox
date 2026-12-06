@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Machiavelli the Prince
+folder = C:\MACHPRIN
+
+[run]
+exe = PRINCE.EXE

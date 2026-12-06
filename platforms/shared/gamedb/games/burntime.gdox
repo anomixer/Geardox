@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = Burntime
+folder = C:\BURNTIME
+
+[run]
+exe = BURN.EXE
+args = /5 /220 /1

@@ -1,0 +1,16 @@
+[geardox]
+version = 1
+
+[game]
+name = Hired Guns
+folder = C:\HIREDGUN
+
+[run]
+exe = EXECUTE\HGMAIN.EXE
+cwd = .
+
+[dos]
+memory = ems
+
+[sound]
+midi = mt32

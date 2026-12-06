@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = Top Gun Danger Zone
+folder = C:\TOPGUNDA
+
+[run]
+exe = TGIIPVGA.EXE
+args = 1 sb

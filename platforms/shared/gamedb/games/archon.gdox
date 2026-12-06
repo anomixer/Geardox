@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Archon
+folder = C:\ARCHON
+
+[run]
+exe = ARCHON.COM
+
+[machine]
+video = cga

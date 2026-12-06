@@ -1,0 +1,16 @@
+[geardox]
+version = 1
+
+[game]
+name = Legacy - Realm of Terror
+folder = C:\LEGACY
+
+[run]
+exe = LEGSHIP.EXE
+
+[dos]
+memory = ems
+ems_kb = 2048
+
+[autoexec]
+COPY /Y SB16\*.* .

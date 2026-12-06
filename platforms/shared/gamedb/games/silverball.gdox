@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Silverball
+folder = C:\SILVERBA
+
+[run]
+exe = SILVER.EXE

@@ -1,0 +1,17 @@
+[geardox]
+version = 1
+
+[game]
+name = Task Force 1942
+folder = C:\TF1942
+
+[run]
+exe = TF.EXE
+
+[dos]
+memory = ems
+
+[autoexec]
+TFCRACK
+PLAY /M /J /K /X MPS_LOGO.SCR /S4 /A220 PSOUND.LOG
+PLAY /M /J /K /X TF1942.SCR /S4 /A220 PSOUND.TF

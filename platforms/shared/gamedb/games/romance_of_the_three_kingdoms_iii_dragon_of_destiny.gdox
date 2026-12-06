@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Romance of the Three Kingdoms III - Dragon of Destiny
+folder = C:\ROM3K3
+
+[run]
+exe = KOEI.COM

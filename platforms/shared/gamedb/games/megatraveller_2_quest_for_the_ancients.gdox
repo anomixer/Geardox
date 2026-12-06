@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = MegaTraveller 2 - Quest for the Ancients
+folder = C:\MEGATRA2
+
+[run]
+exe = MT2.COM

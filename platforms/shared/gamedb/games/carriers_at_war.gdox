@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Carriers at War
+folder = C:\CARRIWAR
+
+[run]
+exe = CAW1.EXE

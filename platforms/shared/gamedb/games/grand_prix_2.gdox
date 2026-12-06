@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Grand Prix 2
+folder = C:\GPRIX2
+
+[run]
+exe = GP2\GP2.EXE

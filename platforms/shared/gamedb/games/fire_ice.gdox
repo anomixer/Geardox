@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Fire & Ice
+folder = C:\FIREICE
+
+[run]
+exe = FIRE.EXE

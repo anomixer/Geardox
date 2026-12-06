@@ -1,0 +1,15 @@
+[geardox]
+version = 1
+
+[game]
+name = GATO
+folder = C:\GATO
+
+[run]
+exe = GATO1.EXE
+
+[machine]
+video = cga
+model = 386sx_20
+cpu_mhz = 16
+turbo = off

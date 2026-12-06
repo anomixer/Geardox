@@ -1,0 +1,13 @@
+[geardox]
+version = 1
+
+[game]
+name = Seal Team
+folder = C:\SEALTEAM
+
+[run]
+exe = ST.EXE
+
+[dos]
+memory = ems
+ems_kb = 2048

@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Crusade in Europe
+folder = C:\CRUSEURO
+
+[run]
+exe = CRUSADE.COM

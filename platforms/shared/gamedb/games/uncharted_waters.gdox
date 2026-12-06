@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Uncharted Waters
+folder = C:\WATERS
+
+[run]
+exe = KOEI.COM

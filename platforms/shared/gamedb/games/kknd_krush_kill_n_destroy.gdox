@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = KKND - Krush, Kill 'N' Destroy
+folder = C:\
+
+[run]
+exe = KKND\KKND.EXE

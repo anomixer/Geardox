@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Arkanoid
+folder = C:\ARKANOID
+
+[run]
+exe = ARKANOID.COM
+
+[machine]
+video = ega

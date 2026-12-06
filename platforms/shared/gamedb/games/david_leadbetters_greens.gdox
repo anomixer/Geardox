@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = David Leadbetter's Greens
+folder = C:\GREENS
+
+[run]
+exe = GOLFPROG.EXE

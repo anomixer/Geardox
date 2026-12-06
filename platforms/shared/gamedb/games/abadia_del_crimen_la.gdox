@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Abadia del Crimen, La
+folder = C:\ABADIA
+
+[run]
+exe = ABADIA.EXE

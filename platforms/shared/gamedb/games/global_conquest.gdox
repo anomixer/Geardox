@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Global Conquest
+folder = C:\GLOBCONQ
+
+[run]
+exe = CONQUEST.EXE

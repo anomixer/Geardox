@@ -1,0 +1,13 @@
+[geardox]
+version = 1
+
+[game]
+name = Will Harvey's Zany Golf
+folder = C:\WILLHARV
+
+[run]
+exe = ZANY.COM
+args = m
+
+[machine]
+video = ega

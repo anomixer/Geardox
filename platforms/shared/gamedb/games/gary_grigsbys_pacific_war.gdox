@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Gary Grigsby's Pacific War
+folder = C:\GGRIGPW
+
+[run]
+exe = PAC.EXE

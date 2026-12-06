@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = Ween - The Prophecy
+folder = C:\WEEN
+
+[run]
+exe = LOADER.EXE
+args = vga mouse lg_us

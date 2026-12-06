@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Wizball
+folder = C:\WIZBALL
+
+[run]
+exe = WIZBALL.EXE
+
+[machine]
+video = cga

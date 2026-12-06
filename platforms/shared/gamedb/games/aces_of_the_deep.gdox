@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Aces of the Deep
+folder = C:\
+
+[run]
+exe = DYNAMIX\AODCD\AODCD.EXE
