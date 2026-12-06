@@ -1,0 +1,15 @@
+[geardox]
+version = 1
+
+[game]
+name = Final Assault
+folder = C:\FINALASS
+
+[run]
+exe = ASSAULT.COM
+
+[machine]
+model = 386sx_20
+cpu_mhz = 16
+turbo = off
+video = cga
