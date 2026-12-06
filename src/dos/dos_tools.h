@@ -44,7 +44,7 @@ extern const u8 k_dos_gdxcd[];
 extern const u32 k_dos_gdxcd_size;
 extern const u8 k_dos_gdxenv[];
 extern const u32 k_dos_gdxenv_size;
-extern const u8 k_dos_gdxexep[];
-extern const u32 k_dos_gdxexep_size;
+extern const u8 k_dos_gdxtsr[];
+extern const u32 k_dos_gdxtsr_size;
 
 #endif /* DOS_TOOLS_H */

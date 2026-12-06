@@ -1,6 +1,7 @@
-; GDXEXEP.COM: stays resident on FreeDOS so that programs packed by early EXEPACK run when INT 21h AX=4B01h or 4B03h
-; loads them below 64 KB. Their unpacker needs the address wrap at 1 MB, and FreeDOS turns A20 off only for AX=4B00h,
-; so the unpacker's first instruction becomes a call here that turns A20 off through XMS, as FreeDOS does for 4B00h
+; GDXTSR.COM: stays resident on FreeDOS and does what programs expect from MS-DOS. Programs packed by early EXEPACK run
+; when INT 21h AX=4B01h or 4B03h loads them below 64 KB: their unpacker needs the address wrap at 1 MB, and FreeDOS turns
+; A20 off only for AX=4B00h, so the unpacker's first instruction becomes a call here that turns A20 off through XMS, as
+; FreeDOS does for 4B00h. A CD's volume label of exactly eight characters gets the dot after them that MS-DOS gives it
 org 100h
     jmp install
 
@@ -12,11 +13,19 @@ function db 0
 header times 18h db 0
 
 int21:
+    cmp ah, 4Eh
+    je .label
     cmp ax, 4B01h
     je .load
     cmp ax, 4B03h
     je .load
+.pass:
     jmp far [cs:old21]
+.label:
+    test cl, 8
+    jz .pass
+    mov [cs:function], ah
+    jmp .call
 .load:
     mov [cs:function], al
     mov [cs:block], bx
@@ -74,6 +83,8 @@ read_header:
 .x: ret
 
 patch:
+    cmp byte [cs:function], 4Eh
+    je dot
     les bx, [cs:block]
     cmp byte [cs:function], 1
     jne .overlay
@@ -117,6 +128,28 @@ patch:
     mov byte [es:di], 9Ah
     mov word [es:di + 1], fix
     mov [es:di + 3], cs
+.x: ret
+
+dot:
+    mov ah, 2Fh
+    int 21h
+    test byte [es:bx], 80h
+    jz .x
+    test byte [es:bx + 15h], 8
+    jz .x
+    lea di, [bx + 1Eh]
+    mov cx, 8
+.scan:
+    mov al, [es:di]
+    or al, al
+    jz .x
+    cmp al, '.'
+    je .x
+    inc di
+    loop .scan
+    cmp byte [es:di], 0
+    jne .x
+    mov word [es:di], 2Eh
 .x: ret
 
 fix:

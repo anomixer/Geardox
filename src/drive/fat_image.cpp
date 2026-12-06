@@ -627,7 +627,7 @@ bool FatImage::AddFreeDOS(bool hidden, const std::vector<std::string>& reserved)
         AddDosTool((u32)bin, "GDXIPX.COM", k_dos_gdxipx, k_dos_gdxipx_size) &&
         AddDosTool((u32)bin, "GDXCD.COM", k_dos_gdxcd, k_dos_gdxcd_size) &&
         AddDosTool((u32)bin, "GDXENV.COM", k_dos_gdxenv, k_dos_gdxenv_size) &&
-        AddDosTool((u32)bin, "GDXEXEP.COM", k_dos_gdxexep, k_dos_gdxexep_size) &&
+        AddDosTool((u32)bin, "GDXTSR.COM", k_dos_gdxtsr, k_dos_gdxtsr_size) &&
         AddDosTool((u32)bin, "GDXPAD.COM", k_dos_gdxpad, k_dos_gdxpad_size) &&
         AddDosTool((u32)bin, "POWEROFF.COM", k_dos_poweroff, k_dos_poweroff_size);
 
