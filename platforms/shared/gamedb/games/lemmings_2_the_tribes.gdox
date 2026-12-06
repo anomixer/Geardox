@@ -7,3 +7,6 @@ folder = C:\LEMMINGS
 
 [run]
 exe = L2.EXE
+
+[dos]
+ems_kb = 1024

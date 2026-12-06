@@ -9,4 +9,6 @@ folder = C:\WIZBALL
 exe = WIZBALL.EXE
 
 [machine]
+model = 386sx_20
+turbo = off
 video = cga

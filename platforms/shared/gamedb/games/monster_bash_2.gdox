@@ -7,3 +7,6 @@ folder = C:\BASH
 
 [run]
 exe = BASH2.EXE
+
+[dos]
+ems_kb = 128

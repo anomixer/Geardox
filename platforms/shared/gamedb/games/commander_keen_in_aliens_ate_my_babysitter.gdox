@@ -10,4 +10,3 @@ exe = KEEN6.EXE
 
 [machine]
 model = 486sx_33
-video = ega

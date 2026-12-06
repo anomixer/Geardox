@@ -2041,8 +2041,7 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "exe = KEEN4E.EXE\n"
         "\n"
         "[machine]\n"
-        "model = 486sx_33\n"
-        "video = ega\n" },
+        "model = 486sx_33\n" },
     { "commander_keen_5_the_armageddon_machine", "Commander Keen 5: The Armageddon Machine",
         "[geardox]\n"
         "version = 1\n"
@@ -2055,8 +2054,7 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "exe = KEEN5E.EXE\n"
         "\n"
         "[machine]\n"
-        "model = 486sx_33\n"
-        "video = ega\n" },
+        "model = 486sx_33\n" },
     { "commander_keen_in_aliens_ate_my_babysitter", "Commander Keen in Aliens Ate My Babysitter!",
         "[geardox]\n"
         "version = 1\n"
@@ -2069,8 +2067,7 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "exe = KEEN6.EXE\n"
         "\n"
         "[machine]\n"
-        "model = 486sx_33\n"
-        "video = ega\n" },
+        "model = 486sx_33\n" },
     { "commander_keen_in_keen_dreams", "Commander Keen in Keen Dreams",
         "[geardox]\n"
         "version = 1\n"
@@ -5980,7 +5977,10 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "folder = C:\\LEMMINGS\n"
         "\n"
         "[run]\n"
-        "exe = L2.EXE\n" },
+        "exe = L2.EXE\n"
+        "\n"
+        "[dos]\n"
+        "ems_kb = 1024\n" },
     { "lhx_attack_chopper", "LHX Attack Chopper",
         "[geardox]\n"
         "version = 1\n"
@@ -6775,7 +6775,10 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "folder = C:\\BASH\n"
         "\n"
         "[run]\n"
-        "exe = BASH1.EXE\n" },
+        "exe = BASH1.EXE\n"
+        "\n"
+        "[dos]\n"
+        "ems_kb = 128\n" },
     { "monster_bash_2", "Monster Bash 2",
         "[geardox]\n"
         "version = 1\n"
@@ -6785,7 +6788,10 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "folder = C:\\BASH\n"
         "\n"
         "[run]\n"
-        "exe = BASH2.EXE\n" },
+        "exe = BASH2.EXE\n"
+        "\n"
+        "[dos]\n"
+        "ems_kb = 128\n" },
     { "monster_bash_3", "Monster Bash 3",
         "[geardox]\n"
         "version = 1\n"
@@ -6795,7 +6801,10 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "folder = C:\\BASH\n"
         "\n"
         "[run]\n"
-        "exe = BASH3.EXE\n" },
+        "exe = BASH3.EXE\n"
+        "\n"
+        "[dos]\n"
+        "ems_kb = 128\n" },
     { "monty_pythons_flying_circus", "Monty Python's Flying Circus",
         "[geardox]\n"
         "version = 1\n"
@@ -9802,7 +9811,10 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[run]\n"
         "exe = BWING.EXE\n"
-        "setup_exe = INSTALL.EXE\n" },
+        "setup_exe = INSTALL.EXE\n"
+        "\n"
+        "[dos]\n"
+        "ems_kb = 2500\n" },
     { "starflight", "Starflight",
         "[geardox]\n"
         "version = 1\n"
@@ -12567,6 +12579,8 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "exe = WIZBALL.EXE\n"
         "\n"
         "[machine]\n"
+        "model = 386sx_20\n"
+        "turbo = off\n"
         "video = cga\n" },
     { "wolfenstein_3d", "Wolfenstein 3D",
         "[geardox]\n"

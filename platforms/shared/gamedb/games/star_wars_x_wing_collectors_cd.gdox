@@ -8,3 +8,6 @@ folder = C:\
 [run]
 exe = BWING.EXE
 setup_exe = INSTALL.EXE
+
+[dos]
+ems_kb = 2500
