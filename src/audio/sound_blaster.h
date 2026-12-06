@@ -80,6 +80,8 @@ public:
         bool resetting;
         bool reset_pending;
         u64 ready_clocks;
+        u32 trigger_clocks;
+        bool trigger_16;
         bool midi_uart;
         u8 command;
         u8 operands[SOUND_BLASTER_OPERANDS];
@@ -191,6 +193,7 @@ private:
     u8 DecodeADPCM(u8 code, int bits);
 
     void UpdateReset(u64 clocks);
+    void ClockTrigger(u32 clocks);
     void AddOutput(u8 value);
     u8 ReadData();
     void WriteDSP(u8 value);

@@ -25,6 +25,9 @@
 
 INLINE void SoundBlaster::Clock(u32 clocks)
 {
+    if (unlikely(m_state.trigger_clocks != 0))
+        ClockTrigger(clocks);
+
     if (!IsRunning())
         return;
 

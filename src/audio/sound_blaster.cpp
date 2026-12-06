@@ -27,6 +27,7 @@
 
 // About 100 microseconds until 0AAh, Creative's "typically"
 static const u64 k_sound_blaster_reset_clocks = GDOX_MACHINE_CLOCK_RATE / 10000;
+static const u32 k_sound_blaster_trigger_clocks = GDOX_MACHINE_CLOCK_RATE / 100000;
 static const u8 k_sound_blaster_ready = 0xAA;
 static const u8 k_sound_blaster_asp_version = 0x18;
 static const u32 k_sound_blaster_default_block = 0x8000;
@@ -179,6 +180,8 @@ void SoundBlaster::ResetDSP()
     m_state.speaker = false;
     m_state.irq_8 = false;
     m_state.irq_16 = false;
+    m_state.trigger_clocks = 0;
+    m_state.trigger_16 = false;
     m_state.rate_numerator = k_sound_blaster_default_rate;
     m_state.rate_denominator = 1;
     m_state.block_size = k_sound_blaster_default_block;
@@ -611,6 +614,24 @@ void SoundBlaster::UpdateReset(u64 clocks)
     AddOutput(k_sound_blaster_ready);
 }
 
+void SoundBlaster::ClockTrigger(u32 clocks)
+{
+    if (clocks < m_state.trigger_clocks)
+    {
+        m_state.trigger_clocks -= clocks;
+        return;
+    }
+
+    m_state.trigger_clocks = 0;
+
+    if (m_state.trigger_16)
+        m_state.irq_16 = true;
+    else
+        m_state.irq_8 = true;
+
+    UpdateIRQ();
+}
+
 void SoundBlaster::AddOutput(u8 value)
 {
     if (m_state.output_count >= SOUND_BLASTER_OUTPUT_SIZE)
@@ -1010,12 +1031,9 @@ void SoundBlaster::Execute()
             AddOutput(m_state.test_register);
             break;
         case 0xF2:
-            m_state.irq_8 = true;
-            UpdateIRQ();
-            break;
         case 0xF3:
-            m_state.irq_16 = true;
-            UpdateIRQ();
+            m_state.trigger_16 = m_state.command == 0xF3;
+            m_state.trigger_clocks = k_sound_blaster_trigger_clocks;
             break;
         case 0xF8:
             AddOutput(0x00);
@@ -1522,12 +1540,14 @@ u64 SoundBlaster::GetReadStableUntil(u16 port) const
 // Frames read ahead play without one, up to the frame whose request reaches the controller again
 u64 SoundBlaster::GetClocksToEvent() const
 {
+    u64 trigger = m_state.trigger_clocks != 0 ? m_state.trigger_clocks : GDOX_NO_EVENT;
+
     if (!IsRunning())
-        return GDOX_NO_EVENT;
+        return trigger;
 
     u64 numerator = m_state.rate_numerator;
     u64 frames = 1 + GetFramesAhead();
-    return div_ceil_u64((frames * GetPeriod()) - m_state.phase, numerator);
+    return MIN(trigger, div_ceil_u64((frames * GetPeriod()) - m_state.phase, numerator));
 }
 
 void SoundBlaster::TraceCommand()
@@ -1669,6 +1689,8 @@ void SoundBlaster::Serialize(StateSerializer& serializer)
     G_SERIALIZE(serializer, m_state.adpcm_byte);
     G_SERIALIZE(serializer, m_state.adpcm_codes);
     G_SERIALIZE(serializer, m_state.adpcm_seed);
+    G_SERIALIZE(serializer, m_state.trigger_clocks);
+    G_SERIALIZE(serializer, m_state.trigger_16);
     G_SERIALIZE(serializer, m_state.irq_8);
     G_SERIALIZE(serializer, m_state.irq_16);
     G_SERIALIZE(serializer, m_state.irq_mpu);
