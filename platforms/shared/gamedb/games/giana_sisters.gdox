@@ -1,0 +1,9 @@
+[geardox]
+version = 1
+
+[game]
+name = Giana Sisters
+folder = C:\GIANA
+
+[run]
+exe = GIANA.EXE
