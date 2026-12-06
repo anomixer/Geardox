@@ -3800,7 +3800,10 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "folder = C:\\FIFAINTE\n"
         "\n"
         "[run]\n"
-        "exe = FIFA\\FIFA.EXE\n" },
+        "exe = FIFA\\FIFA.EXE\n"
+        "\n"
+        "[machine]\n"
+        "model = pentium_75\n" },
     { "fifa_soccer_96", "FIFA Soccer 96",
         "[geardox]\n"
         "version = 1\n"

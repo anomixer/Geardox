@@ -7,3 +7,6 @@ folder = C:\FIFAINTE
 
 [run]
 exe = FIFA\FIFA.EXE
+
+[machine]
+model = pentium_75
