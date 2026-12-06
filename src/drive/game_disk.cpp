@@ -1382,9 +1382,9 @@ std::string GameDisk::GetConfigSys(const GDOX_Machine_Config& machine) const
         if (info.memory == GDOX_GAME_MEMORY_XMS)
             out += "DOS=HIGH\r\nDEVICE=C:\\FREEDOS\\BIN\\HIMEMX.EXE\r\n";
         else if (info.memory == GDOX_GAME_MEMORY_UMB)
-            out += "DOS=HIGH,UMB\r\nDOSDATA=UMB\r\nDEVICE=C:\\FREEDOS\\BIN\\JEMMEX.EXE NOEMS\r\n";
+            out += "DOS=HIGH,UMB\r\nDOSDATA=UMB\r\nDEVICE=C:\\FREEDOS\\BIN\\JEMMEX.EXE NOEMS NOVDS\r\n";
         else if (info.memory == GDOX_GAME_MEMORY_EMS)
-            out += "DOS=HIGH,UMB\r\nDOSDATA=UMB\r\nDEVICE=C:\\FREEDOS\\BIN\\JEMMEX.EXE" + frame + "\r\n";
+            out += "DOS=HIGH,UMB\r\nDOSDATA=UMB\r\nDEVICE=C:\\FREEDOS\\BIN\\JEMMEX.EXE NOVDS" + frame + "\r\n";
 
         if (!info.cds.empty())
             out += "DEVICEHIGH=C:\\FREEDOS\\BIN\\UDVD2.SYS /D:FDCD0001\r\n";

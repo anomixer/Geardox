@@ -90,7 +90,7 @@ std::string DosDisk::GetConfigSys(int system, const DosImport_System* msdos)
 {
     if ((system != GDOX_GAME_SYSTEM_MSDOS) || !IsValidPointer(msdos))
         return dos_fs_config_header(false, 0) + "BUFFERS=20\r\nFILES=40\r\nDOS=HIGH,UMB\r\nDOSDATA=UMB\r\n"
-            "DEVICE=C:\\FREEDOS\\BIN\\JEMMEX.EXE NOEMS\r\nIDLEHALT=1\r\n"
+            "DEVICE=C:\\FREEDOS\\BIN\\JEMMEX.EXE NOEMS NOVDS\r\nIDLEHALT=1\r\n"
             "DEVICEHIGH=C:\\FREEDOS\\BIN\\UDVD2.SYS /D:FDCD0001\r\n" + dos_fs_shell_line(false);
 
     std::string out = dos_fs_config_header(true, msdos->version) + "BUFFERS=20\r\nFILES=40\r\nDOS=HIGH,UMB\r\n";
