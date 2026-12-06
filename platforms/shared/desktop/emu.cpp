@@ -130,6 +130,7 @@ static void load_cmos(int model);
 static void save_cmos(void);
 static void sync_cmos(void);
 static void notify_machine(void);
+static void notify_turbo(void);
 static bool restart_for_state(const char* path, int index);
 static void update_key_map(void);
 static std::string get_key_map_path(std::string* title);
@@ -841,6 +842,7 @@ bool emu_power_on(void)
 
     emu_update_joystick_type();
     notify_machine();
+    notify_turbo();
     emu_floppy_check_drives();
     reset_run_state();
     set_debug_start_state();
@@ -870,6 +872,7 @@ void emu_reset(void)
     geardox->ResetMedia();
     emu_update_joystick_type();
     notify_machine();
+    notify_turbo();
     emu_floppy_check_drives();
     reset_run_state();
     set_debug_start_state();
@@ -2586,6 +2589,12 @@ static void notify_machine(void)
 
     gui_notify(report.warning_count > 0 ? gui_NotificationWarning : gui_NotificationInfo, ICON_MD_MEMORY, message,
         detail.empty() ? NULL : detail.c_str(), "machine");
+}
+
+static void notify_turbo(void)
+{
+    if (geardox->IsPoweredOn() && !geardox->IsTurbo())
+        gui_notify(gui_NotificationInfo, ICON_MD_SPEED, "Turbo off", NULL, "turbo");
 }
 
 static void sync_cmos(void)

@@ -295,9 +295,7 @@ void gui_hotkey(config_HotkeyIndex hotkey, bool pressed)
             config_audio.enable ? "Audio unmuted" : "Audio muted", NULL, "mute", gui_NotificationDurationShort);
         break;
     case config_HotkeyIndex_Turbo:
-        emu_set_turbo(!emu_get_core()->IsTurbo());
-        gui_notify(gui_NotificationInfo, ICON_MD_SPEED, emu_get_core()->IsTurbo() ? "Turbo on" : "Turbo off", NULL, "turbo",
-            gui_NotificationDurationShort);
+        gui_action_turbo(!emu_get_core()->IsTurbo());
         break;
     case config_HotkeyIndex_SaveState:
         gui_action_save_state(NULL);

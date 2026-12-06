@@ -163,6 +163,13 @@ void gui_action_ffwd(void)
     }
 }
 
+void gui_action_turbo(bool turbo)
+{
+    emu_set_turbo(turbo);
+    gui_notify(gui_NotificationInfo, ICON_MD_SPEED, emu_get_core()->IsTurbo() ? "Turbo on" : "Turbo off", NULL, "turbo",
+        gui_NotificationDurationShort);
+}
+
 void gui_action_rewind_pressed(void)
 {
     if (emu_is_empty() || !config_rewind.enabled)

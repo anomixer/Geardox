@@ -4321,7 +4321,7 @@ json DebugAdapter::GetOPLRegisters(int chip, int bank)
 
 json DebugAdapter::SetTurbo(bool turbo)
 {
-    emu_set_turbo(turbo);
+    gui_action_turbo(turbo);
     return {{"success", true}, {"turbo", m_core->IsTurbo()}, {"cpu_clock_effective_hz", m_core->GetEffectiveCPUClockRate()}};
 }
 

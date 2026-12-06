@@ -980,7 +980,7 @@ static void menu_machine(void)
 
     if (ImGui::MenuItem("Turbo", config_hotkeys[config_HotkeyIndex_Turbo].str, &turbo))
     {
-        emu_set_turbo(turbo);
+        gui_action_turbo(turbo);
         menu_settings->turbo = turbo;
 
         if (emu_game_is_open())

@@ -33,6 +33,7 @@ EXTERN void gui_action_reset(void);
 EXTERN void gui_action_eject_media(void);
 EXTERN void gui_action_pause(void);
 EXTERN void gui_action_ffwd(void);
+EXTERN void gui_action_turbo(bool turbo);
 EXTERN void gui_action_rewind_pressed(void);
 EXTERN void gui_action_rewind_released(void);
 EXTERN void gui_action_save_screenshot(const char* path);
