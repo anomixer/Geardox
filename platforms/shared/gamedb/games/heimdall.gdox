@@ -7,3 +7,6 @@ folder = C:\HEIMDALL
 
 [run]
 exe = HEIMDALL.EXE
+
+[sound]
+midi = mt32

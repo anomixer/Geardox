@@ -3,10 +3,11 @@ version = 1
 
 [game]
 name = 3D Lemmings Winterland
-folder = C:\LEMMI3D
+folder = C:\
 
 [run]
-exe = L3D.EXE
+exe = LEMMI3D\L3D.EXE
+cwd = LEMMI3D
 
 [dos]
 memory = ems

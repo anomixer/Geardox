@@ -118,10 +118,11 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[game]\n"
         "name = 3D Lemmings Winterland\n"
-        "folder = C:\\LEMMI3D\n"
+        "folder = C:\\\n"
         "\n"
         "[run]\n"
-        "exe = L3D.EXE\n"
+        "exe = LEMMI3D\\L3D.EXE\n"
+        "cwd = LEMMI3D\n"
         "\n"
         "[dos]\n"
         "memory = ems\n"
@@ -4463,7 +4464,10 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "folder = C:\\HEIMDALL\n"
         "\n"
         "[run]\n"
-        "exe = HEIMDALL.EXE\n" },
+        "exe = HEIMDALL.EXE\n"
+        "\n"
+        "[sound]\n"
+        "midi = mt32\n" },
     { "helious", "Helious",
         "[geardox]\n"
         "version = 1\n"
@@ -13933,7 +13937,8 @@ const GDOX_DB_Release k_game_database_releases[] =
     { 585, 1312, 2, 0, 0, NULL, NULL, NULL },
     { 586, 1314, 2, 1, 0, NULL, NULL, "[sound]\n"
         "irq = 7\n" },
-    { 587, 1317, 2, 0, 0, NULL, NULL, NULL },
+    { 587, 1317, 2, 0, 0, NULL, NULL, "[sound]\n"
+        "mpu = off\n" },
     { 588, 1319, 2, 0, 0, NULL, NULL, NULL },
     { 589, 1321, 2, 0, 0, NULL, NULL, NULL },
     { 590, 1323, 2, 0, 0, NULL, NULL, NULL },
@@ -14567,8 +14572,8 @@ const GDOX_DB_File k_game_database_files[] =
     { 3252367, 0x06A082F8, "SNDFILES.RSC" },
     { 302236, 0x57049A3A, "PICTURE.EXE" },
     { 93601, 0xE95281C6, "PHOTO004.PCX" },
-    { 148061, 0x08F8C953, "L3D.EXE" },
-    { 2764551, 0x96A88E0D, "ANIM/C0B" },
+    { 148061, 0x08F8C953, "LEMMI3D/L3D.EXE" },
+    { 2764551, 0x96A88E0D, "LEMMI3D/ANIM/C0B" },
     { 158669, 0x4E4F2955, "BCVGA.EXE" },
     { 185024, 0xABE585F0, "BOX.DAT" },
     { 72440, 0x65D15FB9, "4X4TEAM.EXE" },
