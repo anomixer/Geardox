@@ -594,6 +594,19 @@
      default:
          return DISK_RET_EPARAM;
      }
+--- seabios-28aa463/src/hw/timer.c
++++ seabios/src/hw/timer.c
+@@ -280,4 +280,10 @@ pit_setup(void)
+     // maximum count of 0000H = 18.2Hz
+     outb(0x0, PORT_PIT_COUNTER0);
+     outb(0x0, PORT_PIT_COUNTER0);
++    // timer2: binary count, 16bit count, mode 3, with the divisor of the
++    // IBM 5170 POST beep (11/15/85 listing, p5-74, p5-75), as programs that
++    // only write a count expect the BIOS to leave it
++    outb(PM_SEL_TIMER2|PM_ACCESS_WORD|PM_MODE3|PM_CNT_BINARY, PORT_PIT_MODE);
++    outb(1208 & 0xFF, PORT_PIT_COUNTER2);
++    outb(1208 >> 8, PORT_PIT_COUNTER2);
+ }
 --- seabios-28aa463/src/malloc.c
 +++ seabios/src/malloc.c
 @@ -369,6 +369,8 @@ rom_get_max(void)
