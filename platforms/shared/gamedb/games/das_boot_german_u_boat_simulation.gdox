@@ -7,6 +7,3 @@ folder = C:\DASBOOTG
 
 [run]
 exe = DASBOOT.EXE
-
-[dos]
-memory = none

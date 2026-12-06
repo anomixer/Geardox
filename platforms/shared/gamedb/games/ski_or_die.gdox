@@ -7,6 +7,3 @@ folder = C:\SKIORDIE
 
 [run]
 exe = SKI.EXE
-
-[dos]
-memory = none

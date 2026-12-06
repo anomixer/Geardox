@@ -7,6 +7,3 @@ folder = C:\JORDANVS
 
 [run]
 exe = 1ON1.EXE
-
-[dos]
-memory = none

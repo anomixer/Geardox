@@ -2182,10 +2182,7 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "folder = C:\\DASBOOTG\n"
         "\n"
         "[run]\n"
-        "exe = DASBOOT.EXE\n"
-        "\n"
-        "[dos]\n"
-        "memory = none\n" },
+        "exe = DASBOOT.EXE\n" },
     { "day_of_the_tentacle", "Day of the Tentacle",
         "[geardox]\n"
         "version = 1\n"
@@ -4392,10 +4389,7 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "folder = C:\\JORDANVS\n"
         "\n"
         "[run]\n"
-        "exe = 1ON1.EXE\n"
-        "\n"
-        "[dos]\n"
-        "memory = none\n" },
+        "exe = 1ON1.EXE\n" },
     { "joust", "Joust",
         "[geardox]\n"
         "version = 1\n"
@@ -7630,10 +7624,7 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "folder = C:\\SKIORDIE\n"
         "\n"
         "[run]\n"
-        "exe = SKI.EXE\n"
-        "\n"
-        "[dos]\n"
-        "memory = none\n" },
+        "exe = SKI.EXE\n" },
     { "snood", "Snood",
         "[geardox]\n"
         "version = 1\n"
@@ -8748,9 +8739,6 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "[game]\n"
         "name = Test Drive\n"
         "folder = C:\\TSTDRIV\n"
-        "\n"
-        "[dos]\n"
-        "memory = none\n"
         "\n"
         "[run]\n"
         "exe = TD.EXE\n" },
