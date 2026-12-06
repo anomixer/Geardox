@@ -33,6 +33,7 @@ public:
     struct I8254_Counter
     {
         u16 reload;
+        u16 held;
         u16 count_latch;
         u8 write_latch;
         u8 access;
@@ -85,6 +86,7 @@ public:
 
 private:
     void LoadCount(I8254_Counter& counter, u16 raw, u64 tick);
+    void StopCounting(I8254_Counter& counter, u64 tick);
     void ReadBack(u8 value, u64 tick);
     u64 GetGateTick(const I8254_Counter& counter, u64 tick) const;
     void CommitReload(I8254_Counter& counter, u64 tick) const;

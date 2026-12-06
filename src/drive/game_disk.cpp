@@ -1416,8 +1416,9 @@ static void add_run(std::string* out, const std::string& base, const std::string
     std::string program = slash == std::string::npos ? target : target.substr(slash + 1);
     std::string where = cwd.empty() ? directory : backslashes(cwd);
     bool batch = ends_with_no_case(program.c_str(), ".bat");
+    bool other_drive = (target.size() > 1) && (target[1] == ':') && (to_upper_ascii(target[0]) != 'C');
 
-    if ((target.size() > 1) && (target[1] == ':') && (to_upper_ascii(target[0]) != 'C'))
+    if (other_drive && cwd.empty())
     {
         std::string inside = directory.size() > 2 ? directory.substr(2) : std::string();
 
@@ -1433,8 +1434,8 @@ static void add_run(std::string* out, const std::string& base, const std::string
     }
 
     *out += "CD \\" + dos_fs_join(base, where) + "\r\n";
-    *out += std::string(batch ? "CALL " : "") +
-        (strings_equal_ignore_case(where, directory) ? program : "C:\\" + dos_fs_join(base, target));
+    *out += std::string(batch ? "CALL " : "") + (other_drive ? target :
+        strings_equal_ignore_case(where, directory) ? program : "C:\\" + dos_fs_join(base, target));
     *out += rest.empty() ? "\r\n" : " " + rest + "\r\n";
 }
 

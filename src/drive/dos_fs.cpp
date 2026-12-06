@@ -394,7 +394,10 @@ std::string dos_fs_join(const std::string& base, const std::string& name)
 // SWITCHES=/F came with MS-DOS 6.0, and HIMEM's memory test, with /TESTMEM to skip it, with 6.2
 std::string dos_fs_config_header(bool msdos, int version)
 {
-    return (!msdos || (version >= 600)) ? "SWITCHES=/F\r\nLASTDRIVE=Z\r\n" : "LASTDRIVE=Z\r\n";
+    if (!msdos)
+        return "SWITCHES=/F\r\nLASTDRIVE=Z\r\nBREAK=OFF\r\n";
+
+    return version >= 600 ? "SWITCHES=/F\r\nLASTDRIVE=Z\r\n" : "LASTDRIVE=Z\r\n";
 }
 
 std::string dos_fs_himem_line(int version)
