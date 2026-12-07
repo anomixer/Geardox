@@ -6,7 +6,9 @@
 ; the first segment at offset 6 reads 00C0h; the shell's PSPs get MS-DOS's F01D:FEF0, which also reaches 000C0h.
 ; The CD extension SHSUCDX gives INT 2Fh AX=150Fh only the disc's own directory record: with the copy flag (CH bit 0)
 ; set it fails with error 1. GDXTSR loads before the extension, so GDXCD, which runs right after it, calls INT 2Fh
-; AX=0E800h and GDXTSR moves its INT 2Fh handler in front, to turn that record into MSCDEX's canonical one
+; AX=0E800h and GDXTSR moves its INT 2Fh handler in front, to turn that record into MSCDEX's canonical one, system use
+; bytes included (RBIL tables 02628 and 02629). SHSUCDX /U unloads only while INT 2Fh points at it, so when SHSUCDX asks
+; for that vector GDXTSR takes its handler out of the way first, and puts it back on the next AX=0E800h call
 org 100h
     jmp install
 
@@ -26,6 +28,9 @@ int21:
     je .load
     cmp ax, 4B03h
     je .load
+    cmp ax, 352Fh
+    jne .pass
+    call unhook
 .pass:
     jmp far [cs:old21]
 .label:
@@ -125,12 +130,68 @@ front2f:
 .pass:
     jmp far [cs:next2f]
 
+unhook:
+    cmp word [cs:next2f + 2], 0
+    je .x
+    push ax
+    push bx
+    push dx
+    push ds
+    push es
+    xor ax, ax
+    mov es, ax
+    cmp word [es:0BCh], front2f
+    jne .done
+    mov ax, cs
+    cmp [es:0BEh], ax
+    jne .done
+    mov ah, 62h
+    pushf
+    call far [cs:old21]
+    dec bx
+    mov es, bx
+    cmp dword [es:8], 'SHSU'
+    jne .done
+    cmp dword [es:0Ch], 'CDX'
+    jne .done
+    lds dx, [cs:next2f]
+    mov ax, 252Fh
+    pushf
+    call far [cs:old21]
+    mov word [cs:next2f + 2], 0
+.done:
+    pop es
+    pop ds
+    pop dx
+    pop bx
+    pop ax
+.x: ret
+
 canonical:
     mov dx, ax
     mov ds, si
     mov es, si
     mov bx, di
     cld
+    mov al, [bx + 20h]
+    mov ah, 0
+    mov bp, ax
+    add bp, 21h
+    test al, 1
+    jnz .pad
+    inc bp
+.pad:
+    mov al, [bx]
+    sub ax, bp
+    jnc .length
+    xor ax, ax
+.length:
+    cmp ax, 0DCh
+    jbe .system
+    mov ax, 0DCh
+.system:
+    push bp
+    push ax
     lea si, [bx + 1]
     mov cx, 5
     rep movsb
@@ -158,11 +219,30 @@ canonical:
     inc si
     inc si
     lodsb
+    cmp al, 25h
+    jbe .copy
+    mov al, 25h
+.copy:
     stosb
     mov cl, al
     xor ch, ch
     rep movsb
     mov byte [di], 0
+    pop cx
+    pop si
+    push cx
+    add si, bx
+    lea di, [bx + 41h]
+    cmp si, di
+    jae .move
+    add si, cx
+    dec si
+    add di, cx
+    dec di
+    std
+.move:
+    rep movsb
+    cld
     lea di, [bx + 18h]
     mov cl, [bx + 17h]
     xor dx, dx
@@ -183,7 +263,8 @@ canonical:
     loop .digit
 .done:
     mov [bx + 3Eh], dx
-    mov byte [bx + 40h], 0
+    pop ax
+    mov [bx + 40h], al
     ret
 
 read_header:
