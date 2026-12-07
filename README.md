@@ -32,11 +32,11 @@ Don't hesitate to report bugs or ask for new features by [opening an issue](http
     <tr>
       <td rowspan="2"><strong>Windows</strong></td>
       <td>Desktop x64</td>
-      <td><a href="https://github.com/drhelius/Geardox/releases/download/0.0.5/Geardox-0.0.5-desktop-windows-x64.zip">Geardox-0.0.5-desktop-windows-x64.zip</a></td>
+      <td><a href="https://github.com/drhelius/Geardox/releases/download/0.0.6/Geardox-0.0.6-desktop-windows-x64.zip">Geardox-0.0.6-desktop-windows-x64.zip</a></td>
     </tr>
     <tr>
       <td>Desktop ARM64</td>
-      <td><a href="https://github.com/drhelius/Geardox/releases/download/0.0.5/Geardox-0.0.5-desktop-windows-arm64.zip">Geardox-0.0.5-desktop-windows-arm64.zip</a></td>
+      <td><a href="https://github.com/drhelius/Geardox/releases/download/0.0.6/Geardox-0.0.6-desktop-windows-arm64.zip">Geardox-0.0.6-desktop-windows-arm64.zip</a></td>
     </tr>
     <tr>
       <td rowspan="3"><strong>macOS</strong></td>
@@ -45,11 +45,11 @@ Don't hesitate to report bugs or ask for new features by [opening an issue](http
     </tr>
     <tr>
       <td>Desktop Apple Silicon</td>
-      <td><a href="https://github.com/drhelius/Geardox/releases/download/0.0.5/Geardox-0.0.5-desktop-macos-arm64.zip">Geardox-0.0.5-desktop-macos-arm64.zip</a></td>
+      <td><a href="https://github.com/drhelius/Geardox/releases/download/0.0.6/Geardox-0.0.6-desktop-macos-arm64.zip">Geardox-0.0.6-desktop-macos-arm64.zip</a></td>
     </tr>
     <tr>
       <td>Desktop Intel</td>
-      <td><a href="https://github.com/drhelius/Geardox/releases/download/0.0.5/Geardox-0.0.5-desktop-macos-intel.zip">Geardox-0.0.5-desktop-macos-intel.zip</a></td>
+      <td><a href="https://github.com/drhelius/Geardox/releases/download/0.0.6/Geardox-0.0.6-desktop-macos-intel.zip">Geardox-0.0.6-desktop-macos-intel.zip</a></td>
     </tr>
     <tr>
       <td rowspan="6"><strong>Linux</strong></td>
@@ -62,24 +62,24 @@ Don't hesitate to report bugs or ask for new features by [opening an issue](http
     </tr>
     <tr>
       <td>Desktop Ubuntu 26.04 x64</td>
-      <td><a href="https://github.com/drhelius/Geardox/releases/download/0.0.5/Geardox-0.0.5-desktop-ubuntu26.04-x64.zip">Geardox-0.0.5-desktop-ubuntu26.04-x64.zip</a></td>
+      <td><a href="https://github.com/drhelius/Geardox/releases/download/0.0.6/Geardox-0.0.6-desktop-ubuntu26.04-x64.zip">Geardox-0.0.6-desktop-ubuntu26.04-x64.zip</a></td>
     </tr>
     <tr>
       <td>Desktop Ubuntu 26.04 ARM64</td>
-      <td><a href="https://github.com/drhelius/Geardox/releases/download/0.0.5/Geardox-0.0.5-desktop-ubuntu26.04-arm64.zip">Geardox-0.0.5-desktop-ubuntu26.04-arm64.zip</a></td>
+      <td><a href="https://github.com/drhelius/Geardox/releases/download/0.0.6/Geardox-0.0.6-desktop-ubuntu26.04-arm64.zip">Geardox-0.0.6-desktop-ubuntu26.04-arm64.zip</a></td>
     </tr>
     <tr>
       <td>Desktop Ubuntu 24.04 x64</td>
-      <td><a href="https://github.com/drhelius/Geardox/releases/download/0.0.5/Geardox-0.0.5-desktop-ubuntu24.04-x64.zip">Geardox-0.0.5-desktop-ubuntu24.04-x64.zip</a></td>
+      <td><a href="https://github.com/drhelius/Geardox/releases/download/0.0.6/Geardox-0.0.6-desktop-ubuntu24.04-x64.zip">Geardox-0.0.6-desktop-ubuntu24.04-x64.zip</a></td>
     </tr>
     <tr>
       <td>Desktop Ubuntu 24.04 ARM64</td>
-      <td><a href="https://github.com/drhelius/Geardox/releases/download/0.0.5/Geardox-0.0.5-desktop-ubuntu24.04-arm64.zip">Geardox-0.0.5-desktop-ubuntu24.04-arm64.zip</a></td>
+      <td><a href="https://github.com/drhelius/Geardox/releases/download/0.0.6/Geardox-0.0.6-desktop-ubuntu24.04-arm64.zip">Geardox-0.0.6-desktop-ubuntu24.04-arm64.zip</a></td>
     </tr>
     <tr>
       <td><strong>BSD</strong></td>
       <td>Desktop x64</td>
-      <td><a href="https://github.com/drhelius/Geardox/releases/download/0.0.5/Geardox-0.0.5-desktop-bsd-x64.zip">Geardox-0.0.5-desktop-bsd-x64.zip</a></td>
+      <td><a href="https://github.com/drhelius/Geardox/releases/download/0.0.6/Geardox-0.0.6-desktop-bsd-x64.zip">Geardox-0.0.6-desktop-bsd-x64.zip</a></td>
     </tr>
     <tr>
       <td><strong>MCPB</strong></td>
@@ -89,7 +89,7 @@ Don't hesitate to report bugs or ask for new features by [opening an issue](http
     <tr>
       <td><strong>RetroArch</strong></td>
       <td>Libretro Windows x64</td>
-      <td><a href="https://github.com/drhelius/Geardox/releases/download/0.0.5/Geardox-0.0.5-libretro-windows-x64.zip">Geardox-0.0.5-libretro-windows-x64.zip</a></td>
+      <td><a href="https://github.com/drhelius/Geardox/releases/download/0.0.6/Geardox-0.0.6-libretro-windows-x64.zip">Geardox-0.0.6-libretro-windows-x64.zip</a></td>
     </tr>
     <tr>
       <td><strong>Dev Builds</strong></td>
