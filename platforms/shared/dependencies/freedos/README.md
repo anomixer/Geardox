@@ -15,8 +15,11 @@ They live in `src/dos`, with their own `build.sh`.
 
 `KERNEL.SYS` is the kernel's `KERNL386.SYS`, because every Geardox model is a 386 or better, without its sign-on: `build.sh` unpacks it, empties the sign-on's format string and packs it
 again. `COMMAND.COM` is FreeCOM's with its internal `TITLE` command made unreachable (`build.sh` turns the name's first
-letter in the command table into 01h), so a game's own `TITLE.EXE` runs, as in MS-DOS. Everything else is a program
-from the packages, in `\FREEDOS\BIN`, and the license texts are in `\FREEDOS`.
+letter in the command table into 01h), so a game's own `TITLE.EXE` runs, as in MS-DOS. `JEMMEX.EXE` and `JEMM386.EXE`
+keep the caller's DX through EMS function 58h: `build.sh` saves EDX around the loop that fills the mappable physical
+address array, where Jemm used it as scratch and returned it. LIM EMS 4.0 modifies only AX and CX there (function 25,
+p96-p99), and Seal Team frees its stack buffer with the DX it passed. Everything else is a program from the packages,
+in `\FREEDOS\BIN`, and the license texts are in `\FREEDOS`.
 `CONFIG.SYS` and `AUTOEXEC.BAT` aren't in the ZIP: Geardox writes them for each disk it makes, the built-in FreeDOS disk
 and game disks alike. Geardox also adds GDXRUN, GDXDBG and POWEROFF to `\FREEDOS\BIN` from `src/dos`.
 

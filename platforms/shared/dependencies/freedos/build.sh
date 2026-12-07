@@ -17,6 +17,7 @@ trap 'rm -rf "$WORK_DIR"' EXIT
 import hashlib
 import io
 import os
+import re
 import struct
 import subprocess
 import sys
@@ -187,8 +188,22 @@ def command_without_title():
 
     return data.replace(b"\x00TITLE\x00", b"\x00\x01ITLE\x00")
 
+def jemm_keeping_dx(name):
+    data = read_member("jemm", name)
+    pattern = re.compile(rb"(\x3c\x01\x0f\x87....\x0f\xb6\x0d....\x66\x89\x4d\x18)\x3c\x01\x74\x28\xe3\x26"
+        rb"(\x0f\xb7\x75\x3c\xc1\xe6\x04\x0f\xb7\xff\x03\xfe\xb4\x00)\xe8\x16\x00\x00\x00"
+        rb"(\x0f\xb6\xd0\xb4\x00\xc1\xe0\x10\x8a\xa2....\xb0\x00\xab\xe2\xe8)(\xb4\x00\xc3\x51)", re.S)
+    found = pattern.findall(data)
+
+    if len(found) != 1:
+        sys.exit("%s has no EMS function 58h code to patch" % name)
+
+    return pattern.sub(lambda m: m.group(1) + b"\x74\x2a\xe3\x28\x52" + m.group(2) + b"\xe8\x17\x00\x00\x00" +
+        m.group(3) + b"\x5a" + m.group(4), data)
+
 def disk_files():
-    files = [(target, read_member(package, name)) for package, name, target in FILES]
+    files = [(target, jemm_keeping_dx(name) if package == "jemm" else read_member(package, name))
+        for package, name, target in FILES]
     files.append((BIN + "COMMAND.COM", command_without_title()))
     files.append(("KERNEL.SYS", kernel_without_sign_on()))
     files.append(("FREEDOS/COPYING.TXT", text_file("COPYING")))
