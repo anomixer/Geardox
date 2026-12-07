@@ -7,3 +7,6 @@ folder = C:\FORMULAO
 
 [run]
 exe = F1.EXE
+
+[input]
+joystick = none

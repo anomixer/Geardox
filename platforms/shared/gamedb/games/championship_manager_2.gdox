@@ -7,3 +7,4 @@ folder = C:\CHAMPMN2
 
 [run]
 exe = CM2.EXE
+setup_exe = SETSOUND.EXE
