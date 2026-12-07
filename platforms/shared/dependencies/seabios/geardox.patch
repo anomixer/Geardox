@@ -3795,7 +3795,7 @@ new file mode 100644
  #define VBE_VENDOR_STRING "SeaBIOS Developers"
  #define VBE_PRODUCT_STRING "SeaBIOS VBE Adapter"
  #define VBE_REVISION_STRING "Rev. 1"
-@@ -25,6 +31,17 @@ u32 VBE_total_memory VAR16 = 256 * 1024;
+@@ -25,7 +31,18 @@ u8 VBE_edid[256] VAR16;
  u32 VBE_capabilities VAR16;
  u32 VBE_framebuffer VAR16;
  u8 VBE_edid[256] VAR16;
@@ -3803,16 +3803,17 @@ new file mode 100644
 +// puts it in the info block only for a caller that passed 'VBE2' (p27), and a
 +// VBE 1.2 program that passes the same buffer to function 01h overwrites it.
 +u16 VBE_mode_list[111] VAR16;
-+
+ 
 +void
 +vbe_setup_mode_list(void)
 +{
 +    vgahw_list_modes(get_global_seg(), VBE_mode_list
 +                     , &VBE_mode_list[ARRAY_SIZE(VBE_mode_list) - 1]);
 +}
- 
++
  static void
  vbe_104f00(struct bregs *regs)
+ {
 @@ -52,9 +69,8 @@ vbe_104f00(struct bregs *regs)
              SEGOFF(get_global_seg(), (u32)VBE_OEM_STRING));
      SET_FARVAR(seg, info->capabilities, GET_GLOBAL(VBE_capabilities));
@@ -3836,7 +3837,7 @@ new file mode 100644
      regs->ax = 0x004f;
  }
  
-@@ -125,8 +137,12 @@ vbe_104f01(struct bregs *regs)
+@@ -125,11 +137,16 @@ vbe_104f01(struct bregs *regs)
      u16 mode_attr = VBE_MODE_ATTRIBUTE_SUPPORTED |
                      VBE_MODE_ATTRIBUTE_EXTENDED_INFORMATION_AVAILABLE |
                      VBE_MODE_ATTRIBUTE_COLOR_MODE |
@@ -3851,7 +3852,31 @@ new file mode 100644
      u32 framebuffer = 0;
      int planes = 1, banks = 1;
      u32 pages = GET_GLOBAL(VBE_total_memory) / ALIGN(height * linesize, 64*1024);
-@@ -431,7 +447,7 @@ static void
++    u32 reach = 0;
+     switch (memmodel) {
+     case MM_TEXT:
+         mode_attr &= ~VBE_MODE_ATTRIBUTE_GRAPHICS_MODE;
+@@ -151,12 +168,19 @@ vbe_104f01(struct bregs *regs)
+         framebuffer = GET_GLOBAL(VBE_framebuffer);
+         if (framebuffer)
+             mode_attr |= VBE_MODE_ATTRIBUTE_LINEAR_FRAME_BUFFER_MODE;
++        // Geardox: the CL-GD542x's 8-bit window offset reaches 256 granules, 1 MB at 4 KB (CL-GD542X Technical
++        // Reference Manual, January 1994, p229), so only the pages inside that reach count: a program that pages
++        // through the window would otherwise wrap onto the first ones
++        if (CONFIG_VGA_CIRRUS && win_granularity)
++            reach = 256 * win_granularity * 1024 / ALIGN(height * linesize, 64*1024);
+         break;
+     }
+     if (pages > 128)
+         pages = 128;
+     if (pages < 2)
+         pages++;
++    if (reach && pages > reach)
++        pages = reach;
+     SET_FARVAR(seg, info->mode_attributes, mode_attr);
+     SET_FARVAR(seg, info->planes, planes);
+     SET_FARVAR(seg, info->pages, pages - 1);
+@@ -431,7 +455,7 @@ vbe_104f0a(struct bregs *regs)
  vbe_104f0a(struct bregs *regs)
  {
      debug_stub(regs);
