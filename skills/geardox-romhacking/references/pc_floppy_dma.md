@@ -121,7 +121,7 @@ Drive timing is a machine setting, Real or Fast; a game opened from a descriptor
 
 - **Formats:** raw dumps (`.img`, `.ima`, `.vfd`, `.flp`, `.dsk`, `.hdm`, `.xdf`, `.bin` when raw), D77 and D88, `.mfm` flux images, a `.zip` holding them and an `.m3u` playlist of disks. All become one internal track list: each sector keeps its C, H, R, N, density, deleted mark and a status (ok, ID CRC, data CRC, no ID, no data), so copy-protected tracks survive. Up to 82 cylinders and 64 sectors a track.
 - **Raw geometry** comes from the size (cylinders×heads×sectors): 160 KB 40×1×8, 180 KB 40×1×9, 320 KB 40×2×8, 360 KB 40×2×9, 720 KB 80×2×9, 1.2 MB 80×2×15, 1.44 MB 80×2×18, 1.68 MB 80×2×21 (DMF), 2.88 MB 80×2×36; 512-byte sectors numbered from 1. A known size plus E5h padding takes that size. Otherwise the boot sector decides (media byte F0h or more, 8–36 sectors, 1 or 2 heads, at most 82 cylinders).
-- **Writes never touch the image file.** They go to a working copy, `name.CRC32.geardox.d77` in the save files folder's `Disks`, flushed after a few idle seconds, on eject and on exit. Without floppy persistence the disk is write protected. `modified` in `get_media_info`'s `floppy_drives` means changes not yet flushed.
+- **Writes** go where Remember Changes says: a working copy, `name.CRC32.geardox.d77` in the save files folder's `Disks` (the default), or the image file itself. ZIP, MFM, multi-disk and read-only images always use a working copy. They are flushed after a few idle seconds, on eject and on exit. With Remember Changes off the disk is write protected. `modified` in `get_media_info`'s `floppy_drives` means changes not yet flushed.
 
 ---
 

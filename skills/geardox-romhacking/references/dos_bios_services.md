@@ -170,7 +170,7 @@ SeaBIOS tries the floppy, then the hard disks, then the CD-ROM, unless the boot 
 
 | File | Built-in disks | Game disks |
 |---|---|---|
-| `CONFIG.SYS` | `SWITCHES=/F`, `LASTDRIVE=Z`, `BUFFERS=20`, `FILES=40`, the `umb` drivers, the idle driver, UDVD2 high, `SHELL=` with `/E:1024 /P` | The mode's lines, the descriptor's `files` and `buffers`, `[config_sys]`, UDVD2 only with a CD |
+| `CONFIG.SYS` | `SWITCHES=/F`, `LASTDRIVE=Z`, `BREAK=OFF` on FreeDOS (MS-DOS's default), `BUFFERS=20`, `FILES=40`, the `umb` drivers, the idle driver, UDVD2 high, `SHELL=` with `/E:1024 /P` | The mode's lines, the descriptor's `files` and `buffers`, `[config_sys]`, UDVD2 only with a CD |
 | `AUTOEXEC.BAT` | `PATH`, `TEMP=C:\TEMP`, `DIRCMD=/OGN`, `BLASTER=A220 I5 D1 H5 P330`, `PROMPT $P$G`, KEYB, CTMOUSE, SHSUCDX or MSCDEX | The same, `BLASTER` from the sound card in use, then the game's lines, `GDXRUN` and the game |
 
 - **PATH** is `C:\FREEDOS\BIN` on FreeDOS and `C:\DOS;C:\GEARDOX` on MS-DOS, where `\GEARDOX` holds CTMOUSE, UDVD2, GDXIDLE, GDXRUN, GDXDBG, POWEROFF and, for MS-DOS 5.0, SHSUCDX. CTMOUSE finds the PS/2 or the serial mouse.
