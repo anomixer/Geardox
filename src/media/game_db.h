@@ -6015,8 +6015,8 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "memory = ems\n"
         "ems_kb = 2048\n"
         "\n"
-        "[autoexec]\n"
-        "COPY /Y SB16\\*.* .\n" },
+        "[sound]\n"
+        "midi = mt32\n" },
     { "leisure_suit_larry_1_vga", "Leisure Suit Larry 1: In the Land of the Lounge Lizards",
         "[geardox]\n"
         "version = 1\n"
@@ -15986,7 +15986,7 @@ const GDOX_DB_File k_game_database_files[] =
     { 14235, 0xA542C265, "OUTDATA.BSV" },
     { 487712, 0xE52C8136, "LEGSHIP.EXE" },
     { 103018, 0x352E8B52, "BSAMPLES.CAT" },
-    { 34, 0xE657FA60, "SB16/LEGACY.CFG" },
+    { 34, 0x9847D807, "LEGACY.CFG" },
     { 1111226, 0x30C0D655, "RESOURCE.001" },
     { 109167, 0x61315487, "SCIDHUV.EXE" },
     { 456722, 0x7FA5E23E, "RESOURCE.001" },

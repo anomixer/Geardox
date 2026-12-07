@@ -12,5 +12,5 @@ exe = LEGSHIP.EXE
 memory = ems
 ems_kb = 2048
 
-[autoexec]
-COPY /Y SB16\*.* .
+[sound]
+midi = mt32
