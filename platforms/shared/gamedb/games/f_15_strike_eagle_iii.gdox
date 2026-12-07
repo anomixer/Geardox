@@ -7,3 +7,6 @@ folder = C:\F15SE3
 
 [run]
 exe = F15CD\F15.EXE
+
+[dos]
+ems_kb = 768

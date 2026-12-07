@@ -7,3 +7,6 @@ folder = C:\
 
 [run]
 exe = KKND\KKND.EXE
+
+[machine]
+ram_mb = 16

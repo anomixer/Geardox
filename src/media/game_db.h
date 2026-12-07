@@ -3804,7 +3804,10 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "folder = C:\\F15SE3\n"
         "\n"
         "[run]\n"
-        "exe = F15CD\\F15.EXE\n" },
+        "exe = F15CD\\F15.EXE\n"
+        "\n"
+        "[dos]\n"
+        "ems_kb = 768\n" },
     { "f_22_lightning_ii", "F-22 Lightning II",
         "[geardox]\n"
         "version = 1\n"
@@ -5859,7 +5862,10 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "folder = C:\\\n"
         "\n"
         "[run]\n"
-        "exe = KKND\\KKND.EXE\n" },
+        "exe = KKND\\KKND.EXE\n"
+        "\n"
+        "[machine]\n"
+        "ram_mb = 16\n" },
     { "klax", "Klax",
         "[geardox]\n"
         "version = 1\n"
