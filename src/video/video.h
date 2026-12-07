@@ -124,6 +124,7 @@ public:
         u32 retrace_end;
         u32 blank_start;
         u32 blank_end;
+        u32 blank_top;
         u32 ready_line;
         u32 event_line;
         u32 start_address;

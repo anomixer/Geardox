@@ -1249,11 +1249,18 @@ void Video::LatchFrameTiming()
     m_state.retrace_end = MIN(retrace + (retrace_length != 0 ? retrace_length : 16), m_state.frame_lines);
     m_state.ready_line = MIN(MAX(retrace, m_state.display_lines), m_state.frame_lines);
 
+    u8 extended_display = m_state.crtc[k_video_cr_extended_display];
+    bool blanks = !m_ega && !(m_cirrus && (extended_display & 0x20) != 0);
+    bool extended = m_cirrus && (extended_display & 0x80) != 0;
     u32 blank = GetVerticalBlankStart() + 1;
-    u32 blank_end = blank + ((m_state.crtc[k_video_cr_blank_end] - blank) & 0xFF);
+    u32 blank_value = m_state.crtc[k_video_cr_blank_end] |
+        (extended ? (u32)(m_state.crtc[k_video_cr_misc_control] & 0xC0) << 2 : 0);
+    u32 blank_end = blank + ((blank_value - blank) & (extended ? 0x3FF : 0xFF));
+    bool wraps = blanks && (blank * scale < m_state.frame_lines) && (blank_end * scale > m_state.frame_lines);
 
-    m_state.blank_start = m_ega ? 0 : MIN(blank * scale, m_state.frame_lines);
-    m_state.blank_end = m_ega ? 0 : MIN(blank_end * scale, m_state.frame_lines);
+    m_state.blank_start = blanks ? MIN(blank * scale, m_state.frame_lines) : 0;
+    m_state.blank_end = blanks ? MIN(blank_end * scale, m_state.frame_lines) : 0;
+    m_state.blank_top = wraps ? MIN(blank_value * scale, m_state.frame_lines) : 0;
 }
 
 void Video::StartFrame(u64 clocks)
@@ -2048,6 +2055,7 @@ void Video::Serialize(StateSerializer& serializer, int version)
     G_SERIALIZE(serializer, m_state.retrace_end);
     G_SERIALIZE(serializer, m_state.blank_start);
     G_SERIALIZE(serializer, m_state.blank_end);
+    G_SERIALIZE(serializer, m_state.blank_top);
     G_SERIALIZE(serializer, m_state.ready_line);
     G_SERIALIZE(serializer, m_state.event_line);
     G_SERIALIZE(serializer, m_state.start_address);

@@ -65,7 +65,7 @@ void Video::RenderRowPart(int row, int x, int end)
     u32* destination = (u32*)m_frame_buffer + row * m_render_width;
     u32 line = (u32)row * m_canvas_v_divider;
 
-    if (line >= m_state.blank_start && line < m_state.blank_end)
+    if ((line >= m_state.blank_start && line < m_state.blank_end) || (line < m_state.blank_top))
     {
         for (int i = x; i < end; i++)
             destination[i] = ToXRGB(0, 0, 0);
