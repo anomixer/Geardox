@@ -1,0 +1,10 @@
+[geardox]
+version = 1
+
+[game]
+name = SimCity 2000 CD-ROM Collection
+folder = C:\SC2000
+
+[run]
+exe = SC2000.EXE
+setup_exe = INSTALL.EXE
