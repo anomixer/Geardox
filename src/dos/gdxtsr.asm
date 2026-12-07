@@ -8,13 +8,15 @@
 ; set it fails with error 1. GDXTSR loads before the extension, so GDXCD, which runs right after it, calls INT 2Fh
 ; AX=0E800h and GDXTSR moves its INT 2Fh handler in front, to turn that record into MSCDEX's canonical one, system use
 ; bytes included (RBIL tables 02628 and 02629). SHSUCDX /U unloads only while INT 2Fh points at it, so when SHSUCDX asks
-; for that vector GDXTSR takes its handler out of the way first, and puts it back on the next AX=0E800h call
+; for that vector GDXTSR takes its handler out of the way first. If SHSUCDX exits with the vector still there, the
+; unload failed and the handler goes back in front; otherwise the next AX=0E800h call puts it back
 org 100h
     jmp install
 
 old21 dd 0
 old2f dd 0
 next2f dd 0
+away dd 0
 xms dd 0
 block dd 0
 load_segment dw 0
@@ -29,8 +31,12 @@ int21:
     cmp ax, 4B03h
     je .load
     cmp ax, 352Fh
-    jne .pass
+    jne .exit
     call unhook
+.exit:
+    cmp ah, 4Ch
+    jne .pass
+    call back
 .pass:
     jmp far [cs:old21]
 .label:
@@ -158,12 +164,48 @@ unhook:
     mov ax, 252Fh
     pushf
     call far [cs:old21]
+    mov ax, [cs:next2f]
+    mov [cs:away], ax
+    mov ax, [cs:next2f + 2]
+    mov [cs:away + 2], ax
     mov word [cs:next2f + 2], 0
 .done:
     pop es
     pop ds
     pop dx
     pop bx
+    pop ax
+.x: ret
+
+back:
+    cmp word [cs:away + 2], 0
+    je .x
+    push ax
+    push dx
+    push ds
+    push es
+    xor ax, ax
+    mov es, ax
+    mov ax, [cs:away]
+    cmp [es:0BCh], ax
+    jne .done
+    mov ax, [cs:away + 2]
+    cmp [es:0BEh], ax
+    jne .done
+    mov [cs:next2f + 2], ax
+    mov ax, [cs:away]
+    mov [cs:next2f], ax
+    push cs
+    pop ds
+    mov dx, front2f
+    mov ax, 252Fh
+    pushf
+    call far [cs:old21]
+.done:
+    mov word [cs:away + 2], 0
+    pop es
+    pop ds
+    pop dx
     pop ax
 .x: ret
 
