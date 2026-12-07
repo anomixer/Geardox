@@ -201,6 +201,64 @@ def jemm_keeping_dx(name):
     return pattern.sub(lambda m: m.group(1) + b"\x74\x2a\xe3\x28\x52" + m.group(2) + b"\xe8\x17\x00\x00\x00" +
         m.group(3) + b"\x5a" + m.group(4), data)
 
+def jemm_vcpi_entry(name, data):
+    data = bytearray(data)
+
+    def find(pattern, what):
+        found = [match.start() for match in re.finditer(pattern, bytes(data), re.S)]
+
+        if len(found) != 1:
+            sys.exit("%s has no %s to patch" % (name, what))
+
+        return found[0]
+
+    def near(at, target):
+        return struct.pack("<i", target - (at + 6))
+
+    entry = find(rb"\x66\x3d\x0c\xde\x74.\x66\x3d\x03\xde\x72.\x66\x3d\x05\xde\x77.", "VCPI protected-mode entry")
+    result = find(rb"\xc7\x45\x10....\xb4\x00\xc3", "VCPI entry offset")
+    copy = find(rb"\x0f\xb7\xf6\x03\xfe\xbe....\xa5\xa5\xa5\xa5"
+        rb"\x0f\xb7\x75\x3c\x0f\xb7\x7d\x00\xc1\xe6\x04\x03\xfe\xbe....\xb9", "VCPI descriptor copy") + 5
+    entry_linear = struct.unpack_from("<I", data, result + 3)[0]
+    delta = entry_linear - entry
+    switch = entry_linear + 6 + struct.unpack_from("<b", data, entry + 5)[0]
+    invalid = entry_linear + 12 + struct.unpack_from("<b", data, entry + 11)[0]
+    mapped = struct.unpack_from("<I", data, copy + 28)[0] // 4 * 0x1000
+    flat = struct.unpack_from("<I", data, copy + 1)[0]
+    gdt = flat - 8
+    limits = [find(re.escape(b"\xff\x01" + struct.pack("<I", gdt)), "GDT limit"),
+        find(rb"\x66\xc7\x43.\xff\x01\xc7\x43." + re.escape(struct.pack("<I", gdt)), "EMX GDT limit") + 4,
+        find(rb"\x66\x50\x68\xff\x01\xfa\x0f\x01\x56\xfa", "startup GDT limit") + 3]
+    tail = gdt + 0x180
+    stub = tail + 0x23
+    resume = stub + 43
+    base = entry_linear & 0xFFFF0000
+    descriptors = bytes(data[flat - delta:flat - delta + 16])
+
+    if (descriptors != b"\xff\xff\x00\x00\x00\x9a\xcf\x00\xff\xff\x00\x00\x00\x92\xcf\x00" or
+        bytes(data[tail - delta:tail - delta + 128]) != bytes(128) or tail + 128 > mapped or stub - base > 0xFFFF or
+        invalid != entry_linear + 18 + struct.unpack_from("<b", data, entry + 17)[0] or
+        bytes(data[invalid - delta:invalid - delta + 3]) != b"\xb4\x8f\xcb" or
+        bytes(data[switch - delta:switch - delta + 2]) != b"\xfa\xa1"):
+        sys.exit("%s has no free GDT tail for the VCPI entry" % name)
+
+    alias = struct.pack("<HHBBBB", 0xFFFF, base & 0xFFFF, (base >> 16) & 0xFF, 0x9A, 0xCF, base >> 24)
+    code = (alias + descriptors +
+        b"\xbe" + struct.pack("<I", tail) + b"\x6a\x06\x59\xf3\xa5\xc3" +
+        b"\x66\x3d\x0c\xde\x0f\x84" + near(stub + 4, switch) +
+        b"\x66\x3d\x03\xde\x0f\x82" + near(stub + 14, invalid) +
+        b"\x66\x3d\x05\xde\x0f\x87" + near(stub + 24, invalid) +
+        b"\x50\x8c\xc8\x83\xc0\x08\x50\x68" + struct.pack("<I", resume) + b"\xcb" +
+        b"\x58\xe9" + struct.pack("<i", entry_linear - (resume + 6)))
+    data[tail - delta:tail - delta + len(code)] = code
+    data[copy:copy + 9] = b"\xe8" + struct.pack("<i", tail + 0x18 - (copy + delta + 5)) + b"\x90\x90\x90\x90"
+    data[result + 3:result + 7] = struct.pack("<I", stub - base)
+
+    for limit in limits:
+        data[limit] = 0x7F
+
+    return bytes(data)
+
 def ctmouse_with_ril():
     data = bytearray(read_member("ctmouse", "CTMOUSE.EXE"))
     header = struct.unpack_from("<H", data, 8)[0] * 16
@@ -253,7 +311,7 @@ def ctmouse_with_ril():
 
 def member(package, name):
     if package == "jemm":
-        return jemm_keeping_dx(name)
+        return jemm_vcpi_entry(name, jemm_keeping_dx(name))
 
     return ctmouse_with_ril() if name == "CTMOUSE.EXE" else read_member(package, name)
 
