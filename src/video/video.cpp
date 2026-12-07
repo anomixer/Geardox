@@ -846,6 +846,45 @@ u8 Video::PeekEGA(u16 port, u64 clocks) const
     }
 }
 
+u8 Video::PeekEGARegister() const
+{
+    u8 group = m_state.ega_register >> 5;
+    u8 index = m_state.ega_register & 0x1F;
+
+    switch (group)
+    {
+        case 0:
+            if (index == 0x1F)
+                return m_state.crtc_index;
+            return index < VIDEO_CRTC_COUNT ? m_state.crtc[index] : 0xFF;
+        case 1:
+            if (index == 0x1F)
+                return m_state.sequencer_index;
+            return index < VIDEO_SEQUENCER_COUNT ? m_state.sequencer[index] : 0xFF;
+        case 2:
+            if (index == 0x1F)
+                return m_state.graphics_index;
+            return index < VIDEO_GRAPHICS_COUNT ? m_state.graphics[index] : 0xFF;
+        case 3:
+            if (index == 0x1F)
+                return m_state.attribute_index;
+            if (index == 0x1E)
+                return m_state.attribute_data ? 0x01 : 0x00;
+            return index < VIDEO_ATTRIBUTE_COUNT ? m_state.attribute[index] : 0xFF;
+        case 4:
+            return m_state.misc;
+        case 5:
+            return m_state.feature;
+        default:
+            return m_state.ega_position[group - 6];
+    }
+}
+
+void Video::SelectEGARegister(u8 value)
+{
+    m_state.ega_register = value;
+}
+
 u8 Video::PeekEGACRTC() const
 {
     u8 index = m_state.crtc_index;
@@ -2068,6 +2107,7 @@ void Video::Serialize(StateSerializer& serializer, int version)
     G_SERIALIZE(serializer, m_state.hidden_dac_reads);
     G_SERIALIZE_ARRAY(serializer, &m_state.dac_extended[0][0], sizeof(m_state.dac_extended));
     G_SERIALIZE_ARRAY(serializer, m_state.ega_position, 2);
+    G_SERIALIZE(serializer, m_state.ega_register);
     G_SERIALIZE(serializer, m_state.cga_mode);
     G_SERIALIZE(serializer, m_state.cga_color);
 

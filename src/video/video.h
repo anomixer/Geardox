@@ -108,6 +108,7 @@ public:
         u8 hidden_dac_reads;
         u8 dac_extended[VIDEO_DAC_EXT_COUNT][3];
         u8 ega_position[2];
+        u8 ega_register;
         u8 cga_mode;
         u8 cga_color;
         u32 latch;
@@ -168,6 +169,9 @@ public:
     u8 Read(u16 port, u64 clocks);
     u8 Peek(u16 port, u64 clocks) const;
     void Write(u16 port, u8 value, u64 clocks);
+    bool DecodesEGARegister(u16 port) const;
+    u8 PeekEGARegister() const;
+    void SelectEGARegister(u8 value);
     u64 GetSyncStableUntil(u64 clocks) const;
     void Synchronize(u64 clocks);
     void HandleEvent(u64 clocks);
@@ -547,6 +551,7 @@ static const u32 k_video_cga_base = 0xB8000;
 static const u32 k_video_cga_window_size = 0x8000;
 static const u32 k_video_cga_vsync_lines = 16;
 static const u8 k_video_ega_switches = 0x09;
+static const u16 k_video_ega_register_port = 0x0409;
 static const u32 k_video_aperture_base = 0x00E00000;
 static const u8 k_video_cirrus_id = 0x98;
 static const u8 k_video_cirrus_5446_id = 0xB8;

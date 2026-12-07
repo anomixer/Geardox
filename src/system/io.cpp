@@ -238,6 +238,11 @@ u8 IO::ReadPort(u16 port, GDOX_Bus_Access_Context& context)
             if (m_system_control->Decodes(port))
                 return m_system_control->Read(port, context.clocks);
             break;
+        case 0x0409:
+            // EGA register readback for the EGA BIOS
+            if (m_video->DecodesEGARegister(port))
+                return m_video->PeekEGARegister();
+            break;
         case 0x0511:
             // Firmware config data
             if (m_firmware_config->Decodes(port))
@@ -331,6 +336,9 @@ bool IO::Peek(u16 port, u64 clocks, u8& value) const
         case 0x0511:
             value = m_firmware_config->Peek(port);
             return m_firmware_config->Decodes(port);
+        case 0x0409:
+            value = m_video->DecodesEGARegister(port) ? m_video->PeekEGARegister() : 0xFF;
+            return m_video->DecodesEGARegister(port);
         default:
             if (m_video->Decodes(port & k_io_isa_mask))
             {
@@ -572,6 +580,11 @@ void IO::Write8(u16 port, u8 value, GDOX_Bus_Access_Context& context)
                 m_system_control->Write(port, value, context.clocks);
 
             context.end_batch = true;
+            break;
+        case 0x0409:
+            // EGA register readback for the EGA BIOS
+            if (m_video->DecodesEGARegister(port))
+                m_video->SelectEGARegister(value);
             break;
         case 0x0510:
             // Firmware config selector

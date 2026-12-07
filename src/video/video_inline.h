@@ -66,6 +66,11 @@ INLINE bool Video::Decodes(u16 port) const
     return port == 0x3B4 || port == 0x3B5 || port == 0x3BA || port == 0x3D4 || port == 0x3D5 || port == 0x3DA;
 }
 
+INLINE bool Video::DecodesEGARegister(u16 port) const
+{
+    return m_ega && port == k_video_ega_register_port;
+}
+
 INLINE bool Video::IsFrameReady() const
 {
     return m_frame_ready;
