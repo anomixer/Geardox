@@ -3,11 +3,16 @@
 ; A20 off only for AX=4B00h, so the unpacker's first instruction becomes a call here that turns A20 off through XMS, as
 ; FreeDOS does for 4B00h. A CD's volume label of exactly eight characters gets the dot after them that MS-DOS gives it.
 ; EXE programs copy the shell's CP/M CALL 5 address at PSP offset 5, which FreeDOS leaves at 0000:00C0, so the size of
-; the first segment at offset 6 reads 00C0h; the shell's PSPs get MS-DOS's F01D:FEF0, which also reaches 000C0h
+; the first segment at offset 6 reads 00C0h; the shell's PSPs get MS-DOS's F01D:FEF0, which also reaches 000C0h.
+; The CD extension SHSUCDX gives INT 2Fh AX=150Fh only the disc's own directory record: with the copy flag (CH bit 0)
+; set it fails with error 1. GDXTSR loads before the extension, so GDXCD, which runs right after it, calls INT 2Fh
+; AX=0E800h and GDXTSR moves its INT 2Fh handler in front, to turn that record into MSCDEX's canonical one
 org 100h
     jmp install
 
 old21 dd 0
+old2f dd 0
+next2f dd 0
 xms dd 0
 block dd 0
 load_segment dw 0
@@ -59,6 +64,111 @@ int21:
     popa
     popf
 .x: retf 2
+
+int2f:
+    cmp ax, 0E800h
+    jne .pass
+    push bx
+    push es
+    push ds
+    push dx
+    mov ax, 352Fh
+    int 21h
+    mov ax, es
+    mov dx, cs
+    cmp ax, dx
+    je .x
+    mov [cs:next2f], bx
+    mov [cs:next2f + 2], es
+    mov ds, dx
+    mov dx, front2f
+    mov ax, 252Fh
+    int 21h
+.x: pop dx
+    pop ds
+    pop es
+    pop bx
+    mov al, 0FFh
+    iret
+.pass:
+    jmp far [cs:old2f]
+
+front2f:
+    cmp ax, 150Fh
+    jne .pass
+    test ch, 1
+    jz .pass
+    cmp cl, 0FEh
+    jae .pass
+    push cx
+    push bp
+    mov bp, sp
+    push word [bp + 8]
+    mov bp, [bp]
+    and ch, 0FEh
+    call far [cs:next2f]
+    pop bp
+    pop cx
+    jc .x
+    pushf
+    pusha
+    push ds
+    push es
+    call canonical
+    pop es
+    pop ds
+    popa
+    popf
+.x: retf 2
+.pass:
+    jmp far [cs:next2f]
+
+canonical:
+    mov ds, si
+    mov es, si
+    mov bx, di
+    cld
+    lea si, [bx + 1]
+    mov cx, 5
+    rep movsb
+    mov ax, 800h
+    stosw
+    lea si, [bx + 0Ah]
+    movsw
+    movsw
+    lea si, [bx + 12h]
+    mov cx, 6
+    rep movsw
+    inc si
+    inc si
+    lodsb
+    stosb
+    mov cl, al
+    xor ch, ch
+    rep movsb
+    mov byte [di], 0
+    lea di, [bx + 18h]
+    mov cl, [bx + 17h]
+    xor dx, dx
+    mov al, ';'
+    repne scasb
+    jne .done
+    mov byte [di - 1], 0
+    lea ax, [di - 19h]
+    sub ax, bx
+    mov [bx + 17h], al
+.digit:
+    jcxz .done
+    movzx ax, byte [di]
+    sub al, '0'
+    imul dx, dx, 10
+    add dx, ax
+    inc di
+    loop .digit
+.done:
+    mov [bx + 3Eh], dx
+    mov byte [bx + 40h], 0
+    ret
 
 read_header:
     mov ax, [es:bx]
@@ -198,6 +308,13 @@ install:
     mov [old21 + 2], es
     mov dx, int21
     mov ax, 2521h
+    int 21h
+    mov ax, 352Fh
+    int 21h
+    mov [old2f], bx
+    mov [old2f + 2], es
+    mov dx, int2f
+    mov ax, 252Fh
     int 21h
     mov es, [2Ch]
     mov ah, 49h
