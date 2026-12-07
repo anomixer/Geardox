@@ -58,8 +58,8 @@ u8 I8237::Read(int reg)
     return value;
 }
 
-// The sheet calls 09h, 0Ah, 0Bh, 0Ch, 0Eh and 0Fh illegal to read, so nothing drives the bus. 0Dh is the temporary
-// register, which only memory to memory transfers load
+// The sheet calls 09h, 0Ah, 0Bh, 0Ch, 0Eh and 0Fh illegal to read, so nothing drives the bus, but the 82C206 and the
+// 82378ZB read the mask bits at 0Fh. 0Dh is the temporary register, which only memory to memory transfers load
 u8 I8237::Peek(int reg) const
 {
     if (reg < k_i8237_reg_status)
@@ -75,6 +75,8 @@ u8 I8237::Peek(int reg) const
             return (u8)(((m_state.request_levels | m_state.software_requests) << 4) | m_state.status_tc);
         case k_i8237_reg_master_clear:
             return 0x00;
+        case k_i8237_reg_all_mask:
+            return m_state.mask & 0x0F;
         default:
             return 0xFF;
     }
