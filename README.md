@@ -108,7 +108,7 @@ Don't hesitate to report bugs or ask for new features by [opening an issue](http
 ## Features
 
 - Very accurate 386, 486 and Pentium core that passes [test386](https://github.com/barotto/test386.asm) and [SingleStepTests/80386](https://github.com/singlesteptests/80386), with dynarec and 80-bit x87 FPU.
-- 386SX-20 and 386DX-33 (ISA), 486SX-33, 486DX2-66 and 486DX4-100 (VL-Bus), and Pentium 75 to 200 (Intel 430FX PCI) machines, with selectable CPU speed, RAM, FPU and Turbo.
+- 386SX-20 and 386DX-33 (ISA), 486DX-33, 486SX-33, 486DX2-66 and 486DX4-100 (VL-Bus), and Pentium 75 to 200 (Intel 430FX PCI) machines, with selectable CPU speed, RAM, FPU and Turbo.
 - Built-in SeaBIOS, SeaVGABIOS and FreeDOS: no BIOS or DOS files needed. Optional import of MS-DOS 5.0-6.22.
 - [Game descriptors](https://github.com/drhelius/Geardox/wiki/Game-Descriptors) (`gdox`) and a built-in [database](https://github.com/drhelius/Geardox/wiki/Game-Database) with hundreds of games: open a game folder or ZIP and it runs on the right machine and DOS.
 - IBM CGA, IBM EGA, VGA, and Cirrus Logic GD5428 (ISA, VL-Bus) and GD5446 (PCI) SVGA.

@@ -22,8 +22,8 @@
 
 #include "../common/common.h"
 
-#define GDOX_MACHINE_RELEASE_ORDER_COUNT 10
-#define GDOX_MACHINE_CPU_SPEED_COUNT 13
+#define GDOX_MACHINE_RELEASE_ORDER_COUNT 12
+#define GDOX_MACHINE_CPU_SPEED_COUNT 15
 #define GDOX_MACHINE_RAM_SIZE_COUNT 8
 #define GDOX_MACHINE_FEATURE_LOCAL_BUS 0x01
 #define GDOX_MACHINE_FEATURE_PCI 0x02
@@ -123,7 +123,9 @@ const GDOX_Machine_Profile k_machine_profiles[GDOX_MACHINE_COUNT] =
     { "Pentium 90", "pentium_90", "Generic Pentium 430FX", "1994", true, GDOX_MACHINE_CPU_PENTIUM, GDOX_MACHINE_FPU_INTEGRATED, 90000000, GDOX_MACHINE_MAP_32BIT, GDOX_MACHINE_FEATURE_PCI, k_machine_ram_pentium, 2, &k_machine_bus_p5_60, 60000000, 0x00000521 },
     { "Pentium 133", "pentium_133", "Generic Pentium 430FX", "1995", true, GDOX_MACHINE_CPU_PENTIUM, GDOX_MACHINE_FPU_INTEGRATED, 133333333, GDOX_MACHINE_MAP_32BIT, GDOX_MACHINE_FEATURE_PCI, k_machine_ram_pentium, 2, &k_machine_bus_p5_66, 66666667, 0x00000525 },
     { "Pentium 166", "pentium_166", "Generic Pentium 430FX", "1996", true, GDOX_MACHINE_CPU_PENTIUM, GDOX_MACHINE_FPU_INTEGRATED, 166666667, GDOX_MACHINE_MAP_32BIT, GDOX_MACHINE_FEATURE_PCI, k_machine_ram_pentium, 2, &k_machine_bus_p5_66, 66666667, 0x0000052C },
-    { "Pentium 200", "pentium_200", "Generic Pentium 430FX", "1996", true, GDOX_MACHINE_CPU_PENTIUM, GDOX_MACHINE_FPU_INTEGRATED, 200000000, GDOX_MACHINE_MAP_32BIT, GDOX_MACHINE_FEATURE_PCI, k_machine_ram_pentium, 2, &k_machine_bus_p5_66, 66666667, 0x0000052C }
+    { "Pentium 200", "pentium_200", "Generic Pentium 430FX", "1996", true, GDOX_MACHINE_CPU_PENTIUM, GDOX_MACHINE_FPU_INTEGRATED, 200000000, GDOX_MACHINE_MAP_32BIT, GDOX_MACHINE_FEATURE_PCI, k_machine_ram_pentium, 2, &k_machine_bus_p5_66, 66666667, 0x0000052C },
+    { "486DX-33", "486dx_33", "Generic 486DX AT", "1990", true, GDOX_MACHINE_CPU_80486DX, GDOX_MACHINE_FPU_INTEGRATED, 33000000, GDOX_MACHINE_MAP_32BIT, GDOX_MACHINE_FEATURE_LOCAL_BUS, k_machine_ram_486, 2, &k_machine_bus_486, 33000000, 0 },
+    { "Pentium 100", "pentium_100", "Generic Pentium 430FX", "1994", true, GDOX_MACHINE_CPU_PENTIUM, GDOX_MACHINE_FPU_INTEGRATED, 100000000, GDOX_MACHINE_MAP_32BIT, GDOX_MACHINE_FEATURE_PCI, k_machine_ram_pentium, 2, &k_machine_bus_p5_66, 66666667, 0x00000521 }
 };
 
 // The ISA cards keep the model's VGA waits. The VL-Bus card's: reads at 16 bus clocks fit TOPBENCH's video RAM column
@@ -243,12 +245,12 @@ const u32 k_machine_game_slice_clocks = 40000;
 
 const GDOX_Machine_Model k_machine_release_order[GDOX_MACHINE_RELEASE_ORDER_COUNT] =
 {
-    GDOX_MACHINE_386SX_20, GDOX_MACHINE_386DX_33, GDOX_MACHINE_486SX_33, GDOX_MACHINE_486DX2_66, GDOX_MACHINE_486DX4_100,
-    GDOX_MACHINE_PENTIUM_75, GDOX_MACHINE_PENTIUM_90, GDOX_MACHINE_PENTIUM_133, GDOX_MACHINE_PENTIUM_166,
-    GDOX_MACHINE_PENTIUM_200
+    GDOX_MACHINE_386SX_20, GDOX_MACHINE_386DX_33, GDOX_MACHINE_486DX_33, GDOX_MACHINE_486SX_33, GDOX_MACHINE_486DX2_66,
+    GDOX_MACHINE_486DX4_100, GDOX_MACHINE_PENTIUM_75, GDOX_MACHINE_PENTIUM_90, GDOX_MACHINE_PENTIUM_100,
+    GDOX_MACHINE_PENTIUM_133, GDOX_MACHINE_PENTIUM_166, GDOX_MACHINE_PENTIUM_200
 };
 
-const int k_machine_cpu_speeds_mhz[GDOX_MACHINE_CPU_SPEED_COUNT] = { 16, 20, 25, 33, 40, 50, 66, 75, 90, 100, 133, 166, 200 };
+const int k_machine_cpu_speeds_mhz[GDOX_MACHINE_CPU_SPEED_COUNT] = { 16, 20, 25, 33, 40, 50, 60, 66, 75, 90, 100, 120, 133, 166, 200 };
 const int k_machine_ram_sizes_mb[GDOX_MACHINE_RAM_SIZE_COUNT] = { 1, 2, 4, 8, 16, 32, 64, 128 };
 
 const GDOX_Machine_CPU_Info k_machine_cpus[GDOX_MACHINE_CPU_COUNT] =
@@ -258,7 +260,8 @@ const GDOX_Machine_CPU_Info k_machine_cpus[GDOX_MACHINE_CPU_COUNT] =
     { "80486SX", true, 4, false, 0x00000420, 0x00000010, 32, 1, 8, false, false },
     { "80486DX2", true, 4, true, 0x00000433, 0x00000010, 32, 2, 8, false, false },
     { "80486DX4", true, 4, true, 0x00000480, 0x00000010, 32, 3, 16, true, true },
-    { "Pentium", true, 5, true, 0x00000521, 0x00000010, 64, 1, 16, true, false }
+    { "Pentium", true, 5, true, 0x00000521, 0x00000010, 64, 1, 16, true, false },
+    { "80486DX", true, 4, true, 0x00000404, 0x00000010, 32, 1, 8, false, false }
 };
 
 static inline int find_machine_model(const char* key)

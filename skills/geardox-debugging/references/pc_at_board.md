@@ -2,7 +2,7 @@
 
 ## 1. Overview
 
-Geardox emulates an IBM PC/AT compatible. The 386 and 486 models are ISA boards with no chipset registers: a 386SX-20 (24 address lines, 16-bit bus), a 386DX-33, a 486SX-33, a 486DX2-66 (the default) and a 486DX4-100, the 486s with a VL-Bus. The Pentium 75, 90, 133, 166 and 200 sit on a 430FX PCI board, described in the `pentium_pci` resource. Board timing comes from the 14.31818 MHz oscillator: the PIT counts at a twelfth of it (1,193,182 Hz) and ISA cycles run at about 8.33 MHz. The video card is an IBM CGA or EGA, a VGA, a Cirrus Logic CL-GD5428 (ISA, or VL-Bus on a 486) or a PCI CL-GD5446 on a Pentium, described in the `pc_video` resource. Auto picks the GD5428 ISA on a 386, the VL-Bus one on a 486 and the GD5446 on a Pentium.
+Geardox emulates an IBM PC/AT compatible. The 386 and 486 models are ISA boards with no chipset registers: a 386SX-20 (24 address lines, 16-bit bus), a 386DX-33, a 486DX-33, a 486SX-33, a 486DX2-66 (the default) and a 486DX4-100, the 486s with a VL-Bus. The Pentium 75, 90, 100, 133, 166 and 200 sit on a 430FX PCI board, described in the `pentium_pci` resource. Board timing comes from the 14.31818 MHz oscillator: the PIT counts at a twelfth of it (1,193,182 Hz) and ISA cycles run at about 8.33 MHz. The video card is an IBM CGA or EGA, a VGA, a Cirrus Logic CL-GD5428 (ISA, or VL-Bus on a 486) or a PCI CL-GD5446 on a Pentium, described in the `pc_video` resource. Auto picks the GD5428 ISA on a 386, the VL-Bus one on a 486 and the GD5446 on a Pentium.
 
 ---
 

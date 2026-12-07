@@ -2,7 +2,7 @@
 
 ## 1. Overview
 
-The PCs Geardox emulates use an Intel 80386SX or 80386DX, with an optional 80387 coprocessor, or an Intel 80486DX2. The 80386 has no on-chip cache. The 486 adds an on-chip cache and FPU, BSWAP, XADD, CMPXCHG, INVD, WBINVD and INVLPG, alignment checks and the bits marked 486 below. The BIOS starts in real mode. MS-DOS runs in real mode; 32-bit programs run in protected mode through a DOS extender (DPMI or VCPI), and memory managers such as EMM386 keep DOS in virtual-8086 mode. This reference covers the system architecture a debugger user needs; it is not an instruction set reference.
+The PCs Geardox emulates use an Intel 80386SX or 80386DX, with an optional 80387 coprocessor, an Intel 80486SX, with an optional 487SX, an 80486DX, 80486DX2 or 80486DX4, or a Pentium, described in the `pentium_pci` resource. The 80386 has no on-chip cache. The 486 adds an on-chip cache and FPU, BSWAP, XADD, CMPXCHG, INVD, WBINVD and INVLPG, alignment checks and the bits marked 486 below. The BIOS starts in real mode. MS-DOS runs in real mode; 32-bit programs run in protected mode through a DOS extender (DPMI or VCPI), and memory managers such as EMM386 keep DOS in virtual-8086 mode. This reference covers the system architecture a debugger user needs; it is not an instruction set reference.
 
 ---
 

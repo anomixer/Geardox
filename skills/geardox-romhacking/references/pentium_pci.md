@@ -2,12 +2,13 @@
 
 ## 1. Overview
 
-Five models put a Pentium (P54C) on a PCI board. The CPU is the 486 core with a few new instructions and its own timing model, so the `i386_cpu` resource still applies. The board is the AT board of `pc_at_board` (PICs, PIT, DMA, CMOS, 8042, floppy, ISA cards, A20) with a chipset added: an Intel 430FX (82437FX host bridge) and a PIIX (82371FB). The video card is a PCI Cirrus GD5446, a 2 MB sibling of the GD5428 in `pc_video`.
+Six models put a Pentium (P54C) on a PCI board. The CPU is the 486 core with a few new instructions and its own timing model, so the `i386_cpu` resource still applies. The board is the AT board of `pc_at_board` (PICs, PIT, DMA, CMOS, 8042, floppy, ISA cards, A20) with a chipset added: an Intel 430FX (82437FX host bridge) and a PIIX (82371FB). The video card is a PCI Cirrus GD5446, a 2 MB sibling of the GD5428 in `pc_video`.
 
 | Model key | CPU clock | Bus clock | Ratio | EDX at reset, CPUID signature |
 |---|---:|---:|---:|---|
 | `pentium_75` | 75 MHz | 50 MHz | 1.5 | 0521h (stepping B1) |
 | `pentium_90` | 90 MHz | 60 MHz | 1.5 | 0521h |
+| `pentium_100` | 100 MHz | 66.67 MHz | 1.5 | 0521h |
 | `pentium_133` | 133.33 MHz | 66.67 MHz | 2 | 0525h (C2) |
 | `pentium_166` | 166.67 MHz | 66.67 MHz | 2.5 | 052Ch (cC0) |
 | `pentium_200` | 200 MHz | 66.67 MHz | 3 | 052Ch |
@@ -25,7 +26,7 @@ The 486's instructions and behaviour stay (BSWAP, XADD, CMPXCHG, INVD, WBINVD, I
 
 ### 2.1 CPUID
 
-CPUID exists on all five models and EFLAGS.ID (bit 21) toggles. The DX4 has it too; the 386s and other 486s raise #UD.
+CPUID exists on all six models and EFLAGS.ID (bit 21) toggles. The DX4 has it too; the 386s and other 486s raise #UD.
 
 | EAX | Returns |
 |---:|---|
