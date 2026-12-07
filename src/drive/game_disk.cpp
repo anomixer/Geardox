@@ -1355,8 +1355,7 @@ std::string GameDisk::GetConfigSys(const GDOX_Machine_Config& machine) const
 
     if (msdos)
     {
-        bool cd_first = !info.cds.empty() && (info.memory == GDOX_GAME_MEMORY_EMS) && (m_msdos.version < 600) &&
-            (info.ems_kb <= 0);
+        bool cd_first = !info.cds.empty() && (info.memory == GDOX_GAME_MEMORY_EMS) && (m_msdos.version < 600);
 
         if (info.memory != GDOX_GAME_MEMORY_NONE)
         {
@@ -1370,7 +1369,7 @@ std::string GameDisk::GetConfigSys(const GDOX_Machine_Config& machine) const
             out += "DEVICE=C:\\DOS\\EMM386.EXE RAM" + frame + "\r\n";
         else if (info.memory == GDOX_GAME_MEMORY_EMS)
         {
-            // MS-DOS 5's EMM386 sets its EMS aside as it loads, 256K unless told: the game's, or all it finds, so then
+            // MS-DOS 5's EMM386 sets its EMS aside as it loads, 256K unless told: the game's, or all it finds, so
             // UDVD2 takes its 128K of XMS first
             if (cd_first)
                 out += "DEVICE=C:\\GEARDOX\\UDVD2.SYS /D:FDCD0001\r\n";
