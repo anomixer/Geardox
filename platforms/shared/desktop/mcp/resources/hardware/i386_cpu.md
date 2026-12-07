@@ -2,12 +2,7 @@
 
 ## 1. Overview
 
-The PCs Geardox emulates use an Intel 80386SX or 80386DX, with an optional 80387 coprocessor, or an Intel 80486DX2.
-The 80386 has no on-chip cache. The 486 adds an on-chip cache and FPU, BSWAP, XADD, CMPXCHG, INVD, WBINVD and INVLPG,
-alignment checks and the bits marked 486 below. The BIOS starts in real mode. MS-DOS runs in real mode; 32-bit
-programs run in protected mode through a DOS extender (DPMI or VCPI), and memory managers such as EMM386 keep DOS in
-virtual-8086 mode. This reference covers the system architecture a debugger user needs; it is not an instruction set
-reference.
+The PCs Geardox emulates use an Intel 80386SX or 80386DX, with an optional 80387 coprocessor, or an Intel 80486DX2. The 80386 has no on-chip cache. The 486 adds an on-chip cache and FPU, BSWAP, XADD, CMPXCHG, INVD, WBINVD and INVLPG, alignment checks and the bits marked 486 below. The BIOS starts in real mode. MS-DOS runs in real mode; 32-bit programs run in protected mode through a DOS extender (DPMI or VCPI), and memory managers such as EMM386 keep DOS in virtual-8086 mode. This reference covers the system architecture a debugger user needs; it is not an instruction set reference.
 
 ---
 
@@ -88,8 +83,7 @@ The debugger shows the mode as `real`, `protected` or `vm86`, with CPL (the priv
 | 2 | TI: 0 = GDT, 1 = LDT |
 | 1–0 | RPL, requested privilege level |
 
-Selector 0000h–0003h is the null selector: DS, ES, FS and GS may hold it (an access through it raises #GP), CS and
-SS may not.
+Selector 0000h–0003h is the null selector: DS, ES, FS and GS may hold it (an access through it raises #GP), CS and SS may not.
 
 ### 4.2 Descriptors
 
@@ -120,14 +114,11 @@ System descriptor types:
 | C | 32-bit call gate |
 | E / F | 32-bit interrupt / trap gate |
 
-0, 8, A and D are reserved. Loading a segment register copies the descriptor into the hidden cache; later changes
-to the table do not affect the register until it is reloaded. `get_i386_status` shows the caches,
-`get_i386_descriptors` the tables.
+0, 8, A and D are reserved. Loading a segment register copies the descriptor into the hidden cache; later changes to the table do not affect the register until it is reloaded. `get_i386_status` shows the caches, `get_i386_descriptors` the tables.
 
 ### 4.3 Logical Addresses in the Debugger
 
-Tools accept `1234ABCD` (linear), `CS:1234` (segment register and offset, using its cached base) and
-`0008:00001234` (a selector or real-mode segment; in protected mode the descriptor is read from the GDT or LDT).
+Tools accept `1234ABCD` (linear), `CS:1234` (segment register and offset, using its cached base) and `0008:00001234` (a selector or real-mode segment; in protected mode the descriptor is read from the GDT or LDT).
 
 ---
 
@@ -142,11 +133,7 @@ PTE = dword at (PDE & FFFFF000h) + table_index * 4
 physical = (PTE & FFFFF000h) | offset
 ```
 
-Entry bits: 0 P (present), 1 R/W, 2 U/S, 5 A (accessed), 6 D (dirty, PTE only), 11–9 available to software. User
-code (CPL 3) can access a page only when both levels allow it; supervisor code (CPL 0–2) can read and write every
-present page, including read-only ones, because the 80386 has no write-protect control. A fault raises #PF with the
-linear address in CR2 and an error code (bit 0 protection vs not present, bit 1 write, bit 2 user). The 80386
-caches translations in a 32-entry TLB that is flushed when CR3 is loaded.
+Entry bits: 0 P (present), 1 R/W, 2 U/S, 5 A (accessed), 6 D (dirty, PTE only), 11–9 available to software. User code (CPL 3) can access a page only when both levels allow it; supervisor code (CPL 0–2) can read and write every present page, including read-only ones, because the 80386 has no write-protect control. A fault raises #PF with the linear address in CR2 and an error code (bit 0 protection vs not present, bit 1 write, bit 2 user). The 80386 caches translations in a 32-entry TLB that is flushed when CR3 is loaded.
 
 `translate_address` and `get_page_directory` walk the tables without touching the TLB or the A/D bits.
 
@@ -176,48 +163,34 @@ caches translations in a 32-entry TLB that is flushed when CR3 is loaded.
 | 16 | #MF coprocessor error | Fault | No |
 | 17 | #AC alignment check (486) | Fault | Yes (0) |
 
-Vector 15 and 18–31 are reserved. Selector error codes: bits 15–3 index, bit 2 TI (LDT), bit 1 IDT, bit 0 EXT
-(external event). Vectors 9 and 16 come from the 80387. The 486's FPU raises 16 but never 9: an operand past a
-segment limit is an ordinary #GP or #SS.
+Vector 15 and 18–31 are reserved. Selector error codes: bits 15–3 index, bit 2 TI (LDT), bit 1 IDT, bit 0 EXT (external event). Vectors 9 and 16 come from the 80387. The 486's FPU raises 16 but never 9: an operand past a segment limit is an ordinary #GP or #SS.
 
 ### 6.2 Real Mode Interrupts
 
-In real mode the interrupt table holds 4-byte entries (offset, then segment) at the IDTR base, 0 after reset. An
-interrupt pushes FLAGS, CS and IP and clears IF and TF.
+In real mode the interrupt table holds 4-byte entries (offset, then segment) at the IDTR base, 0 after reset. An interrupt pushes FLAGS, CS and IP and clears IF and TF.
 
 ### 6.3 Protected Mode IDT
 
-8-byte gates: interrupt gates clear IF, trap gates do not, task gates switch tasks. Both clear TF and NT. A handler
-in a non-conforming segment runs at the DPL of its code segment; a privilege change loads SS:ESP from the TSS and
-pushes the old SS:ESP before EFLAGS, CS and EIP. Exceptions with an error code push it last. Software INT n requires
-CPL <= gate DPL. Faults push the address of the faulting instruction, traps the next one. An interrupt or exception
-in virtual-8086 mode goes through the IDT to a CPL 0 handler, which also receives the old GS, FS, DS and ES.
+8-byte gates: interrupt gates clear IF, trap gates do not, task gates switch tasks. Both clear TF and NT. A handler in a non-conforming segment runs at the DPL of its code segment; a privilege change loads SS:ESP from the TSS and pushes the old SS:ESP before EFLAGS, CS and EIP. Exceptions with an error code push it last. Software INT n requires CPL <= gate DPL. Faults push the address of the faulting instruction, traps the next one. An interrupt or exception in virtual-8086 mode goes through the IDT to a CPL 0 handler, which also receives the old GS, FS, DS and ES.
 
 ### 6.4 PC/AT Hardware Interrupts
 
-Hardware IRQs arrive through the two 8259A PICs, at vectors 08h–0Fh and 70h–77h after the BIOS. The `pc_at_board`
-resource lists the IRQ sources and vectors.
+Hardware IRQs arrive through the two 8259A PICs, at vectors 08h–0Fh and 70h–77h after the BIOS. The `pc_at_board` resource lists the IRQ sources and vectors.
 
 ---
 
 ## 7. I/O Protection
 
-In protected mode IN, OUT, INS, OUTS, CLI and STI require CPL <= IOPL. When CPL > IOPL, and always in
-virtual-8086 mode, the TSS I/O permission bitmap decides each port access; a denied access raises #GP. In
-virtual-8086 mode CLI, STI, PUSHF, POPF, INT n and IRET raise #GP unless IOPL is 3.
+In protected mode IN, OUT, INS, OUTS, CLI and STI require CPL <= IOPL. When CPL > IOPL, and always in virtual-8086 mode, the TSS I/O permission bitmap decides each port access; a denied access raises #GP. In virtual-8086 mode CLI, STI, PUSHF, POPF, INT n and IRET raise #GP unless IOPL is 3.
 
 ---
 
 ## 8. Tasks
 
-A TSS holds a full register context, CR3 and the LDT selector. Task switches happen through JMP or CALL to a TSS
-or task gate, interrupts through a task gate, and IRET with NT set. TR selects the current TSS; its descriptor is
-marked busy.
+A TSS holds a full register context, CR3 and the LDT selector. Task switches happen through JMP or CALL to a TSS or task gate, interrupts through a task gate, and IRET with NT set. TR selects the current TSS; its descriptor is marked busy.
 
 ---
 
 ## 9. Debug Registers
 
-DR0–DR3 hold linear addresses; DR7 enables each one (L0–L3, G0–G3) and selects execute, write or read/write
-access and a length of 1, 2 or 4 bytes. A hit raises #DB and sets the matching B0–B3 bit in DR6; DR6 also reports
-single step (BS) and task switch (BT). The debugger's own breakpoints are separate and do not use these registers.
+DR0–DR3 hold linear addresses; DR7 enables each one (L0–L3, G0–G3) and selects execute, write or read/write access and a length of 1, 2 or 4 bytes. A hit raises #DB and sets the matching B0–B3 bit in DR6; DR6 also reports single step (BS) and task switch (BT). The debugger's own breakpoints are separate and do not use these registers.

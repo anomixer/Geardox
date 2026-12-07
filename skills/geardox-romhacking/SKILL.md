@@ -45,8 +45,7 @@ bash scripts/install.sh
 
 The script prints the path of an existing Geardox (the `GEARDOX_BIN` environment variable first, then `geardox` on `PATH`). Otherwise it installs the latest release: via Homebrew on macOS, or from the PPA or the GitHub release on Linux. You can set `INSTALL_DIR` to control where a downloaded binary goes (default: `~/.local/bin`).
 
-You can also get a desktop build from the [downloads](../../README.md#downloads) or
-[build it from source](../../README.md#build-instructions). Set `GEARDOX_BIN` to the executable's full path.
+You can also get a desktop build from the [downloads](../../README.md#downloads) or [build it from source](../../README.md#build-instructions). Set `GEARDOX_BIN` to the executable's full path.
 
 ### Connecting as MCP Server
 

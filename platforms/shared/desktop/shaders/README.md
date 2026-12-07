@@ -54,8 +54,7 @@ Step=0.01
 - `AbsoluteWidth`, `AbsoluteHeight`: used with `ScaleType=Absolute`.
 - `FloatFramebuffer`: `true` when the pass output needs signed or high-range intermediate values. Uses a floating-point render target.
 
-The final pass is what Geardox displays. Non-final passes render to intermediate textures. Only the final pass needs
-`Viewport`; passes that work at core resolution should use `Source` or `Previous` to avoid rendering at display size.
+The final pass is what Geardox displays. Non-final passes render to intermediate textures. Only the final pass needs `Viewport`; passes that work at core resolution should use `Source` or `Previous` to avoid rendering at display size.
 
 `[Parameters]`
 
@@ -76,14 +75,11 @@ Max=1.0
 Step=0.01
 ```
 
-`Label` defaults to the parameter name. `Min`, `Max` and `Step` default to `0.0`, `1.0` and `0.01`, and the `[Parameters]`
-value is clamped to the `Min` to `Max` range.
+`Label` defaults to the parameter name. `Min`, `Max` and `Step` default to `0.0`, `1.0` and `0.01`, and the `[Parameters]` value is clamped to the `Min` to `Max` range.
 
-A parameter with `Min=0.0`, `Max=1.0` and a `Step` of `1.0` or higher is displayed as a checkbox. Other parameters with
-a `Step` of `1.0` or higher are displayed as integer sliders.
+A parameter with `Min=0.0`, `Max=1.0` and a `Step` of `1.0` or higher is displayed as a checkbox. Other parameters with a `Step` of `1.0` or higher are displayed as integer sliders.
 
-Optional `Group` puts the parameter in a collapsible section of the Shader Parameters window, which opens from
-`Video > Shader > Parameters...`:
+Optional `Group` puts the parameter in a collapsible section of the Shader Parameters window, which opens from `Video > Shader > Parameters...`:
 
 ```ini
 [Parameter.Amount]
@@ -95,9 +91,7 @@ A preset can expose up to 256 parameters.
 
 `[VariantN]`
 
-A variant is a named set of parameter values. Selecting it resets every parameter to its `[Parameters]` value and then
-applies the variant values. Variants are listed as submenus of the preset in `Video > Shader` and in the Shader
-Parameters window. `Restore Defaults` restores the selected variant.
+A variant is a named set of parameter values. Selecting it resets every parameter to its `[Parameters]` value and then applies the variant values. Variants are listed as submenus of the preset in `Video > Shader` and in the Shader Parameters window. `Restore Defaults` restores the selected variant.
 
 ```ini
 [Preset]
@@ -129,11 +123,7 @@ A pass can use up to 16 samplers.
 Available size uniforms are `vec4(width, height, 1.0 / width, 1.0 / height)`:
 
 - `SourceSize`: current pass input size.
-- `OriginalSize`: original emulator frame size. It follows the video mode, so it changes whenever the program
-  switches modes, up to the maximum frame buffer size defined in `src/common/defines.h`. With `Video > Native
-  Resolution` on, which is the default, `Original` has one texel for each pixel the program addresses, such as
-  `320x200` in VGA mode 13h. With it off, `Original` keeps every monitor line, and modes whose pixels are wider than
-  one dot are also expanded to one texel per dot when the result fits the frame buffer.
+- `OriginalSize`: original emulator frame size. It follows the video mode, so it changes whenever the program switches modes, up to the maximum frame buffer size defined in `src/common/defines.h`. With `Video > Native Resolution` on, which is the default, `Original` has one texel for each pixel the program addresses, such as `320x200` in VGA mode 13h. With it off, `Original` keeps every monitor line, and modes whose pixels are wider than one dot are also expanded to one texel per dot when the result fits the frame buffer.
 - `OutputSize`: current pass output size.
 - `FinalViewportSize`: final display viewport size.
 - `PassFeedback0Size`: feedback texture size.
@@ -146,50 +136,24 @@ Other uniforms:
 - `FrameCount`: increments once per new emulated frame. It starts at `0` when a preset is loaded.
 - `FrameDirection`: `1` normally, `-1` while rewinding.
 - `SourceHistoryCount`: number of valid source history textures, from `0` to `8`.
-- `OriginalAspect`: display width / display height of the picture, counting monitor dots and scanlines at full
-  resolution, for example `640 / 400` for 320x200 modes. It does not change with Native Resolution.
-- `FramebufferScale`: display pixel density, as the rounded ratio between framebuffer pixels and window points, at
-  least `1.0`. Use it to keep masks and grids at a fixed physical size on high-density displays.
+- `OriginalAspect`: display width / display height of the picture, counting monitor dots and scanlines at full resolution, for example `640 / 400` for 320x200 modes. It does not change with Native Resolution.
+- `FramebufferScale`: display pixel density, as the rounded ratio between framebuffer pixels and window points, at least `1.0`. Use it to keep masks and grids at a fixed physical size on high-density displays.
 - `BackgroundColor`: configured normal desktop background color as `vec4(r, g, b, 1)`.
 
 PC video uniforms, updated every frame:
 
-- `float OriginalFPS`: refresh rate of the current video mode in Hz, which comes from the CRTC timing that the video
-  BIOS or the program sets: `59.92` on the CGA and in the EGA 200-line modes, about `59` to `60` in the EGA 350-line
-  modes (about `50` in its monochrome modes), `70.09` in the VGA 350 and 400-line modes, text modes included, and
-  `59.94` in the 480-line modes. The Cirrus SVGA modes follow the clock and timing their mode programs. `60.0` while
-  the video is not running.
-- `float PixelClock`: rate of the `Original` texels in MHz, which is the CRTC dot clock divided by the dots each texel
-  covers. With `Video > Native Resolution` on, a texel is a pixel as the program addresses it: `12.588` in the VGA
-  320x200 modes, `25.175` in the VGA 640-pixel graphics modes, `28.322` in 720-pixel VGA text, `14.161` in VGA
-  40-column text, `7.159` in the CGA and EGA 320x200 modes and 40-column text, `14.318` in CGA 80-column text and
-  640x200, and `16.257` in the EGA 640x350 modes. With it off, a mode that fits the frame buffer width has one texel per
-  dot and reports the dot clock, such as `25.175` in the VGA 320x200 modes. CGA composite always reports `14.318`: four
-  texels make one cycle of the `3.579` MHz color subcarrier. The Cirrus SVGA modes use the clock their mode programs.
-- `float LineRate`: horizontal scan rate in kHz, the dot clock divided by the dots in a line. It is `15.70` on the CGA
-  and in the EGA 200-line modes, about `21.8` in the EGA 350-line modes (`18.3` to `18.4` in its monochrome modes),
-  and `31.47` in all the standard VGA modes. The Cirrus SVGA modes can go higher.
-- `float SourceLines`: number of scanlines a scanline shader draws, one per `Original` row, so it always equals
-  `OriginalSize.y`. With `Video > Native Resolution` on, the VGA 200-line modes such as mode 13h have `200` rows, one
-  per pixel, although the card scans each row twice; with it off they have `400`, one per monitor line.
-- `vec4 BorderColor`: color of the border around the picture as `vec4(r, g, b, 1)`, which `Original` does not include.
-  On the CGA it is the border color of the color select register, one of the 16 CGA colors. On the EGA, VGA and
-  Cirrus it is the attribute controller's overscan color, through the palette. `vec4(0.0)` while the video is not
-  running.
-- `int SystemType`: video card, `0` IBM VGA, `1` Cirrus GD5428 on the ISA bus, `2` Cirrus GD5428 on the VL-Bus,
-  `3` IBM CGA, `4` IBM EGA, `5` Cirrus GD5446 on the PCI bus. It follows the machine configuration, so it is valid
-  even while the video is not running.
+- `float OriginalFPS`: refresh rate of the current video mode in Hz, which comes from the CRTC timing that the video BIOS or the program sets: `59.92` on the CGA and in the EGA 200-line modes, about `59` to `60` in the EGA 350-line modes (about `50` in its monochrome modes), `70.09` in the VGA 350 and 400-line modes, text modes included, and `59.94` in the 480-line modes. The Cirrus SVGA modes follow the clock and timing their mode programs. `60.0` while the video is not running.
+- `float PixelClock`: rate of the `Original` texels in MHz, which is the CRTC dot clock divided by the dots each texel covers. With `Video > Native Resolution` on, a texel is a pixel as the program addresses it: `12.588` in the VGA 320x200 modes, `25.175` in the VGA 640-pixel graphics modes, `28.322` in 720-pixel VGA text, `14.161` in VGA 40-column text, `7.159` in the CGA and EGA 320x200 modes and 40-column text, `14.318` in CGA 80-column text and 640x200, and `16.257` in the EGA 640x350 modes. With it off, a mode that fits the frame buffer width has one texel per dot and reports the dot clock, such as `25.175` in the VGA 320x200 modes. CGA composite always reports `14.318`: four texels make one cycle of the `3.579` MHz color subcarrier. The Cirrus SVGA modes use the clock their mode programs.
+- `float LineRate`: horizontal scan rate in kHz, the dot clock divided by the dots in a line. It is `15.70` on the CGA and in the EGA 200-line modes, about `21.8` in the EGA 350-line modes (`18.3` to `18.4` in its monochrome modes), and `31.47` in all the standard VGA modes. The Cirrus SVGA modes can go higher.
+- `float SourceLines`: number of scanlines a scanline shader draws, one per `Original` row, so it always equals `OriginalSize.y`. With `Video > Native Resolution` on, the VGA 200-line modes such as mode 13h have `200` rows, one per pixel, although the card scans each row twice; with it off they have `400`, one per monitor line.
+- `vec4 BorderColor`: color of the border around the picture as `vec4(r, g, b, 1)`, which `Original` does not include. On the CGA it is the border color of the color select register, one of the 16 CGA colors. On the EGA, VGA and Cirrus it is the attribute controller's overscan color, through the palette. `vec4(0.0)` while the video is not running.
+- `int SystemType`: video card, `0` IBM VGA, `1` Cirrus GD5428 on the ISA bus, `2` Cirrus GD5428 on the VL-Bus, `3` IBM CGA, `4` IBM EGA, `5` Cirrus GD5446 on the PCI bus. It follows the machine configuration, so it is valid even while the video is not running.
 - `int VideoMode`: `0` text mode, `1` graphics mode. `0` while the video is not running.
-- `int CoreFlags`: `4` when the CGA outputs composite, so the NTSC artifact colors are already in `Original` and an
-  NTSC shader should not add them again; the bundled NTSC shaders skip their artifacts then. This is
-  `Video > CGA Output > Composite Monitor`, or `Auto` with a 640x200 mode that has the color burst on. `0` otherwise.
+- `int CoreFlags`: `4` when the CGA outputs composite, so the NTSC artifact colors are already in `Original` and an NTSC shader should not add them again; the bundled NTSC shaders skip their artifacts then. This is `Video > CGA Output > Composite Monitor`, or `Auto` with a 640x200 mode that has the color burst on. `0` otherwise.
 
-While the video is not running, such as at power on before the BIOS programs the card, and while the key mapper is
-open, `PixelClock`, `LineRate`, `BorderColor`, `VideoMode` and `CoreFlags` are `0`.
+While the video is not running, such as at power on before the BIOS programs the card, and while the key mapper is open, `PixelClock`, `LineRate`, `BorderColor`, `VideoMode` and `CoreFlags` are `0`.
 
-`FrameCount`, `SourceHistory`, `PassFeedback0` and `<Alias>Feedback` only advance when the emulator produces a new
-frame, or when rewinding shows an earlier one. Redraws while paused, after a window resize or after a parameter change
-render the same frame again with the same state.
+`FrameCount`, `SourceHistory`, `PassFeedback0` and `<Alias>Feedback` only advance when the emulator produces a new frame, or when rewinding shows an earlier one. Redraws while paused, after a window resize or after a parameter change render the same frame again with the same state.
 
 Any parameter declared in `[Parameters]` is also available as a `float` uniform.
 

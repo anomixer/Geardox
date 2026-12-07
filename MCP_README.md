@@ -6,8 +6,7 @@ This server provides tools for game development, rom hacking, translation, rever
 
 ## Downloads
 
-These MCP Bundles (`.mcpb`) package Geardox with its MCP server configuration for MCP clients that install bundles.
-Claude Code and Codex use a regular Geardox build instead, see [Quick Start](#quick-start).
+These MCP Bundles (`.mcpb`) package Geardox with its MCP server configuration for MCP clients that install bundles. Claude Code and Codex use a regular Geardox build instead, see [Quick Start](#quick-start).
 
 <table>
   <thead>
@@ -146,9 +145,7 @@ Without `--mcp-router`, call every MCP tool directly.
 
 Geardox has its BIOS built in (SeaBIOS and SeaVGABIOS), so there is no firmware to set and nothing to load before starting. With no media attached it boots a built-in DOS hard disk: FreeDOS, or your own MS-DOS once you import it.
 
-Get a desktop build of Geardox from the [downloads](README.md#downloads) or
-[build it from source](README.md#build-instructions). In the examples below, replace `/path/to/geardox` with the full
-path to the executable:
+Get a desktop build of Geardox from the [downloads](README.md#downloads) or [build it from source](README.md#build-instructions). In the examples below, replace `/path/to/geardox` with the full path to the executable:
 
 - **macOS:** `/Applications/Geardox.app/Contents/MacOS/geardox`
 - **Linux:** `/path/to/geardox`
@@ -156,8 +153,7 @@ path to the executable:
 
 ### Plugin
 
-The Geardox plugin sets up the MCP server and installs the [Agent Skills](skills/README.md) in one step. It finds
-Geardox by itself, see the [plugin requirements](https://github.com/drhelius/agent-plugins#requirements).
+The Geardox plugin sets up the MCP server and installs the [Agent Skills](skills/README.md) in one step. It finds Geardox by itself, see the [plugin requirements](https://github.com/drhelius/agent-plugins#requirements).
 
 - **Claude Code:**
 

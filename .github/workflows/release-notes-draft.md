@@ -92,8 +92,7 @@ Detect the newest Geardox draft release created by the `Build and Release` workf
 ### Phase 3: Collect Changes
 
 1. The target release tag is `${{ github.event.inputs.release_tag }}`. Identify the previous published release tag from the list of published releases (published releases and pre-releases are visible to the read-only token).
-2. Before reading the commit log, verify that `git rev-parse --is-shallow-repository` returns `false`. If the history is
-   shallow or either release tag cannot be resolved, report the missing data and stop without updating the release.
+2. Before reading the commit log, verify that `git rev-parse --is-shallow-repository` returns `false`. If the history is shallow or either release tag cannot be resolved, report the missing data and stop without updating the release.
 3. List both the merged pull requests and the full commit log between the previous published tag and `${{ github.event.inputs.release_tag }}`. Most feature work in this repository lands as direct commits without a pull request, so the commit log is the primary source of truth for features; read every commit subject in the range. Use pull requests mainly to attribute external contributors and confirm the range.
 4. Do not read the draft release body or call GitHub's generate-notes API; the read-only token cannot access drafts. Reconstruct the changelog from the commit log and merged pull requests instead.
 5. Commit-message prefixes signal the affected area (`[libretro]` for the RetroArch core, `[debugger]` for debugger windows and tooling, `[mcp]` for the MCP server), and many feature commits have no prefix at all. Group related commits into one candidate per feature or subsystem. Never drop a notable feature just because it did not arrive through a pull request.

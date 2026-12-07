@@ -6,9 +6,7 @@
 
 All skills require the **Geardox emulator** running as an MCP server. The emulator must be configured in your AI client (Claude Code, Codex, etc.) so the agent can access the MCP tools.
 
-Geardox has its BIOS built in, so there are no firmware files to set up. Get a desktop build from the
-[downloads](../README.md#downloads), [build it from source](../README.md#build-instructions), or let each skill's
-`scripts/install.sh` install it.
+Geardox has its BIOS built in, so there are no firmware files to set up. Get a desktop build from the [downloads](../README.md#downloads), [build it from source](../README.md#build-instructions), or let each skill's `scripts/install.sh` install it.
 
 See [MCP_README.md](../MCP_README.md) for complete setup instructions (STDIO, HTTP, Claude Code, Codex).
 
@@ -30,8 +28,7 @@ npx skills add drhelius/geardox --skill geardox-dosdev
 
 This downloads and configures the skills for use with your AI agent. See the [skills CLI reference](https://skills.sh/docs/cli) for more details.
 
-Claude Code, Codex and GitHub Copilot CLI can also install the [Geardox plugin](../MCP_README.md#plugin), which adds these
-skills and sets up the MCP server in one step.
+Claude Code, Codex and GitHub Copilot CLI can also install the [Geardox plugin](../MCP_README.md#plugin), which adds these skills and sets up the MCP server in one step.
 
 ## Available Skills
 
