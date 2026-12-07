@@ -72,6 +72,8 @@ int2f:
     push es
     push ds
     push dx
+    cmp word [cs:next2f + 2], 0
+    jne .x
     mov ax, 352Fh
     int 21h
     mov ax, es
@@ -124,6 +126,7 @@ front2f:
     jmp far [cs:next2f]
 
 canonical:
+    mov dx, ax
     mov ds, si
     mov es, si
     mov bx, di
@@ -137,8 +140,21 @@ canonical:
     movsw
     movsw
     lea si, [bx + 12h]
+    test dx, dx
+    jnz .iso
+    mov cx, 6
+    rep movsb
+    xor al, al
+    stosb
+    movsb
+    inc si
+    movsw
+    movsw
+    jmp .name
+.iso:
     mov cx, 6
     rep movsw
+.name:
     inc si
     inc si
     lodsb
