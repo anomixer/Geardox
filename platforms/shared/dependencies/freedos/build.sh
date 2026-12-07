@@ -201,9 +201,46 @@ def jemm_keeping_dx(name):
     return pattern.sub(lambda m: m.group(1) + b"\x74\x2a\xe3\x28\x52" + m.group(2) + b"\xe8\x17\x00\x00\x00" +
         m.group(3) + b"\x5a" + m.group(4), data)
 
+def ctmouse_with_ril():
+    data = bytearray(read_member("ctmouse", "CTMOUSE.EXE"))
+    header = struct.unpack_from("<H", data, 8)[0] * 16
+
+    if struct.unpack_from("<2H", data, 20) != (0x0100, 0xFFF0):
+        sys.exit("CTMOUSE.EXE doesn't start as a COM program")
+
+    def find(pattern, what):
+        found = [match.start() for match in re.finditer(pattern, bytes(data), re.S)]
+
+        if len(found) != 1:
+            sys.exit("CTMOUSE.EXE has no %s to patch" % what)
+
+        return found[0]
+
+    def image(offset):
+        return offset - header + 0x100
+
+    backup = image(find(rb"\x52\x50\xba\xce\x03\xb0\x03\xee\x42\xec\x2e\xa2", "graphics controller backup"))
+    restore = image(find(rb"\x52\x50\xba\xce\x03\xb8\x03.\xef\xb8\x04.\xef\xb8\x05.\xef\xb8\x08.\xef\x58\x5a\xc3",
+        "graphics controller restore"))
+    say = find(rb"\xb8\x00\x1a\xcd\x10\x3c\x1a\x75.\x93\x2c\x07\x3c\x01\x77.\x74\x06\xbf..\xe8..", "VGA check") + 18
+    message = struct.unpack_from("<H", data, say + 1)[0] - 0x100 + header
+
+    if data[message:message + 8] != b"No VGA? ":
+        sys.exit("CTMOUSE.EXE has no VGA message to replace")
+
+    data[message:message + 13] = (b"\x2e\xc6\x06" + struct.pack("<H", backup) + b"\xc3\x2e\xc6\x06" +
+        struct.pack("<H", restore) + b"\xc3\xc3")
+    data[say:say + 6] = b"\xe8" + struct.pack("<H", (image(message) - image(say) - 3) & 0xFFFF) + b"\x90\x90\x90"
+    return bytes(data)
+
+def member(package, name):
+    if package == "jemm":
+        return jemm_keeping_dx(name)
+
+    return ctmouse_with_ril() if name == "CTMOUSE.EXE" else read_member(package, name)
+
 def disk_files():
-    files = [(target, jemm_keeping_dx(name) if package == "jemm" else read_member(package, name))
-        for package, name, target in FILES]
+    files = [(target, member(package, name)) for package, name, target in FILES]
     files.append((BIN + "COMMAND.COM", command_without_title()))
     files.append(("KERNEL.SYS", kernel_without_sign_on()))
     files.append(("FREEDOS/COPYING.TXT", text_file("COPYING")))
