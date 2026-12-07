@@ -2281,17 +2281,59 @@ new file mode 100644
      }
      stdvga_list_modes(seg, dest, last);
  }
-@@ -328,6 +801,9 @@ clext_get_win_granularity(struct vgamode_s *vmode_g)
+@@ -308,25 +781,47 @@ clext_list_modes(u16 seg, u16 *dest, u16 *last)
+  * helper functions
+  ****************************************************************/
+ 
++// Geardox: VBE windows count 64 KB in the graphics modes, as SciTech's UniVBE gives them on these chips, and GR09 and
++// GR0A count 16 KB with GR0B bit 5 set, 4 KB without (CL-GD5446 Technical Reference Manual, 1996, p248)
++static int
++cirrus_window_shift(struct vgamode_s *curmode_g)
++{
++    if (GET_GLOBAL(curmode_g->memmodel) == MM_TEXT)
++        return 0;
++    return stdvga_grdc_read(0x0b) & 0x20 ? 2 : 4;
++}
++
+ int
+ clext_get_window(struct vgamode_s *curmode_g, int window)
  {
-     if (!is_cirrus_mode(vmode_g))
-         return 16;
+-    return stdvga_grdc_read(window + 9);
++    return stdvga_grdc_read(window + 9) >> cirrus_window_shift(curmode_g);
+ }
+ 
+ int
+ clext_set_window(struct vgamode_s *curmode_g, int window, int val)
+ {
+-    if (val >= 0x100)
++    int shift = cirrus_window_shift(curmode_g);
++    if (val >= (0x100 >> shift))
+         return -1;
+-    stdvga_grdc_write(window + 9, val);
++    stdvga_grdc_write(window + 9, val << shift);
+     return 0;
+ }
+ 
+ int
+ clext_get_win_granularity(struct vgamode_s *vmode_g)
+ {
+-    if (!is_cirrus_mode(vmode_g))
++    return GET_GLOBAL(vmode_g->memmodel) == MM_TEXT ? 4 : 64;
++}
++
++// Geardox: a VBE mode set banks in 16 KB units, so its windows reach 4 MB. INT 10h AH=00h keeps what the CL-GD5436/46
++// PCI BIOS 1.25 sets, 16 KB only in modes larger than 1 MB, for programs that write GR09 themselves
++static int
++cirrus_offset_granularity(struct vgamode_s *vmode_g, int flags)
++{
 +    u8 memmodel = GET_GLOBAL(vmode_g->memmodel);
 +    if (memmodel == MM_PLANAR || memmodel == MM_TEXT)
 +        return 4;
++    if (!(flags & MF_LEGACY))
+         return 16;
      u32 size = (u32)GET_GLOBAL(vmode_g->width) * GET_GLOBAL(vmode_g->height)
                 * DIV_ROUND_UP(GET_GLOBAL(vmode_g->depth), 8);
-     return size > 1024 * 1024 ? 16 : 4;
-@@ -372,9 +848,9 @@ clext_set_displaystart(struct vgamode_s *curmode_g, int val)
+@@ -372,9 +867,9 @@ clext_set_displaystart(struct vgamode_s *curmode_g, int val)
      val = val * stdvga_vram_ratio(curmode_g) / 4;
      stdvga_crtc_write(crtc_addr, 0x0d, val);
      stdvga_crtc_write(crtc_addr, 0x0c, val >> 8);
@@ -2303,7 +2345,7 @@ new file mode 100644
      return 0;
  }
  
-@@ -403,33 +879,161 @@ cirrus_switch_mode_setregs(u16 *data, u16 port)
+@@ -403,33 +898,161 @@ cirrus_switch_mode_setregs(u16 *data, u16 port)
      }
  }
  
@@ -2480,7 +2522,7 @@ new file mode 100644
  static void
  cirrus_set_granularity(int kb)
  {
-@@ -439,32 +1043,58 @@ cirrus_set_granularity(int kb)
+@@ -439,33 +1062,59 @@ cirrus_set_granularity(int kb)
  static void
  cirrus_clear_vram(u16 fill)
  {
@@ -2544,11 +2586,13 @@ new file mode 100644
 +    else if (!(flags & MF_NOCLEARMEM))
          // fill with 0xff to keep win 2K happy
 -        cirrus_clear_vram(flags & MF_LEGACY ? 0xffff : 0x0000);
+-    cirrus_set_granularity(clext_get_win_granularity(vmode_g));
 +        cirrus_clear_vram((flags & MF_LEGACY) && memmodel != MM_PLANAR ? 0xffff : 0x0000);
-     cirrus_set_granularity(clext_get_win_granularity(vmode_g));
++    cirrus_set_granularity(cirrus_offset_granularity(vmode_g, flags));
      return 0;
  }
-@@ -479,107 +1109,265 @@ clext_set_mode(struct vgamode_s *vmode_g, int flags)
+ 
+@@ -479,107 +1128,265 @@ clext_set_mode(struct vgamode_s *vmode_g, int flags)
  // of CR27 may not return the chip id.
  static u8 cirrus_chip_id VAR16;
  
@@ -2850,7 +2894,7 @@ new file mode 100644
  
  /****************************************************************
   * init
-@@ -604,6 +1392,60 @@ cirrus_get_memsize(void)
+@@ -604,6 +1411,60 @@ cirrus_get_memsize(void)
      return 0x04 << x;
  }
  
@@ -2911,7 +2955,7 @@ new file mode 100644
  int
  clext_setup(void)
  {
-@@ -616,8 +1458,6 @@ clext_setup(void)
+@@ -616,8 +1477,6 @@ clext_setup(void)
          return -1;
      dprintf(1, "cirrus init 2\n");
  
@@ -2920,7 +2964,7 @@ new file mode 100644
      // set vga mode
      stdvga_sequ_write(0x07, 0x00);
      // reset bitblt
-@@ -632,10 +1472,18 @@ clext_setup(void)
+@@ -632,10 +1491,18 @@ clext_setup(void)
      if (CONFIG_VGA_PCI && bdf >= 0)
          lfb_addr = (pci_config_readl(bdf, PCI_BASE_ADDRESS_0)
                      & PCI_BASE_ADDRESS_MEM_MASK);
@@ -3852,25 +3896,21 @@ new file mode 100644
      u32 framebuffer = 0;
      int planes = 1, banks = 1;
      u32 pages = GET_GLOBAL(VBE_total_memory) / ALIGN(height * linesize, 64*1024);
-+    u32 linear = 0, banked = 0;
++    u32 linear = 0;
      switch (memmodel) {
      case MM_TEXT:
          mode_attr &= ~VBE_MODE_ATTRIBUTE_GRAPHICS_MODE;
-@@ -151,16 +168,32 @@ vbe_104f01(struct bregs *regs)
+@@ -151,16 +168,28 @@ vbe_104f01(struct bregs *regs)
          framebuffer = GET_GLOBAL(VBE_framebuffer);
          if (framebuffer)
              mode_attr |= VBE_MODE_ATTRIBUTE_LINEAR_FRAME_BUFFER_MODE;
-+        // Geardox: the pages the memory holds, without the page SeaVGABIOS added when only one fits. The CL-GD542x's
-+        // 8-bit window offset reaches 256 granules, 1 MB at 4 KB (CL-GD542X Technical Reference Manual, January 1994,
-+        // p229), so a caller that pages through the window gets only the pages inside that reach, or it would wrap
-+        // onto the first ones. A caller that asks with the linear frame buffer bit, and VBE 3.0's linear count, get
-+        // them all
++        // Geardox: the pages the memory holds, counted as the CL-GD5436/46 PCI BIOS 1.25 counts them (memory / bytes
++        // per line / height), without the page SeaVGABIOS added when only one fits. A VBE mode set banks in 16 KB
++        // units, so the window reaches every one
 +        if (CONFIG_VGA_CIRRUS) {
-+            linear = banked = pages ? pages : 1;
-+            u32 reach = win_granularity
-+                        ? 256 * win_granularity * 1024 / ALIGN(height * linesize, 64*1024) : 0;
-+            if (reach && reach < banked)
-+                banked = reach;
++            linear = GET_GLOBAL(VBE_total_memory) / linesize / height;
++            if (!linear)
++                linear = 1;
 +        }
          break;
      }
@@ -3878,18 +3918,18 @@ new file mode 100644
          pages = 128;
      if (pages < 2)
          pages++;
-+    if (banked)
-+        pages = framebuffer && (mode & MF_LINEARFB) ? linear : banked;
++    if (linear)
++        pages = linear;
      SET_FARVAR(seg, info->mode_attributes, mode_attr);
      SET_FARVAR(seg, info->planes, planes);
      SET_FARVAR(seg, info->pages, pages - 1);
      SET_FARVAR(seg, info->banks, banks);
-+    if (banked)
-+        SET_FARVAR(seg, info->bank_pages, banked - 1);
++    if (linear)
++        SET_FARVAR(seg, info->bank_pages, linear - 1);
  
      // Pixel color breakdown
      u8 r_size, r_pos, g_size, g_pos, b_size, b_pos, a_size, a_pos;
-@@ -195,7 +228,7 @@ vbe_104f01(struct bregs *regs)
+@@ -195,7 +224,7 @@ vbe_104f01(struct bregs *regs)
          SET_FARVAR(seg, info->reserved1, 0);
          SET_FARVAR(seg, info->reserved2, 0);
          SET_FARVAR(seg, info->linear_bytes_per_scanline, linesize);
@@ -3898,7 +3938,37 @@ new file mode 100644
          SET_FARVAR(seg, info->linear_red_size, r_size);
          SET_FARVAR(seg, info->linear_red_pos, r_pos);
          SET_FARVAR(seg, info->linear_green_size, g_size);
-@@ -431,7 +464,7 @@ vbe_104f0a(struct bregs *regs)
+@@ -326,12 +355,28 @@ vbe_104f07(struct bregs *regs)
+     int ret;
+     switch (regs->bl) {
+     case 0x80:
+-    case 0x00:
++    case 0x00: {
++        // Geardox: 80h returns once the new start is in use (VBE 3.0 p50-p51). The CRTC latches it when vertical
++        // retrace starts, and it is written during the active display (IBM VGA and XGA Technical Reference, May 1992,
++        // p2-63). The caller's interrupts run while it waits, and a CRTC that never retraces doesn't hang it
++        int wait = regs->bl == 0x80 && CONFIG_VGA_STDVGA_PORTS;
++        u16 status = wait ? stdvga_get_crtc() + 6 : 0;
++        u32 count = 0x100000;
++        while (wait && count && (inb(status) & 0x01))
++            count--;
+         ret = vgahw_set_displaystart(
+             curmode_g, DIV_ROUND_UP(regs->cx * bpp, 8) + linelength * regs->dx);
+         if (ret)
+             goto fail;
++        if (wait) {
++            if (regs->flags & F_IF)
++                irq_enable();
++            while (count && !(inb(status) & 0x08))
++                count--;
++            irq_disable();
++        }
+         break;
++    }
+     case 0x01:
+         ret = vgahw_get_displaystart(curmode_g);
+         if (ret < 0)
+@@ -431,7 +476,7 @@ vbe_104f0a(struct bregs *regs)
  vbe_104f0a(struct bregs *regs)
  {
      debug_stub(regs);
@@ -3978,7 +4048,21 @@ new file mode 100644
      if (ret)
          return ret;
  
-@@ -290,7 +325,11 @@ vga_set_mode(int mode, int flags)
+@@ -281,16 +316,20 @@ vga_set_mode(int mode, int flags)
+         SET_BDA(video_mode, 0xff);
+     SET_BDA_EXT(vbe_mode, mode | (flags & MF_VBEFLAGS));
+     SET_BDA_EXT(vgamode_offset, (u32)vmode_g);
++    // Geardox: the extra stack stays on after VBE mode sets too (upstream drops it there for Windows Vista). DPMI's
++    // translation services run a real-mode routine on a stack of the host's when the caller gives none, and the
++    // routine should then use no more than 30 words (DPMI 0.9, July 1990, p60), several times less than this BIOS
++    // needs: on CWSDPMI's, Quake's 1024x768 mode set overwrote the host's own frame
+     if (CONFIG_VGA_ALLOCATE_EXTRA_STACK)
+-        // Disable extra stack if it appears a modern OS is in use.
+-        // This works around bugs in some versions of Windows (Vista
+-        // and possibly later) when the stack is in the e-segment.
+-        MASK_BDA_EXT(flags, BF_EXTRA_STACK
+-                     , (flags & MF_LEGACY) ? BF_EXTRA_STACK : 0);
++        MASK_BDA_EXT(flags, 0, BF_EXTRA_STACK);
      if (memmodel == MM_TEXT) {
          SET_BDA(video_cols, width);
          SET_BDA(video_rows, height-1);
@@ -4295,7 +4379,7 @@ new file mode 100644
      case 0x01: handle_1001(regs); break;
 --- seabios-28aa463/vgasrc/vgaentry.S
 +++ seabios/vgasrc/vgaentry.S
-@@ -78,10 +78,146 @@ _rom_header_ati_table_anchor:
+@@ -78,10 +78,190 @@ _rom_header_ati_table_anchor:
          POPBREGS
          .endm
  
@@ -4327,23 +4411,41 @@ new file mode 100644
 +        retw
 +
 +        // The VBE window function for a far call, GR09 or GR0A through port I/O only, so it works from protected
-+        // mode too: BH 0 sets window BL to DX granules, BH 1 returns it in DX; AX and DX change
++        // mode too: BH 0 sets window BL to DX granules of 64 KB, BH 1 returns it in DX; AX and DX change. GR0B bit 5
++        // says whether the offset registers count 16 KB or 4 KB
 +        DECLFUNC entry_104f05
 +entry_104f05:
++        pushw %cx
++        pushw %dx
++        movw $0x3ce, %dx
++        movb $0x0b, %al
++        outb %al, %dx
++        incw %dx
++        inb %dx, %al
++        decw %dx
++        movb $4, %cl
++        testb $0x20, %al
++        jz 1f
++        movb $2, %cl
++1:      popw %ax
++        testb %bh, %bh
++        jnz 2f
++        shlw %cl, %ax
++        movb %al, %ah
 +        movb %bl, %al
 +        addb $0x09, %al
-+        testb %bh, %bh
-+        jnz 1f
-+        movb %dl, %ah
-+        movw $0x3ce, %dx
 +        outw %ax, %dx
++        popw %cx
 +        movw $0x004f, %ax
 +        lretw
-+1:      movw $0x3ce, %dx
++2:      movb %bl, %al
++        addb $0x09, %al
 +        outb %al, %dx
 +        incw %dx
 +        inb %dx, %al
 +        movzbw %al, %dx
++        shrw %cl, %dx
++        popw %cx
 +        movw $0x004f, %ax
 +        lretw
 +
@@ -4356,29 +4458,45 @@ new file mode 100644
 +        .word cirrus_pmi_palette - cirrus_pmi
 +        .word cirrus_pmi_ports - cirrus_pmi
 +        .code32
-+        // BL window, DX position in granules
++        // BL window, DX position in granules of 64 KB, GR09 or GR0A in 16 KB or 4 KB by GR0B bit 5
 +cirrus_pmi_window:
++        pushl %ecx
++        pushl %edx
++        movw $0x3ce, %dx
++        movb $0x0b, %al
++        outb %al, %dx
++        incw %dx
++        inb %dx, %al
++        decw %dx
++        movb $4, %cl
++        testb $0x20, %al
++        jz 1f
++        movb $2, %cl
++1:      popl %eax
++        shll %cl, %eax
++        movb %al, %ah
 +        movb %bl, %al
 +        addb $0x09, %al
-+        movb %dl, %ah
-+        movw $0x3ce, %dx
 +        outw %ax, %dx
++        popl %ecx
 +        ret
-+        // BL 00h or 80h to wait for retrace, DX:CX the CRTC start address: CR0D, CR0C, and CR1B bits 0, 2 and 3
++        // BL 00h, or 80h to write it during the active display and return once the CRTC latches it at the start of
++        // vertical retrace, DX:CX the CRTC start address: CR0D, CR0C, and CR1B bits 0, 2 and 3
 +cirrus_pmi_start:
++        pushl %esi
 +        shll $16, %edx
 +        movw %cx, %dx
 +        movl %edx, %ecx
-+        testb $0x80, %bl
-+        jz 3f
++        movl $0x100000, %esi
 +        movw $0x3da, %dx
++        testb $0x80, %bl
++        jz 2f
 +1:      inb %dx, %al
-+        testb $0x08, %al
++        testb $0x01, %al
++        jz 2f
++        decl %esi
 +        jnz 1b
-+2:      inb %dx, %al
-+        testb $0x08, %al
-+        jz 2b
-+3:      movw $0x3d4, %dx
++2:      movw $0x3d4, %dx
 +        movb $0x0d, %al
 +        movb %cl, %ah
 +        outw %ax, %dx
@@ -4399,6 +4517,16 @@ new file mode 100644
 +        andb $0x0c, %ah
 +        orb %ah, %al
 +        outb %al, %dx
++        testb $0x80, %bl
++        jz 4f
++        movw $0x3da, %dx
++3:      testl %esi, %esi
++        jz 4f
++        decl %esi
++        inb %dx, %al
++        testb $0x08, %al
++        jz 3b
++4:      popl %esi
 +        ret
 +        // BL 00h or 80h to wait for retrace, ECX entries from EDX, ES:EDI blue, green, red, unused
 +cirrus_pmi_palette:
