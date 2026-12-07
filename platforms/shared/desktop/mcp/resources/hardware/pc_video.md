@@ -155,7 +155,9 @@ the CPU's accesses to video memory, so a framebuffer-heavy game runs slower on a
 - **EGA:** 256 KB in four planes at A0000h, the EGA's registers at the VGA's ports, with an Enhanced Color Display:
   350-line modes in 64 colours, 200-line modes in 16. There is no DAC; the attribute palette picks monitor colours.
   **Its registers are write only:** only CR0C–CR0F, the input status registers and the light pen read back, so the BIOS
-  and drivers keep their own copies. The switch setting reads through input status 0.
+  and drivers keep their own copies. The switch setting reads through input status 0. Its BIOS answers the EGA Register
+  Interface (INT 10h AH=F0h–F7h and FAh) of EGA.SYS and Microsoft's mouse driver with the card's real values, read
+  through port 409h, and CuteMouse saves and restores a game's registers through it.
 
 ---
 

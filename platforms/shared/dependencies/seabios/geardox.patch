@@ -2993,7 +2993,7 @@ new file mode 100644
  
  #define VGAREG_GRDC_ADDRESS            0x3ce
  #define VGAREG_GRDC_DATA               0x3cf
-@@ -45,6 +47,20 @@
+@@ -45,6 +47,21 @@
  #define SEG_CTEXT 0xB800
  #define SEG_MTEXT 0xB000
  
@@ -3007,6 +3007,7 @@ new file mode 100644
 +    u8 crtc[25];
 +    u8 actl[20];
 +    u8 actl_index;
++    struct segoff_s ril_defaults[8];
 +};
 +
 +extern u16 EgaShadowSeg;
@@ -3014,7 +3015,7 @@ new file mode 100644
  // stdvga.c
  void stdvga_set_cga_background_color(u8 color);
  void stdvga_set_cga_palette(u8 palid);
-@@ -84,6 +100,8 @@ int stdvga_set_dacformat(struct vgamode_s *curmode_g, int val);
+@@ -84,6 +101,8 @@ int stdvga_setup(void);
  int stdvga_save_restore(int cmd, u16 seg, void *data);
  void stdvga_enable_video_addressing(u8 disable);
  int stdvga_setup(void);
@@ -3023,6 +3024,17 @@ new file mode 100644
  
  // stdvgaio.c
  u8 stdvga_pelmask_read(void);
+@@ -102,6 +121,10 @@ void stdvga_attr_write(u8 index, u8 value);
+ void stdvga_crtc_mask(u16 crtc_addr, u8 index, u8 off, u8 on);
+ u8 stdvga_attr_read(u8 index);
+ void stdvga_attr_write(u8 index, u8 value);
++u8 stdvga_ril_read(u16 group, u8 reg);
++void stdvga_ril_write(u16 group, u8 reg, u8 value);
++void stdvga_ril_define(u16 group, struct segoff_s table);
++void stdvga_ril_revert(void);
+ void stdvga_attr_mask(u8 index, u8 off, u8 on);
+ u8 stdvga_attrindex_read(void);
+ void stdvga_attrindex_write(u8 value);
 --- seabios-28aa463/vgasrc/stdvgaio.c
 +++ seabios/vgasrc/stdvgaio.c
 @@ -4,6 +4,7 @@
@@ -3072,7 +3084,7 @@ new file mode 100644
      outb(value, VGAREG_WRITE_MISC_OUTPUT);
  }
  
-@@ -43,6 +67,8 @@ stdvga_misc_mask(u8 off, u8 on)
+@@ -43,6 +67,8 @@ stdvga_sequ_read(u8 index)
  u8
  stdvga_sequ_read(u8 index)
  {
@@ -3081,7 +3093,7 @@ new file mode 100644
      outb(index, VGAREG_SEQU_ADDRESS);
      return inb(VGAREG_SEQU_DATA);
  }
-@@ -50,12 +76,18 @@ stdvga_sequ_read(u8 index)
+@@ -50,12 +76,18 @@ stdvga_sequ_write(u8 index, u8 value)
  void
  stdvga_sequ_write(u8 index, u8 value)
  {
@@ -3100,7 +3112,7 @@ new file mode 100644
      outb(index, VGAREG_SEQU_ADDRESS);
      u8 v = inb(VGAREG_SEQU_DATA);
      outb((v & ~off) | on, VGAREG_SEQU_DATA);
-@@ -65,6 +97,8 @@ stdvga_sequ_mask(u8 index, u8 off, u8 on)
+@@ -65,6 +97,8 @@ stdvga_grdc_read(u8 index)
  u8
  stdvga_grdc_read(u8 index)
  {
@@ -3109,7 +3121,7 @@ new file mode 100644
      outb(index, VGAREG_GRDC_ADDRESS);
      return inb(VGAREG_GRDC_DATA);
  }
-@@ -72,12 +106,18 @@ stdvga_grdc_read(u8 index)
+@@ -72,12 +106,18 @@ stdvga_grdc_write(u8 index, u8 value)
  void
  stdvga_grdc_write(u8 index, u8 value)
  {
@@ -3128,7 +3140,7 @@ new file mode 100644
      outb(index, VGAREG_GRDC_ADDRESS);
      u8 v = inb(VGAREG_GRDC_DATA);
      outb((v & ~off) | on, VGAREG_GRDC_DATA);
-@@ -87,6 +127,8 @@ stdvga_grdc_mask(u8 index, u8 off, u8 on)
+@@ -87,6 +127,8 @@ stdvga_crtc_read(u16 crtc_addr, u8 index)
  u8
  stdvga_crtc_read(u16 crtc_addr, u8 index)
  {
@@ -3137,7 +3149,7 @@ new file mode 100644
      outb(index, crtc_addr);
      return inb(crtc_addr + 1);
  }
-@@ -94,26 +136,59 @@ stdvga_crtc_read(u16 crtc_addr, u8 index)
+@@ -94,26 +136,59 @@ stdvga_crtc_write(u16 crtc_addr, u8 index, u8 value)
  void
  stdvga_crtc_write(u16 crtc_addr, u8 index, u8 value)
  {
@@ -3166,7 +3178,7 @@ new file mode 100644
 +    inb(stdvga_misc_read() & 1 ? VGAREG_ACTL_RESET : 0x3ba);
 +}
 +
-+u8
+ u8
 +stdvga_attrindex_read(void)
 +{
 +    if (CONFIG_VGA_EGA)
@@ -3184,7 +3196,7 @@ new file mode 100644
 +    outb(value, VGAREG_ACTL_ADDRESS);
 +}
 +
- u8
++u8
  stdvga_attr_read(u8 index)
  {
 -    inb(VGAREG_ACTL_RESET);
@@ -3199,7 +3211,7 @@ new file mode 100644
      outb(orig, VGAREG_ACTL_ADDRESS);
      return v;
  }
-@@ -121,8 +196,16 @@ stdvga_attr_read(u8 index)
+@@ -121,39 +196,118 @@ stdvga_attr_write(u8 index, u8 value)
  void
  stdvga_attr_write(u8 index, u8 value)
  {
@@ -3218,40 +3230,122 @@ new file mode 100644
      outb(index, VGAREG_ACTL_ADDRESS);
      outb(value, VGAREG_ACTL_WRITE_DATA);
      outb(orig, VGAREG_ACTL_ADDRESS);
-@@ -131,7 +214,11 @@ stdvga_attr_write(u8 index, u8 value)
+ }
+ 
++// Geardox: the EGA Register Interface reads the card's write only registers through the emulator's port 409h, where a
++// write selects the group (its RIL group index / 8 in bits 7-5) and the register (1Fh the address register, 1Eh the
++// attribute flip-flop) and a read returns it. A write puts the address registers and the flip-flop back as they were
++#define EGA_REGISTER_PORT 0x0409
++
++static u8 RilCounts[8] VAR16 = { 25, 5, 9, 20, 1, 1, 1, 1 };
++
++u8
++stdvga_ril_read(u16 group, u8 reg)
++{
++    outb(((group >> 3) << 5) | (reg & 0x1f), EGA_REGISTER_PORT);
++    return inb(EGA_REGISTER_PORT);
++}
++
  void
- stdvga_attr_mask(u8 index, u8 off, u8 on)
+-stdvga_attr_mask(u8 index, u8 off, u8 on)
++stdvga_ril_write(u16 group, u8 reg, u8 value)
  {
 -    inb(VGAREG_ACTL_RESET);
+-    u8 orig = inb(VGAREG_ACTL_ADDRESS);
+-    outb(index, VGAREG_ACTL_ADDRESS);
+-    u8 v = inb(VGAREG_ACTL_READ_DATA);
+-    outb((v & ~off) | on, VGAREG_ACTL_WRITE_DATA);
+-    outb(orig, VGAREG_ACTL_ADDRESS);
++    u16 crtc_addr = stdvga_get_crtc();
++    u8 index = stdvga_ril_read(group, 0x1f);
++    switch (group) {
++    case 0x00:
++        stdvga_crtc_write(crtc_addr, reg, value);
++        outb(index, crtc_addr);
++        break;
++    case 0x08:
++        stdvga_sequ_write(reg, value);
++        outb(index, VGAREG_SEQU_ADDRESS);
++        break;
++    case 0x10:
++        stdvga_grdc_write(reg, value);
++        outb(index, VGAREG_GRDC_ADDRESS);
++        break;
++    case 0x18: {
++        u8 data = stdvga_ril_read(group, 0x1e);
++        stdvga_attr_write(reg, value);
++        inb(crtc_addr + 6);
++        outb(index, VGAREG_ACTL_ADDRESS);
++        if (!data)
++            inb(crtc_addr + 6);
++        break;
++    }
++    case 0x20:
++        stdvga_misc_write(value);
++        break;
++    case 0x28:
++        outb(value, crtc_addr + 6);
++        break;
++    case 0x30:
++        outb(value, VGAREG_EGA_GRAPHICS_POSITION_1);
++        break;
++    case 0x38:
++        outb(value, VGAREG_EGA_GRAPHICS_POSITION_2);
++        break;
++    }
+ }
+ 
+-u8
+-stdvga_attrindex_read(void)
++void
++stdvga_ril_define(u16 group, struct segoff_s table)
+ {
+-    inb(VGAREG_ACTL_RESET);
+-    return inb(VGAREG_ACTL_ADDRESS);
++    u16 seg = GET_GLOBAL(EgaShadowSeg);
++    if (seg)
++        SET_FARVAR(seg, EGA_SHADOW->ril_defaults[group >> 3], table);
+ }
+ 
+ void
+-stdvga_attrindex_write(u8 value)
++stdvga_ril_revert(void)
+ {
+-    inb(VGAREG_ACTL_RESET);
+-    outb(value, VGAREG_ACTL_ADDRESS);
++    u16 seg = GET_GLOBAL(EgaShadowSeg);
++    if (!seg)
++        return;
++    int group;
++    for (group = 0; group < ARRAY_SIZE(RilCounts); group++) {
++        struct segoff_s table = GET_FARVAR(seg, EGA_SHADOW->ril_defaults[group]);
++        if (!table.segoff)
++            continue;
++        int reg;
++        for (reg = 0; reg < GET_GLOBAL(RilCounts[group]); reg++)
++            stdvga_ril_write(group << 3, reg, GET_FARVAR(table.seg, *(u8*)(table.offset + reg)));
++    }
+ }
+ 
++void
++stdvga_attr_mask(u8 index, u8 off, u8 on)
++{
 +    if (CONFIG_VGA_EGA) {
 +        stdvga_attr_write(index, (stdvga_attr_read(index) & ~off) | on);
 +        return;
 +    }
 +    stdvga_attr_reset();
-     u8 orig = inb(VGAREG_ACTL_ADDRESS);
-     outb(index, VGAREG_ACTL_ADDRESS);
-     u8 v = inb(VGAREG_ACTL_READ_DATA);
-@@ -139,20 +226,6 @@ stdvga_attr_mask(u8 index, u8 off, u8 on)
-     outb(orig, VGAREG_ACTL_ADDRESS);
- }
++    u8 orig = inb(VGAREG_ACTL_ADDRESS);
++    outb(index, VGAREG_ACTL_ADDRESS);
++    u8 v = inb(VGAREG_ACTL_READ_DATA);
++    outb((v & ~off) | on, VGAREG_ACTL_WRITE_DATA);
++    outb(orig, VGAREG_ACTL_ADDRESS);
++}
  
--u8
--stdvga_attrindex_read(void)
--{
--    inb(VGAREG_ACTL_RESET);
--    return inb(VGAREG_ACTL_ADDRESS);
--}
--
--void
--stdvga_attrindex_write(u8 value)
--{
--    inb(VGAREG_ACTL_RESET);
--    outb(value, VGAREG_ACTL_ADDRESS);
--}
--
- 
++
  struct vbe_palette_entry
  stdvga_dac_read(u8 color)
+ {
 --- seabios-28aa463/vgasrc/stdvgamodes.c
 +++ seabios/vgasrc/stdvgamodes.c
 @@ -12,8 +12,10 @@
@@ -3881,7 +3975,7 @@ new file mode 100644
  
      vga_set_mode(mode, flags);
  }
-@@ -475,6 +544,11 @@ handle_100bXX(struct bregs *regs)
+@@ -475,6 +544,11 @@ handle_100b(struct bregs *regs)
  static void
  handle_100b(struct bregs *regs)
  {
@@ -3986,7 +4080,7 @@ new file mode 100644
      if (CONFIG_VGA_CIRRUS && regs->bl >= 0x80) {
          clext_1012(regs);
          return;
-@@ -1010,7 +1125,8 @@ static void
+@@ -1010,7 +1125,8 @@ handle_101a00(struct bregs *regs)
  handle_101a00(struct bregs *regs)
  {
      regs->bx = GET_BDA(dcc_index);
@@ -4005,10 +4099,100 @@ new file mode 100644
  }
  
  static void
-@@ -1103,6 +1219,12 @@ handle_10(struct bregs *regs)
+@@ -1097,12 +1213,102 @@ handle_10XX(struct bregs *regs)
+ }
+ 
+ // INT 10h Video Support Service Entry Point
++// Geardox: the EGA Register Interface of EGA.SYS and the Microsoft mouse driver (INT 10h AH=F0h-F7h and FAh), for the
++// EGA build, so mouse drivers save and restore the registers a game set (RBIL tables 00223 and 00224)
++static u8 RilVersion[2] VAR16 = { 1, 0 };
++
++struct ril_record_s {
++    u16 group;
++    u8 reg;
++    u8 value;
++} PACKED;
++
++static int
++ril_group(u16 group)
++{
++    return group <= 0x38 && !(group & 0x07);
++}
++
++static void
++handle_10ril(struct bregs *regs)
++{
++    u8 *buf = (void*)(regs->bx + 0);
++    struct ril_record_s *rec = (void*)(regs->bx + 0);
++    int i;
++    switch (regs->ah) {
++    case 0xf0:
++        if (ril_group(regs->dx))
++            regs->bl = stdvga_ril_read(regs->dx, regs->dx < 0x20 ? regs->bl : 0);
++        break;
++    case 0xf1:
++        if (!ril_group(regs->dx))
++            break;
++        if (regs->dx >= 0x20) {
++            stdvga_ril_write(regs->dx, 0, regs->bl);
++            break;
++        }
++        stdvga_ril_write(regs->dx, regs->bl, regs->bh);
++        regs->bl = regs->bh;
++        break;
++    case 0xf2:
++        if (ril_group(regs->dx) && regs->dx < 0x20)
++            for (i = 0; i < regs->cl; i++)
++                SET_FARVAR(regs->es, buf[i], stdvga_ril_read(regs->dx, regs->ch + i));
++        break;
++    case 0xf3:
++        if (ril_group(regs->dx) && regs->dx < 0x20)
++            for (i = 0; i < regs->cl; i++)
++                stdvga_ril_write(regs->dx, regs->ch + i, GET_FARVAR(regs->es, buf[i]));
++        break;
++    case 0xf4:
++        for (i = 0; i < regs->cx; i++, rec++) {
++            u16 group = GET_FARVAR(regs->es, rec->group);
++            if (ril_group(group))
++                SET_FARVAR(regs->es, rec->value
++                           , stdvga_ril_read(group, GET_FARVAR(regs->es, rec->reg)));
++        }
++        break;
++    case 0xf5:
++        for (i = 0; i < regs->cx; i++, rec++) {
++            u16 group = GET_FARVAR(regs->es, rec->group);
++            if (ril_group(group))
++                stdvga_ril_write(group, GET_FARVAR(regs->es, rec->reg)
++                                 , GET_FARVAR(regs->es, rec->value));
++        }
++        break;
++    case 0xf6:
++        stdvga_ril_revert();
++        break;
++    case 0xf7:
++        if (ril_group(regs->dx))
++            stdvga_ril_define(regs->dx, SEGOFF(regs->es, regs->bx));
++        break;
++    case 0xfa:
++        if (regs->bx == 0) {
++            regs->es = get_global_seg();
++            regs->bx = (u32)RilVersion;
++        }
++        break;
++    }
++}
++
+ void VISIBLE16
+ handle_10(struct bregs *regs)
+ {
      debug_enter(regs, DEBUG_VGA_10);
      swcursor_pre_handle10(regs);
  
++    if (CONFIG_VGA_EGA && ((regs->ah >= 0xf0 && regs->ah <= 0xf7) || regs->ah == 0xfa)) {
++        handle_10ril(regs);
++        return;
++    }
++
 +    // AH=14h and above are the VGA's and VBE's
 +    if ((CONFIG_VGA_EGA || CONFIG_VGA_CGA) && regs->ah > 0x13) {
 +        handle_10XX(regs);
