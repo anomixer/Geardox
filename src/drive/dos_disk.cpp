@@ -90,13 +90,13 @@ std::string DosDisk::GetConfigSys(int system, const DosImport_System* msdos)
 {
     if ((system != GDOX_GAME_SYSTEM_MSDOS) || !IsValidPointer(msdos))
         return dos_fs_config_header(false, 0) + "BUFFERS=20\r\nFILES=40\r\nDOS=HIGH,UMB\r\nDOSDATA=UMB\r\n"
-            "DEVICE=C:\\FREEDOS\\BIN\\JEMMEX.EXE NOEMS NOVDS\r\nIDLEHALT=1\r\n"
+            "DEVICE=C:\\FREEDOS\\BIN\\JEMMEX.EXE NOVDS\r\nIDLEHALT=1\r\n"
             "DEVICEHIGH=C:\\FREEDOS\\BIN\\UDVD2.SYS /D:FDCD0001\r\n" + dos_fs_shell_line(false);
 
     std::string out = dos_fs_config_header(true, msdos->version) + "BUFFERS=20\r\nFILES=40\r\nDOS=HIGH,UMB\r\n";
     out += dos_fs_himem_line(msdos->version);
-    out += "DEVICE=C:\\DOS\\EMM386.EXE NOEMS\r\nDEVICEHIGH=C:\\GEARDOX\\GDXIDLE.SYS\r\n"
-        "DEVICEHIGH=C:\\GEARDOX\\UDVD2.SYS /D:FDCD0001\r\n";
+    out += msdos->version >= 600 ? "DEVICE=C:\\DOS\\EMM386.EXE RAM\r\n" : "DEVICE=C:\\DOS\\EMM386.EXE RAM FRAME=DC00\r\n";
+    out += "DEVICEHIGH=C:\\GEARDOX\\GDXIDLE.SYS\r\nDEVICEHIGH=C:\\GEARDOX\\UDVD2.SYS /D:FDCD0001\r\n";
     return out + dos_fs_shell_line(true);
 }
 
