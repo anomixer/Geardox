@@ -37,6 +37,8 @@ EXTERN void gui_file_dialog_choose_soundfont(void);
 EXTERN void gui_file_dialog_open_floppy(int drive);
 EXTERN void gui_file_dialog_save_floppy(int drive);
 EXTERN void gui_file_dialog_new_floppy(int drive);
+EXTERN void gui_file_dialog_new_floppy_folder(int drive);
+EXTERN void gui_file_dialog_add_floppy_files(int drive);
 EXTERN void gui_file_dialog_attach_hard_disk(int id);
 EXTERN void gui_file_dialog_attach_folder(int id);
 EXTERN void gui_file_dialog_choose_default_hard_disk(void);

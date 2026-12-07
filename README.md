@@ -116,7 +116,7 @@ Don't hesitate to report bugs or ask for new features by [opening an issue](http
 - 3dfx Voodoo Graphics as a second PCI card for DOS games with 3dfx support.
 - PC speaker, AdLib, Sound Blaster 1.5, 2.0, Pro, Pro 2 and 16 (OPL2, dual OPL2, OPL3), Gravis UltraSound, CD audio, and MPU-401 with built-in MT-32 and General MIDI (SoundFont) synths or MIDI out to host synths on Windows, macOS and Linux.
 - ATAPI CD-ROM drive with `cue/bin`, `iso`, `chd`, `ins/gog`, `zip` and `m3u` playlists, and physical discs on Windows, macOS and Linux.
-- Two floppy drives with `img`, `ima`, `vfd`, `flp`, `dsk`, `d77`, `d88`, `hdm`, `xdf`, HxC `mfm`, `zip` and `m3u`, write protection and optional change persistence.
+- Two floppy drives with `img`, `ima`, `vfd`, `flp`, `dsk`, `d77`, `d88`, `hdm`, `xdf`, HxC `mfm`, `zip` and `m3u`, write protection, optional change persistence and disks made from host files and folders.
 - Four IDE positions for hard disks and the CD-ROM drive, with raw, fixed `vhd` and `chd` hard disk images, and blank disk creation.
 - Host folders and ZIP files as FAT16 hard disks, read in place and written back.
 - NE2000 network card with built-in DOS packet and IPX drivers, null modem and Hayes modem serial links, and network sessions of up to 8 machines over TCP and UDP or RetroArch netplay.

@@ -209,9 +209,14 @@ private:
     std::string m_read_error;
 };
 
+static const u32 k_fat_entry_size = 32;
+static const u32 k_fat_max_path = 63;
 static const u8 k_fat_attribute_read_only = 0x01;
 static const u8 k_fat_attribute_hidden = 0x02;
 static const u8 k_fat_attribute_system = 0x04;
+static const u8 k_fat_attribute_label = 0x08;
+static const u8 k_fat_attribute_directory = 0x10;
+static const u8 k_fat_attribute_archive = 0x20;
 
 static const u64 k_fat_min_size = 33ULL * 1024 * 1024;
 static const u64 k_fat_free_size = 64ULL * 1024 * 1024;

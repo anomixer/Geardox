@@ -500,37 +500,50 @@ u32 FloppyImage::GetRawSize(const u8* image, u32 size)
     return (u32)cylinders * heads * sectors * (128U << n);
 }
 
-bool FloppyImage::ExportRaw(const u8* image, u32 size, u8* raw, u32 raw_size)
+bool FloppyImage::GetRawSectors(const u8* image, u32 size, std::vector<u32>* sectors, u32* sector_size)
 {
-    if (GetRawSize(image, size) != raw_size)
-        return false;
-
     int cylinders = 0;
     int heads = 0;
-    int sectors = 0;
+    int count = 0;
     u8 n = 0;
 
-    GetRawLayout(image, size, &cylinders, &heads, &sectors, &n);
+    if (!GetRawLayout(image, size, &cylinders, &heads, &count, &n))
+        return false;
 
     u32 header_size = GetHeaderSize(image, size);
-    u32 sector_size = 128U << n;
     u32 run_size = 0;
+    *sector_size = 128U << n;
+    sectors->assign((size_t)cylinders * heads * count, 0);
 
     for (int cylinder = 0; cylinder < cylinders; cylinder++)
     {
         for (int head = 0; head < heads; head++)
         {
             u32 offset = GetTrackRun(image, size, header_size, cylinder * 2 + head, &run_size);
-            u32 start = (u32)(cylinder * heads + head) * sectors;
+            u32 start = (u32)(cylinder * heads + head) * count;
 
-            for (int i = 0; i < sectors; i++)
+            for (int i = 0; i < count; i++)
             {
                 u8 r = image[offset + 2];
-                memcpy(raw + (start + r - 1) * sector_size, image + offset + k_floppy_sector_header_size, sector_size);
-                offset += k_floppy_sector_header_size + sector_size;
+                (*sectors)[start + r - 1] = offset + k_floppy_sector_header_size;
+                offset += k_floppy_sector_header_size + *sector_size;
             }
         }
     }
+
+    return true;
+}
+
+bool FloppyImage::ExportRaw(const u8* image, u32 size, u8* raw, u32 raw_size)
+{
+    std::vector<u32> sectors;
+    u32 sector_size = 0;
+
+    if (!GetRawSectors(image, size, &sectors, &sector_size) || (sectors.size() * sector_size != raw_size))
+        return false;
+
+    for (size_t i = 0; i < sectors.size(); i++)
+        memcpy(raw + (i * sector_size), image + sectors[i], sector_size);
 
     return true;
 }

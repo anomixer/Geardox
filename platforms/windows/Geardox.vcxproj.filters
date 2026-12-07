@@ -475,6 +475,9 @@
     <ClCompile Include="..\..\src\drive\fat_image.cpp">
       <Filter>src</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\drive\fat_volume.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\drive\folder_disk.cpp">
       <Filter>src</Filter>
     </ClCompile>
@@ -951,6 +954,7 @@
     <ClInclude Include="..\..\src\drive\hard_disk_image.h"><Filter>src</Filter></ClInclude>
     <ClInclude Include="..\..\src\drive\import_common.h"><Filter>src</Filter></ClInclude>
     <ClInclude Include="..\..\src\drive\fat_image.h"><Filter>src</Filter></ClInclude>
+    <ClInclude Include="..\..\src\drive\fat_volume.h"><Filter>src</Filter></ClInclude>
     <ClInclude Include="..\..\src\drive\folder_disk.h"><Filter>src</Filter></ClInclude>
     <ClInclude Include="..\..\src\drive\iso_image.h"><Filter>src</Filter></ClInclude>
     <ClInclude Include="..\..\src\drive\floppy_disk.h"><Filter>src</Filter></ClInclude>

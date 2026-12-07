@@ -61,6 +61,7 @@ SOURCES_CXX :=  $(DEPS_DIR)/bochs_fpu/bochs_fpu.cpp \
                 $(SOURCE_DIR)/drive/hard_disk_image.cpp \
                 $(SOURCE_DIR)/drive/import_common.cpp \
                 $(SOURCE_DIR)/drive/fat_image.cpp \
+                $(SOURCE_DIR)/drive/fat_volume.cpp \
                 $(SOURCE_DIR)/drive/folder_disk.cpp \
                 $(SOURCE_DIR)/drive/iso_image.cpp \
                 $(SOURCE_DIR)/drive/floppy_disk.cpp \

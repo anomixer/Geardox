@@ -138,7 +138,7 @@ bool dos_fs_fat12_open(const u8* raw, u32 size, DosFs_Fat12* fs)
     u32 reserved = read_u16_le(raw + 14);
     u32 fats = raw[16];
     u32 root_entries = read_u16_le(raw + 17);
-    u32 total = read_u16_le(raw + 19) != 0 ? read_u16_le(raw + 19) : read_u32_le(raw + 32);
+    u32 sectors = read_u16_le(raw + 19) != 0 ? read_u16_le(raw + 19) : read_u32_le(raw + 32);
     u32 fat_sectors = read_u16_le(raw + 22);
 
     if ((cluster_sectors == 0) || ((cluster_sectors & (cluster_sectors - 1)) != 0) || (reserved == 0) || (fats == 0) ||
@@ -147,7 +147,7 @@ bool dos_fs_fat12_open(const u8* raw, u32 size, DosFs_Fat12* fs)
 
     u32 root = (reserved + (fats * fat_sectors)) * k_dos_sector_size;
     u32 data = root + (((root_entries * 32) + k_dos_sector_size - 1) / k_dos_sector_size) * k_dos_sector_size;
-    total = MIN(total, size / k_dos_sector_size);
+    u32 total = MIN(sectors, size / k_dos_sector_size);
 
     if ((data >= size) || (total * k_dos_sector_size <= data))
         return false;
@@ -160,6 +160,9 @@ bool dos_fs_fat12_open(const u8* raw, u32 size, DosFs_Fat12* fs)
 
     fs->raw = raw;
     fs->fat = raw + (reserved * k_dos_sector_size);
+    fs->fats = fats;
+    fs->fat_size = fat_sectors * k_dos_sector_size;
+    fs->sectors = sectors;
     fs->size = size;
     fs->root = root;
     fs->root_entries = root_entries;
@@ -209,12 +212,16 @@ bool dos_fs_fat12_read(const DosFs_Fat12& fs, const u8* entry, std::string* data
         u32 offset = fs.data + ((cluster - 2) * fs.cluster_size);
         u32 chunk = MIN(fs.cluster_size, file_size - (u32)data->size());
         data->append((const char*)fs.raw + offset, chunk);
-        u32 at = cluster + (cluster / 2);
-        u32 value = fs.fat[at] | (fs.fat[at + 1] << 8);
-        cluster = (cluster & 1) != 0 ? value >> 4 : value & 0xFFF;
+        cluster = dos_fs_fat12_entry(fs.fat, cluster);
     }
 
     return data->size() == file_size;
+}
+
+u32 dos_fs_fat12_entry(const u8* fat, u32 cluster)
+{
+    u32 value = read_u16_le(fat + cluster + (cluster / 2));
+    return (cluster & 1) != 0 ? value >> 4 : value & 0xFFF;
 }
 
 std::string dos_fs_entry_name(const u8* short_name)
@@ -224,6 +231,18 @@ std::string dos_fs_entry_name(const u8* short_name)
     base.erase(base.find_last_not_of(' ') + 1);
     extension.erase(extension.find_last_not_of(' ') + 1);
     return extension.empty() ? base : base + "." + extension;
+}
+
+void dos_fs_write_entry(u8* entry, const u8* short_name, u8 attributes, u16 date, u16 time_value, u32 cluster,
+    u32 size)
+{
+    memset(entry, 0, 32);
+    memcpy(entry, short_name, 11);
+    entry[11] = attributes;
+    write_u16_le(entry + 22, time_value);
+    write_u16_le(entry + 24, date);
+    write_u16_le(entry + 26, (u16)cluster);
+    write_u32_le(entry + 28, size);
 }
 
 bool dos_is_name_character(char c)

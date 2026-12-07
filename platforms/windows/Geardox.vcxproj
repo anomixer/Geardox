@@ -120,6 +120,7 @@
     <ClCompile Include="..\..\src\drive\hard_disk_image.cpp" />
     <ClCompile Include="..\..\src\drive\import_common.cpp" />
     <ClCompile Include="..\..\src\drive\fat_image.cpp" />
+    <ClCompile Include="..\..\src\drive\fat_volume.cpp" />
     <ClCompile Include="..\..\src\drive\folder_disk.cpp" />
     <ClCompile Include="..\..\src\drive\iso_image.cpp" />
     <ClCompile Include="..\..\src\drive\floppy_disk.cpp" />
@@ -702,6 +703,7 @@
     <ClInclude Include="..\..\src\drive\hard_disk_image.h" />
     <ClInclude Include="..\..\src\drive\import_common.h" />
     <ClInclude Include="..\..\src\drive\fat_image.h" />
+    <ClInclude Include="..\..\src\drive\fat_volume.h" />
     <ClInclude Include="..\..\src\drive\folder_disk.h" />
     <ClInclude Include="..\..\src\drive\iso_image.h" />
     <ClInclude Include="..\..\src\drive\floppy_disk.h" />

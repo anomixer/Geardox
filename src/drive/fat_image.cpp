@@ -34,18 +34,13 @@ static const u32 k_fat_heads = 16;
 static const u32 k_fat_cylinder_sectors = k_fat_heads * k_fat_sectors_per_track;
 static const u32 k_fat_max_cylinders = 1024;
 static const u32 k_fat_max_disk_cylinders = 4096;
-static const u32 k_fat_entry_size = 32;
 static const u32 k_fat_root_entries = 512;
 static const u32 k_fat_min_clusters = 4085;
 static const u32 k_fat_max_clusters = 65525;
-static const u32 k_fat_max_path = 63;
 static const int k_fat_max_depth = 32;
 static const size_t k_fat_max_entries = 131072;
 static const u64 k_fat_max_file_size = 0xFFFFFFFFULL;
 static const u8 k_fat_media = 0xF8;
-static const u8 k_fat_attribute_label = 0x08;
-static const u8 k_fat_attribute_directory = 0x10;
-static const u8 k_fat_attribute_archive = 0x20;
 static const u16 k_fat_end_of_chain = 0xFFFF;
 static const u32 k_fat_copy_size = 1024 * 1024;
 static const u32 k_fat_code_offset = 0x3E;
@@ -92,16 +87,6 @@ static void write_chs(u8* out, u32 lba, u32 heads)
     out[0] = (u8)(rest / k_fat_sectors_per_track);
     out[1] = (u8)(((rest % k_fat_sectors_per_track) + 1) | ((cylinder >> 8) << 6));
     out[2] = (u8)cylinder;
-}
-
-static void write_entry(u8* out, const u8* name, u8 attributes, u16 date, u16 time_value, u32 cluster, u32 size)
-{
-    memcpy(out, name, 11);
-    out[11] = attributes;
-    write_u16_le(out + 22, time_value);
-    write_u16_le(out + 24, date);
-    write_u16_le(out + 26, (u16)cluster);
-    write_u32_le(out + 28, size);
 }
 
 FatImage::FatImage()
@@ -1750,16 +1735,17 @@ void FatImage::PlaceDirectory(u32 directory, u32 cluster, u32 parent, FatImage_V
         ((used + cluster_size - 1) / cluster_size) * cluster_size, 0);
 
     if (root)
-        write_entry(content.data() + ((size_t)m_pinned_count * k_fat_entry_size), (const u8*)m_label, k_fat_attribute_label,
-            k_dos_default_date, k_dos_default_time, 0, 0);
+        dos_fs_write_entry(content.data() + ((size_t)m_pinned_count * k_fat_entry_size), (const u8*)m_label,
+            k_fat_attribute_label, k_dos_default_date, k_dos_default_time, 0, 0);
     else
     {
         u8 dot[11];
         memset(dot, ' ', sizeof(dot));
         dot[0] = '.';
-        write_entry(content.data(), dot, k_fat_attribute_directory, self.date, self.time, cluster, 0);
+        dos_fs_write_entry(content.data(), dot, k_fat_attribute_directory, self.date, self.time, cluster, 0);
         dot[1] = '.';
-        write_entry(content.data() + k_fat_entry_size, dot, k_fat_attribute_directory, self.date, self.time, parent, 0);
+        dos_fs_write_entry(content.data() + k_fat_entry_size, dot, k_fat_attribute_directory, self.date, self.time,
+            parent, 0);
     }
 
     for (size_t i = 0; i < children.size(); i++)
@@ -1790,7 +1776,7 @@ void FatImage::PlaceDirectory(u32 directory, u32 cluster, u32 parent, FatImage_V
     {
         const FatImage_Entry& entry = m_entries[children[i]];
         size_t slot = root ? (i < m_pinned_count ? i : i + 1) : i + 2;
-        write_entry(content.data() + (slot * k_fat_entry_size), entry.short_name, entry.attributes, entry.date,
+        dos_fs_write_entry(content.data() + (slot * k_fat_entry_size), entry.short_name, entry.attributes, entry.date,
             entry.time, entry.first_cluster, entry.directory ? 0 : (u32)entry.size);
     }
 

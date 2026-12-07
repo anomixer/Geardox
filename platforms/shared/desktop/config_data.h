@@ -126,6 +126,7 @@ struct config_FileDialogs
     std::string rom;
     std::string states;
     std::string floppies;
+    std::string floppy_files;
     std::string hard_disks;
     std::string screenshots;
     std::string recordings;

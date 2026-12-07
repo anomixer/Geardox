@@ -43,6 +43,9 @@ struct DosFs_Fat12
 {
     const u8* raw;
     const u8* fat;
+    u32 fats;
+    u32 fat_size;
+    u32 sectors;
     u32 size;
     u32 root;
     u32 root_entries;
@@ -71,7 +74,10 @@ DosFs_Raw_Result dos_fs_load_raw(const u8* data, u32 size, std::vector<u8>* raw)
 bool dos_fs_fat12_open(const u8* raw, u32 size, DosFs_Fat12* fs);
 const u8* dos_fs_fat12_next(const DosFs_Fat12& fs, u32* index, std::string* name);
 bool dos_fs_fat12_read(const DosFs_Fat12& fs, const u8* entry, std::string* data);
+u32 dos_fs_fat12_entry(const u8* fat, u32 cluster);
 std::string dos_fs_entry_name(const u8* short_name);
+void dos_fs_write_entry(u8* entry, const u8* short_name, u8 attributes, u16 date, u16 time_value, u32 cluster,
+    u32 size);
 bool dos_is_name_character(char c);
 bool dos_fs_is_character(char c, const char* characters);
 bool dos_fs_is_clutter(const std::string& name);
