@@ -3852,31 +3852,53 @@ new file mode 100644
      u32 framebuffer = 0;
      int planes = 1, banks = 1;
      u32 pages = GET_GLOBAL(VBE_total_memory) / ALIGN(height * linesize, 64*1024);
-+    u32 reach = 0;
++    u32 linear = 0, banked = 0;
      switch (memmodel) {
      case MM_TEXT:
          mode_attr &= ~VBE_MODE_ATTRIBUTE_GRAPHICS_MODE;
-@@ -151,12 +168,19 @@ vbe_104f01(struct bregs *regs)
+@@ -151,16 +168,32 @@ vbe_104f01(struct bregs *regs)
          framebuffer = GET_GLOBAL(VBE_framebuffer);
          if (framebuffer)
              mode_attr |= VBE_MODE_ATTRIBUTE_LINEAR_FRAME_BUFFER_MODE;
-+        // Geardox: the CL-GD542x's 8-bit window offset reaches 256 granules, 1 MB at 4 KB (CL-GD542X Technical
-+        // Reference Manual, January 1994, p229), so only the pages inside that reach count: a program that pages
-+        // through the window would otherwise wrap onto the first ones
-+        if (CONFIG_VGA_CIRRUS && win_granularity)
-+            reach = 256 * win_granularity * 1024 / ALIGN(height * linesize, 64*1024);
++        // Geardox: the pages the memory holds, without the page SeaVGABIOS added when only one fits. The CL-GD542x's
++        // 8-bit window offset reaches 256 granules, 1 MB at 4 KB (CL-GD542X Technical Reference Manual, January 1994,
++        // p229), so a caller that pages through the window gets only the pages inside that reach, or it would wrap
++        // onto the first ones. A caller that asks with the linear frame buffer bit, and VBE 3.0's linear count, get
++        // them all
++        if (CONFIG_VGA_CIRRUS) {
++            linear = banked = pages ? pages : 1;
++            u32 reach = win_granularity
++                        ? 256 * win_granularity * 1024 / ALIGN(height * linesize, 64*1024) : 0;
++            if (reach && reach < banked)
++                banked = reach;
++        }
          break;
      }
      if (pages > 128)
          pages = 128;
      if (pages < 2)
          pages++;
-+    if (reach && pages > reach)
-+        pages = reach;
++    if (banked)
++        pages = framebuffer && (mode & MF_LINEARFB) ? linear : banked;
      SET_FARVAR(seg, info->mode_attributes, mode_attr);
      SET_FARVAR(seg, info->planes, planes);
      SET_FARVAR(seg, info->pages, pages - 1);
-@@ -431,7 +455,7 @@ vbe_104f0a(struct bregs *regs)
+     SET_FARVAR(seg, info->banks, banks);
++    if (banked)
++        SET_FARVAR(seg, info->bank_pages, banked - 1);
+ 
+     // Pixel color breakdown
+     u8 r_size, r_pos, g_size, g_pos, b_size, b_pos, a_size, a_pos;
+@@ -195,7 +228,7 @@ vbe_104f01(struct bregs *regs)
+         SET_FARVAR(seg, info->reserved1, 0);
+         SET_FARVAR(seg, info->reserved2, 0);
+         SET_FARVAR(seg, info->linear_bytes_per_scanline, linesize);
+-        SET_FARVAR(seg, info->linear_pages, 0);
++        SET_FARVAR(seg, info->linear_pages, linear ? linear - 1 : 0);
+         SET_FARVAR(seg, info->linear_red_size, r_size);
+         SET_FARVAR(seg, info->linear_red_pos, r_pos);
+         SET_FARVAR(seg, info->linear_green_size, g_size);
+@@ -431,7 +464,7 @@ vbe_104f0a(struct bregs *regs)
  vbe_104f0a(struct bregs *regs)
  {
      debug_stub(regs);
@@ -4244,7 +4266,7 @@ new file mode 100644
 +            stdvga_ril_define(regs->dx, regs->es, buf);
 +        break;
 +    case 0xfa:
-+        if (regs->bx == 0) {
++        if (regs->bx == 0 && GET_GLOBAL(EgaShadowSeg)) {
 +            regs->es = get_global_seg();
 +            regs->bx = (u32)RilVersion;
 +        }
