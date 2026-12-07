@@ -868,9 +868,7 @@ u8 Video::PeekEGARegister() const
         case 3:
             if (index == 0x1F)
                 return m_state.attribute_index;
-            if (index == 0x1E)
-                return m_state.attribute_data ? 0x01 : 0x00;
-            return index < VIDEO_ATTRIBUTE_COUNT ? m_state.attribute[index] : 0xFF;
+            return index < VIDEO_ATTRIBUTE_COUNT - 1 ? m_state.attribute[index] : 0xFF;
         case 4:
             return m_state.misc;
         case 5:

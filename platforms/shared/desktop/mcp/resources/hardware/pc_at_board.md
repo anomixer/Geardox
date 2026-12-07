@@ -57,7 +57,7 @@ Board ports decode all 16 address lines. Unused ports read FFh and drop writes. 
 | 402h | Debug console | E9h | Appends a byte to the BIOS log |
 | 404h–407h | Shadow register | `GDOX` | The upper memory map SeaBIOS locks at the end of POST |
 | 408h | APM power off | — | Powers the machine off |
-| 409h | EGA register readback (EGA only) | The selected register | Bits 7–5 group (CRTC, sequencer, graphics, attribute, misc, feature, graphics positions 1 and 2), bits 4–0 register; 1Fh the address register, 1Eh the attribute flip-flop |
+| 409h | EGA register readback (EGA only) | The selected register | Bits 7–5 group (CRTC, sequencer, graphics, attribute, misc, feature, graphics positions 1 and 2), bits 4–0 register; 1Fh the address register |
 | 510h–511h | Firmware config | 511h: next data byte | 510h: 16-bit selector |
 | 4D0h–4D1h, CF8h–CFFh, CF9h | Pentium models | ELCR, PCI configuration, reset control | See the `pentium_pci` resource |
 
