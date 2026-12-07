@@ -219,14 +219,28 @@ def ctmouse_with_ril():
     def image(offset):
         return offset - header + 0x100
 
-    backup = image(find(rb"\x52\x50\xba\xce\x03\xb0\x03\xee\x42\xec\x2e\xa2", "graphics controller backup"))
-    restore = image(find(rb"\x52\x50\xba\xce\x03\xb8\x03.\xef\xb8\x04.\xef\xb8\x05.\xef\xb8\x08.\xef\x58\x5a\xc3",
-        "graphics controller restore"))
+    restore = find(rb"\x52\x50\xba\xce\x03\xb8\x03.\xef\xb8\x04.\xef\xb8\x05.\xef\xb8\x08.\xef\x58\x5a\xc3"
+        rb"\x52\x50\xba\xce\x03\xb0\x03\xee\x42\xec\x2e\xa2..\x4a\xb0\x04\xee\x42\xec\x2e\xa2..\x4a\xb0\x05\xee\x42\xec"
+        rb"\x2e\xa2..\x4a\xb0\x08\xee\x42\xec\x2e\xa2..\x58\x5a\xc3", "graphics controller backup and restore")
+    r = image(restore)
+    b = r + 24
+
+    if [struct.unpack_from("<H", data, restore + 36 + 10 * i)[0] for i in range(4)] != [r + 7, r + 11, r + 15, r + 19]:
+        sys.exit("CTMOUSE.EXE keeps its graphics controller registers elsewhere")
+
+    data[restore + 21:restore + 24] = b"\xeb\x2b\x90"
+    data[restore + 24:restore + 71] = (b"\x52\x50\xba\xce\x03\xb0\x5f\xeb\x01\xee\xec\x2e\xa2" + struct.pack("<H", b + 43) +
+        b"\x56\xfc\xbe" + struct.pack("<H", r + 6) + b"\x2e\xac\xee\x42\xec\x2e\x88\x04\x4a\x83\xc6\x03\x81\xfe" +
+        struct.pack("<H", r + 22) + b"\x72\xee\x5e\x58\x5a\xc3\xb0\x00\xee\xeb\xf8")
     say = find(rb"\xb8\x00\x1a\xcd\x10\x3c\x1a\x75.\x93\x2c\x07\x3c\x01\x77.\x74\x06\xbf..\xe8..", "VGA check") + 18
     message = struct.unpack_from("<H", data, say + 1)[0] - 0x100 + header
 
-    stub = (b"\x50\x53\x06\x31\xdb\xb4\xfa\xcd\x10\x85\xdb\x07\x5b\x58\x74\x0c\x2e\xc6\x06" +
-        struct.pack("<H", backup) + b"\xc3\x2e\xc6\x06" + struct.pack("<H", restore) + b"\xc3\xc3")
+    stub = (b"\x50\x53\x06\x31\xdb\xb4\xfa\xcd\x10\x85\xdb\x07\x5b\x58\x74\x21" +
+        b"\x2e\xc7\x06" + struct.pack("<H", b + 3) + b"\x09\x04" +
+        b"\x2e\xc6\x06" + struct.pack("<H", b + 8) + b"\x00" +
+        b"\x2e\xc7\x06" + struct.pack("<H", b + 15) + b"\x58\x5a" +
+        b"\x2e\xc6\x06" + struct.pack("<H", b + 17) + b"\xc3" +
+        b"\x2e\xc7\x06" + struct.pack("<H", r + 5) + b"\xeb\x0e\xc3")
 
     text = b"No VGA? Use older CTMOUSE if you need EGA RIL support"
 
