@@ -858,7 +858,7 @@
      struct bregs br;
 --- seabios-28aa463/src/post.c
 +++ seabios/src/post.c
-@@ -59,12 +59,17 @@ ivt_init(void)
+@@ -59,10 +59,16 @@ ivt_init(void)
      SET_IVT(0x18, FUNC16(entry_18));
      SET_IVT(0x19, FUNC16(entry_19_official));
      SET_IVT(0x1a, FUNC16(entry_1a_official));
@@ -867,16 +867,15 @@
  
      // INT 60h-66h reserved for user interrupt
      for (i=0x60; i<=0x66; i++)
-         SET_IVT(i, SEGOFF(0, 0));
- 
-+    // Geardox: INT 78h-FFh stay zero, free for programs that look for an unused vector, as IBM's AT POST leaves them
-+    for (i=0x78; i<=0xff; i++)
 +        SET_IVT(i, SEGOFF(0, 0));
 +
++    // Geardox: INT 67h and 78h-FFh stay zero, as IBM's AT POST leaves them, for programs that look for a free vector
++    SET_IVT(0x67, SEGOFF(0, 0));
++    for (i=0x78; i<=0xff; i++)
+         SET_IVT(i, SEGOFF(0, 0));
+ 
      // set vector 0x79 to zero
-     // this is used by 'gardian angel' protection system
-     SET_IVT(0x79, SEGOFF(0, 0));
-@@ -131,6 +136,7 @@ device_hardware_setup(void)
+@@ -131,6 +137,7 @@ device_hardware_setup(void)
      block_setup();
      lpt_setup();
      serial_setup();
@@ -884,7 +883,7 @@
      cbfs_payload_setup();
  }
  
-@@ -142,6 +148,7 @@ platform_hardware_setup(void)
+@@ -142,6 +149,7 @@ platform_hardware_setup(void)
  
      // Init base pc hardware.
      pic_setup();
