@@ -173,7 +173,10 @@ static void input_update(bool check_shortcuts)
     emu_set_mouse_buttons(mouse_buttons);
 
     if (check_shortcuts)
-        gamepad_check_shortcuts();
+    {
+        for (int i = 0; i < GDOX_MAX_GAMEPADS; i++)
+            gamepad_check_shortcuts(i);
+    }
 }
 
 // The left stick and the D-pad move stick A, the right stick's throttle is stick B's Y

@@ -31,7 +31,7 @@
 #define GAMEPAD_IMPORT
 #include "gamepad.h"
 
-static bool gamepad_shortcut_prev[config_HotkeyIndex_COUNT] = { };
+static bool gamepad_shortcut_prev[GDOX_MAX_GAMEPADS][config_HotkeyIndex_COUNT] = { };
 
 static const SDL_GamepadButton k_gamepad_key_buttons[GDOX_GAMEPAD_INPUT_LEFT_STICK_UP] =
 {
@@ -42,6 +42,8 @@ static const SDL_GamepadButton k_gamepad_key_buttons[GDOX_GAMEPAD_INPUT_LEFT_STI
     SDL_GAMEPAD_BUTTON_START
 };
 
+static bool is_shortcut_handled_by_lower_port(int controller, int shortcut);
+static bool is_shortcut_held_by_other_port(int controller, int shortcut);
 static void notify_gamepad(int player, SDL_Gamepad* controller, bool connected);
 static void read_gamepad_state(SDL_Gamepad* controller, GDOX_Gamepad_State* state);
 static GDOX_Gamepad_Game get_game_gamepad(int pad, bool* open);
@@ -335,25 +337,38 @@ int gamepad_get_detected(Gamepad_Detected_Info* out_list, int max_count)
     return result;
 }
 
-void gamepad_check_shortcuts(void)
+void gamepad_check_shortcuts(int controller)
 {
-    SDL_Gamepad* sdl_controller = gamepad_controller[0];
-    if (!IsValidPointer(sdl_controller))
-        return;
+    SDL_Gamepad* sdl_controller = gamepad_controller[controller];
 
     for (int i = 0; i < config_HotkeyIndex_COUNT; i++)
     {
-        int button_mapping = config_input_gamepad_shortcuts.gamepad_shortcuts[i];
+        int button_mapping = config_input_gamepad_shortcuts[controller].gamepad_shortcuts[i];
         if (button_mapping == SDL_GAMEPAD_BUTTON_INVALID)
             continue;
 
         bool button_pressed = gamepad_get_button(sdl_controller, button_mapping);
-        bool was_pressed = gamepad_shortcut_prev[i];
-        gamepad_shortcut_prev[i] = button_pressed;
 
-        if (button_pressed && !was_pressed)
+        if (is_shortcut_handled_by_lower_port(controller, i))
+        {
+            gamepad_shortcut_prev[controller][i] = button_pressed;
+            continue;
+        }
+
+        bool was_pressed = gamepad_shortcut_prev[controller][i];
+        gamepad_shortcut_prev[controller][i] = button_pressed;
+
+        if (button_pressed == was_pressed)
+            continue;
+
+        bool hold = (hotkey_definitions[i].flags & HOTKEY_FLAG_HOLD) != 0;
+
+        if (hold && is_shortcut_held_by_other_port(controller, i))
+            continue;
+
+        if (button_pressed)
             gui_hotkey((config_HotkeyIndex)i, true);
-        else if (!button_pressed && was_pressed && ((hotkey_definitions[i].flags & HOTKEY_FLAG_HOLD) != 0))
+        else if (hold)
             gui_hotkey((config_HotkeyIndex)i, false);
     }
 }
@@ -509,6 +524,33 @@ void gamepad_update_keys(void)
 
         emu_gamepad_update(pad, state, mapping);
     }
+}
+
+static bool is_shortcut_handled_by_lower_port(int controller, int shortcut)
+{
+    if (!IsValidPointer(gamepad_controller[controller]))
+        return false;
+
+    for (int i = 0; i < controller; i++)
+    {
+        if (gamepad_controller[i] == gamepad_controller[controller] &&
+            config_input_gamepad_shortcuts[i].gamepad_shortcuts[shortcut] ==
+            config_input_gamepad_shortcuts[controller].gamepad_shortcuts[shortcut])
+            return true;
+    }
+
+    return false;
+}
+
+static bool is_shortcut_held_by_other_port(int controller, int shortcut)
+{
+    for (int i = 0; i < GDOX_MAX_GAMEPADS; i++)
+    {
+        if ((i != controller) && gamepad_shortcut_prev[i][shortcut] && !is_shortcut_handled_by_lower_port(i, shortcut))
+            return true;
+    }
+
+    return false;
 }
 
 static void notify_gamepad(int player, SDL_Gamepad* controller, bool connected)

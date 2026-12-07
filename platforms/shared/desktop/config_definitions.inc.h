@@ -445,12 +445,17 @@ static inline void process(config_Operation operation)
     CONFIG_INT("InputGamepad1", "GamepadButton4", config_input_gamepad.gamepad_buttons[3], SDL_GAMEPAD_BUTTON_NORTH);
 
     // Gamepad shortcuts
-    for (int i = 0; i < config_HotkeyIndex_COUNT; i++)
+    for (int i = 0; i < GDOX_MAX_GAMEPADS; i++)
     {
-        char key[64];
-        snprintf(key, sizeof(key), "Shortcut%s", hotkey_definitions[i].name);
-        CONFIG_INT("InputGamepadShortcuts1", key, config_input_gamepad_shortcuts.gamepad_shortcuts[i],
-            SDL_GAMEPAD_BUTTON_INVALID);
+        char section[32];
+        snprintf(section, sizeof(section), "InputGamepadShortcuts%d", i + 1);
+
+        for (int j = 0; j < config_HotkeyIndex_COUNT; j++)
+        {
+            char key[64];
+            snprintf(key, sizeof(key), "Shortcut%s", hotkey_definitions[j].name);
+            CONFIG_INT(section, key, config_input_gamepad_shortcuts[i].gamepad_shortcuts[j], SDL_GAMEPAD_BUTTON_INVALID);
+        }
     }
 
     // Gamepad keys

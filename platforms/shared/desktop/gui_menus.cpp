@@ -4394,28 +4394,28 @@ static void menu_input_gamepad(int pad)
 
             ImGui::EndMenu();
         }
+    }
 
+    ImGui::Separator();
+
+    if (ImGui::BeginMenu("Shortcut Configuration"))
+    {
+        ImGui::TextDisabled("Gamepad Shortcuts");
         ImGui::Separator();
 
-        if (ImGui::BeginMenu("Shortcut Configuration"))
+        for (int i = 0; i < config_HotkeyIndex_COUNT; i++)
         {
-            ImGui::TextDisabled("Gamepad Shortcuts");
-            ImGui::Separator();
+            if ((hotkey_definitions[i].flags & HOTKEY_FLAG_GAMEPAD) == 0)
+                continue;
 
-            for (int i = 0; i < config_HotkeyIndex_COUNT; i++)
-            {
-                if ((hotkey_definitions[i].flags & HOTKEY_FLAG_GAMEPAD) == 0)
-                    continue;
-
-                char label[64];
-                snprintf(label, sizeof(label), "%s:", hotkey_definitions[i].label);
-                gamepad_configuration_item(label, &config_input_gamepad_shortcuts.gamepad_shortcuts[i], 0);
-            }
-
-            gui_popup_modal_gamepad(0);
-
-            ImGui::EndMenu();
+            char label[64];
+            snprintf(label, sizeof(label), "%s:", hotkey_definitions[i].label);
+            gamepad_configuration_item(label, &config_input_gamepad_shortcuts[pad].gamepad_shortcuts[i], pad);
         }
+
+        gui_popup_modal_gamepad(pad);
+
+        ImGui::EndMenu();
     }
 
     ImGui::EndMenu();

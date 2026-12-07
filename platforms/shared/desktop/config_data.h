@@ -471,7 +471,7 @@ EXTERN config_Audio config_audio;
 EXTERN config_Rewind config_rewind;
 EXTERN config_Input config_input;
 EXTERN config_Input_Gamepad config_input_gamepad;
-EXTERN config_Input_Gamepad_Shortcuts config_input_gamepad_shortcuts;
+EXTERN config_Input_Gamepad_Shortcuts config_input_gamepad_shortcuts[GDOX_MAX_GAMEPADS];
 EXTERN config_Input_Gamepad_Keys config_input_gamepad_keys[GDOX_MAX_GAMEPADS];
 EXTERN config_Hotkey config_hotkeys[config_HotkeyIndex_COUNT];
 EXTERN config_Debug config_debug;
