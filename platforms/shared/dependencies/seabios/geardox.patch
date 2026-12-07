@@ -643,6 +643,18 @@
 +    outb(1208 & 0xFF, PORT_PIT_COUNTER2);
 +    outb(1208 >> 8, PORT_PIT_COUNTER2);
  }
+--- seabios-28aa463/src/kbd.c
++++ seabios/src/kbd.c
+@@ -54,6 +54,9 @@ dequeue_key(struct bregs *regs, int incr, int extended
+ static void
+ dequeue_key(struct bregs *regs, int incr, int extended)
+ {
++    // Geardox: IBM's AT BIOS ends AH=01h and 11h with RET 2 after its STI, so the caller gets interrupts enabled
++    if (!incr)
++        regs->flags |= F_IF;
+     yield();
+     u16 buffer_head;
+     u16 buffer_tail;
 --- seabios-28aa463/src/malloc.c
 +++ seabios/src/malloc.c
 @@ -369,6 +369,8 @@ rom_get_max(void)
