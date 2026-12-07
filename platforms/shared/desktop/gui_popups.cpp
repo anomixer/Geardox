@@ -243,7 +243,7 @@ void gui_popup_modal_about(void)
         ImGui::Text("  Version %s", GDOX_VERSION);
         ImGui::TextColored(violet, "  By Ignacio Sánchez (DrHelius)");
         ImGui::Text(" "); ImGui::SameLine();
-        ImGui::TextLinkOpenURL("https://github.com/drhelius/" GDOX_TITLE);
+        ImGui::TextLinkOpenURL("https://github.com/drhelius/" GDOX_TITLE "/wiki");
         ImGui::Text(" "); ImGui::SameLine();
         ImGui::TextLinkOpenURL("https://x.com/drhelius");
         ImGui::NewLine();
