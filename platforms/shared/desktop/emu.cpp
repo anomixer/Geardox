@@ -921,9 +921,11 @@ void emu_cdrom_playlist_clear(void)
 
 bool emu_cdrom_playlist_select(const char* path)
 {
+    std::string target = trim_trailing_separators(path);
+
     for (size_t i = 0; i < cdrom_playlist.size(); i++)
     {
-        if (cdrom_playlist[i] == path)
+        if (trim_trailing_separators(cdrom_playlist[i]) == target)
         {
             cdrom_playlist_index = (int)i;
             return true;

@@ -301,7 +301,10 @@ public:
         reset_step_frames();
 
         if (IsValidPointer(m_debug_adapter))
+        {
             m_debug_adapter->ClearInjectedInput();
+            m_debug_adapter->ClearLoadMedia();
+        }
     }
 
     bool IsRunning() const
@@ -403,6 +406,10 @@ public:
                 if (tool == "load_media")
                     response->result = m_debug_adapter->StartLoadMedia(command->arguments.value("file_path", ""),
                         command->arguments.value("target", ""));
+                else if (command->arguments.contains("file_path") && command->arguments.contains("index"))
+                    response->result = {{"error", "insert takes index or file_path, not both"}};
+                else if (command->arguments.contains("file_path"))
+                    response->result = m_debug_adapter->StartInsertCdromFolder(command->arguments.value("file_path", ""));
                 else
                     response->result = m_debug_adapter->StartInsertPlaylistDisc(command->arguments.value("index", -1));
 

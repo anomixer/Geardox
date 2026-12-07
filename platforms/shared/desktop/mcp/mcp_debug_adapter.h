@@ -355,6 +355,8 @@ public:
     json CloseCdromTray();
     json ListCdromPlaylist();
     json StartInsertPlaylistDisc(int index);
+    json StartInsertCdromFolder(const std::string& file_path);
+    void ClearLoadMedia();
     json StartLoadMedia(const std::string& file_path, const std::string& target);
     json GetGameInfo();
     bool IsMediaLoading() const;
@@ -430,6 +432,7 @@ private:
     bool m_keys[GDOX_KEY_COUNT];
     McpMousePointer m_mouse_pointer;
     bool m_load_media_game;
+    bool m_load_media_cdrom;
 };
 
 #endif /* MCP_DEBUG_ADAPTER_H */

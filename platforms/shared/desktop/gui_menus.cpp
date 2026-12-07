@@ -50,6 +50,7 @@
 #include "utils.h"
 #include "geardox.h"
 #include "drive/hard_disk_image.h"
+#include "media/media_file.h"
 #include "video/video.h"
 #include "rewind.h"
 #include "events.h"
@@ -568,6 +569,13 @@ static void menu_cdrom(void)
         open_rom = true;
     }
 
+    if (ImGui::MenuItem("Insert Folder...", NULL, false, can_insert))
+        gui_file_dialog_open_cdrom_folder();
+
+    if (ImGui::IsItemHovered())
+        ImGui::SetTooltip("Inserts a folder as a data CD.\nIts files are read from the folder, not copied.\n"
+            "The CD's label comes from the folder's name.");
+
 #if defined(GDOX_ENABLE_PHYSICAL_CDROM)
     if (ImGui::MenuItem("Insert Physical Disc...", NULL, false, can_insert))
     {
@@ -647,7 +655,11 @@ static void menu_cdrom(void)
                 {
                     char media_path[4096];
                     strncpy_fit(media_path, config_emulator.recent_roms[i].c_str(), sizeof(media_path));
-                    gui_load_rom(media_path);
+
+                    if (MediaFile::IsDirectory(media_path))
+                        gui_load_cdrom_folder(media_path);
+                    else
+                        gui_load_rom(media_path);
                 }
             }
         }

@@ -159,6 +159,6 @@ UDVD2 allows 0.5 s to the packet DRQ, 7 s to the first data and 3 s between bloc
 
 - `get_cdrom_status`: the drive (`fitted`, `position`, `speed`, `tray_open`, `disc`, `ready`, `spinning_up`, `motor_on`, `unit_attention`, `prevent_removal`, `head_lba`/`head_msf`, read-ahead window, `last_packet`, `sense`, `audio_status`, `page_0e`), the media, `audio` playback and the playlist.
 - `get_ide_status` shows the drive in its position with the task file: status, error, interrupt reason, byte count, device, command, last packet, phase.
-- `cdrom_tray` and `load_media` (a `.cue`, `.chd`, `.iso` or `.m3u`) move the tray without a reset. `debug_reset` with `boot: cdrom` is the way to boot a disc.
+- `cdrom_tray` (a playlist disc, or a folder as a data CD) and `load_media` (a `.cue`, `.chd`, `.iso` or `.m3u`) move the tray without a reset. `debug_reset` with `boot: cdrom` is the way to boot a disc.
 - `list_cdrom_tracks` and `read_cdrom_sector` read the image and do not move the head.
 - Trace `cdrom.packets` (each packet with its 12 bytes and name), `cdrom.status` (completion, sense), `cdrom.data` (LBA and count), `cdrom.media` (tray and ready events) and `cdrom.cdda` (audio play events). The drive's ATA commands (A1h, 08h and the rest) show as `cdrom.packets` COMMAND events, not in the `ide` trace, which is the hard disks'.

@@ -1404,14 +1404,16 @@ json McpServer::BuildToolList()
         "blocks).", k_mcp_tool_read, empty_schema()));
 
     tools.push_back(make_tool("list_recent_media", "List Recent Media",
-        "List recent CD images with file_path values for load_media, recent floppies and hard disks.", k_mcp_tool_read,
+        "List recent CD images with file_path values for load_media, CD folders (folder: true) for cdrom_tray insert, "
+        "recent floppies and hard disks.", k_mcp_tool_read,
         empty_schema()));
 
     tools.push_back(make_tool("load_media", "Load Media",
         "Load media from a local file. A hard disk image (.hdd, .h0-.h3, .img or .hdm over 8 MB, fixed .vhd, "
         "hard disk .chd) attaches to its slot or the first free one, powering on an empty machine. A .gdox, or a "
         "folder or ZIP with one in its root, opens its game on a C: made from DOS and the game's folder, read in "
-        "place; any other folder or ZIP opens at the DOS prompt in it. The answer is get_game_info's.",
+        "place; any other folder or ZIP opens at the DOS prompt in it; cdrom_tray inserts a folder as a CD. The answer "
+        "is get_game_info's.",
         k_mcp_tool_destructive_world,
         {
             {"type", "object"},
@@ -1427,8 +1429,9 @@ json McpServer::BuildToolList()
 
     tools.push_back(make_tool("cdrom_tray", "CD-ROM Tray",
         "Work the CD-ROM tray: eject the CD, even when software locked it; close the tray, so a disc inside "
-        "spins up and reports a change; or insert a disc of the .m3u playlist into the empty drive. The machine keeps "
-        "running; load_media inserts other images.", k_mcp_tool_write_world,
+        "spins up and reports a change; or insert a disc of the .m3u playlist into the empty drive, or a folder as a "
+        "data CD in place of the disc. The machine keeps running; load_media inserts other images.",
+        k_mcp_tool_write_world,
         {
             {"type", "object"},
             {"properties", {
@@ -1441,6 +1444,11 @@ json McpServer::BuildToolList()
                     {"description", "insert: disc index from the get_cdrom_status playlist."},
                     {"minimum", 0},
                     {"maximum", 255}
+                }},
+                {"file_path", {
+                    {"type", "string"},
+                    {"description", "insert: absolute path of a folder, read in place as a data CD whose volume label "
+                        "comes from the folder's name."}
                 }}
             }},
             {"required", json::array({"action"})},
@@ -3167,8 +3175,8 @@ json McpServer::ExecuteCommand(const std::string& toolName, const json& argument
     {
         std::string action = arguments["action"];
 
-        if (arguments.contains("index"))
-            return {{"error", "index goes with insert"}};
+        if (arguments.contains("index") || arguments.contains("file_path"))
+            return {{"error", "index and file_path go with insert"}};
 
         if (action == "eject")
             return m_debugAdapter.EjectCdrom();

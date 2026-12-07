@@ -29,6 +29,7 @@
 #include "config.h"
 #include "console_utils.h"
 #include "media/game_descriptor.h"
+#include "media/media_file.h"
 
 extern bool g_mcp_stdio_mode;
 extern bool g_mcp_router_enabled;
@@ -524,12 +525,19 @@ int main(int argc, char* argv[])
         return (ret == 0) && emu_dev_quit_requested() ? emu_dev_get_exit_code() : ret;
     }
 
-    const char* forward_file = app_params.rom_file ? app_params.rom_file : app_params.cd_file;
+    const char* forward_file = app_params.rom_file;
+    bool cd_folder = !IsValidPointer(forward_file) && MediaFile::IsDirectory(app_params.cd_file);
+
+    if (!IsValidPointer(forward_file) && !cd_folder)
+        forward_file = app_params.cd_file;
 
     if (!application_check_single_instance(forward_file, app_params.symbol_file))
     {
+        if (cd_folder)
+            fprintf(stderr, "A folder given to --cd can't go to the running Geardox\n");
+
         config_destroy();
-        return 0;
+        return cd_folder ? 1 : 0;
     }
 
     ret = application_init(app_params);
@@ -759,7 +767,7 @@ static void print_usage(const char* program)
         ".zip, or hard disk (.hdd .h0-.h3, .img and .hdm over 8 MB, fixed .vhd, hard disk .chd)");
     print_wrapped("  symbol_file", "Symbol file for debugging");
     printf("\nMedia:\n");
-    print_wrapped("      --cd FILE", "CD-ROM image or .m3u playlist");
+    print_wrapped("      --cd FILE", "CD-ROM image, .m3u playlist, or folder as a data CD");
     print_wrapped("      --fd1 FILE", "Floppy image in drive 1");
     print_wrapped("      --fd2 FILE", "Floppy image in drive 2");
     print_wrapped("      --load-state SLOT", "Load save state slot 1-5, or a state file, once the media is loaded");
@@ -785,7 +793,7 @@ static void print_usage(const char* program)
     print_wrapped("      --exit-on-exit", "Quits when the program exits, with its exit code; its console output goes to stdout");
     print_wrapped("      --timeout SECONDS", "Quits with exit code 124 when the program hasn't exited after SECONDS");
     print_wrapped("      --boot-speed SPEED", "max runs unthrottled until the program starts, normal (default) doesn't");
-    print_wrapped("      --speed SPEED", "max runs unthrottled throughout, normal doesn't (default normal, max for headless runs)");
+    print_wrapped("      --speed SPEED", "max runs unthrottled throughout, normal doesn't (default normal, max for headless --run and --target debug)");
     print_wrapped("      --e9", "Port E9h prints the program's characters to the program console");
     print_wrapped("      --magic-break", "XCHG BX,BX stops in the debugger");
     print_wrapped("      --no-write-back", "The program's writes stay in the save folder, not the game's folder");
@@ -801,7 +809,7 @@ static void print_usage(const char* program)
     print_wrapped("      --mcp-pretty", "Indent MCP tool results as readable JSON");
     print_wrapped("      --mcp-http-address A", "HTTP bind address (default: 127.0.0.1)");
     print_wrapped("      --mcp-http-port N", "HTTP port for MCP server (default: 7777)");
-    print_wrapped("      --headless", "Run without GUI (requires MCP, --run or --gdb)");
+    print_wrapped("      --headless", "Run without GUI (requires MCP, --gdb, --run or --target debug)");
     print_wrapped("      --portable", "Store configuration and user data beside the application");
     print_wrapped("  -v, --version", "Display version information");
     print_wrapped("  -h, --help", "Display this help message");

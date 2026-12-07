@@ -42,6 +42,7 @@
 #include "events.h"
 #include "game_focus.h"
 #include "hotkeys.h"
+#include "media/media_file.h"
 
 #if defined(_WIN32)
 #include <shlobj.h>
@@ -399,7 +400,11 @@ static void load_step(int step)
         {
             Log("CD-ROM argument: %s", params.cd_file);
             bool powered = emu_is_powered_on();
-            gui_load_rom(params.cd_file);
+
+            if (MediaFile::IsDirectory(params.cd_file))
+                gui_load_cdrom_folder(params.cd_file);
+            else
+                gui_load_rom(params.cd_file);
 
             if (powered)
                 gui_reset_when_loaded();

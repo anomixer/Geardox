@@ -49,6 +49,7 @@ enum FileDialogID
 {
     FileDialog_None = 0,
     FileDialog_OpenMedia,
+    FileDialog_OpenCdRomFolder,
     FileDialog_LoadState,
     FileDialog_SaveState,
     FileDialog_ChooseSavestatePath,
@@ -115,6 +116,15 @@ void gui_file_dialog_open_rom(void)
         { "CD-ROM Images", "cue;ins;chd;iso;gog;zip;m3u" }
     };
     show_open_file_dialog(FileDialog_OpenMedia, filters, 1);
+}
+
+void gui_file_dialog_open_cdrom_folder(void)
+{
+    if (!begin_dialog())
+        return;
+
+    SDL_ShowOpenFolderDialog(file_dialog_callback, (void*)(intptr_t)FileDialog_OpenCdRomFolder, application_sdl_window,
+        get_dialog_location(FileDialog_OpenCdRomFolder), false);
 }
 
 void gui_file_dialog_choose_screenshot_path(void)
@@ -552,6 +562,7 @@ static std::string* get_dialog_folder(FileDialogID id)
     switch (id)
     {
         case FileDialog_OpenMedia:
+        case FileDialog_OpenCdRomFolder:
         case FileDialog_OpenGame:
             return &config_file_dialogs.rom;
         case FileDialog_LoadState:
@@ -690,6 +701,9 @@ static void process_dialog_result(FileDialogID id, const char* path)
     {
         case FileDialog_OpenMedia:
             gui_load_rom(path);
+            break;
+        case FileDialog_OpenCdRomFolder:
+            gui_load_cdrom_folder(path);
             break;
         case FileDialog_ChooseScreenshotPath:
             strncpy_fit(gui_screenshots_path, path, sizeof(gui_screenshots_path));

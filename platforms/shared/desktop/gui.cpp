@@ -39,6 +39,7 @@
 #include "gui_game.h"
 #include "emu_game.h"
 #include "drive/content.h"
+#include "media/media_file.h"
 #include "gui_popups.h"
 #include "gui_floppy.h"
 #include "gui_hard_disks.h"
@@ -529,6 +530,23 @@ bool gui_load_playlist_disc(int index)
     loading_reset = false;
     start_loading_rom(path, NULL);
     loading_keep_debug = true;
+    return true;
+}
+
+bool gui_load_cdrom_folder(const char* path)
+{
+    if (loading_rom_active || !MediaFile::IsDirectory(path))
+        return false;
+
+    std::string folder = trim_trailing_separators(path);
+    loading_reset = false;
+    loading_keep_debug = false;
+
+    if (!emu_cdrom_playlist_select(folder.c_str()))
+        emu_cdrom_playlist_clear();
+
+    config_push_recent_media(folder);
+    start_loading_rom(folder.c_str(), NULL);
     return true;
 }
 

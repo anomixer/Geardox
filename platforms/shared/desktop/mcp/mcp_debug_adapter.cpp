@@ -30,6 +30,7 @@
 #include "drive/content.h"
 #include "drive/floppy_disk.h"
 #include "media/media.h"
+#include "media/media_file.h"
 #include "drive/hard_disk_image.h"
 #include "system/dma.h"
 #include "system/pic.h"
@@ -156,6 +157,7 @@ DebugAdapter::DebugAdapter(GeardoxCore* core)
     m_mouse_pointer.generation = 0;
     m_mouse_pointer.estimated = false;
     m_load_media_game = false;
+    m_load_media_cdrom = false;
 }
 
 void DebugAdapter::Pause()
@@ -5758,6 +5760,10 @@ json DebugAdapter::ListRecentMedia()
         entry["index"] = index;
         entry["file_path"] = path;
         entry["file_name"] = get_filename(path.c_str());
+
+        if (MediaFile::IsDirectory(path.c_str()))
+            entry["folder"] = true;
+
         recent_media.push_back(entry);
     }
 
@@ -5869,7 +5875,32 @@ json DebugAdapter::StartInsertPlaylistDisc(int index)
     if (!gui_load_playlist_disc(index))
         return {{"error", "Failed to load the playlist disc"}};
 
+    m_load_media_cdrom = true;
     return {{"file_path", emu_cdrom_playlist_get_path(index)}};
+}
+
+json DebugAdapter::StartInsertCdromFolder(const std::string& file_path)
+{
+    if (!is_absolute_path(file_path))
+        return {{"error", "file_path must be an absolute path"}};
+
+    if (!MediaFile::IsDirectory(file_path.c_str()))
+        return {{"error", "Not a folder: " + file_path + ". load_media inserts CD images"}};
+
+    if (gui_is_rom_loading() || emu_is_media_loading())
+        return {{"error", "Another media load is already in progress"}};
+
+    if (!gui_load_cdrom_folder(file_path.c_str()))
+        return {{"error", "Failed to insert the folder"}};
+
+    m_load_media_cdrom = true;
+    return {{"file_path", file_path}};
+}
+
+void DebugAdapter::ClearLoadMedia()
+{
+    m_load_media_game = false;
+    m_load_media_cdrom = false;
 }
 
 // A game descriptor, or a folder or ZIP with some, opens its game; with several the first by name, as in libretro
@@ -6021,7 +6052,9 @@ bool DebugAdapter::IsMediaLoading() const
 json DebugAdapter::FinishLoadMedia(const std::string& file_path)
 {
     bool game = m_load_media_game;
+    bool cdrom = m_load_media_cdrom;
     m_load_media_game = false;
+    m_load_media_cdrom = false;
 
     if (gui_is_rom_loading() && !gui_finish_loading_rom())
         return {{"error", "Failed to load media file"}};
@@ -6035,6 +6068,14 @@ json DebugAdapter::FinishLoadMedia(const std::string& file_path)
         result["success"] = true;
         result["file_path"] = file_path;
         return result;
+    }
+
+    if (cdrom)
+    {
+        if (!m_core->GetMedia()->IsReady())
+            return {{"error", "Failed to insert the CD"}};
+
+        return {{"success", true}, {"file_path", file_path}};
     }
 
     if (emu_hard_disk_is_image(file_path.c_str()))
