@@ -1032,6 +1032,8 @@ void SoundBlaster::Execute()
             break;
         case 0xF2:
         case 0xF3:
+            if (m_state.trigger_clocks != 0)
+                ClockTrigger(m_state.trigger_clocks);
             m_state.trigger_16 = m_state.command == 0xF3;
             m_state.trigger_clocks = k_sound_blaster_trigger_clocks;
             break;
