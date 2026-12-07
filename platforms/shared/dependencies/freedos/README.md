@@ -20,9 +20,10 @@ keep the caller's DX through EMS function 58h: `build.sh` saves EDX around the l
 address array, where Jemm used it as scratch and returned it. LIM EMS 4.0 modifies only AX and CX there (function 25,
 p96-p99), and Seal Team frees its stack buffer with the DX it passed. `CTMOUSE.EXE` reads the graphics controller's
 registers to put them back after drawing its cursor, which only a VGA allows: an EGA reads FFh, which it wrote back.
-Where it would say "No VGA? Use older CTMOUSE if you need EGA RIL support", `build.sh` makes it turn those two
-routines into returns instead, and it then saves and restores the registers only through the EGA Register Interface
-calls it already makes (INT 10h AH=F4h and F5h), which Geardox's EGA BIOS answers. Everything else is a program from
+Where it would say "No VGA? Use older CTMOUSE if you need EGA RIL support", `build.sh` makes it ask for the EGA
+Register Interface (INT 10h AH=FAh) instead and, when there is one, turn those two routines into returns: it then saves
+and restores the registers only through the interface calls it already makes (INT 10h AH=F4h and F5h), which
+Geardox's EGA BIOS answers. Everything else is a program from
 the packages, in `\FREEDOS\BIN`, and the license texts are in `\FREEDOS`.
 `CONFIG.SYS` and `AUTOEXEC.BAT` aren't in the ZIP: Geardox writes them for each disk it makes, the built-in FreeDOS disk
 and game disks alike. Geardox also adds GDXRUN, GDXDBG and POWEROFF to `\FREEDOS\BIN` from `src/dos`.

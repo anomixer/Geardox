@@ -225,11 +225,15 @@ def ctmouse_with_ril():
     say = find(rb"\xb8\x00\x1a\xcd\x10\x3c\x1a\x75.\x93\x2c\x07\x3c\x01\x77.\x74\x06\xbf..\xe8..", "VGA check") + 18
     message = struct.unpack_from("<H", data, say + 1)[0] - 0x100 + header
 
-    if data[message:message + 8] != b"No VGA? ":
+    stub = (b"\x50\x53\x06\x31\xdb\xb4\xfa\xcd\x10\x85\xdb\x07\x5b\x58\x74\x0c\x2e\xc6\x06" +
+        struct.pack("<H", backup) + b"\xc3\x2e\xc6\x06" + struct.pack("<H", restore) + b"\xc3\xc3")
+
+    text = b"No VGA? Use older CTMOUSE if you need EGA RIL support"
+
+    if data[message:message + len(text)] != text:
         sys.exit("CTMOUSE.EXE has no VGA message to replace")
 
-    data[message:message + 13] = (b"\x2e\xc6\x06" + struct.pack("<H", backup) + b"\xc3\x2e\xc6\x06" +
-        struct.pack("<H", restore) + b"\xc3\xc3")
+    data[message:message + len(stub)] = stub
     data[say:say + 6] = b"\xe8" + struct.pack("<H", (image(message) - image(say) - 3) & 0xFFFF) + b"\x90\x90\x90"
     return bytes(data)
 
