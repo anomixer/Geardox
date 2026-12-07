@@ -1256,7 +1256,7 @@ void Video::LatchFrameTiming()
     u32 blank_value = m_state.crtc[k_video_cr_blank_end] |
         (extended ? (u32)(m_state.crtc[k_video_cr_misc_control] & 0xC0) << 2 : 0);
     u32 blank_end = blank + ((blank_value - blank) & (extended ? 0x3FF : 0xFF));
-    bool wraps = blanks && (blank * scale < m_state.frame_lines) && (blank_end * scale > m_state.frame_lines);
+    bool wraps = blanks && (blank * scale < m_state.frame_lines) && (blank_end * scale >= m_state.frame_lines);
 
     m_state.blank_start = blanks ? MIN(blank * scale, m_state.frame_lines) : 0;
     m_state.blank_end = blanks ? MIN(blank_end * scale, m_state.frame_lines) : 0;
