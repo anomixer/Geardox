@@ -113,7 +113,7 @@ void emu_dev_start_session(const Dev_Session_Params& params)
     session_started = true;
     saved_debug = config_debug.debug;
     saved_write_back = config_game.write_back;
-    config_debug.debug = true;
+    emu_debug_enable();
 
     if (session.no_write_back)
         config_game.write_back = 1;

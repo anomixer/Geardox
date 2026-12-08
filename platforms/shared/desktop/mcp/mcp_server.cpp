@@ -472,7 +472,7 @@ json McpServer::BuildToolList()
                     {"description", "Boot device: a floppy drive, the hard disks or the CD-ROM."},
                     {"enum", json::array({"floppy1", "floppy2", "hard_disk", "cdrom"})}
                 }},
-                {"stop_at_start", {{"type", "boolean"}, {"description", "Stop in the debugger before the first instruction; the answer's paused tells. Default: the Start Paused setting."}}}
+                {"stop_at_start", {{"type", "boolean"}, {"description", "Stop before the first instruction, in the debugger when it is on; the answer's paused tells. Default: the Start Paused setting."}}}
             }},
             {"additionalProperties", false}
         }));
@@ -1420,8 +1420,8 @@ json McpServer::BuildToolList()
             {"properties", {
                 {"file_path", {{"type", "string"}, {"description", "Absolute path."}}},
                 {"target", {{"type", "string"}, {"enum", json::array({"game", "voodoo", "setup", "prompt", "debug"})},
-                    {"description", "For a game descriptor: what runs at boot. Default game, the program the game's choice names. voodoo runs its 3dfx program with the 3dfx Voodoo fitted, for this session. debug runs the game's program through GDXDBG, reporting it to the program tools."}}},
-                {"stop_at_start", {{"type", "boolean"}, {"description", "When the load starts the machine, stop in the debugger before the first instruction; the answer's paused tells. Default: the Start Paused setting."}}}
+                    {"description", "For a game descriptor: what runs at boot. Default game, the program the game's choice names. voodoo runs its 3dfx program with the 3dfx Voodoo fitted, for this session. debug runs the game's program through GDXDBG, reporting it to the program tools, and turns the debugger on."}}},
+                {"stop_at_start", {{"type", "boolean"}, {"description", "When the load starts or resets the machine, stop before the first instruction, in the debugger when it is on; the answer's paused tells. Default: the Start Paused setting."}}}
             }},
             {"required", json::array({"file_path"})},
             {"additionalProperties", false}

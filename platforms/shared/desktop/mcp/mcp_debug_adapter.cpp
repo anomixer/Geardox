@@ -168,8 +168,10 @@ void DebugAdapter::Pause()
 
 void DebugAdapter::Resume()
 {
-    config_debug.debug = true;
-    emu_debug_continue();
+    if (config_debug.debug)
+        emu_debug_continue();
+    else
+        emu_resume();
 }
 
 void DebugAdapter::StepInto()
@@ -215,7 +217,12 @@ json DebugAdapter::Reset(const std::string& boot, const json& stop_at_start)
 
     m_core->SetBootDevice((GDOX_Boot_Device)device);
     OverrideStart(stop_at_start);
+    emu_resume();
     emu_reset();
+
+    if (emu_get_start_paused() && !config_debug.debug)
+        emu_pause();
+
     ClearInjectedInput();
 
     json result = {{"success", true}};
@@ -228,7 +235,6 @@ void DebugAdapter::OverrideStart(const json& stop_at_start)
     if (!stop_at_start.is_boolean())
         return;
 
-    config_debug.debug = true;
     emu_debug_override_start(stop_at_start.get<bool>());
 }
 
@@ -239,7 +245,7 @@ void DebugAdapter::FinishStart(const json& stop_at_start, json& result)
     if (result.contains("error"))
         return;
 
-    if (stop_at_start.is_boolean())
+    if (stop_at_start.is_boolean() && config_debug.debug)
         emu_resume();
 
     result["paused"] = emu_is_debug_idle() || emu_is_paused();
@@ -424,6 +430,8 @@ json DebugAdapter::SetBreakpoint(u32 address, u32 end_address, bool range, u8 ty
     if (!m_core->GetI386()->AddBreakpoint(address, range ? end_address : address, type, space))
         return {{"error", "Invalid breakpoint: execute breakpoints are linear or physical and I/O ports end at FFFF"}};
 
+    emu_debug_enable();
+
     json result = {
         {"success", true},
         {"type", breakpoint_type_name(type)},
@@ -553,6 +561,10 @@ json DebugAdapter::EnableIRQBreakpoint(int irq, bool enabled)
 json DebugAdapter::SetBreakpointsActive(bool active)
 {
     emu_debug_disable_breakpoints = !active;
+
+    if (active)
+        emu_debug_enable();
+
     return {{"success", true}, {"active", active}};
 }
 
@@ -575,6 +587,7 @@ json DebugAdapter::SetInterruptBreakpoint(int vector, const std::string& source)
         return {{"error", "vector must be 0-255 and source any, exception, hardware or software"}};
 
     m_core->GetI386()->AddInterruptBreakpoint((u8)vector, (u8)index);
+    emu_debug_enable();
     char name[16];
     char description[64];
     gui_debug_i386_vector_name((u8)vector, name, sizeof(name), description, sizeof(description), true, index);
@@ -619,6 +632,7 @@ json DebugAdapter::SetIRQBreakpoint(int irq)
         return {{"error", "irq must be 0-15"}};
 
     m_core->GetI386()->SetIRQBreakpoint(irq, true);
+    emu_debug_enable();
     return {{"success", true}, {"irq", irq}, {"irq_name", k_debug_irq_sources[irq]}};
 }
 
@@ -1090,7 +1104,7 @@ json DebugAdapter::AddMemoryWatch(int area, u32 address, const std::string& note
         return {{"error", "Unable to add memory watch, size must be 8, 16, 32 or 64"}};
 
     if (freeze)
-        config_debug.debug = true;
+        emu_debug_enable();
 
     std::vector<GuiDebugMemoryWatch> watches;
     gui_debug_memory_get_watches(info.source, watches);
@@ -5315,11 +5329,7 @@ json DebugAdapter::SetTraceLog(bool enabled, u32 flags, const std::string& outpu
     }
 
     // Only the debugger run records, so starting a trace turns it on, like the profiler
-    if (!config_debug.debug)
-    {
-        config_debug.debug = true;
-        emu_debug_continue();
-    }
+    emu_debug_enable();
 
     result["status"] = "started";
     result["output"] = config_debug.trace_output == gui_TraceOutput_Disk ? "disk" : "memory";
@@ -5392,12 +5402,7 @@ json DebugAdapter::SetProfiler(const std::string& action)
 
     if (action == "start")
     {
-        if (!config_debug.debug)
-        {
-            config_debug.debug = true;
-            emu_debug_continue();
-        }
-
+        emu_debug_enable();
         gui_debug_profiler_show(true);
     }
     else if (action == "stop")
@@ -5935,6 +5940,9 @@ json DebugAdapter::StartLoadMedia(const std::string& file_path, const std::strin
 
         if (!gui_start_game(found[0], game_target, program))
             return {{"error", std::string("Unable to open the game: ") + emu_game_get_error()}};
+
+        if (game_target == GDOX_GAME_TARGET_DEBUG)
+            emu_debug_enable();
 
         m_load_media_game = true;
         return {{"file_path", file_path}};
