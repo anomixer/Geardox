@@ -65,7 +65,7 @@ static bool window_resizable = true;
 static Uint64 mouse_last_motion_time = 0;
 static const Uint64 mouse_hide_timeout_ms = 1500;
 static SDL_DisplayID current_display_id = 0;
-static char title_name[GDOX_MAX_PATH] = "";
+static char title_name[GDOX_MAX_PATH + 128] = "";
 
 bool g_mcp_stdio_mode = false;
 
