@@ -440,8 +440,7 @@ std::string dos_fs_autoexec_header(bool msdos)
 
 std::string dos_fs_keyb_line(const std::string& layout, bool msdos)
 {
-    return "LH KEYB " + layout + (msdos ? ",437,C:\\DOS\\KEYBOARD.SYS\r\n" :
-        ",437,C:\\FREEDOS\\BIN\\KEYBOARD.SYS >NUL\r\n");
+    return "LH KEYB " + layout + (msdos ? ",437,C:\\DOS\\KEYBOARD.SYS\r\n" : ",437,C:\\FREEDOS\\BIN\\KEYBOARD.SYS\r\n");
 }
 
 std::string dos_fs_doskey_line()
