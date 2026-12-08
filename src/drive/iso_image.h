@@ -68,6 +68,7 @@ private:
     u32 AddEntry(u32 directory, const std::string& name, bool is_directory);
     void AssignNames(u32 directory);
     void HashEntries(u32 directory, u32* crc) const;
+    s64 DateFolder(u32 directory);
     bool Layout();
     void BuildDirectory(u32 directory, std::vector<u8>* content) const;
     void BuildPathTable(bool big_endian, std::vector<u8>* content) const;

@@ -183,20 +183,30 @@ bool IsoImage::AddFolder(const char* path)
     if (!IsValidPointer(path) || !WalkFolder(path, 0, 1))
         return false;
 
-    u64 size = 0;
-    s64 modified = 0;
-
-    if (MediaFile::GetFileInfo(path, &size, &modified))
-        m_entries[0].modified = modified;
-
     for (size_t i = 1; i < m_entries.size(); i++)
     {
         if (!m_entries[i].directory && (m_entries[i].modified > m_volume_time))
             m_volume_time = m_entries[i].modified;
     }
 
+    DateFolder(0);
     AssignNames(0);
     return true;
+}
+
+s64 IsoImage::DateFolder(u32 directory)
+{
+    s64 newest = 0;
+
+    for (size_t i = 0; i < m_entries[directory].children.size(); i++)
+    {
+        u32 child = m_entries[directory].children[i];
+        s64 modified = m_entries[child].directory ? DateFolder(child) : m_entries[child].modified;
+        newest = MAX(newest, modified);
+    }
+
+    m_entries[directory].modified = newest != 0 ? newest : m_volume_time;
+    return newest;
 }
 
 void IsoImage::SetLabel(const char* label)
@@ -513,8 +523,6 @@ bool IsoImage::WalkFolder(const std::string& path, u32 directory, int level)
     {
         std::string item(path);
         append_path_component(item, folders[i].c_str());
-        u64 size = 0;
-        s64 modified = 0;
 
         if (dos_fs_is_clutter(folders[i]) || MediaFile::IsFolderLink(item.c_str()))
             continue;
@@ -526,9 +534,6 @@ bool IsoImage::WalkFolder(const std::string& path, u32 directory, int level)
         }
 
         u32 entry = AddEntry(directory, folders[i], true);
-
-        if (MediaFile::GetFileInfo(item.c_str(), &size, &modified))
-            m_entries[entry].modified = modified;
 
         if (!WalkFolder(item, entry, level + 1))
             m_left_out++;
