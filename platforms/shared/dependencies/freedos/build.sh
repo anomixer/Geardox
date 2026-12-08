@@ -292,6 +292,29 @@ def jemm_without_messages(name, data):
     data[system] = 0
     return bytes(data)
 
+def udvd2_without_messages():
+    data = bytearray(read_member("udvd2", "UDVD2.SYS"))
+
+    def find(pattern, what):
+        found = [match.start() for match in re.finditer(pattern, bytes(data), re.S)]
+
+        if len(found) != 1:
+            sys.exit("UDVD2.SYS has no %s to patch" % what)
+
+        return found[0]
+
+    def offset(text, what):
+        return re.escape(struct.pack("<H", find(re.escape(text), what)))
+
+    no_pci = offset(b"No V2.0C+ PCI!\r\n$", "PCI BIOS message")
+    bad = offset(b"BAD$", "controller message")
+    controller = offset(b" Controller at I-O address ", "controller address message")
+    pci = find(rb"\xba" + no_pci + rb"\xe8..\xeb", "PCI BIOS message call")
+    rejected = find(rb"\xba" + bad + rb"\xe8..\xba" + controller + rb"\xe8..\xeb", "controller message call")
+    data[pci:pci + 6] = b"\x90" * 6
+    data[rejected:rejected + 12] = b"\x90" * 12
+    return bytes(data)
+
 def ctmouse_with_ril():
     data = bytearray(read_member("ctmouse", "CTMOUSE.EXE"))
     header = struct.unpack_from("<H", data, 8)[0] * 16
@@ -345,6 +368,9 @@ def ctmouse_with_ril():
 def member(package, name):
     if package == "jemm":
         return jemm_without_messages(name, jemm_vcpi_entry(name, jemm_keeping_dx(name)))
+
+    if name == "UDVD2.SYS":
+        return udvd2_without_messages()
 
     return ctmouse_with_ril() if name == "CTMOUSE.EXE" else read_member(package, name)
 
