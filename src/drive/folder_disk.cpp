@@ -517,6 +517,7 @@ FolderDisk::FolderDisk()
     m_guarded = false;
     m_point = false;
     m_based = false;
+    m_synced_known = false;
     m_stale = false;
     m_loaded_time = 0;
     m_volume.blocks = 0;
@@ -636,6 +637,25 @@ bool FolderDisk::Recover(FatImage* tree, const std::vector<FolderDisk_Layer>& la
     m_temporary = temporary;
     AddItems();
     bool ok = point ? LoadPointFile(&reason) : LoadLayout(false);
+
+    if (ok)
+    {
+        FolderDiskView view(this, &m_volume, false);
+        FatImage parser;
+        m_synced_known = parser.Read(&view);
+
+        for (size_t i = 0; m_synced_known && (i < parser.GetFiles().size()); i++)
+        {
+            const FatImage_File& file = parser.GetFiles()[i];
+            FolderDisk_Item item = FolderDisk_Item();
+            item.directory = file.directory;
+            item.size = file.size;
+            item.date = file.date;
+            item.time = file.time;
+            m_synced[file.path] = item;
+        }
+    }
+
     m_temporary.clear();
 
     if (!ok || !LoadChanges())
@@ -1169,6 +1189,7 @@ void FolderDisk::Clear()
     m_carried.clear();
     m_written.clear();
     m_loaded.clear();
+    m_synced.clear();
     m_fresh.clear();
     m_loaded_time = 0;
     m_end_session = 0;
@@ -1178,6 +1199,7 @@ void FolderDisk::Clear()
     m_guarded = false;
     m_point = false;
     m_based = false;
+    m_synced_known = false;
     m_stale = false;
     m_recovery = FolderDisk_Result();
     m_error.clear();
@@ -2278,12 +2300,22 @@ bool FolderDisk::WriteBack(u64 session, u64 write, FolderDisk_Result* result,
         }
     }
 
+    std::set<std::string> kept;
+
     for (std::map<std::string, FolderDisk_Item>::reverse_iterator it = m_items.rbegin(); !m_guarded &&
         (it != m_items.rend()); ++it)
     {
-        if (!it->first.empty() && !it->second.host.empty() && (present.count(it->first) == 0) &&
-            (!m_based || (m_loaded.count(it->first) != 0)))
+        if (it->first.empty() || it->second.host.empty() || (present.count(it->first) != 0) ||
+            (m_based && (m_loaded.count(it->first) == 0)))
+            continue;
+
+        if (!m_synced_known || IsSynced(it->first, it->second, kept))
             removals.push_back(it->second);
+        else
+        {
+            for (std::string parent = parent_path(it->first); !parent.empty(); parent = parent_path(parent))
+                kept.insert(parent);
+        }
     }
 
     m_tree->CloseSources();
@@ -2441,6 +2473,36 @@ bool FolderDisk::IsPresented(int entry, const std::string& path)
 
     SafeDelete(file);
     return same;
+}
+
+bool FolderDisk::IsSynced(const std::string& path, const FolderDisk_Item& item, const std::set<std::string>& kept) const
+{
+    std::map<std::string, FolderDisk_Item>::const_iterator synced = m_synced.find(path);
+
+    if ((synced == m_synced.end()) || (kept.count(path) != 0) || (synced->second.directory != item.directory))
+        return false;
+
+    std::string host = path_join(m_layers[item.layer].folder, item.host);
+
+    if (!MediaFile::Exists(host.c_str()))
+        return true;
+
+    if (MediaFile::IsDirectory(host.c_str()) != synced->second.directory)
+        return false;
+
+    if (synced->second.directory)
+        return true;
+
+    u64 size = 0;
+    s64 modified = 0;
+    u16 date = 0;
+    u16 time_value = 0;
+
+    if (!MediaFile::GetFileInfo(host.c_str(), &size, &modified))
+        return false;
+
+    host_time_to_dos(modified, &date, &time_value);
+    return (size == synced->second.size) && (date == synced->second.date) && (time_value == synced->second.time);
 }
 
 bool FolderDisk::Route(const std::string& path, std::map<std::string, FolderDisk_Item>* items, FolderDisk_Item* item)

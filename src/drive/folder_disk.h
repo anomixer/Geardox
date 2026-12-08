@@ -137,6 +137,7 @@ private:
     void DropChanges();
     bool WriteBack(u64 session, u64 write, FolderDisk_Result* result, std::map<std::string, std::string>* written,
         std::map<std::string, FolderDisk_Item>* routed, std::set<std::string>* held);
+    bool IsSynced(const std::string& path, const FolderDisk_Item& item, const std::set<std::string>& kept) const;
     bool Route(const std::string& path, std::map<std::string, FolderDisk_Item>* items, FolderDisk_Item* item) const;
     u8 GetKind(const std::string& path, std::string* rest) const;
     std::string GetKindPath(u8 kind, const std::string& rest) const;
@@ -155,6 +156,7 @@ private:
     std::set<std::string> m_carried;
     std::map<std::string, u64> m_written;
     std::map<std::string, FolderDisk_Item> m_loaded;
+    std::map<std::string, FolderDisk_Item> m_synced;
     std::map<u32, u32> m_fresh;
     u64 m_loaded_time;
     MediaFile* m_changes;
@@ -168,6 +170,7 @@ private:
     bool m_guarded;
     bool m_point;
     bool m_based;
+    bool m_synced_known;
     bool m_stale;
     FolderDisk_Result m_recovery;
     std::string m_error;
