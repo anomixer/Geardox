@@ -145,18 +145,24 @@ def run_upx(data, options):
     subprocess.check_call([upx, "-q"] + options + [source, "-o", output], stdout=subprocess.DEVNULL)
     return open(output, "rb").read()
 
-def kernel_without_sign_on():
+def kernel_without_messages():
     data = read_member(KERNEL, "KERNL386.SYS")
     config, packed, trailer = data[:32], data[32:-34], bytearray(data[-34:])
     ss, sp = struct.unpack_from("<H", trailer, 23)[0], struct.unpack_from("<H", trailer, 28)[0]
     image = bytearray(run_upx(upx_exe(packed, ss, sp), ["-d"]))
 
-    sign_on = image.find(b"\r%SKernel compatibility %d.%d")
+    if config[2:8] != b"CONFIG" or struct.unpack_from("<H", config, 8)[0] < 2 or config[11] != 1:
+        sys.exit("KERNL386.SYS has no SHOWDRIVEASSIGNMENT to turn off")
 
-    if sign_on < 0 or image.count(b"\r%SKernel compatibility %d.%d") != 1:
-        sys.exit("KERNL386.SYS has no sign-on to remove")
+    for message, what in ((b"\r%SKernel compatibility %d.%d", "sign-on"),
+        (b"Kernel: allocated %d Diskbuffers = %u Bytes in HMA\n", "HMA buffers message")):
+        at = image.find(message)
 
-    image[sign_on] = 0
+        if at < 0 or image.count(message) != 1:
+            sys.exit("KERNL386.SYS has no %s to remove" % what)
+
+        image[at] = 0
+
     kernel_ip, kernel_cs = struct.unpack_from("<2H", image, 20)
     exe = run_upx(bytes(image), ["--8086", "--best", "--no-reloc"])
     magic, extra, pages, relocs, header_size = struct.unpack_from("<2s4H", exe)
@@ -174,7 +180,7 @@ def kernel_without_sign_on():
 
     absolute_jump = b"\xEA" + struct.pack("<2H", kernel_ip, kernel_cs) + b"\x90" * 5
     packed = packed.replace(relative_jump, absolute_jump)
-    config = config[:0x1E] + struct.pack("<H", len(packed))
+    config = config[:11] + b"\x00" + config[12:0x1E] + struct.pack("<H", len(packed))
     struct.pack_into("<H", trailer, 1, len(packed) + 0x20)
     struct.pack_into("<H", trailer, 23, ss)
     struct.pack_into("<H", trailer, 28, sp)
@@ -259,6 +265,33 @@ def jemm_vcpi_entry(name, data):
 
     return bytes(data)
 
+def jemm_without_messages(name, data):
+    data = bytearray(data)
+    header = struct.unpack_from("<H", data, 8)[0] * 16
+
+    def find(pattern, what):
+        found = [match.start() for match in re.finditer(pattern, bytes(data), re.S)]
+
+        if len(found) != 1:
+            sys.exit("%s has no %s to patch" % (name, what))
+
+        return found[0]
+
+    def offset(at):
+        return re.escape(struct.pack("<H", at - header))
+
+    sign_on = find(rb"Jemm(?:Ex|386) v\d+\.\d+ \[[^\]]*\]\n\x00", "sign-on")
+    loaded = find(rb"Jemm(?:Ex|386) loaded\n\x00", "loaded message")
+    frame = find(rb"Using page frame %02x00\n\x00", "page frame message")
+    system = find(rb"System memory found at %X-%X, region might be in use\n\x00", "system memory warning")
+    device = find(rb"\x68" + offset(sign_on) + rb"\xe8..\x83\xc4\x02\xc6\x06..\x01", "device sign-on")
+    searching = find(rb"\x80\x3e..\x00\x75\x06\x80\x7e.\x00\x74\x0a\x56\x68" + offset(frame), "page frame condition")
+    data[device:device + 9] = b"\x90" * 9
+    data[searching + 11] = 0xEB
+    data[loaded] = 0
+    data[system] = 0
+    return bytes(data)
+
 def ctmouse_with_ril():
     data = bytearray(read_member("ctmouse", "CTMOUSE.EXE"))
     header = struct.unpack_from("<H", data, 8)[0] * 16
@@ -311,14 +344,14 @@ def ctmouse_with_ril():
 
 def member(package, name):
     if package == "jemm":
-        return jemm_vcpi_entry(name, jemm_keeping_dx(name))
+        return jemm_without_messages(name, jemm_vcpi_entry(name, jemm_keeping_dx(name)))
 
     return ctmouse_with_ril() if name == "CTMOUSE.EXE" else read_member(package, name)
 
 def disk_files():
     files = [(target, member(package, name)) for package, name, target in FILES]
     files.append((BIN + "COMMAND.COM", command_without_title()))
-    files.append(("KERNEL.SYS", kernel_without_sign_on()))
+    files.append(("KERNEL.SYS", kernel_without_messages()))
     files.append(("FREEDOS/COPYING.TXT", text_file("COPYING")))
     files.append(("FREEDOS/ARTISTIC.TXT", read_license("jemm", "DOC/JEMM/ARTISTIC.TXT")))
     files.append(("TEMP/", b""))

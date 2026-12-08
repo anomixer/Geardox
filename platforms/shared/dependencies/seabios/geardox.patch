@@ -56,6 +56,32 @@
  
  
  /****************************************************************
+--- seabios-28aa463/src/boot.c
++++ seabios/src/boot.c
+@@ -895,10 +895,14 @@ boot_disk(u8 bootdrv, int checksig)
+     call16_int(0x13, &br);
+ 
+     if (br.flags & F_CF) {
+-        printf("Boot failed: could not read the boot disk\n\n");
++        if (bootdrv >= 0x80)
++            printf("Boot failed: could not read the boot disk\n\n");
+         return;
+     }
+ 
++    if (bootdrv < 0x80)
++        printf("Booting from Floppy...\n");
++
+     if (checksig) {
+         struct mbr_s *mbr = (void*)0;
+         if (GET_FARVAR(bootseg, mbr->signature) != MBR_SIGNATURE) {
+@@ -996,7 +1000,6 @@ do_boot(int seq_nr)
+     struct bev_s *ie = &BEV[seq_nr];
+     switch (ie->type) {
+     case IPL_TYPE_FLOPPY:
+-        printf("Booting from Floppy...\n");
+         boot_disk(0x00, CheckFloppySig);
+         break;
+     case IPL_TYPE_HARDDISK:
 --- seabios-28aa463/src/bootsplash.c
 +++ seabios/src/bootsplash.c
 @@ -48,7 +48,10 @@ enable_vga_console(void)

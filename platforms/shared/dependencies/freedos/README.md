@@ -27,10 +27,11 @@ Disks made with the user's own MS-DOS take a few of these files too. CTMOUSE, UD
 
 `build.sh` changes five programs. Each change is made in the program's own bytes:
 
-- `KERNEL.SYS` is the kernel's `KERNL386.SYS`, since every Geardox model is a 386 or better. Its sign-on is removed: `build.sh` unpacks the kernel, empties the sign-on's format string and packs it again (see Building, below).
+- `KERNEL.SYS` is the kernel's `KERNL386.SYS`, since every Geardox model is a 386 or better. It boots quietly: `build.sh` turns off SHOWDRIVEASSIGNMENT in its CONFIG block, so it doesn't list each partition's drive letter, and unpacks the kernel, empties the format strings of the sign-on and of the line about disk buffers in the HMA, and packs it again (see Building, below).
 - `COMMAND.COM` is FreeCOM with its internal `TITLE` command made unreachable, so a game's own `TITLE.EXE` runs, as it does in MS-DOS. `build.sh` turns the first letter of the command's name in the command table into 01h.
 - `JEMMEX.EXE` and `JEMM386.EXE` keep the caller's DX in EMS function 58h. Jemm used DX as scratch in the loop that fills the mappable physical address array and returned it changed, so `build.sh` saves EDX around that loop. LIM EMS 4.0 lets the function modify only AX and CX (function 25, p96-p99), and Seal Team frees its stack buffer with the DX it passed.
 - `JEMMEX.EXE` and `JEMM386.EXE` give VCPI clients a protected-mode entry point at a 16-bit offset, as EMM386 does. Function DE01h returns the entry's offset in EBX and lets the server fill three descriptors in the client's GDT (VCPI 1.0, p6). Jemm gave its flat code segment, with the entry at 110698h in `JEMMEX.EXE` and 110688h in `JEMM386.EXE`, so a client that calls it with a 16-bit far call, as Game Wizard 32 does, jumped to 0698h or 0688h. `build.sh` makes the first descriptor a code segment based at 110000h and the other two Jemm's flat code and data, and points EBX at a stub. The stub checks the function as Jemm's entry does, before it touches the client's stack: it sends the switch to V86 mode (DE0Ch) straight to Jemm's handler and the functions Jemm refuses from protected mode to its error return, and jumps to the flat code for DE03h to DE05h. The descriptors, the stub and the routine that copies them take the last 128 bytes of Jemm's GDT, and the GDT limit Jemm loads, reports through its EMX interface and sets at startup now leaves them out.
+- `JEMMEX.EXE` and `JEMM386.EXE` load quietly, as MS-DOS 6's EMM386 does. `build.sh` removes the sign-on that Jemm prints as a device driver, and keeps it when Jemm runs from the prompt. It empties the "loaded" line and the warning about RAM found in upper memory, a region Jemm doesn't use (`DOC/JEMM/Readme.txt`), and the page frame line now shows only with `VERBOSE`, not whenever Jemm picked the frame itself.
 - `CTMOUSE.EXE` reads the graphics controller's registers so it can restore them after drawing its cursor. Only a VGA allows that: an EGA reads back FFh, which CTMOUSE then wrote back. It also left a different register selected than the program had.
 
   `build.sh` rewrites those two routines so they keep the selected register. Where CTMOUSE would print "No VGA? Use older CTMOUSE if you need EGA RIL support", it now asks for the EGA Register Interface (INT 10h AH=FAh) instead. When the interface is there, the routines save and restore only the selected register, which they read through Geardox's port 409h. The registers themselves go through the interface calls CTMOUSE already makes (INT 10h AH=F4h and F5h), which Geardox's EGA BIOS answers.
@@ -39,10 +40,10 @@ Disks made with the user's own MS-DOS take a few of these files too. CTMOUSE, UD
 
 `build.sh` checks the packages against `packages.sha256`, takes the files, assembles the two sectors and writes `freedos.cpp`. It needs Python, NASM and UPX, and no network. The same tools give the same bytes on every run.
 
-The kernel is UPX packed inside its own wrapper: a CONFIG block before the packed part and a start-up trailer after it. To remove the sign-on, `build.sh`:
+The kernel is UPX packed inside its own wrapper: a CONFIG block before the packed part and a start-up trailer after it. To remove the two messages, `build.sh`:
 
 1. gives the packed part an EXE header and unpacks it with `upx -d`;
-2. empties the sign-on and packs it again with `upx --8086 --best --no-reloc`, the kernel makefile's options without relocations;
+2. empties the messages and packs it again with `upx --8086 --best --no-reloc`, the kernel makefile's options without relocations;
 3. rebuilds the wrapper with the new sizes and stack.
 
 Newer UPX ends its decompressor with a jump relative to the load segment, so `build.sh` also puts back the far jump to the kernel's fixed segment that older UPX made.
