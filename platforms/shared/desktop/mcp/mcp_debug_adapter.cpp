@@ -141,7 +141,7 @@ static bool parse_hex_text(const std::string& text, u32& value)
 static std::string hex_text(u64 value, int digits)
 {
     char text[24];
-    snprintf(text, sizeof(text), "%0*llX", digits, (unsigned long long)value);
+    snprintf(text, sizeof(text), "%0*llX", CLAMP(digits, 0, 16), (unsigned long long)value);
     return text;
 }
 

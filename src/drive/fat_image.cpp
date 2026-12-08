@@ -1757,8 +1757,13 @@ void FatImage::PlaceDirectory(u32 directory, u32 cluster, u32 parent, FatImage_V
     const FatImage_Entry& self = m_entries[directory];
     bool root = cluster == 0;
     size_t used = (children.size() + (root ? 1 : 2)) * k_fat_entry_size;
-    std::vector<u8> content(root ? (size_t)m_layout.root_sectors * k_fat_sector_size :
-        ((used + cluster_size - 1) / cluster_size) * cluster_size, 0);
+    size_t content_size = root ? (size_t)m_layout.root_sectors * k_fat_sector_size :
+        ((used + cluster_size - 1) / cluster_size) * cluster_size;
+
+    if (content_size == 0)
+        return;
+
+    std::vector<u8> content(content_size, 0);
 
     if (root)
         dos_fs_write_entry(content.data() + ((size_t)m_pinned_count * k_fat_entry_size), (const u8*)m_label,

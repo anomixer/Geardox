@@ -1097,7 +1097,7 @@ static bool trace_logger_start_disk(void)
 
     for (int index = 0; index < 1000; index++)
     {
-        char filename[1024];
+        char filename[GDOX_MAX_PATH + 64];
 
         if (index == 0)
             snprintf(filename, sizeof(filename), "%s - Trace - %s.txt", rom_name, date_time);

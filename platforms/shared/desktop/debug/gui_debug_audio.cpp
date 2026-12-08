@@ -674,7 +674,7 @@ static void draw_opl_algorithm(int algorithm)
 static void draw_opl_frequency(u16 f_number, u8 block, bool active)
 {
     double hz = (double)f_number * (double)k_opl_native_sample_rate * (double)(1 << block) / (double)(1 << 20);
-    char name[8] = "--";
+    char name[16] = "--";
 
     if (f_number == 0)
     {
@@ -1858,7 +1858,7 @@ static void draw_stereo_scope(const char* id, int source, float scale, ImVec2 si
 
 static bool draw_mute_button(const char* id, bool muted, const char* tooltip)
 {
-    char label[32];
+    char label[48];
     snprintf(label, sizeof(label), "%s%s", muted ? ICON_MD_MUSIC_OFF : ICON_MD_MUSIC_NOTE, id);
 
     ImGui::PushFont(gui_material_icons_font);
@@ -1879,7 +1879,7 @@ static bool draw_mute_button(const char* id, bool muted, const char* tooltip)
 
 static bool draw_solo_button(const char* id, bool solo)
 {
-    char label[32];
+    char label[48];
     snprintf(label, sizeof(label), "%s%s", ICON_MD_STAR, id);
 
     ImGui::PushFont(gui_material_icons_font);
