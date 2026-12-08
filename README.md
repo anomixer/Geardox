@@ -113,7 +113,7 @@ Don't hesitate to report bugs or ask for new features by [opening an issue](http
 - [Game descriptors](https://github.com/drhelius/Geardox/wiki/Game-Descriptors) (`gdox`) and a built-in [database](https://github.com/drhelius/Geardox/wiki/Game-Database) with hundreds of games: open a game folder or ZIP and it runs on the right machine and DOS.
 - IBM CGA, IBM EGA, VGA, and Cirrus Logic GD5428 (ISA, VL-Bus) and GD5446 (PCI) SVGA.
 - Windows 3.1, Windows for Workgroups 3.11 and Windows 95 with the Cirrus Logic accelerated display drivers, and DirectDraw games under DirectX.
-- 3dfx Voodoo Graphics as a second PCI card for DOS games with 3dfx support.
+- 3dfx Voodoo Graphics as a second PCI card.
 - PC speaker, AdLib, Sound Blaster 1.5, 2.0, Pro, Pro 2 and 16 (OPL2, dual OPL2, OPL3), Gravis UltraSound, CD audio, and MPU-401 with built-in MT-32 and General MIDI (SoundFont) synths or MIDI out to host synths on Windows, macOS and Linux.
 - ATAPI CD-ROM drive with `cue/bin`, `iso`, `chd`, `ins/gog`, `zip` and `m3u` playlists, and physical discs on Windows, macOS and Linux.
 - Two floppy drives with `img`, `ima`, `vfd`, `flp`, `dsk`, `d77`, `d88`, `hdm`, `xdf`, HxC `mfm`, `zip` and `m3u`, write protection, optional change persistence and disks made from host files and folders.
