@@ -885,6 +885,32 @@ void FatImage::LeaveOutMatching(u32 directory, const std::string& name, bool (*m
     }
 }
 
+bool FatImage::LeaveOut(const char* path)
+{
+    std::string text = path_forward_slashes(path);
+    bool folder = !text.empty() && (text[text.size() - 1] == '/');
+    std::vector<std::string> parts;
+    split_string(text, '/', &parts, false);
+    folder = folder || (!parts.empty() && (parts.back() == "."));
+    u32 parent = m_base;
+    int found = (int)m_base;
+
+    for (size_t i = 0; (found >= 0) && (i < parts.size()); i++)
+    {
+        if (parts[i] == ".")
+            continue;
+
+        parent = (u32)found;
+        found = FindChild(parent, parts[i]);
+    }
+
+    if ((found < 0) || ((u32)found == m_base) || (folder && !m_entries[found].directory))
+        return false;
+
+    RemoveChild(parent, (u32)found);
+    return true;
+}
+
 bool FatImage::AddMemoryFile(const char* path, const std::string& data, u8 attributes, const std::string* base)
 {
     u32 directory = 0;

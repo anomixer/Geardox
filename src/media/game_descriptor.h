@@ -122,6 +122,7 @@ struct GDOX_Game_Info
     std::vector<std::string> floppies[2];
     std::vector<std::string> cds;
     std::string cdrom_label;
+    std::vector<std::string> leave_out;
     std::string exe;
     std::string voodoo_exe;
     std::string args;

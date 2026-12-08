@@ -1,0 +1,16 @@
+[geardox]
+version = 1
+
+[game]
+name = Lands of Lore: Guardians of Destiny
+folder = C:\LOLG
+free_mb = 256
+
+[run]
+exe = LOLG.EXE
+args = -CD D:\
+setup_exe = SETUP.EXE
+
+[machine]
+model = pentium_133
+ram_mb = 32

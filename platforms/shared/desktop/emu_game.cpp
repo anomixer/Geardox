@@ -1403,6 +1403,9 @@ static std::string relative_path(const std::string& path, const std::string& fol
     std::string prefix = path_forward_slashes(trim_trailing_separators(folder)) + "/";
     std::string normal = path_forward_slashes(path);
 
+    if (!folder.empty() && (path_forward_slashes(trim_trailing_separators(path)) + "/" == prefix))
+        return ".";
+
     if (folder.empty() || (normal.compare(0, prefix.size(), prefix) != 0))
         return path;
 

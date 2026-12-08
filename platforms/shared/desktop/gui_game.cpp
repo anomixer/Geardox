@@ -299,7 +299,8 @@ static void menu_options(void)
         static const char* const k_places[2] = { "The Game's Folder", "The Save Files Folder" };
         static const char* const k_tooltips[2] =
         {
-            "Changes are written back to the game's folder.\nZIPs and read-only folders use the Save Files folder.",
+            "Changes are written back to the game's folder.\nZIPs, read-only folders and games that keep files off C:\n"
+            "or play their own folder as a CD use the Save Files folder.",
             "The game's folder is never written.\nIts changes go to its own folder in Save Files\n"
             "and are laid over it each run."
         };

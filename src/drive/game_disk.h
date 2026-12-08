@@ -147,6 +147,7 @@ private:
     std::string GetDosFolder() const;
     std::string GetStartupFile(const char* name, const std::string& base);
     bool BuildTree(const GDOX_Machine_Config& machine, FatImage* image, std::vector<FolderDisk_Layer>* layers);
+    bool ReshapesFolder() const;
     bool ResolveMedia(const std::string& value, std::string* path);
     void Discard();
 

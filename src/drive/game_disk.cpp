@@ -163,6 +163,22 @@ static bool sort_found(const std::pair<std::string, GameDisk_Found>& a, const st
     return a.first < b.first;
 }
 
+static bool is_own_folder(const std::string& value)
+{
+    return trim_trailing_separators(path_forward_slashes(value)) == ".";
+}
+
+static bool same_folder(const std::string& a, const std::string& b)
+{
+    std::string first = path_forward_slashes(trim_trailing_separators(a));
+    std::string second = path_forward_slashes(trim_trailing_separators(b));
+#if defined(_WIN32)
+    return strings_equal_ignore_case(first, second);
+#else
+    return first == second;
+#endif
+}
+
 static std::string find_host(const std::string& base, const std::string& relative)
 {
     std::string rest = path_forward_slashes(relative);
@@ -738,6 +754,13 @@ bool GameDisk::Open(const GameDisk_Found& found, const char* save_directory, con
     m_descriptor = m_base;
     m_descriptor.Merge(m_overrides);
     m_write_saves = m_source_zip || !write_to_folder;
+
+    if (!m_write_saves && !m_source_image && ReshapesFolder())
+    {
+        m_write_saves = true;
+        Log("%s leaves files off C: or plays its folder as its CD, its changes stay in Save Files", base.name.c_str());
+    }
+
     m_folder_read_only = !m_write_saves && !m_source_image && !FolderDisk::IsWritable(m_source);
     m_write_saves = m_write_saves || m_folder_read_only;
 
@@ -1881,6 +1904,12 @@ bool GameDisk::BuildTree(const GDOX_Machine_Config& machine, FatImage* image, st
     if (!image->AddGame(m_root.c_str(), info.folder.c_str(), k_game_disk_layer_game, k_game_disk_layer_c))
         return Fail("Unable to read the game's files: %s", m_root.c_str());
 
+    for (size_t i = 0; i < info.leave_out.size(); i++)
+    {
+        if (!image->LeaveOut(info.leave_out[i].c_str()))
+            Log("%s: [drives] leave_out %s isn't in the game's folder", GetName(), info.leave_out[i].c_str());
+    }
+
     if (m_write_saves && MediaFile::IsDirectory(saves.c_str()) &&
         !image->AddOverlay(saves.c_str(), true, k_game_disk_layer_game))
         return Fail("Unable to read the game's saves: %s", saves.c_str());
@@ -1947,8 +1976,33 @@ bool GameDisk::BuildTree(const GDOX_Machine_Config& machine, FatImage* image, st
     return true;
 }
 
+bool GameDisk::ReshapesFolder() const
+{
+    const GDOX_Game_Info& info = m_descriptor.GetInfo();
+
+    if (!info.leave_out.empty())
+        return true;
+
+    for (size_t i = 0; i < info.cds.size(); i++)
+    {
+        std::string path = is_own_folder(info.cds[i]) ? m_source : is_absolute_path(info.cds[i]) ? info.cds[i] :
+            find_host(m_base_directory, info.cds[i]);
+
+        if (same_folder(path, m_source))
+            return true;
+    }
+
+    return false;
+}
+
 bool GameDisk::ResolveMedia(const std::string& value, std::string* path)
 {
+    if (is_own_folder(value))
+    {
+        *path = m_root;
+        return true;
+    }
+
     *path = is_absolute_path(value) ? value : find_host(m_base_directory, value);
 
     if (MediaFile::Exists(path->c_str()))

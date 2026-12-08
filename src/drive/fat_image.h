@@ -132,6 +132,7 @@ public:
     bool HasFile(const char* path) const;
     bool GetFile(const char* path, std::string* data);
     void LeaveOutMatching(const char* name, bool (*match)(const std::string& data));
+    bool LeaveOut(const char* path);
     bool PatchFile(const char* path, u64 offset, const std::string& before, const std::string& after);
     void FinishGame(const char* label, const u8* boot_sector);
     const FatImage_Entry& GetEntry(u32 index) const;

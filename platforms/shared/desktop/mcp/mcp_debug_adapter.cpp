@@ -5974,7 +5974,8 @@ json DebugAdapter::GetGameInfo()
         { "sound", "mt32_model" }, { "input", "mouse" }, { "input", "joystick" }, { "dos", "memory" }, { "dos", "ems_kb" }, { "dos", "ems_frame" }, { "dos", "files" },
         { "dos", "buffers" }, { "dos", "version" }, { "dos", "system" }, { "dos", "system_files" }, { "dos", "cache" }, { "dos", "keyboard" },
         { "drives", "floppy_a" }, { "drives", "floppy_b" },
-        { "drives", "hdd_primary_slave" }, { "drives", "hdd_secondary_slave" }, { "drives", "cdrom" }, { "run", "exe" },
+        { "drives", "hdd_primary_slave" }, { "drives", "hdd_secondary_slave" }, { "drives", "cdrom" },
+        { "drives", "leave_out" }, { "run", "exe" },
         { "run", "args" }, { "run", "cwd" }, { "run", "voodoo_exe" }, { "run", "voodoo_args" }, { "run", "program" },
         { "run", "setup_exe" }, { "run", "setup_args" }, { "run", "on_exit" }, { "run", "boot" } };
     const GameDescriptor& descriptor = disk->GetDescriptor();
