@@ -38,6 +38,7 @@ class PIC;
 class PIT;
 class Scheduler;
 class StateSerializer;
+class SystemControl;
 class TraceLogger;
 
 class Audio
@@ -70,7 +71,8 @@ public:
 public:
     Audio();
     ~Audio();
-    void Init(Scheduler* scheduler, CdRomAudio* cdrom_audio, PIC* pic, PIT* pit, DMA* dma);
+    void Init(Scheduler* scheduler, CdRomAudio* cdrom_audio, PIC* pic, PIT* pit, DMA* dma,
+        SystemControl* system_control);
     void SetTraceLogger(TraceLogger* trace_logger);
     void SetCard(int card, int irq, int dma, int mpu);
     void SetGUS(bool enabled);

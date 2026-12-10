@@ -22,6 +22,7 @@
 #include "midi_out.h"
 #include "../system/dma.h"
 #include "../system/pic.h"
+#include "../system/system_control.h"
 #include "../common/state_serializer.h"
 #include "../common/trace_logger.h"
 
@@ -39,10 +40,12 @@ UltraSound::UltraSound()
     InitPointer(m_pic);
     InitPointer(m_dma);
     InitPointer(m_midi_out);
+    InitPointer(m_system_control);
     m_trace_logger = TraceLogger::GetDisabled();
     m_enabled = false;
     m_asserted_irq[0] = 0;
     m_asserted_irq[1] = 0;
+    m_asserted_iochk = false;
     m_dram_request = -1;
     m_adc_request = -1;
     m_dirty_tracking = false;
@@ -62,11 +65,12 @@ UltraSound::~UltraSound()
 {
 }
 
-void UltraSound::Init(PIC* pic, DMA* dma, MidiOut* midi_out)
+void UltraSound::Init(PIC* pic, DMA* dma, MidiOut* midi_out, SystemControl* system_control)
 {
     m_pic = pic;
     m_dma = dma;
     m_midi_out = midi_out;
+    m_system_control = system_control;
 }
 
 void UltraSound::SetTraceLogger(TraceLogger* trace_logger)
@@ -111,6 +115,7 @@ void UltraSound::Reset()
     m_state.adlib_control = 0;
     m_state.adlib_status = 0;
     m_state.adlib_data = 0;
+    m_state.sb_2xa = 0;
     m_state.sb_2xc = 0;
     m_state.sb_2xe = 0;
     m_state.sample_control = 0;
@@ -180,6 +185,7 @@ void UltraSound::ResetGF1()
     m_state.timer_control = 0;
     m_state.timer_irq[0] = false;
     m_state.timer_irq[1] = false;
+    m_state.adlib_status &= 0xE0;
     m_state.dma_tc = false;
     m_state.sample_tc = false;
     m_state.voice_irq = 0xE0;
@@ -514,9 +520,9 @@ u8 UltraSound::Read(u16 port)
             case 0x06:
                 return GetIRQStatus();
             case 0x08:
-                return (u8)(m_state.adlib_status | ((m_state.adlib_status & 0x60) != 0 ? 0x80 : 0x00));
+                return GetAdLibStatus();
             case 0x09:
-                return m_state.adlib_data;
+                return ReadAdLibData();
             case 0x0A:
                 return m_state.adlib_select;
             case 0x0C:
@@ -568,7 +574,7 @@ u8 UltraSound::Peek(u16 port) const
             case 0x06:
                 return GetIRQStatus();
             case 0x08:
-                return (u8)(m_state.adlib_status | ((m_state.adlib_status & 0x60) != 0 ? 0x80 : 0x00));
+                return GetAdLibStatus();
             case 0x09:
                 return m_state.adlib_data;
             case 0x0A:
@@ -628,16 +634,23 @@ void UltraSound::Write(u16 port, u8 value)
                 UpdateIRQ();
                 UpdateDMARequest();
                 break;
+            case 0x06:
+                SetEmulationIRQ(0x08, 0x20);
+                break;
             case 0x08:
                 m_state.adlib_select = value;
                 break;
             case 0x09:
-                if (m_state.adlib_select == 0x04)
-                    WriteAdLib(value);
-                else
-                    m_state.adlib_data = value;
+                WriteAdLibData(value);
+                break;
+            case 0x0A:
+                m_state.sb_2xa = value;
                 break;
             case 0x0C:
+                m_state.sb_2xc = value;
+                SetEmulationIRQ(0x10, 0x20);
+                break;
+            case 0x0D:
                 m_state.sb_2xc = value;
                 break;
             case 0x0E:
@@ -1028,6 +1041,12 @@ void UltraSound::WriteTimerControl(u8 value)
     if ((value & 0x08) == 0)
         m_state.timer_irq[1] = false;
 
+    if ((value & 0x20) == 0)
+        m_state.adlib_status &= ~0x18;
+
+    if ((value & 0x02) == 0)
+        m_state.adlib_status &= ~0x01;
+
     UpdateIRQ();
 }
 
@@ -1035,7 +1054,7 @@ void UltraSound::WriteAdLib(u8 value)
 {
     if ((value & 0x80) != 0)
     {
-        m_state.adlib_status = 0;
+        m_state.adlib_status &= 0x19;
         return;
     }
 
@@ -1053,12 +1072,63 @@ void UltraSound::WriteAdLib(u8 value)
     m_state.adlib_control = value & 0x63;
 }
 
+void UltraSound::WriteAdLibData(u8 value)
+{
+    if ((m_state.adlib_select == 0x04) && ((m_state.timer_control & 0x01) == 0))
+    {
+        WriteAdLib(value);
+        return;
+    }
+
+    m_state.adlib_data = value;
+    SetEmulationIRQ(0x01, 0x02);
+}
+
+u8 UltraSound::ReadAdLibData()
+{
+    if ((m_state.adlib_status & 0x01) != 0)
+    {
+        m_state.adlib_status &= ~0x01;
+        UpdateIRQ();
+    }
+
+    return m_state.adlib_data;
+}
+
+void UltraSound::SetEmulationIRQ(u8 status, u8 enable)
+{
+    if ((m_state.timer_control & enable) == 0)
+        return;
+
+    m_state.adlib_status |= status;
+    UpdateIRQ();
+}
+
+u8 UltraSound::GetAdLibStatus() const
+{
+    if ((m_state.timer_control & 0x01) != 0)
+        return m_state.sb_2xa;
+
+    u8 status = m_state.adlib_status & 0x79;
+
+    if ((status & 0x60) != 0)
+        status |= 0x80;
+
+    if (m_state.timer_irq[0])
+        status |= 0x04;
+
+    if (m_state.timer_irq[1])
+        status |= 0x02;
+
+    return status;
+}
+
 void UltraSound::WriteLatch(u8 value)
 {
     if ((m_state.mix_control & 0x40) != 0)
-        m_state.irq_latch = value & 0x7F;
+        m_state.irq_latch = value;
     else
-        m_state.dma_latch = value & 0x7F;
+        m_state.dma_latch = value;
 
     if (unlikely(m_trace_logger->IsEventEnabled(TRACE_GUS, TRACE_GUS_LATCH)))
         TraceEvent(TRACE_GUS_LATCH, (m_state.mix_control & 0x40) != 0 ? 1 : 0, value);
@@ -1126,6 +1196,9 @@ u8 UltraSound::GetIRQStatus() const
     if (m_state.timer_irq[1])
         status |= 0x08;
 
+    if ((m_state.adlib_status & 0x19) != 0)
+        status |= 0x10;
+
     if (m_state.voice_irq_latched && ((m_state.reset & 0x04) != 0))
     {
         if ((m_state.voice_irq & 0x80) == 0)
@@ -1175,21 +1248,34 @@ bool UltraSound::IsWordChannel(int channel) const
 void UltraSound::UpdateIRQ()
 {
     int lines[2] = { 0, 0 };
+    bool iochk = false;
 
     if (m_enabled && ((m_state.mix_control & 0x08) != 0))
     {
         u8 status = GetIRQStatus();
-        bool gf1 = (status & 0xFC) != 0;
+        bool nmi = (m_state.irq_latch & 0x80) != 0;
+        bool gf1 = (status & (nmi ? 0xE0 : 0xFC)) != 0;
         bool midi = (status & 0x03) != 0;
         bool combine = (m_state.irq_latch & 0x40) != 0;
+        bool extra = combine && ((m_state.dma_latch & 0x80) != 0);
         int gf1_irq = GetIRQ(0);
         int midi_irq = GetIRQ(1);
+
+        iochk = nmi && ((status & 0x1C) != 0);
 
         if ((gf1_irq != 0) && (gf1 || (combine && midi)))
             lines[0] = gf1_irq;
 
-        if (!combine && (midi_irq != 0) && midi)
+        if ((midi_irq != 0) && ((!combine && midi) || extra))
             lines[1] = midi_irq;
+    }
+
+    if (iochk != m_asserted_iochk)
+    {
+        m_asserted_iochk = iochk;
+
+        if (IsValidPointer(m_system_control))
+            m_system_control->SetIOCHK(iochk);
     }
 
     if (!IsValidPointer(m_pic))
@@ -1650,6 +1736,7 @@ void UltraSound::Serialize(StateSerializer& serializer)
     G_SERIALIZE(serializer, m_state.adlib_control);
     G_SERIALIZE(serializer, m_state.adlib_status);
     G_SERIALIZE(serializer, m_state.adlib_data);
+    G_SERIALIZE(serializer, m_state.sb_2xa);
     G_SERIALIZE(serializer, m_state.sb_2xc);
     G_SERIALIZE(serializer, m_state.sb_2xe);
     G_SERIALIZE(serializer, m_state.sample_control);
@@ -1712,6 +1799,7 @@ void UltraSound::SanitizeState()
 
     m_asserted_irq[0] = 0;
     m_asserted_irq[1] = 0;
+    m_asserted_iochk = false;
     m_dram_request = -1;
     m_adc_request = -1;
     UpdateIRQ();

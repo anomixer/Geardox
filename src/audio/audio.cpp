@@ -110,7 +110,8 @@ Audio::~Audio()
     SafeDelete(m_opl[0]);
 }
 
-void Audio::Init(Scheduler* scheduler, CdRomAudio* cdrom_audio, PIC* pic, PIT* pit, DMA* dma)
+void Audio::Init(Scheduler* scheduler, CdRomAudio* cdrom_audio, PIC* pic, PIT* pit, DMA* dma,
+    SystemControl* system_control)
 {
     m_scheduler = scheduler;
     m_cdrom_audio = cdrom_audio;
@@ -143,7 +144,7 @@ void Audio::Init(Scheduler* scheduler, CdRomAudio* cdrom_audio, PIC* pic, PIT* p
     m_midi_synth->Init(m_midi_out);
     m_sound_blaster->Init(pic, dma, m_midi_out);
     m_sound_blaster->SetTraceClocks(&m_state.clocks);
-    m_ultrasound->Init(pic, dma, m_midi_out);
+    m_ultrasound->Init(pic, dma, m_midi_out, system_control);
 
     for (int i = 0; i < 8; i++)
         m_dma_routes[i] = -1;

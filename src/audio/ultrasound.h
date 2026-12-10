@@ -33,6 +33,7 @@ class DMA;
 class MidiOut;
 class PIC;
 class StateSerializer;
+class SystemControl;
 class TraceLogger;
 
 class UltraSound
@@ -80,6 +81,7 @@ public:
         u8 adlib_control;
         u8 adlib_status;
         u8 adlib_data;
+        u8 sb_2xa;
         u8 sb_2xc;
         u8 sb_2xe;
         u8 sample_control;
@@ -113,7 +115,7 @@ public:
 public:
     UltraSound();
     ~UltraSound();
-    void Init(PIC* pic, DMA* dma, MidiOut* midi_out);
+    void Init(PIC* pic, DMA* dma, MidiOut* midi_out, SystemControl* system_control);
     void SetTraceLogger(TraceLogger* trace_logger);
     void SetEnabled(bool enabled);
     void Reset();
@@ -176,6 +178,10 @@ private:
     void WriteSampleControl(u8 value);
     void WriteTimerControl(u8 value);
     void WriteAdLib(u8 value);
+    void WriteAdLibData(u8 value);
+    u8 ReadAdLibData();
+    void SetEmulationIRQ(u8 status, u8 enable);
+    u8 GetAdLibStatus() const;
     void WriteLatch(u8 value);
     void WriteMIDIControl(u8 value);
     void WriteMIDIData(u8 value);
@@ -207,9 +213,11 @@ private:
     PIC* m_pic;
     DMA* m_dma;
     MidiOut* m_midi_out;
+    SystemControl* m_system_control;
     TraceLogger* m_trace_logger;
     bool m_enabled;
     int m_asserted_irq[2];
+    bool m_asserted_iochk;
     int m_dram_request;
     int m_adc_request;
     bool m_dirty_tracking;

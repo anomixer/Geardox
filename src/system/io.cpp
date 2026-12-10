@@ -645,6 +645,6 @@ void IO::Write8(u16 port, u8 value, GDOX_Bus_Access_Context& context)
     }
 
     if ((m_memory->GetMapGeneration() != generation) || m_system_control->IsCPUResetPending() ||
-        EventsChanged(next_event, interrupt))
+        m_system_control->IsNMIPending() || EventsChanged(next_event, interrupt))
         context.end_batch = true;
 }

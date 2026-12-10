@@ -195,7 +195,7 @@ u8 SystemControl::Peek(u16 port, u64 clocks) const
     {
         case 0x0061:
             return (m_state.port_61 & 0x0F) | (m_pit->GetRefreshToggle(clocks) ? 0x10 : 0x00) |
-                (m_pit->GetChannel2Output(clocks) ? 0x20 : 0x00);
+                (m_pit->GetChannel2Output(clocks) ? 0x20 : 0x00) | (m_state.iochk_status ? 0x40 : 0x00);
         case 0x0080:
             return m_state.post_code;
         case 0x0092:
@@ -263,12 +263,24 @@ void SystemControl::ApplyWrite(u16 port, u8 value, u64 clocks)
     switch (port)
     {
         case 0x0061:
+        {
+            bool previous = IsNMIAsserted();
             m_state.port_61 = value & 0x0F;
+
+            if ((value & 0x08) != 0)
+                m_state.iochk_status = false;
+
+            LatchNMI(previous);
             m_pit->SetSpeaker((value & 0x01) != 0, (value & 0x02) != 0, clocks);
             break;
+        }
         case 0x0070:
+        {
+            bool previous = IsNMIAsserted();
             m_state.nmi_mask = (value & 0x80) != 0;
+            LatchNMI(previous);
             break;
+        }
         case 0x0080:
             m_state.post_code = value;
             break;
@@ -368,6 +380,7 @@ void SystemControl::AcknowledgeCPUReset()
     m_state.reset_cause = 0;
     m_state.reset_pending = false;
     m_state.reset_count++;
+    m_state.nmi_pending = false;
     m_state.reset_a20 = true;
     UpdateA20(TRACE_A20_RESET);
 }
@@ -387,6 +400,27 @@ void SystemControl::SetFPUError()
         entry->system.port = 0x00F0;
         entry->system.kind = 1;
     }
+}
+
+void SystemControl::SetIOCHK(bool asserted)
+{
+    bool previous = IsNMIAsserted();
+    m_state.iochk = asserted;
+    LatchNMI(previous);
+}
+
+bool SystemControl::IsNMIAsserted() const
+{
+    return m_state.iochk_status && !m_state.nmi_mask;
+}
+
+void SystemControl::LatchNMI(bool previous)
+{
+    if (m_state.iochk && ((m_state.port_61 & 0x08) == 0))
+        m_state.iochk_status = true;
+
+    if (!previous && IsNMIAsserted())
+        m_state.nmi_pending = true;
 }
 
 void SystemControl::SetKeyboardA20(bool enabled)
@@ -459,6 +493,9 @@ void SystemControl::Serialize(StateSerializer& serializer)
     G_SERIALIZE(serializer, m_state.reset_count);
     G_SERIALIZE(serializer, m_state.last_reset_cause);
     G_SERIALIZE(serializer, m_state.nmi_mask);
+    G_SERIALIZE(serializer, m_state.iochk);
+    G_SERIALIZE(serializer, m_state.iochk_status);
+    G_SERIALIZE(serializer, m_state.nmi_pending);
     G_SERIALIZE(serializer, m_state.port_61);
     G_SERIALIZE(serializer, m_state.port_92);
     G_SERIALIZE(serializer, m_state.post_code);

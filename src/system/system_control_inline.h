@@ -35,6 +35,16 @@ INLINE bool SystemControl::IsA20Enabled() const
     return (m_state.port_92 & 0x02) != 0 || m_state.keyboard_a20 || m_state.reset_a20;
 }
 
+INLINE bool SystemControl::IsNMIPending() const
+{
+    return m_state.nmi_pending;
+}
+
+INLINE void SystemControl::AcknowledgeNMI()
+{
+    m_state.nmi_pending = false;
+}
+
 INLINE bool SystemControl::IsKeyboardA20Enabled() const
 {
     return m_state.keyboard_a20;

@@ -41,6 +41,9 @@ public:
         u32 reset_count;
         u8 last_reset_cause;
         bool nmi_mask;
+        bool iochk;
+        bool iochk_status;
+        bool nmi_pending;
         u8 port_61;
         u8 port_92;
         u8 post_code;
@@ -78,6 +81,9 @@ public:
     bool IsCPUResetPending() const;
     void AcknowledgeCPUReset();
     void SetFPUError();
+    void SetIOCHK(bool asserted);
+    bool IsNMIPending() const;
+    void AcknowledgeNMI();
     void SetKeyboardA20(bool enabled);
     bool IsKeyboardA20Enabled() const;
     bool IsA20Enabled() const;
@@ -87,6 +93,8 @@ public:
 
 private:
     void LockShadow();
+    bool IsNMIAsserted() const;
+    void LatchNMI(bool previous);
     void UpdateA20(u8 source);
     void ApplyWrite(u16 port, u8 value, u64 clocks);
     NO_INLINE void WriteTraced(u16 port, u8 value, u64 clocks);

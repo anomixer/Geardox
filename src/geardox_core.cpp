@@ -356,7 +356,7 @@ void GeardoxCore::Init()
     m_cdrom_audio->Init();
     m_pic->Init();
     m_dma->Init(m_memory, m_scheduler);
-    m_audio->Init(m_scheduler, m_cdrom_audio, m_pic, m_pit, m_dma);
+    m_audio->Init(m_scheduler, m_cdrom_audio, m_pic, m_pit, m_dma, m_system_control);
     m_pit->Init(m_pic, m_scheduler, m_audio);
     m_system_control->Init(m_memory, m_pic, m_pit);
     m_keyboard->Init();
@@ -590,8 +590,9 @@ bool GeardoxCore::RunFrame(u64 frame_start)
         u32 dma = MIN(m_dma->GetAheadClocks(end), slice - 1);
         u32 cycles = m_scheduler->GetSliceCycles(slice - dma);
         GDOX_Bus_Access_Context context = BeginSlice();
+        bool nmi = unlikely(m_system_control->IsNMIPending()) && m_i386->CanAcceptNMI();
 
-        I386_Run_Result result = m_i386->RunFor(cycles, context, false, m_pic->IsInterruptPending());
+        I386_Run_Result result = m_i386->RunFor(cycles, context, nmi, m_pic->IsInterruptPending());
 
         CompleteSlice(result, context, slice, debugger, result.cycles + context.wait_cycles >= cycles ? end : 0);
 
@@ -1022,6 +1023,9 @@ INLINE void GeardoxCore::AddDMABusTime(u64 until)
 
 INLINE bool GeardoxCore::EnterPendingInterrupt(GDOX_Bus_Access_Context& context)
 {
+    if (unlikely(m_system_control->IsNMIPending()) && m_i386->CanAcceptNMI())
+        return EnterPendingNMI(context);
+
     if (!m_pic->IsInterruptPending() || !m_i386->CanAcceptMaskableInterrupt())
         return false;
 
@@ -1029,6 +1033,17 @@ INLINE bool GeardoxCore::EnterPendingInterrupt(GDOX_Bus_Access_Context& context)
     u8 vector = m_pic->AcknowledgeInterrupt(line);
     u32 interrupt_cycles = m_i386->EnterExternalInterrupt(vector, context, line);
     m_scheduler->AddCycles(interrupt_cycles);
+
+    if (m_scheduler->IsEventDue())
+        DispatchEvents();
+
+    return true;
+}
+
+NO_INLINE bool GeardoxCore::EnterPendingNMI(GDOX_Bus_Access_Context& context)
+{
+    m_system_control->AcknowledgeNMI();
+    m_scheduler->AddCycles(m_i386->EnterNMI(context));
 
     if (m_scheduler->IsEventDue())
         DispatchEvents();
