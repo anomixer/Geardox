@@ -51,16 +51,7 @@ static const char k_gus_ini[] = "ULTRASND.INI";
 static const char k_gus_midi[] = "MIDI";
 static const char k_gus_refuse[] = "isn't supported: import the 4.11 disks";
 
-struct Gus_Group
-{
-    const char* name;
-    bool left_out;
-};
-
-static const Gus_Group k_gus_groups[] =
-{
-    { "MIDI", false }, { "PMAKER", true }, { "WINDOWS", true }, { "SBOS", true }, { "MAXSBOS", true }
-};
+static const char* const k_gus_groups[] = { "MIDI", "PMAKER", "ULTRAMID", "WINDOWS", "SBOS", "MAXSBOS" };
 
 static const u8 k_gus_lit_length[] =
 {
@@ -727,18 +718,18 @@ GusImport_Result GusImport::ImportDisks(const char* zip_path)
 
     int midi = -1;
     bool grouped = false;
-    std::vector<int> left_out;
+    std::map<int, std::string> folders;
 
     for (size_t g = 0; g < sizeof(k_gus_groups) / sizeof(k_gus_groups[0]); g++)
     {
-        size_t length = strlen(k_gus_groups[g].name);
+        size_t length = strlen(k_gus_groups[g]);
 
         for (size_t i = table_end; i + k_gus_group_stride <= volume.size(); i++)
         {
             const u8* group = bytes + i;
 
             if ((group[0] != length) ||
-                (memcmp(group + 1, k_gus_groups[g].name, length) != 0) || (group[80] != 0x70) || (group[82] != 0) ||
+                (memcmp(group + 1, k_gus_groups[g], length) != 0) || (group[80] != 0x70) || (group[82] != 0) ||
                 (group[83] != 2))
                 continue;
 
@@ -747,15 +738,15 @@ GusImport_Result GusImport::ImportDisks(const char* zip_path)
                 midi = group[81];
                 grouped = true;
             }
-            else if (k_gus_groups[g].left_out)
-                left_out.push_back((int)group[81]);
+
+            folders[(int)group[81]] = std::string(k_gus_groups[g]) + "/";
 
             break;
         }
     }
 
     std::vector<Gus_Output> output;
-    std::set<std::string> kept;
+    std::map<std::string, size_t> kept;
     int patches = 0;
 
     for (size_t i = 0; i < records.size(); i++)
@@ -784,20 +775,31 @@ GusImport_Result GusImport::ImportDisks(const char* zip_path)
             return m_result;
         }
 
-        bool skipped = std::find(left_out.begin(), left_out.end(), (int)record.component) != left_out.end();
         bool in_midi = grouped ? (record.component == midi) : (record.flag == 0xC8);
-        std::string path = (in_midi ? std::string(k_gus_import_midi) : std::string()) + record.name;
+        std::map<int, std::string>::const_iterator folder = folders.find((int)record.component);
+        std::string path = in_midi ? std::string(k_gus_import_midi) : std::string();
+
+        if (!in_midi && (folder != folders.end()))
+            path = folder->second;
+
+        path += record.name;
 
         if ((record.flag != 0xF0) && (record.flag != 0xC8))
-            continue;
-
-        if (skipped || !kept.insert(path).second)
             continue;
 
         Gus_Output item;
         item.path = path;
         item.data = data;
         item.modified = dos_time_to_host(record.date, record.time);
+        std::map<std::string, size_t>::const_iterator previous = kept.find(path);
+
+        if (previous != kept.end())
+        {
+            output[previous->second] = item;
+            continue;
+        }
+
+        kept[path] = output.size();
         output.push_back(item);
 
         if (in_midi && ends_with_no_case(record.name.c_str(), ".pat"))
