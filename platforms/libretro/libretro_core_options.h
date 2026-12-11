@@ -252,7 +252,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
         "geardox_joystick",
         "Joystick",
         NULL,
-        "The joystick on the game port that the first controller drives when its device type is PC Joystick. Games choose it by what they support. The Gravis GamePad suits most, flight simulators want the Joystick or the CH FlightStick Pro.",
+        "The joystick on the game port that the first controller drives when its device type is PC Joystick. None leaves the port empty. For joystick games the Gravis GamePad suits most, flight simulators want the Joystick or the CH FlightStick Pro.",
         NULL,
         "input",
         {
@@ -262,7 +262,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
             { "flightstick", "CH FlightStick Pro" },
             { NULL, NULL },
         },
-        "gamepad"
+        "none"
     },
     {
         "geardox_mouse_sensitivity",

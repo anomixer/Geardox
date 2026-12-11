@@ -1530,12 +1530,12 @@ void emu_update_joystick_type(void)
 
     int type = emu_game_get_joystick() >= 0 ? emu_game_get_joystick() : config_input.joystick_type;
     geardox->GetInput()->SetJoystickType((type >= 0) && (type < GDOX_JOYSTICK_TYPE_COUNT) ?
-        (GDOX_Joystick_Type)type : GDOX_JOYSTICK_GAMEPAD);
+        (GDOX_Joystick_Type)type : GDOX_JOYSTICK_NONE);
 }
 
 int emu_get_joystick_type(void)
 {
-    return IsValidPointer(geardox) ? (int)geardox->GetInput()->GetJoystickType() : (int)GDOX_JOYSTICK_GAMEPAD;
+    return IsValidPointer(geardox) ? (int)geardox->GetInput()->GetJoystickType() : (int)GDOX_JOYSTICK_NONE;
 }
 
 void emu_update_cga_output(void)

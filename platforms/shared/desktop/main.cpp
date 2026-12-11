@@ -51,7 +51,7 @@ static Machine_Override video_override = { false, GDOX_MACHINE_AUTO, GDOX_MACHIN
 static Machine_Override gus_override = { false, 0, 0 };
 static Machine_Override mouse_override = { false, GDOX_MOUSE_PS2, GDOX_MOUSE_PS2 };
 static Machine_Override cdrom_override = { false, GDOX_CDROM_SECONDARY_MASTER, GDOX_CDROM_SECONDARY_MASTER };
-static Machine_Override joystick_override = { false, GDOX_JOYSTICK_GAMEPAD, GDOX_JOYSTICK_GAMEPAD };
+static Machine_Override joystick_override = { false, GDOX_JOYSTICK_NONE, GDOX_JOYSTICK_NONE };
 
 static bool option_has_value(const char* option);
 static const char* option_value(int argc, char* argv[], int* i);

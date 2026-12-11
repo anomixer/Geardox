@@ -120,7 +120,7 @@ static unsigned audio_buffer_occupancy = 0;
 static bool audio_buffer_underrun = false;
 
 static int mouse_sensitivity = 7;
-static GDOX_Joystick_Type joystick_type = GDOX_JOYSTICK_GAMEPAD;
+static GDOX_Joystick_Type joystick_type = GDOX_JOYSTICK_NONE;
 static int cga_output = GDOX_CGA_OUTPUT_AUTO;
 static unsigned input_devices[GDOX_MAX_GAMEPADS] = { RETRO_DEVICE_JOYPAD, RETRO_DEVICE_JOYPAD };
 static int gamepad_mouse[GDOX_MAX_GAMEPADS] = { GDOX_GAMEPAD_MOUSE_LEFT_STICK, GDOX_GAMEPAD_MOUSE_LEFT_STICK };
@@ -499,7 +499,7 @@ void retro_deinit(void)
     frameskip_changed = false;
     audio_buffer_active = false;
     mouse_sensitivity = 7;
-    joystick_type = GDOX_JOYSTICK_GAMEPAD;
+    joystick_type = GDOX_JOYSTICK_NONE;
     cga_output = GDOX_CGA_OUTPUT_AUTO;
     disk_initial_index = 0;
     disk_initial_path.clear();
