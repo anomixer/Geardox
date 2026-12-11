@@ -2346,6 +2346,8 @@ bool FolderDisk::WriteBack(u64 session, u64 write, FolderDisk_Result* result,
         return false;
     }
 
+    m_tree->CloseSources();
+
     for (size_t i = 0; i < writes.size(); i++)
     {
         const FatImage_File& file = files[writes[i].file];
