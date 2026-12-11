@@ -1,0 +1,16 @@
+[geardox]
+version = 1
+
+[game]
+name = noVGA
+folder = C:\NOVGA
+
+[machine]
+model = 386dx_33
+video = ega
+
+[run]
+exe = DA-NOVGA.EXE
+
+[input]
+mouse = none
