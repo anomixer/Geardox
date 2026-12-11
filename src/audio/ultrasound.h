@@ -70,7 +70,6 @@ public:
         u8 data_low;
         u8 reset;
         u8 dma_control;
-        u16 dma_address;
         u32 dma_pointer;
         u32 dram_address;
         u8 timer_control;
@@ -190,6 +189,7 @@ private:
     bool IsWordRegister(u8 index) const;
     bool IsWordChannel(int channel) const;
     bool DecodesMIDI() const;
+    bool IsDMATranslated() const;
     u32 GetDMAAddress(u32 pointer) const;
     void AdvanceDMA(bool word);
     u8 InvertDMA(u8 value, u32 pointer) const;

@@ -98,7 +98,6 @@ void UltraSound::Reset()
     m_state.data_low = 0;
     m_state.reset = 0;
     m_state.dma_control = 0;
-    m_state.dma_address = 0;
     m_state.dma_pointer = 0;
     m_state.dram_address = 0;
     m_state.timer_control = 0;
@@ -789,7 +788,7 @@ u16 UltraSound::PeekRegister(int voice, u8 index) const
         case 0x41:
             return (u16)(((m_state.dma_control & ~0x40) | (m_state.dma_tc ? 0x40 : 0x00)) << 8);
         case 0x42:
-            return m_state.dma_address;
+            return (u16)(m_state.dma_pointer >> 4);
         case 0x43:
             return (u16)m_state.dram_address;
         case 0x44:
@@ -950,7 +949,7 @@ void UltraSound::WriteGlobal(u8 index, u16 value)
             WriteDMAControl((u8)value);
             break;
         case 0x42:
-            m_state.dma_address = value;
+            m_state.dma_pointer = (u32)value << 4;
             break;
         case 0x43:
             m_state.dram_address = (m_state.dram_address & 0xF0000) | value;
@@ -1005,13 +1004,8 @@ void UltraSound::WriteDMAControl(u8 value)
 
     m_state.dma_control = value;
 
-    if (start)
-    {
-        m_state.dma_pointer = GetDMAAddress((u32)m_state.dma_address << 4);
-
-        if (unlikely(m_trace_logger->IsEventEnabled(TRACE_GUS, TRACE_GUS_DMA)))
-            TraceEvent(TRACE_GUS_DMA, 0, value);
-    }
+    if (start && unlikely(m_trace_logger->IsEventEnabled(TRACE_GUS, TRACE_GUS_DMA)))
+        TraceEvent(TRACE_GUS_DMA, 0, value);
 
     UpdateDMARequest();
 }
@@ -1331,9 +1325,14 @@ void UltraSound::UpdateDMARequest()
     m_adc_request = adc_request;
 }
 
+bool UltraSound::IsDMATranslated() const
+{
+    return ((m_state.dma_control & 0x04) != 0) && IsWordChannel(GetDRAMChannel());
+}
+
 u32 UltraSound::GetDMAAddress(u32 pointer) const
 {
-    if (((m_state.dma_control & 0x04) != 0) && IsWordChannel(GetDRAMChannel()))
+    if (IsDMATranslated())
         return (pointer & 0xC0000) | ((pointer & 0x1FFFF) << 1);
 
     return pointer & (ULTRASOUND_DRAM_SIZE - 1);
@@ -1341,10 +1340,10 @@ u32 UltraSound::GetDMAAddress(u32 pointer) const
 
 void UltraSound::AdvanceDMA(bool word)
 {
-    if (word)
-        m_state.dma_pointer = (m_state.dma_pointer & 0xC0000) | ((m_state.dma_pointer + 2) & 0x3FFFF);
+    if (IsDMATranslated())
+        m_state.dma_pointer = (m_state.dma_pointer & 0xE0000) | ((m_state.dma_pointer + 1) & 0x1FFFF);
     else
-        m_state.dma_pointer = (m_state.dma_pointer + 1) & (ULTRASOUND_DRAM_SIZE - 1);
+        m_state.dma_pointer = (m_state.dma_pointer + (word ? 2 : 1)) & (ULTRASOUND_DRAM_SIZE - 1);
 }
 
 u8 UltraSound::InvertDMA(u8 value, u32 pointer) const
@@ -1366,7 +1365,7 @@ bool UltraSound::DRAMWriteCallback(void* device, u16 value, bool word)
     if (((state.dma_control & 0x01) == 0) || ((state.dma_control & 0x02) != 0))
         return true;
 
-    u32 pointer = state.dma_pointer;
+    u32 pointer = gus->GetDMAAddress(state.dma_pointer);
     state.dram[pointer] = gus->InvertDMA((u8)value, pointer);
     gus->MarkDirty(pointer);
 
@@ -1393,7 +1392,7 @@ bool UltraSound::DRAMReadCallback(void* device, u16& value, bool word)
     if (((state.dma_control & 0x03) != 0x03))
         return true;
 
-    u32 pointer = state.dma_pointer;
+    u32 pointer = gus->GetDMAAddress(state.dma_pointer);
     value = gus->InvertDMA(state.dram[pointer], pointer);
 
     if (word)
@@ -1728,7 +1727,6 @@ void UltraSound::Serialize(StateSerializer& serializer)
     G_SERIALIZE(serializer, m_state.data_low);
     G_SERIALIZE(serializer, m_state.reset);
     G_SERIALIZE(serializer, m_state.dma_control);
-    G_SERIALIZE(serializer, m_state.dma_address);
     G_SERIALIZE(serializer, m_state.dma_pointer);
     G_SERIALIZE(serializer, m_state.dram_address);
     G_SERIALIZE(serializer, m_state.timer_control);
