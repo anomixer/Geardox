@@ -313,6 +313,13 @@ static const Import_Source k_import_ultrasnd = { "ultrasnd", k_gus_import_file, 
 static const Import_Source k_import_glide = { "3dfx", k_glide_import_file, true, "3dfx Voodoo driver",
     "3dfx Voodoo driver", "its import was removed", import_glide };
 
+/* Debug hook for the Emscripten host in platforms/emscripten: the core is
+ * file-static, and the page wants to show what the MIDI synth is doing. */
+extern "C" GeardoxCore* geardox_libretro_core(void)
+{
+    return core;
+}
+
 static void fallback_log(enum retro_log_level level, const char *fmt, ...)
 {
     (void)level;
@@ -411,6 +418,10 @@ void retro_init(void)
 {
     struct retro_vfs_interface_info vfs_interface_info = { };
     vfs_interface_info.required_interface_version = 1;
+
+    // The frontend only overrides the options it knows about, so the defaults have
+    // to be in place before the first ApplyCoreOptions() (see retro_deinit)
+    default_machine_settings(&machine_settings);
 
     if (environ_cb(RETRO_ENVIRONMENT_GET_VFS_INTERFACE, &vfs_interface_info) && vfs_interface_info.iface)
         MediaFile::SetVfsInterface(vfs_interface_info.iface, vfs_interface_info.required_interface_version);

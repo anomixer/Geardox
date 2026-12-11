@@ -1408,9 +1408,10 @@ std::string GameDisk::GetConfigSys(const GDOX_Machine_Config& machine) const
     }
     else
     {
-        if (info.memory == GDOX_GAME_MEMORY_XMS)
-            out += "DOS=HIGH\r\nDEVICE=C:\\FREEDOS\\BIN\\HIMEMX.EXE\r\n";
-        else if (info.memory == GDOX_GAME_MEMORY_UMB)
+        // JEMMEX includes an XMS manager, so even the plain XMS setting gets
+        // upper memory blocks. HIMEMX alone left DOS=UMB out and games saw no
+        // UMBs at all, which made DEVICEHIGH/LH useless.
+        if (info.memory == GDOX_GAME_MEMORY_XMS || info.memory == GDOX_GAME_MEMORY_UMB)
             out += "DOS=HIGH,UMB\r\nDOSDATA=UMB\r\nDEVICE=C:\\FREEDOS\\BIN\\JEMMEX.EXE NOEMS NOVDS\r\n";
         else if (info.memory == GDOX_GAME_MEMORY_EMS)
             out += "DOS=HIGH,UMB\r\nDOSDATA=UMB\r\nDEVICE=C:\\FREEDOS\\BIN\\JEMMEX.EXE NOVDS" + frame + "\r\n";

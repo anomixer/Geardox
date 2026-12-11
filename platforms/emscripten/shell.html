@@ -1,0 +1,1843 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geardox wasm — MT-32 test bench</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>💾</text></svg>">
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --line: #263041;
+    --text: #c9d1d9;
+    --dim: #7d8590;
+    --accent: #58a6ff;
+    --ok: #3fb950;
+    --warn: #d29922;
+    --err: #f85149;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 13px/1.5 ui-monospace, "Cascadia Mono", Consolas, "Noto Sans Mono CJK TC", monospace;
+    display: flex; height: 100vh; overflow: hidden;
+  }
+  #stage {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 10px; padding: 16px; min-width: 0;
+  }
+  #screen-wrap {
+    position: relative; background: #000; border: 1px solid var(--line);
+    border-radius: 6px; box-shadow: 0 8px 32px #0008; max-width: 100%; max-height: 100%;
+    display: flex; align-items: center; justify-content: center; overflow: auto;
+  }
+  #screen { display: block; image-rendering: pixelated; max-width: 100%; max-height: 78vh; }
+  #zoom-bar {
+    display: flex; gap: 4px; align-items: center; justify-content: center; flex-wrap: wrap;
+  }
+  #zoom-bar button {
+    flex: 0 0 auto; padding: 3px 9px; font-size: 11px; min-width: 34px;
+  }
+  #zoom-bar button.active { background: #1f6feb; border-color: #1f6feb; color: #fff; }
+  #zoom-label { min-width: 52px; text-align: center; color: var(--dim); font-size: 11px; }
+  #drop-hint {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    color: var(--dim); font-size: 14px; text-align: center; padding: 24px;
+    background: #000; z-index: 2;
+  }
+  #drop-hint.hidden { display: none; }
+  #stage.dragover #screen-wrap { border-color: var(--accent); }
+  #stats { display: flex; gap: 18px; color: var(--dim); font-size: 12px; flex-wrap: wrap; justify-content: center; }
+  #stats b { color: var(--text); font-weight: 600; }
+  aside {
+    width: 380px; flex-shrink: 0; background: var(--panel); border-left: 1px solid var(--line);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  aside header { padding: 14px 16px; border-bottom: 1px solid var(--line); }
+  aside header h1 { margin: 0; font-size: 15px; letter-spacing: .5px; }
+  aside header p { margin: 4px 0 0; color: var(--dim); font-size: 11px; }
+  .body { padding: 12px 16px; overflow-y: auto; flex: 1; }
+  section { margin-bottom: 18px; }
+  section h2 {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--dim);
+    margin: 0 0 8px; font-weight: 600;
+  }
+  label.file {
+    display: block; border: 1px dashed var(--line); border-radius: 6px; padding: 10px;
+    text-align: center; cursor: pointer; color: var(--dim); transition: .15s;
+  }
+  label.file:hover { border-color: var(--accent); color: var(--text); }
+  label.file input { display: none; }
+  label.file.secondary { border-style: solid; padding: 7px; font-size: 11px; }
+  .bundled {
+    border: 1px solid var(--line); border-radius: 6px; padding: 8px;
+    background: #0b0f14; margin-bottom: 8px;
+  }
+  .bundled .title { color: var(--dim); font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  .rom-set {
+    display: flex; align-items: center; gap: 8px; padding: 5px 0;
+    border-top: 1px solid #1b2330; font-size: 12px;
+  }
+  .rom-set:first-of-type { border-top: 0; }
+  .rom-set button { flex: 0 0 auto; padding: 4px 8px; font-size: 11px; }
+  .rom-set button.used { background: #1a7f37; border-color: #1a7f37; color: #fff; }
+  .rom-set .meta { min-width: 0; }
+  .rom-set .meta b { display: block; font-weight: 600; }
+  .rom-set .meta small { display: block; color: var(--dim); font-size: 10px; word-break: break-all; }
+  .bundled .empty { color: var(--dim); font-size: 11px; }
+  .row { display: flex; gap: 8px; }
+  label.field {
+    flex: 1; display: flex; flex-direction: column; gap: 4px;
+    color: var(--dim); font-size: 11px; min-width: 0;
+  }
+  label.field select {
+    background: #21262d; color: var(--text); border: 1px solid var(--line);
+    border-radius: 6px; padding: 6px 8px; font: inherit; font-size: 12px; width: 100%;
+  }
+  label.field select:focus { outline: none; border-color: var(--accent); }
+  button {
+    flex: 1; background: #21262d; color: var(--text); border: 1px solid var(--line);
+    border-radius: 6px; padding: 8px 10px; cursor: pointer; font: inherit; transition: .15s;
+  }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:disabled { opacity: .4; cursor: default; }
+  button.primary { background: #1f6feb; border-color: #1f6feb; color: #fff; }
+  button.primary:hover:not(:disabled) { background: #388bfd; }
+  #picked { color: var(--dim); font-size: 11px; margin-top: 6px; word-break: break-all; }
+  #log {
+    font-size: 11px; line-height: 1.45; max-height: 220px; overflow-y: auto;
+    background: #0b0f14; border: 1px solid var(--line); border-radius: 6px; padding: 8px;
+    white-space: pre-wrap; word-break: break-all;
+  }
+  #log .warn { color: var(--warn); }
+  #log .error { color: var(--err); }
+  #log .log { color: var(--dim); }
+  .hint { color: var(--dim); font-size: 11px; margin: 6px 0 0; }
+  .badge { display: inline-block; padding: 1px 6px; border-radius: 10px; font-size: 10px; }
+  .badge.off { background: #30363d; color: var(--dim); }
+  .badge.on { background: #1a7f37; color: #fff; }
+  kbd {
+    background: #21262d; border: 1px solid var(--line); border-bottom-width: 2px;
+    border-radius: 4px; padding: 0 4px; font-size: 10px;
+  }
+  #mt32-selected {
+    display: none; background: rgba(63,185,80,.12); border: 1px solid var(--ok);
+    color: var(--text); border-radius: 6px; padding: 8px 10px;
+    margin: 0 0 8px; font-size: 11px; line-height: 1.5;
+  }
+  #mt32Catalog {
+    display: none; position: fixed; inset: 0; z-index: 3000;
+    background: var(--bg); color: var(--text); overflow-y: auto;
+    font: 13px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  #mt32Catalog .wrap { max-width: 1440px; margin: 0 auto; padding: 24px 28px 60px; }
+  .cat-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  .cat-head h2 { margin: 0 0 4px; font-size: 22px; color: #7fd4ff; }
+  .cat-head p { margin: 0; color: var(--dim); font-size: 12px; }
+  .cat-legal {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+    padding: 10px 12px; margin: 16px 0; font-size: 12px; color: var(--text);
+  }
+  .cat-filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+  .cat-filters input, .cat-filters select {
+    background: #21262d; color: var(--text); border: 1px solid var(--line);
+    border-radius: 6px; padding: 8px 10px; font: inherit; font-size: 13px;
+  }
+  .cat-filters input { flex: 1 1 320px; }
+  .cat-filters select { font-size: 13px; }
+  #mt32Count { color: var(--dim); font-size: 12px; margin-bottom: 10px; }
+  #mt32Grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+  .cat-card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+    padding: 12px; display: flex; flex-direction: column;
+  }
+  .cat-card-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .cat-card-head b { color: #7fd4ff; font-size: 14px; }
+  .cat-card-head small { color: var(--dim); white-space: nowrap; font-size: 11px; }
+  .cat-actions {
+    margin-top: auto; padding-top: 12px; display: flex; flex-wrap: wrap; gap: 8px;
+  }
+  .cat-btn {
+    flex: 1 1 auto; text-align: center; white-space: nowrap; text-decoration: none;
+    background: #21262d; color: var(--text); border: 1px solid var(--line);
+    border-radius: 6px; padding: 6px 9px; cursor: pointer; font: inherit; font-size: 11px;
+  }
+  .cat-btn:hover { border-color: var(--accent); }
+  .cat-btn.ok { background: #1a7f37; border-color: #1a7f37; color: #fff; }
+  .cat-foot {
+    color: var(--dim); font-size: 11px; margin-top: 28px;
+    border-top: 1px solid var(--line); padding-top: 12px;
+  }
+  .cat-foot a { color: var(--accent); }
+  details.mgroup { border-top: 1px solid var(--line); padding: 6px 0 2px; }
+  details.mgroup summary {
+    cursor: pointer; color: var(--dim); font-size: 11px; font-weight: 600;
+    letter-spacing: .4px; list-style: none; user-select: none;
+  }
+  details.mgroup summary::-webkit-details-marker { display: none; }
+  details.mgroup summary::before { content: "▸ "; }
+  details.mgroup[open] summary::before { content: "▾ "; }
+  details.mgroup .fields { padding-top: 8px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="screen-wrap">
+    <div id="drop-hint">Drop a game file here (.zip / .img / .exe / .chd …)<br>or choose one from the panel</div>
+    <canvas id="screen" width="640" height="400"></canvas>
+  </div>
+  <div id="zoom-bar">
+    <button type="button" id="zoom-out" title="Zoom out 10%">−</button>
+    <span id="zoom-label">Fit</span>
+    <button type="button" id="zoom-in" title="Zoom in 10%">+</button>
+    <button type="button" id="zoom-1x">1x</button>
+    <button type="button" id="zoom-2x">2x</button>
+    <button type="button" id="zoom-fit" class="active">Fit</button>
+  </div>
+  <div id="stats">
+    <span>FPS <b id="s-fps">—</b></span>
+    <span>Audio <b id="s-audio">—</b></span>
+    <span>MIDI <b id="s-midi">—</b></span>
+    <span>Video <b id="s-res">—</b></span>
+    <span>Core <b id="s-core">loading…</b></span>
+  </div>
+</div>
+
+<aside>
+  <header>
+    <h1>Geardox wasm test bench</h1>
+    <p>libretro core · Emscripten · no dynarec</p>
+  </header>
+  <div class="body">
+    <section>
+      <h2>MT-32 ROM</h2>
+      <div id="rom-bundled" class="bundled">Scanning server-provided ROMs…</div>
+      <label class="file secondary">
+        Or upload ROM files yourself (multiple allowed)
+        <input id="rom-input" type="file" multiple accept=".rom,.ROM,.bin">
+      </label>
+      <p class="hint">
+        Bundled ROMs are installed automatically on first load; choose one below only to override.<br>
+        They go to <code>/geardox/mt32</code> and are kept in IndexedDB. A control + pcm pair is required.<br>
+        Status: <span id="rom-state" class="badge off">none</span>
+      </p>
+      <div id="glide-bundled" class="bundled">Scanning server-provided 3dfx drivers…</div>
+      <label class="file secondary">
+        3dfx Voodoo driver (GLIDE2X.OVL or driver ZIP)
+        <input id="glide-input" type="file" multiple accept=".ovl,.OV_,.zip">
+      </label>
+      <p class="hint">
+        Installed automatically on first load when the server has a driver; upload only as a fallback.
+        Stored in <code>/geardox/3dfx</code> and kept in IndexedDB. Needs Voodoo On and a Pentium model.
+      </p>
+    </section>
+
+    <section>
+      <h2>Game content</h2>
+      <div id="mt32-selected"></div>
+      <button id="btn-catalog" style="width:100%;margin-bottom:8px">MT-32 Game Catalog (512 games)</button>
+      <label class="file">
+        Choose game file(s)
+        <input id="game-input" type="file" multiple>
+      </label>
+      <div id="picked">nothing selected</div>
+      <div class="row" style="margin-top:8px">
+        <button id="btn-load" class="primary" disabled>Start</button>
+        <button id="btn-reset" disabled>Reset</button>
+        <button id="btn-stop" disabled>Stop</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button id="btn-boot">Boot straight to FreeDOS</button>
+      </div>
+      <p class="hint">
+        <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Del</kbd> works. Click the screen to capture the keyboard and mouse; press <kbd>Esc</kbd> to release the mouse.
+      </p>
+    </section>
+
+    <section>
+      <h2>Machine settings</h2>
+
+      <details class="mgroup" open>
+        <summary>System</summary>
+        <div class="fields">
+          <div class="row">
+            <label class="field">Model
+              <select id="opt-model">
+                <option value="386sx_20">386SX-20</option>
+                <option value="386dx_33">386DX-33</option>
+                <option value="486dx_33">486DX-33</option>
+                <option value="486sx_33">486SX-33</option>
+                <option value="486dx2_66" selected>486DX2-66</option>
+                <option value="486dx4_100">486DX4-100</option>
+                <option value="pentium_75">Pentium 75</option>
+                <option value="pentium_90">Pentium 90</option>
+                <option value="pentium_100">Pentium 100</option>
+                <option value="pentium_133">Pentium 133</option>
+                <option value="pentium_166">Pentium 166</option>
+                <option value="pentium_200">Pentium 200</option>
+              </select>
+            </label>
+            <label class="field">CPU speed
+              <select id="opt-cpu">
+                <option value="auto" selected>Model default</option>
+                <option value="16">16 MHz</option><option value="20">20 MHz</option>
+                <option value="25">25 MHz</option><option value="33">33 MHz</option>
+                <option value="40">40 MHz</option><option value="50">50 MHz</option>
+                <option value="60">60 MHz</option><option value="66">66 MHz</option>
+                <option value="75">75 MHz</option><option value="90">90 MHz</option>
+                <option value="100">100 MHz</option><option value="120">120 MHz</option>
+                <option value="133">133 MHz</option><option value="166">166 MHz</option>
+                <option value="200">200 MHz</option>
+              </select>
+            </label>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <label class="field">Main RAM
+              <select id="opt-ram">
+                <option value="1">1 MB</option><option value="2">2 MB</option>
+                <option value="4">4 MB</option><option value="8" selected>8 MB</option>
+                <option value="16">16 MB</option><option value="32">32 MB</option>
+                <option value="64">64 MB</option><option value="128">128 MB</option>
+              </select>
+            </label>
+            <label class="field">FPU
+              <select id="opt-fpu">
+                <option value="80387" selected>80387</option>
+                <option value="none">None</option>
+              </select>
+            </label>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <label class="field">Video card
+              <select id="opt-video">
+                <option value="auto" selected>Model default</option>
+                <option value="cga">IBM CGA</option><option value="ega">IBM EGA</option>
+                <option value="vga">VGA</option>
+                <option value="gd5428">SVGA Cirrus GD5428 ISA</option>
+                <option value="gd5428_vlb">SVGA Cirrus GD5428 VL-Bus</option>
+                <option value="gd5446">SVGA Cirrus GD5446 PCI</option>
+              </select>
+            </label>
+            <label class="field">3dfx Voodoo
+              <select id="opt-voodoo">
+                <option value="disabled" selected>Off</option>
+                <option value="enabled">On (Pentium only)</option>
+              </select>
+            </label>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <label class="field">Turbo
+              <select id="opt-turbo">
+                <option value="On" selected>On</option>
+                <option value="Off">Off (1/3 clock)</option>
+              </select>
+            </label>
+            <label class="field">Drive timing
+              <select id="opt-drive-timing">
+                <option value="auto" selected>Auto</option>
+                <option value="real">Real</option>
+                <option value="fast">Fast</option>
+              </select>
+            </label>
+          </div>
+        </div>
+      </details>
+
+      <details class="mgroup">
+        <summary>Drives</summary>
+        <div class="fields">
+          <div class="row">
+            <label class="field">Floppy A
+              <select id="opt-floppy-a">
+                <option value="auto" selected>Auto</option>
+                <option value="360k">360 KB 5.25</option>
+                <option value="1200k">1.2 MB 5.25</option>
+                <option value="720k">720 KB 3.5</option>
+                <option value="1440k">1.44 MB 3.5</option>
+                <option value="2880k">2.88 MB 3.5</option>
+              </select>
+            </label>
+            <label class="field">Floppy B
+              <select id="opt-floppy-b">
+                <option value="auto" selected>Auto</option>
+                <option value="360k">360 KB 5.25</option>
+                <option value="1200k">1.2 MB 5.25</option>
+                <option value="720k">720 KB 3.5</option>
+                <option value="1440k">1.44 MB 3.5</option>
+                <option value="2880k">2.88 MB 3.5</option>
+              </select>
+            </label>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <label class="field">CD-ROM IDE position
+              <select id="opt-cdrom">
+                <option value="none">None</option>
+                <option value="pm">Primary Master</option>
+                <option value="ps">Primary Slave</option>
+                <option value="sm" selected>Secondary Master</option>
+                <option value="ss">Secondary Slave</option>
+              </select>
+            </label>
+            <label class="field">CD-ROM speed
+              <select id="opt-cdrom-speed">
+                <option value="1x">1x</option><option value="2x">2x</option>
+                <option value="4x" selected>4x</option><option value="8x">8x</option>
+              </select>
+            </label>
+          </div>
+          <p class="hint">A CD-ROM position closes that IDE slot to hard disks.</p>
+        </div>
+      </details>
+
+      <details class="mgroup" open>
+        <summary>Sound</summary>
+        <div class="fields">
+          <div class="row">
+            <label class="field">Sound card
+              <select id="opt-card">
+                <option value="none">None</option><option value="adlib">AdLib</option>
+                <option value="sb15">Sound Blaster 1.5</option>
+                <option value="sb20">Sound Blaster 2.0</option>
+                <option value="sbpro">Sound Blaster Pro</option>
+                <option value="sbpro2">Sound Blaster Pro 2</option>
+                <option value="sb16" selected>Sound Blaster 16</option>
+              </select>
+            </label>
+            <label class="field">IRQ
+              <select id="opt-irq">
+                <option value="5" selected>5</option><option value="7">7</option>
+              </select>
+            </label>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <label class="field">DMA
+              <select id="opt-dma">
+                <option value="1" selected>1</option><option value="3">3</option>
+              </select>
+            </label>
+            <label class="field">MPU-401
+              <select id="opt-mpu">
+                <option value="enabled" selected>Intelligent</option>
+                <option value="uart">UART Only</option>
+                <option value="disabled">Off</option>
+              </select>
+            </label>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <label class="field">Gravis UltraSound
+              <select id="opt-gus">
+                <option value="disabled" selected>Off</option>
+                <option value="enabled">On</option>
+              </select>
+            </label>
+            <label class="field">Mouse
+              <select id="opt-mouse">
+                <option value="none">None</option>
+                <option value="ps2" selected>PS/2</option>
+                <option value="serial">Serial (COM1)</option>
+              </select>
+            </label>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <label class="field">MIDI output
+              <select id="opt-midi">
+                <option value="builtin" selected>Built-in synth</option>
+                <option value="retroarch">External port (unsupported)</option>
+              </select>
+            </label>
+            <label class="field">Mouse sensitivity
+              <select id="opt-mouse-speed">
+                <option value="4">Low</option><option value="5">5</option><option value="6">6</option>
+                <option value="7" selected>Default (7)</option><option value="8">8</option>
+                <option value="9">9</option><option value="10">10</option><option value="12">High</option>
+              </select>
+            </label>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <label class="field">Joystick
+              <select id="opt-joystick">
+                <option value="none">None</option>
+                <option value="standard">Joystick (2-axis, 2-button)</option>
+                <option value="gamepad" selected>Gravis GamePad</option>
+                <option value="flightstick">CH FlightStick Pro</option>
+              </select>
+            </label>
+            <label class="field">Joystick source
+              <select id="opt-pad-source">
+                <option value="auto" selected>Auto (gamepad, else keyboard)</option>
+                <option value="keyboard">Keyboard</option>
+                <option value="gamepad">Web Gamepad</option>
+              </select>
+            </label>
+          </div>
+          <p class="hint">
+            Keyboard joystick: <b>Numpad 8/2/4/6</b> = up/down/left/right,
+            <b>Numpad 0 / . / - / +</b> = buttons 1-4; arrow keys also move the stick.
+            <b>PageUp / PageDown</b> = flightstick throttle. Numpad keys are consumed by the joystick,
+            so <b>WASD and letters stay free for typing</b>. A connected Web Gamepad is used automatically.
+          </p>
+        </div>
+      </details>
+
+      <details class="mgroup">
+        <summary>DOS / EMS (for games needing expanded memory)</summary>
+        <div class="fields">
+          <label class="field">Expanded memory
+            <select id="opt-ems">
+              <option value="0" selected>Auto (from game database / descriptor)</option>
+              <option value="512">512 KB</option>
+              <option value="1024">1 MB</option>
+              <option value="2048">2 MB</option>
+              <option value="2700">2700 KB (1830: Railroads preset)</option>
+              <option value="4096">4 MB</option>
+              <option value="8192">8 MB</option>
+            </select>
+          </label>
+          <p class="hint">
+            Auto uses the built-in game database (catalog ids are normalised) plus known presets: 1830 needs 2700 KB EMS, Betrayal at Krondor 1024 KB. Shipped MS-DOS drivers are always replaced with FreeDOS ones.
+          </p>
+        </div>
+      </details>
+
+      <p class="hint" style="margin-top:8px">
+        Changes apply when you press Start or Boot to FreeDOS (the core reads options when loading content).
+      </p>
+    </section>
+
+    <section>
+      <h2>MT-32</h2>
+      <div class="row">
+        <label class="field">Model
+          <select id="opt-mt32-model">
+            <option value="auto" selected>Auto</option>
+            <option value="mt32_old">MT-32 (old)</option>
+            <option value="mt32_new">MT-32 (new)</option>
+            <option value="cm32l">CM-32L</option>
+          </select>
+        </label>
+        <label class="field">Volume
+          <select id="opt-mt32-volume">
+            <option value="0">0</option>
+            <option value="10">10</option>
+            <option value="25">25</option>
+            <option value="50">50</option>
+            <option value="75">75</option>
+            <option value="100" selected>100</option>
+            <option value="125">125</option>
+            <option value="150">150</option>
+            <option value="200">200</option>
+          </select>
+        </label>
+      </div>
+      <p class="hint" id="mt32-live">Synth: —</p>
+      <p class="hint">
+        Pick a ROM set above. The game must select Roland MT-32 / LAPC-I as its music device.
+      </p>
+    </section>
+
+    <section>
+      <h2>Log</h2>
+      <div id="log"></div>
+    </section>
+  </div>
+</aside>
+
+<div id="mt32Catalog">
+  <div class="wrap">
+    <div class="cat-head">
+      <div>
+        <h2>MT-32 Game Catalog</h2>
+        <p>Select a game, then import your own files or download from an online source.</p>
+      </div>
+      <button type="button" style="flex:0 0 auto" onclick="window.MT32Catalog.close()">✕ Close</button>
+    </div>
+    <div class="cat-legal">
+      This catalog contains game information only. <b>No game images or MT-32 ROMs are included.</b>
+      Use your own legally obtained files; legitimate digital copies are available on GOG and other stores.
+      Online import streams ZIPs from an external library — please respect the original authors.
+    </div>
+    <div class="cat-filters">
+      <input id="mt32Search" type="search" placeholder="Search title / notes / developer"
+             oninput="window.MT32Catalog.render()">
+      <select id="mt32Cat" onchange="window.MT32Catalog.setCat(this.value)">
+        <option value="all">All</option>
+        <option value="star">Featured</option>
+        <option value="native">Native MT-32</option>
+        <option value="gm">GM → MT-32</option>
+        <option value="new">New MT-32</option>
+        <option value="old">Old MT-32</option>
+        <option value="cm">CM-Series</option>
+        <option value="intelligent">Intelligent Mode</option>
+      </select>
+      <select id="mt32Sort" onchange="window.MT32Catalog.setSort(this.value)">
+        <option value="featured">Featured first</option>
+        <option value="title">Title A-Z</option>
+        <option value="titleDesc">Title Z-A</option>
+        <option value="year">Year (newest)</option>
+        <option value="yearAsc">Year (oldest)</option>
+      </select>
+    </div>
+    <div id="mt32Count"></div>
+    <div id="mt32Grid"></div>
+    <div style="text-align:center;margin-top:16px">
+      <button type="button" id="mt32More" style="display:none;max-width:200px;margin:0 auto"
+              onclick="window.MT32Catalog.more()">Load more</button>
+    </div>
+    <div class="cat-foot">
+      Source: <a href="https://www.vogonswiki.com/index.php/List_of_MT-32-compatible_computer_games"
+          target="_blank" rel="noopener">VOGONS Wiki — List of MT-32-compatible computer games</a>.
+      “GM → MT-32” means the game uses General MIDI tracks rendered by the built-in MT-32 synth,
+      not a native MT-32 soundtrack. Online import streams ZIPs from the external library used by
+      DOS Wasm X (chinese-dos-games-web); Geardox does not distribute game images.
+    </div>
+  </div>
+</div>
+
+<script src="catalog/mt32-games.js"></script>
+<script src="catalog/mt32-sources.js"></script>
+<script src="catalog/mt32-descs.js"></script>
+<script src="catalog/mt32-hints.js"></script>
+<script src="catalog/geardox-catalog.js"></script>
+
+{{{ SCRIPT }}}
+
+<script>
+"use strict";
+
+const $ = (id) => document.getElementById(id);
+const canvas = $("screen");
+const ctx2d = canvas.getContext("2d", { alpha: false });
+let imgData = null;
+let imgU32 = null;
+
+const state = {
+  roms: [],
+  game: null,
+  running: false,
+  fps: 60,
+  sampleRate: 48000,
+  actx: null,
+  gain: null,
+  nextTime: 0,
+  frames: 0,
+  audioStats: { samples: 0, starve: 0, backlog: 0, minHead: 99, maxHead: 0 },
+  fpsMark: performance.now(),
+  rafId: 0,
+  acc: 0,
+  last: 0,
+  zoom: 0,          // 0 = fit, otherwise a multiplier of the native resolution
+};
+
+function log(msg, cls) {
+  const el = $("log");
+  const line = document.createElement("div");
+  line.className = cls || "log";
+  line.textContent = msg;
+  el.appendChild(line);
+  if (el.childElementCount > 300) el.removeChild(el.firstChild);
+  el.scrollTop = el.scrollHeight;
+}
+window.gdoxLog = (tag, msg) => log(`[${tag}] ${msg}`, tag === "error" ? "error" : (tag === "warn" ? "warn" : "log"));
+
+/* ---------------- RETROK mapping (US physical layout) ----------------
+ * e.code is the physical key position, so the map is layout independent.
+ * The core turns each RETROK into a USB usage id and ignores `character`.
+ */
+const RETROK = {
+  Backspace: 8, Tab: 9, Enter: 13, Escape: 27, Space: 32, Delete: 127,
+  ArrowUp: 273, ArrowDown: 274, ArrowRight: 275, ArrowLeft: 276,
+  Insert: 277, Home: 278, End: 279, PageUp: 280, PageDown: 281,
+  ShiftLeft: 304, ShiftRight: 303, ControlLeft: 306, ControlRight: 305,
+  AltLeft: 308, AltRight: 307, MetaLeft: 311, MetaRight: 312,
+  CapsLock: 301, NumLock: 300, ScrollLock: 302, Pause: 19,
+  PrintScreen: 316, ContextMenu: 319, IntlBackslash: 323,
+  NumpadDecimal: 266, NumpadDivide: 267, NumpadMultiply: 268,
+  NumpadSubtract: 269, NumpadAdd: 270, NumpadEnter: 271,
+  NumpadEqual: 272,
+};
+for (let i = 1; i <= 12; i++) RETROK["F" + i] = 281 + i;   // F1 = 282
+
+function retroKey(e) {
+  if (RETROK[e.code] !== undefined) return RETROK[e.code];
+  if (e.code.startsWith("Key") && e.code.length === 4)
+    return e.code.charCodeAt(3) + 32;                      // RETROK_a = 97
+  if (e.code.startsWith("Digit") && e.code.length === 6)
+    return e.code.charCodeAt(5);                           // RETROK_0 = 48
+  if (e.code.startsWith("Numpad")) {
+    const k = e.code.slice(6);
+    if (k.length === 1 && k >= "0" && k <= "9") return 256 + Number(k);
+    return 0;
+  }
+  const punct = {
+    Minus: 45, Equal: 61, BracketLeft: 91, BracketRight: 93, Backslash: 92,
+    Semicolon: 59, Quote: 39, Backquote: 96, Comma: 44, Period: 46, Slash: 47,
+  };
+  if (punct[e.code] !== undefined) return punct[e.code];
+  return 0;
+}
+
+const pressedKeys = new Set();
+
+window.addEventListener("keydown", (e) => {
+  if (!state.running) return;
+  if (capturedByJoystick(e.code)) { e.preventDefault(); return; }
+  const k = retroKey(e);
+  if (!k) return;
+  e.preventDefault();
+  pressedKeys.add(k);
+  Module._gdox_key(1, k, e.key.length === 1 ? e.key.charCodeAt(0) : 0);
+}, true);
+
+window.addEventListener("keyup", (e) => {
+  if (!state.running) return;
+  if (capturedByJoystick(e.code)) { e.preventDefault(); return; }
+  const k = retroKey(e);
+  if (!k) return;
+  e.preventDefault();
+  pressedKeys.delete(k);
+  Module._gdox_key(0, k, 0);
+}, true);
+
+window.addEventListener("blur", () => {
+  // release what is actually down so keys do not stick when the tab loses focus
+  for (const k of pressedKeys) Module._gdox_key && Module._gdox_key(0, k, 0);
+  pressedKeys.clear();
+  padKeys.clear();
+  Module._gdox_pad && Module._gdox_pad(0, 0, 0, 0);
+  mouseButtons = 0;
+  Module._gdox_mouse && Module._gdox_mouse(0, 0, 0);
+});
+
+/* ---------------- mouse ----------------
+ * Relative movement only: DOS sees a PS/2 mouse, not an absolute pointer.
+ * Pointer lock gives us unlimited movementX/Y; dragging on the canvas also
+ * works for browsers or users that do not want pointer lock.
+ */
+let mouseButtons = 0;
+
+// DOM MouseEvent.button is 0=left, 1=middle, 2=right. The host passes the mask
+// straight to cb_input_state(), which expects the libretro bit order
+// 1=left, 2=right, 4=middle (see gdox_mouse/cb_input_state in host_wasm.cpp).
+// Using `1 << e.button` here silently swaps the right and middle buttons.
+const MOUSE_BUTTON_BIT = [1, 4, 2];
+
+function sendMouseButtons() {
+  if (state.running && Module._gdox_mouse) Module._gdox_mouse(0, 0, mouseButtons);
+}
+
+canvas.addEventListener("click", () => {
+  if (state.running && document.pointerLockElement !== canvas && canvas.requestPointerLock) {
+    canvas.requestPointerLock();
+  }
+});
+
+canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+
+canvas.addEventListener("mousedown", (e) => {
+  if (!state.running) return;
+  e.preventDefault();
+  const bit = MOUSE_BUTTON_BIT[e.button] || 0;
+  mouseButtons |= bit;
+  sendMouseButtons();
+});
+
+window.addEventListener("mouseup", (e) => {
+  const bit = MOUSE_BUTTON_BIT[e.button] || 0;
+  if (!mouseButtons || !bit) return;
+  mouseButtons &= ~bit;
+  sendMouseButtons();
+});
+
+window.addEventListener("mousemove", (e) => {
+  if (!state.running || !Module._gdox_mouse) return;
+  const locked = document.pointerLockElement === canvas;
+  const dragging = mouseButtons !== 0 && e.target === canvas;
+
+  if (locked || dragging) {
+    Module._gdox_mouse(e.movementX || 0, e.movementY || 0, mouseButtons);
+  }
+}, true);
+
+/* ---------------- joystick ----------------
+ * The core only sees a DOS game port when port 0 is RETRO_DEVICE_PC_JOYSTICK.
+ * Web Gamepad is used when present; otherwise held keys emulate the stick.
+ * Button bits follow RetroPad: B=1, A=2, Y=3, X=4 (as in apply_joystick()).
+ */
+const RPAD = {
+  B: 1 << 0, Y: 1 << 1, START: 1 << 3,
+  UP: 1 << 4, DOWN: 1 << 5, LEFT: 1 << 6, RIGHT: 1 << 7,
+  A: 1 << 8, X: 1 << 9,
+};
+const PAD_KEYS = {
+  // Numpad is the default keyboard stick so letters (WASD) stay free for typing.
+  ArrowUp: RPAD.UP, Numpad8: RPAD.UP,
+  ArrowDown: RPAD.DOWN, Numpad2: RPAD.DOWN,
+  ArrowLeft: RPAD.LEFT, Numpad4: RPAD.LEFT,
+  ArrowRight: RPAD.RIGHT, Numpad6: RPAD.RIGHT,
+  Numpad0: RPAD.B,          // button 1
+  NumpadDecimal: RPAD.A,    // button 2 (.)
+  NumpadSubtract: RPAD.Y,   // button 3 (-)
+  NumpadAdd: RPAD.X,        // button 4 (+)
+};
+// These keys are consumed by the joystick instead of being typed into DOS.
+const PAD_CAPTURE_KEYS = new Set([
+  "Numpad8", "Numpad2", "Numpad4", "Numpad6",
+  "Numpad0", "NumpadDecimal", "NumpadSubtract", "NumpadAdd",
+]);
+const padKeys = new Set();
+
+function keyboardJoystickActive() {
+  const joy = $("opt-joystick");
+  const source = $("opt-pad-source");
+  if (!joy || !source || joy.value === "none" || source.value === "gamepad") return false;
+  if (source.value === "auto" && connectedGamepad()) return false;
+  return true;
+}
+
+function capturedByJoystick(code) {
+  return keyboardJoystickActive() && PAD_CAPTURE_KEYS.has(code);
+}
+
+window.addEventListener("keydown", (e) => {
+  if (PAD_KEYS[e.code] || e.code === "PageUp" || e.code === "PageDown") {
+    padKeys.add(e.code);
+    if (e.code === "PageUp" || e.code === "PageDown") e.preventDefault();
+  }
+}, true);
+window.addEventListener("keyup", (e) => { padKeys.delete(e.code); }, true);
+
+function connectedGamepad() {
+  if (!navigator.getGamepads) return null;
+  for (const pad of navigator.getGamepads()) {
+    if (pad && pad.connected) return pad;
+  }
+  return null;
+}
+
+function updatePadState() {
+  if (!Module._gdox_pad) return;
+  const source = $("opt-pad-source") ? $("opt-pad-source").value : "auto";
+  let x = 0, y = 0, buttons = 0, throttle = 0;
+
+  const pad = source === "keyboard" ? null : connectedGamepad();
+  if (pad) {
+    const dead = 0.15;
+    const ax = pad.axes[0] || 0;
+    const ay = pad.axes[1] || 0;
+    if (Math.abs(ax) > dead) x = Math.round(ax * 32767);
+    if (Math.abs(ay) > dead) y = Math.round(ay * 32767);
+
+    const pressed = (i) => !!(pad.buttons[i] && pad.buttons[i].pressed);
+    if (pressed(0)) buttons |= RPAD.A;
+    if (pressed(1)) buttons |= RPAD.B;
+    if (pressed(2)) buttons |= RPAD.X;
+    if (pressed(3)) buttons |= RPAD.Y;
+    if (pressed(12)) buttons |= RPAD.UP;
+    if (pressed(13)) buttons |= RPAD.DOWN;
+    if (pressed(14)) buttons |= RPAD.LEFT;
+    if (pressed(15)) buttons |= RPAD.RIGHT;
+
+    // Right stick Y doubles as the CH FlightStick throttle.
+    const ry = pad.axes[3] || 0;
+    if (Math.abs(ry) > dead) throttle = Math.round(ry * 32767);
+  } else if (source !== "gamepad") {
+    for (const code of padKeys) {
+      buttons |= PAD_KEYS[code] || 0;
+      if (code === "PageUp") throttle = 32767;
+      if (code === "PageDown") throttle = -32768;
+    }
+  }
+
+  Module._gdox_pad(x, y, buttons, throttle);
+}
+
+/* ---------------- zoom ---------------- */
+function applyZoom() {
+  const label = $("zoom-label");
+  const buttons = {
+    "zoom-out": state.zoom > 0 && state.zoom <= 0.9,
+    "zoom-in": state.zoom > 0 && state.zoom >= 3.9,
+  };
+  $("zoom-1x").classList.toggle("active", state.zoom === 1);
+  $("zoom-2x").classList.toggle("active", state.zoom === 2);
+  $("zoom-fit").classList.toggle("active", state.zoom === 0);
+  $("zoom-out").disabled = !!buttons["zoom-out"];
+  $("zoom-in").disabled = !!buttons["zoom-in"];
+
+  if (state.zoom === 0) {
+    // Fit to the full available stage area, keeping the aspect ratio.
+    const liveW = Module._gdox_video_width ? Module._gdox_video_width() : 0;
+    const liveH = Module._gdox_video_height ? Module._gdox_video_height() : 0;
+    const w = liveW || canvas.width || 640;
+    const h = liveH || canvas.height || 400;
+    const stage = $("stage");
+    const zoomBar = $("zoom-bar");
+    const stats = $("stats");
+    const chrome = (zoomBar ? zoomBar.offsetHeight : 0) + (stats ? stats.offsetHeight : 0) + 48;
+    const availW = Math.max(160, stage.clientWidth - 32);
+    const availH = Math.max(120, stage.clientHeight - chrome);
+    const scale = Math.min(availW / w, availH / h);
+    canvas.style.maxWidth = "";
+    canvas.style.maxHeight = "";
+    canvas.style.width = `${Math.floor(w * scale)}px`;
+    canvas.style.height = `${Math.floor(h * scale)}px`;
+    label.textContent = "Fit";
+    return;
+  }
+
+  const liveW = Module._gdox_video_width ? Module._gdox_video_width() : 0;
+  const liveH = Module._gdox_video_height ? Module._gdox_video_height() : 0;
+  const w = liveW || canvas.width || 640;
+  const h = liveH || canvas.height || 400;
+  canvas.style.maxWidth = "none";
+  canvas.style.maxHeight = "none";
+  canvas.style.width = `${Math.round(w * state.zoom)}px`;
+  canvas.style.height = `${Math.round(h * state.zoom)}px`;
+  label.textContent = `${state.zoom.toFixed(1)}x`;
+}
+
+$("zoom-out").addEventListener("click", () => {
+  state.zoom = state.zoom === 0 ? 0.9 : Math.max(0.1, state.zoom - 0.1);
+  applyZoom();
+});
+$("zoom-in").addEventListener("click", () => {
+  state.zoom = state.zoom === 0 ? 1.1 : Math.min(4, state.zoom + 0.1);
+  applyZoom();
+});
+$("zoom-1x").addEventListener("click", () => { state.zoom = 1; applyZoom(); });
+$("zoom-2x").addEventListener("click", () => { state.zoom = 2; applyZoom(); });
+$("zoom-fit").addEventListener("click", () => { state.zoom = 0; applyZoom(); });
+window.addEventListener("resize", () => { if (state.zoom === 0) applyZoom(); });
+
+/* ---------------- video ---------------- */
+function drawFrame() {
+  try {
+    blit();
+  } catch (e) {
+    if (!state.blitError) {
+      state.blitError = true;
+      log(`Video output failed: ${e.message || e}`, "error");
+    }
+  }
+}
+
+function blit() {
+  const ptr = Module._gdox_video_ptr();
+  const w = Module._gdox_video_width();
+  const h = Module._gdox_video_height();
+  const pitch = Module._gdox_video_pitch();
+  if (!ptr || !w || !h) return;
+
+  if (!imgU32 || canvas.width !== w || canvas.height !== h) {
+    canvas.width = w;
+    canvas.height = h;
+    imgData = ctx2d.createImageData(w, h);
+    imgU32 = new Uint32Array(imgData.data.buffer);
+    $("s-res").textContent = `${w}×${h}`;
+    applyZoom();  // keep the chosen multiplier when the video mode changes
+  }
+
+  const src = Module.HEAPU32.subarray(ptr >> 2, (ptr >> 2) + (pitch >> 2) * h);
+  const stride = pitch >> 2;
+  let d = 0;
+  for (let y = 0; y < h; y++) {
+    const row = y * stride;
+    for (let x = 0; x < w; x++) {
+      const s = src[row + x];
+      // XRGB8888 in memory is B,G,R,X; canvas wants R,G,B,A
+      imgU32[d++] = 0xFF000000 | ((s & 0xFF) << 16) | (s & 0xFF00) | ((s >> 16) & 0xFF);
+    }
+  }
+  ctx2d.putImageData(imgData, 0, 0);
+}
+
+/* ---------------- audio ---------------- */
+function ensureAudio() {
+  // A content load can change the core's reported rate (e.g. 44100 for MT-32,
+  // 48000 elsewhere). A context created for the old rate silently resamples
+  // every buffer below, which is exactly the stutter we fixed. Rebuild it.
+  if (state.actx) {
+    if (state.actx.sampleRate === state.sampleRate) return;
+    try { state.actx.close(); } catch (e) { /* already closed */ }
+    state.actx = null;
+    state.gain = null;
+  }
+  // Match the context to the core's rate: resampling 629-sample buffers one by
+  // one at 48 kHz was what made the music stutter.
+  state.actx = new (window.AudioContext || window.webkitAudioContext)({
+    sampleRate: state.sampleRate,
+    latencyHint: "interactive",
+  });
+  state.gain = state.actx.createGain();
+  state.gain.gain.value = 0.8;
+  state.gain.connect(state.actx.destination);
+  state.nextTime = state.actx.currentTime + 0.08;
+}
+
+function pumpAudio() {
+  const frames = Module._gdox_audio_frames();
+  if (!frames) return;
+  ensureAudio();
+
+  if (state.actx.state !== "running") {
+    // no user gesture yet, or the context is suspended: drop instead of piling up
+    Module._gdox_audio_clear();
+    return;
+  }
+
+  const ptr = Module._gdox_audio_ptr();
+  const src = Module.HEAP16.subarray(ptr >> 1, (ptr >> 1) + frames * 2);
+  const buf = state.actx.createBuffer(2, frames, state.sampleRate);
+  const L = buf.getChannelData(0);
+  const R = buf.getChannelData(1);
+  for (let i = 0; i < frames; i++) {
+    L[i] = src[i * 2] / 32768;
+    R[i] = src[i * 2 + 1] / 32768;
+  }
+
+  const node = state.actx.createBufferSource();
+  node.buffer = buf;
+  node.connect(state.gain);
+
+  const now = state.actx.currentTime;
+  const headroom = state.nextTime - now;
+  state.audioStats.samples += frames;
+  state.audioStats.minHead = Math.min(state.audioStats.minHead, headroom);
+  state.audioStats.maxHead = Math.max(state.audioStats.maxHead, headroom);
+  if (state.nextTime < now + 0.02) { state.nextTime = now + 0.06; state.audioStats.starve++; }
+  if (state.nextTime > now + 0.4) { state.nextTime = now + 0.1; state.audioStats.backlog++; }
+  node.start(state.nextTime);
+  state.nextTime += buf.duration;
+
+  Module._gdox_audio_clear();
+}
+
+// Browsers start an AudioContext suspended until a real user gesture.
+["click", "keydown", "touchstart"].forEach((name) => {
+  window.addEventListener(name, () => {
+    if (state.actx && state.actx.state === "suspended") state.actx.resume();
+  }, true);
+});
+
+/* ---------------- main loop ---------------- */
+function loop(now) {
+  state.rafId = requestAnimationFrame(loop);
+  if (!state.running) return;
+
+  let dt = (now - state.last) / 1000;
+  state.last = now;
+  if (dt > 0.25) dt = 0.25;                 // tab was hidden, do not fast-forward
+
+  updatePadState();
+  state.acc += dt;
+  // The core's fps changes once the video mode settles (60 at load, often 70
+  // in VGA text mode). Reading it live keeps emulation and audio in sync; a
+  // stale 60 here underproduces samples and forces constant audio resyncs.
+  const step = 1 / (Module._gdox_fps() || state.fps || 60);
+  let ran = 0;
+  while (state.acc >= step && ran < 3) {
+    Module._gdox_run();
+    pumpAudio();
+    state.acc -= step;
+    ran++;
+  }
+  if (ran) {
+    drawFrame();
+    state.frames += ran;
+    if (now - state.fpsMark >= 500) {
+      $("s-fps").textContent = (state.frames * 1000 / (now - state.fpsMark)).toFixed(1);
+      state.frames = 0;
+      state.fpsMark = now;
+      const buffered = state.actx ? (state.nextTime - state.actx.currentTime) : 0;
+      $("s-audio").textContent = state.actx ? `${buffered.toFixed(2)}s` : "—";
+      if (Module._gdox_midi_status) {
+        const midi = Module.UTF8ToString(Module._gdox_midi_status());
+        $("s-midi").textContent = midi;
+        $("mt32-live").textContent = midi;
+      }
+    }
+  }
+}
+
+/* ---------------- files ---------------- */
+function mkdirTree(path) {
+  try { Module.FS.mkdirTree(path); } catch (e) { /* exists */ }
+}
+
+function writeFile(path, bytes) {
+  const parts = path.split("/");
+  parts.pop();
+  mkdirTree(parts.join("/") || "/");
+  Module.FS.writeFile(path, new Uint8Array(bytes));
+}
+
+async function readFile(file) {
+  return new Uint8Array(await file.arrayBuffer());
+}
+
+let bundledSets = [];
+
+// serve.py writes roms/manifest.json after it has downloaded/extracted a ROM set.
+// When there is none, the upload box below is the only way in.
+async function loadBundledRoms() {
+  const box = $("rom-bundled");
+  let sets = [];
+
+  try {
+    const res = await fetch("roms/manifest.json", { cache: "no-store" });
+    if (res.ok) sets = (await res.json()).sets || [];
+  } catch (e) { /* no manifest: offline or served without bootstrap */ }
+
+  bundledSets = sets;
+  box.textContent = "";
+
+  const title = document.createElement("div");
+  title.className = "title";
+  title.textContent = "ROMs provided by the server";
+  box.appendChild(title);
+
+  if (!sets.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "No bundled ROMs found; upload your own below.";
+    box.appendChild(empty);
+    return;
+  }
+
+  sets.forEach((set, index) => {
+    const row = document.createElement("div");
+    row.className = "rom-set";
+
+    const button = document.createElement("button");
+    button.textContent = "Use";
+    button.addEventListener("click", () => useBundledSet(index));
+    row.appendChild(button);
+
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    const name = document.createElement("b");
+    name.textContent = set.name;
+    const files = document.createElement("small");
+    files.textContent = set.files.join(" + ");
+    meta.append(name, files);
+    row.appendChild(meta);
+    box.appendChild(row);
+  });
+}
+
+async function useBundledSet(index) {
+  const set = bundledSets[index];
+
+  if (!set) return;
+
+  try {
+    for (const name of set.files) {
+      const res = await fetch(`roms/${encodeURIComponent(name)}`, { cache: "no-store" });
+      if (!res.ok) throw new Error(`${name}: HTTP ${res.status}`);
+      writeFile(`/geardox/mt32/${name}`, new Uint8Array(await res.arrayBuffer()));
+    }
+
+    Module.FS.syncfs(false, () => {});
+    refreshRomState();
+    log(`Selected ${set.name} (${set.files.join(" + ")})`);
+
+    document.querySelectorAll("#rom-bundled .rom-set button").forEach((button, i) => {
+      button.textContent = i === index ? "Selected" : "Use";
+      button.classList.toggle("used", i === index);
+    });
+  } catch (err) {
+    log(`Could not read bundled ROMs: ${err}`, "error");
+  }
+}
+
+let bundledGlide = [];
+
+// serve.py writes 3dfx/manifest.json after downloading a known-good Glide
+// driver. Without it, the upload box below is the only way in.
+async function loadBundledGlide() {
+  const box = $("glide-bundled");
+  let sets = [];
+
+  try {
+    const res = await fetch("3dfx/manifest.json", { cache: "no-store" });
+    if (res.ok) sets = (await res.json()).sets || [];
+  } catch (e) { /* no manifest: offline or served without bootstrap */ }
+
+  bundledGlide = sets;
+  box.textContent = "";
+
+  const title = document.createElement("div");
+  title.className = "title";
+  title.textContent = "3dfx drivers provided by the server";
+  box.appendChild(title);
+
+  if (!sets.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "No bundled 3dfx driver found; upload GLIDE2X.OVL below.";
+    box.appendChild(empty);
+    return;
+  }
+
+  sets.forEach((set, index) => {
+    const row = document.createElement("div");
+    row.className = "rom-set";
+
+    const button = document.createElement("button");
+    button.textContent = "Use";
+    button.addEventListener("click", () => useBundledGlide(index));
+    row.appendChild(button);
+
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    const name = document.createElement("b");
+    name.textContent = set.name;
+    const files = document.createElement("small");
+    files.textContent = (set.files || []).map((f) => typeof f === "string" ? f : f.dest).join(" + ");
+    meta.append(name, files);
+    row.appendChild(meta);
+    box.appendChild(row);
+  });
+}
+
+async function useBundledGlide(index) {
+  const set = bundledGlide[index];
+  if (!set) return;
+
+  try {
+    mkdirTree("/geardox/3dfx");
+    for (const file of set.files || []) {
+      const src = typeof file === "string" ? file : file.src;
+      const dest = typeof file === "string" ? file : file.dest;
+      const res = await fetch(`3dfx/${encodeURIComponent(src)}`, { cache: "no-store" });
+      if (!res.ok) throw new Error(`${src}: HTTP ${res.status}`);
+      writeFile(`/geardox/3dfx/${dest}`, new Uint8Array(await res.arrayBuffer()));
+    }
+    Module.FS.syncfs(false, () => {});
+    log(`Selected ${set.name}; driver installed to /geardox/3dfx`);
+    document.querySelectorAll("#glide-bundled .rom-set button").forEach((button, i) => {
+      button.textContent = i === index ? "Selected" : "Use";
+    });
+  } catch (err) {
+    log(`Could not read bundled 3dfx driver: ${err}`, "error");
+  }
+}
+
+// Game-on-Demand: make the bundled assets ready before the user thinks about
+// them. Manual pickers stay available as overrides; these are no longer steps.
+function haveMt32Pair() {
+  try {
+    const names = Module.FS.readdir("/geardox/mt32").map((n) => n.toUpperCase());
+    return names.includes("MT32_CONTROL.ROM") && names.includes("MT32_PCM.ROM");
+  } catch (e) {
+    return false;
+  }
+}
+
+function haveGlideDriver() {
+  try {
+    Module.FS.stat("/geardox/3dfx/GLIDE2X.OVL");
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function autoProvision() {
+  let installed = 0;
+
+  if (!haveMt32Pair() && bundledSets.length) {
+    await useBundledSet(0);
+    installed++;
+  }
+  if (!haveGlideDriver() && bundledGlide.length) {
+    await useBundledGlide(0);
+    installed++;
+  }
+
+  refreshRomState();
+  log(installed
+    ? `Auto-installed ${installed} bundled asset(s). Pick a game and press Start.`
+    : "Bundled assets already installed. Pick a game and press Start.");
+}
+
+function refreshRomState() {
+  const names = [];
+  try {
+    const entries = Module.FS.readdir("/geardox/mt32").filter((n) => n !== "." && n !== "..");
+    names.push(...entries);
+  } catch (e) { /* no folder yet */ }
+
+  const badge = $("rom-state");
+  if (names.length >= 2) {
+    badge.textContent = `${names.length} files`;
+    badge.className = "badge on";
+  } else if (names.length === 1) {
+    badge.textContent = `only ${names[0]} (a pair is needed)`;
+    badge.className = "badge off";
+  } else {
+    badge.textContent = "none";
+    badge.className = "badge off";
+  }
+}
+
+$("rom-input").addEventListener("change", async (e) => {
+  const files = [...e.target.files];
+  for (const f of files) {
+    writeFile(`/geardox/mt32/${f.name}`, await readFile(f));
+    log(`ROM written to /geardox/mt32/${f.name} (${f.size} bytes)`);
+  }
+  if (state.actx) Module.FS.syncfs(false, () => {});
+  refreshRomState();
+});
+
+// The libretro core scans <system>/geardox/3dfx (system dir is "/") for
+// GLIDE2X.OVL / GLIDE2X.OV_ / a 3dfx driver ZIP at every content load.
+$("glide-input").addEventListener("change", async (e) => {
+  const files = [...e.target.files];
+  mkdirTree("/geardox/3dfx");
+  for (const f of files) {
+    writeFile(`/geardox/3dfx/${f.name}`, await readFile(f));
+    log(`3dfx driver written to /geardox/3dfx/${f.name} (${f.size} bytes)`);
+  }
+  Module.FS.syncfs(false, () => {});
+});
+
+let pendingGame = null;
+
+// The core reads its options while loading content, so they have to be in place first.
+function applyOptions() {
+  const pairs = [
+    // System
+    ["geardox_model", $("opt-model").value],
+    ["geardox_cpu_clock", $("opt-cpu").value],
+    ["geardox_main_ram", $("opt-ram").value],
+    ["geardox_fpu", $("opt-fpu").value],
+    ["geardox_video_card", $("opt-video").value],
+    ["geardox_voodoo", $("opt-voodoo").value],
+    ["geardox_turbo", $("opt-turbo").value],
+    ["geardox_drive_timing", $("opt-drive-timing").value],
+    // Drives
+    ["geardox_floppy_a", $("opt-floppy-a").value],
+    ["geardox_floppy_b", $("opt-floppy-b").value],
+    ["geardox_cdrom_drive", $("opt-cdrom").value],
+    ["geardox_cdrom_speed", $("opt-cdrom-speed").value],
+    // Sound
+    ["geardox_sound_card", $("opt-card").value],
+    ["geardox_sound_irq", $("opt-irq").value],
+    ["geardox_sound_dma", $("opt-dma").value],
+    ["geardox_mpu", $("opt-mpu").value],
+    ["geardox_gus", $("opt-gus").value],
+    ["geardox_mouse", "ps2"],
+    ["geardox_midi", $("opt-midi").value],
+    ["geardox_mouse_sensitivity", $("opt-mouse-speed").value],
+    ["geardox_joystick", $("opt-joystick").value],
+    // MT-32
+    ["geardox_mt32_model", $("opt-mt32-model").value],
+    ["geardox_mt32_volume", $("opt-mt32-volume").value],
+  ];
+  for (const [key, value] of pairs) {
+    Module.ccall("gdox_set_option", null, ["string", "string"], [key, value]);
+  }
+  // Port 0 must be the PC Joystick subclass or the core ignores all pad input.
+  if (Module._gdox_set_joystick)
+    Module._gdox_set_joystick($("opt-joystick").value !== "none" ? 1 : 0);
+  log(`Machine settings: ${pairs.map(([k, v]) => `${k.replace("geardox_", "")}=${v}`).join(" ")}`);
+}
+
+// Core's built-in game database can supply a descriptor for a known title.
+// Catalog ids use hyphens ("betrayal-at-krondor") while gamedb uses underscores
+// ("betrayal_at_krondor"); try both, otherwise the game's ems_kb is lost.
+function gamedbId(id) { return String(id || "").replace(/[^A-Za-z0-9_]+/g, "_"); }
+
+function dbDescriptor(id) {
+  if (!Module._gdox_db_descriptor) return "";
+  const tried = [];
+  for (const key of [id, gamedbId(id)]) {
+    if (!key || tried.indexOf(key) >= 0) continue;
+    tried.push(key);
+    const ptr = Module.ccall("gdox_db_descriptor", "number", ["string"], [key]);
+    const text = ptr ? Module.UTF8ToString(ptr) : "";
+    if (text) return text;
+  }
+  return "";
+}
+
+// A few catalog games are absent from gamedb but need expanded memory.
+const CATALOG_MEMORY = {
+  "1830-railroads-robber-barons": { mode: "ems", ems_kb: 2700 },
+  "betrayal-at-krondor":          { mode: "ems", ems_kb: 1024 },
+};
+
+function descriptorMemory(text) {
+  const ems = String(text || "").match(/^\s*ems_kb\s*=\s*(\d+)\s*$/im);
+  const mem = String(text || "").match(/^\s*memory\s*=\s*(none|xms|umb|ems)\s*$/im);
+  const ems_kb = ems ? parseInt(ems[1], 10) : 0;
+  const mode = mem ? mem[1] : (ems_kb > 0 ? "ems" : "");
+  return { mode, ems_kb };
+}
+
+// User choice wins; otherwise use the game's own descriptor, then a catalog
+// preset. This makes "Auto" actually work instead of silently booting with no
+// expanded memory driver.
+function resolveMemory(id, selectedKb, desc) {
+  const selected = parseInt(selectedKb, 10) || 0;
+  if (selected > 0) return { mode: "ems", ems_kb: selected };
+  const fromDb = descriptorMemory(desc);
+  if (fromDb.ems_kb > 0) return { mode: "ems", ems_kb: fromDb.ems_kb };
+  if (fromDb.mode) return fromDb;
+  const preset = CATALOG_MEMORY[id] || CATALOG_MEMORY[gamedbId(id)];
+  return preset ? Object.assign({}, preset) : { mode: "auto", ems_kb: 0 };
+}
+
+// Catalog ZIPs ship an MS-DOS CONFIG.SYS (HIMEM.SYS + EMM386.EXE in C:\DOS),
+// which FreeDOS cannot load. Rewrite it IN PLACE for every import: comment out
+// the MS-DOS drivers and add the matching FreeDOS driver. Renaming the file is
+// not enough -- the game re-reads C:\CONFIG.SYS at runtime.
+function normalizeShippedConfig(folder, memory) {
+  const enc = new TextEncoder();
+  const dec = new TextDecoder();
+  const path = `${folder}/CONFIG.SYS`;
+  let body;
+  try {
+    body = dec.decode(Module.FS.readFile(path));
+  } catch (e) {
+    return false; // no shipped CONFIG.SYS; the core generates one
+  }
+
+  // Keep the original once, for reference / debugging.
+  try { Module.FS.writeFile(`${folder}/CONFIG.SYS.orig`, enc.encode(body)); } catch (e) {}
+
+  // Disable MS-DOS HIMEM/EMM386 (DEVICE= and DEVICEHIGH=, any path/case) and
+  // drop any driver we injected earlier so re-imports stay idempotent.
+  let lines = body.split(/\r?\n/).map((line) => {
+    if (/^\s*device(high)?\s*=\s*[^\r\n]*\\(himem|emm386)\.(sys|exe)/i.test(line))
+      return "REM " + line + " (MS-DOS driver, disabled by Geardox web host)";
+    if (/^\s*device(high)?\s*=\s*[^\r\n]*\\FREEDOS\\BIN\\(jemmex|himemx)\.exe/i.test(line))
+      return "";
+    return line;
+  }).filter((line) => line !== "");
+
+  // JEMMEX includes the XMS manager and supplies UMBs. Use it for everything
+  // except explicit EMS (which also wants the page frame), matching the core's
+  // generated CONFIG.SYS so HIMEMX and JEMMEX never both load.
+  const driver = memory.mode === "ems"
+    ? "DEVICE=C:\\FREEDOS\\BIN\\JEMMEX.EXE NOVDS"
+    : "DEVICE=C:\\FREEDOS\\BIN\\JEMMEX.EXE NOEMS NOVDS";
+
+  if (!/^\s*dos\s*=/im.test(lines.join("\n")))
+    lines.push("DOS=HIGH,UMB");
+  lines.push(driver);
+
+  Module.FS.writeFile(path, enc.encode(lines.join("\r\n") + "\r\n"));
+  log(`Normalised ${path}: ${driver} (${memory.mode}${memory.ems_kb ? ` ${memory.ems_kb} KB` : ""})`, "warn");
+  return true;
+}
+
+function setDosValue(body, key, value) {
+  const re = new RegExp(`^\\s*${key}\\s*=.*$`, "im");
+  if (re.test(body)) return body.replace(re, `${key} = ${value}`);
+  if (/\[dos\]/i.test(body))
+    return body.replace(/(\[dos\][^\r\n]*\r?\n)/i, `$1${key} = ${value}\n`);
+  return `${body}\n[dos]\n${key} = ${value}\n`;
+}
+
+function removeDosValue(body, key) {
+  return body.replace(new RegExp(`^\\s*${key}\\s*=.*$\\r?\\n?`, "im"), "");
+}
+
+function writeGameDescriptor(folder, gameId, gameTitle, exe, memory, desc) {
+  let body = desc || dbDescriptor(gameId);
+
+  if (!body) {
+    body = [
+      "[geardox]", "version = 1", "",
+      "[game]", `name = ${gameTitle}`, "folder = C:\\", "",
+      "[run]", `exe = ${exe}`, "",
+      "[sound]", "midi = mt32", "",
+    ].join("\n");
+  } else {
+    // The DB descriptor assumes the original folder layout (e.g. C:\A10).
+    // Catalog ZIPs unpack flat into /games/<id>, so point at the root and
+    // use the executable we actually found.
+    body = body.replace(/^folder\s*=.*$/mi, "folder = C:\\");
+    body = body.replace(/^exe\s*=.*$/mi, `exe = ${exe}`);
+    body = body.replace(/^cwd\s*=.*$/mi, "");
+  }
+
+  // Write one authoritative memory setting. GameDisk::GetConfigSys() loads the
+  // matching FreeDOS driver from this; a [config_sys] line is NOT added here
+  // because that previously produced "An EMM is already installed".
+  if (memory.mode && memory.mode !== "auto") {
+    body = setDosValue(body, "memory", memory.mode);
+    if (memory.mode === "ems" && memory.ems_kb > 0)
+      body = setDosValue(body, "ems_kb", memory.ems_kb);
+    else
+      body = removeDosValue(body, "ems_kb");
+  }
+
+  const path = `${folder}/${gameId}.gdox`;
+  writeFile(path, new TextEncoder().encode(body));
+  log(`Wrote descriptor ${path} (${memory.mode}${memory.ems_kb ? ` ${memory.ems_kb} KB` : ""})`);
+  return path;
+}
+
+async function stageGame(files) {
+  if (!files.length) return;
+  pendingGame = files;
+
+  // a folder pick: keep the tree, the core loads the folder itself
+  const rel = files[0].webkitRelativePath;
+  const label = rel ? `${files.length} files (folder ${rel.split("/")[0]})` : files.map((f) => f.name).join(", ");
+  $("picked").textContent = label;
+  $("btn-load").disabled = false;
+  log(`Selected: ${label}`);
+}
+
+$("game-input").addEventListener("change", (e) => stageGame([...e.target.files]));
+
+/* ---------------- MT-32 game catalog ---------------- */
+$("btn-catalog").addEventListener("click", () => window.MT32Catalog.open());
+
+function catalogLocalImport(g) {
+  $("picked").textContent = `${g.t} — choose your own game files below`;
+  log(`Catalog: ${g.t}. Pick your own files (folder or .exe/.com/.bat/.zip).`);
+  $("game-input").click();
+}
+
+async function catalogRemoteImport(g, src) {
+  if (state.running) stopContent();
+
+  const zipPath = `/games/${g.id}.zip`;
+  const folder = `/games/${g.id}`;
+  const message = `Downloading ${g.t} (${(src.size / 1048576).toFixed(1)} MB)…`;
+
+  try {
+    $("picked").textContent = message;
+    log(message);
+
+    const res = await fetch(src.url, { mode: "cors", cache: "force-cache" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    // Stream the download so big archives show progress instead of freezing
+    // the page on a single arrayBuffer() call.
+    let bytes;
+    if (res.body && res.body.getReader) {
+      const reader = res.body.getReader();
+      const chunks = [];
+      let received = 0;
+      const total = Number(res.headers.get("content-length")) || src.size || 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        received += value.length;
+        const mb = (received / 1048576).toFixed(1);
+        $("picked").textContent = total
+          ? `Downloading ${g.t} — ${mb} / ${(total / 1048576).toFixed(1)} MB`
+          : `Downloading ${g.t} — ${mb} MB`;
+      }
+      bytes = new Uint8Array(received);
+      let offset = 0;
+      for (const chunk of chunks) {
+        bytes.set(chunk, offset);
+        offset += chunk.length;
+      }
+    } else {
+      bytes = new Uint8Array(await res.arrayBuffer());
+    }
+    if (bytes.length !== src.size) {
+      log(`Size mismatch: got ${bytes.length}, expected ${src.size}`, "warn");
+    }
+
+    mkdirTree("/games");
+    writeFile(zipPath, bytes);
+
+    const count = Module.ccall("gdox_unzip", "number", ["string", "string"], [zipPath, folder]);
+    if (count < 0) throw new Error("unzip failed");
+
+    const selectedKb = parseInt($("opt-ems").value, 10) || 0;
+    const desc = dbDescriptor(g.id);
+    const memory = resolveMemory(g.id, selectedKb, desc);
+    log(`Memory for ${g.id}: ${memory.mode}${memory.ems_kb ? ` ${memory.ems_kb} KB` : ""}${desc ? " (game database)" : " (catalog preset/auto)"}`);
+
+    // Catalog ZIPs ship an MS-DOS CONFIG.SYS (HIMEM.SYS + EMM386.EXE). Fix it
+    // even in Auto mode: FreeDOS cannot load those drivers, and the game
+    // re-reads C:\CONFIG.SYS at runtime.
+    normalizeShippedConfig(folder, memory);
+
+    // The core treats a .exe/.com/.bat path as a game: it builds a DOS disk
+    // from the containing folder and runs the program. Some archives keep the
+    // executable in a subdirectory (src.dir).
+    let exe = src.exe || "";
+    if (src.dir) exe = `${src.dir.replace(/\/+$/, "")}/${exe}`;
+    let path = `${folder}/${exe}`;
+
+    try {
+      Module.FS.stat(path);
+    } catch (e) {
+      // Fall back to any executable at the archive root.
+      let found = "";
+      for (const name of Module.FS.readdir(folder)) {
+        if (/\.(exe|com|bat)$/i.test(name)) { found = name; break; }
+      }
+      if (!found) throw new Error(`No executable found (expected ${exe})`);
+      log(`Expected ${exe} missing; using ${found}`, "warn");
+      exe = found;
+      path = `${folder}/${exe}`;
+    }
+
+    // Load through a .gdox descriptor so EMS/MIDI settings apply. Without it
+    // the core auto-generates a descriptor with [game]+[run] only, so games
+    // needing expanded memory (e.g. A-10 Tank Killer) fail to start.
+    // Keep src.dir in the descriptor's exe: the folder is C:\, so a game whose
+    // binary lives in SUB\ needs "SUB\GAME.EXE", not just "GAME.EXE".
+    const relExe = exe.replace(/\\/g, "/");
+    const descriptor = writeGameDescriptor(folder, g.id, g.t, relExe, memory, desc);
+
+    $("picked").textContent = `${g.t} (${count} files unpacked)`;
+    log(`Unpacked ${count} files to ${folder}; starting ${descriptor}`);
+    startContent(descriptor);
+  } catch (err) {
+    $("picked").textContent = `Failed: ${g.t}`;
+    log(`Online import failed: ${err}`, "error");
+  }
+}
+
+window.GearCatalog = {
+  localImport: catalogLocalImport,
+  remoteImport: catalogRemoteImport
+};
+
+// Write a descriptor for a locally uploaded game when the user picked an EMS
+// size (or the name matches a known gamedb entry). This is the same path the
+// catalog import uses; without it the core generates [game]+[run] only and no
+// EMS driver (JEMMEX/EMM386) is loaded.
+function localDescriptor(folder, label, exe) {
+  if (!exe) return null;
+  const id = label.toLowerCase().replace(/[^a-z0-9]+/g, "_");
+  const selectedKb = parseInt($("opt-ems").value, 10) || 0;
+  const desc = dbDescriptor(id);
+  const memory = resolveMemory(id, selectedKb, desc);
+  normalizeShippedConfig(folder, memory);
+  return writeGameDescriptor(folder, id, label, exe, memory, desc);
+}
+
+$("btn-load").addEventListener("click", async () => {
+  if (!pendingGame || !pendingGame.length) return;
+  const files = pendingGame;
+
+  try {
+    if (files.length === 1 && !files[0].webkitRelativePath) {
+      const name = files[0].name;
+      const path = `/games/${name}`;
+      writeFile(path, await readFile(files[0]));
+      const exe = /\.(exe|com|bat)$/i.test(name) ? name : "";
+      const d = exe ? localDescriptor("/games", name.replace(/\.[^.]+$/, ""), exe) : null;
+      startContent(d || path);
+      return;
+    }
+
+    // folder or multi file: rebuild the tree under /games
+    const root = files[0].webkitRelativePath ? files[0].webkitRelativePath.split("/")[0] : "upload";
+    let firstExe = "";
+    const rels = [];
+    for (const f of files) {
+      const sub = f.webkitRelativePath || `${root}/${f.name}`;
+      rels.push(sub);
+      writeFile(`/games/${sub}`, await readFile(f));
+      if (!firstExe && /\.(exe|com|bat)$/i.test(f.name)) {
+        firstExe = sub.startsWith(root + "/") ? sub.slice(root.length + 1) : f.name;
+      }
+    }
+    const folder = `/games/${root}`;
+    log(`Folder written to ${folder}`);
+    const d = firstExe ? localDescriptor(folder, root, firstExe) : null;
+    startContent(d || folder);
+  } catch (err) {
+    log(`Write failed: ${err}`, "error");
+  }
+});
+
+function startContent(path) {
+  if (state.running) stopContent();
+
+  Module.FS.syncfs(false, () => {});
+  applyOptions();
+  log(`Loading ${path} …`);
+
+  // strings are not marshalled for direct wasm exports, go through ccall
+  const ok = Module.ccall("gdox_load", "number", ["string"], [path]) === 1;
+  if (!ok) {
+    log("Load failed; see the core messages above.", "error");
+    return;
+  }
+
+  state.fps = Module._gdox_fps() || 60;
+  state.sampleRate = Module._gdox_sample_rate() || 48000;
+  log(`Core reports ${state.fps.toFixed(2)} fps / ${state.sampleRate} Hz`);
+
+  $("drop-hint").classList.add("hidden");
+  ensureAudio();
+  if (state.actx.state === "suspended") state.actx.resume();
+
+  state.running = true;
+  state.acc = 0;
+  state.last = performance.now();
+  state.frames = 0;
+  state.fpsMark = performance.now();
+  state.nextTime = state.actx.currentTime + 0.08;
+  applyZoom();
+
+  $("btn-load").disabled = true;
+  $("btn-reset").disabled = false;
+  $("btn-stop").disabled = false;
+  canvas.focus();
+}
+
+function stopContent() {
+  state.running = false;
+  mouseButtons = 0;
+  if (document.pointerLockElement === canvas) document.exitPointerLock();
+  padKeys.clear();
+  Module._gdox_pad && Module._gdox_pad(0, 0, 0, 0);
+  Module._gdox_mouse && Module._gdox_mouse(0, 0, 0);
+  // Drop buffers already queued in WebAudio and the core so a stopped game
+  // does not keep playing its tail (up to ~0.4 s of scheduled sources).
+  Module._gdox_audio_clear && Module._gdox_audio_clear();
+  if (state.actx) {
+    try { state.actx.close(); } catch (e) { /* already closed */ }
+    state.actx = null;
+    state.gain = null;
+    state.nextTime = 0;
+  }
+  Module._gdox_unload();
+  $("btn-load").disabled = false;
+  $("btn-reset").disabled = true;
+  $("btn-stop").disabled = true;
+  $("s-fps").textContent = "—";
+}
+
+$("btn-reset").addEventListener("click", () => {
+  Module._gdox_reset();
+  state.acc = 0;
+  state.last = performance.now();
+  log("Reset");
+});
+
+$("btn-stop").addEventListener("click", () => {
+  stopContent();
+  log("Stopped");
+});
+
+$("btn-boot").addEventListener("click", () => {
+  // no content: the core boots the built-in SeaBIOS + FreeDOS
+  $("picked").textContent = "(no content, booting to DOS)";
+  startContent("");
+});
+
+/* ---------------- drag and drop ---------------- */
+const stage = $("stage");
+["dragenter", "dragover"].forEach((ev) => stage.addEventListener(ev, (e) => {
+  e.preventDefault();
+  stage.classList.add("dragover");
+}));
+["dragleave", "drop"].forEach((ev) => stage.addEventListener(ev, (e) => {
+  e.preventDefault();
+  stage.classList.remove("dragover");
+}));
+stage.addEventListener("drop", async (e) => {
+  const items = [...(e.dataTransfer?.files || [])];
+  if (!items.length) return;
+
+  // ROMs go to MT-32, GLIDE2X.OVL/OV_ to the 3dfx folder, anything else is content
+  const roms = items.filter((f) => /\.rom$/i.test(f.name));
+  const glides = items.filter((f) => /^glide2x\.ov(l|_)$/i.test(f.name));
+  const content = items.filter((f) => !roms.includes(f) && !glides.includes(f));
+
+  for (const f of roms) {
+    writeFile(`/geardox/mt32/${f.name}`, await readFile(f));
+    log(`ROM written to /geardox/mt32/${f.name}`);
+  }
+  if (roms.length) { refreshRomState(); Module.FS.syncfs(false, () => {}); }
+
+  if (glides.length) {
+    mkdirTree("/geardox/3dfx");
+    for (const f of glides) {
+      writeFile(`/geardox/3dfx/${f.name}`, await readFile(f));
+      log(`3dfx driver written to /geardox/3dfx/${f.name}`);
+    }
+    Module.FS.syncfs(false, () => {});
+  }
+
+  if (content.length) {
+    if (content.length === 1) {
+      const name = content[0].name;
+      const path = `/games/${name}`;
+      writeFile(path, await readFile(content[0]));
+      $("picked").textContent = name;
+      const exe = /\.(exe|com|bat)$/i.test(name) ? name : "";
+      const d = exe ? localDescriptor("/games", name.replace(/\.[^.]+$/, ""), exe) : null;
+      startContent(d || path);
+    } else {
+      await stageGame(content);
+    }
+  }
+});
+
+/* ---------------- boot ---------------- */
+function boot() {
+  mkdirTree("/geardox");
+  mkdirTree("/geardox/mt32");
+  mkdirTree("/geardox/3dfx");
+  mkdirTree("/save");
+  mkdirTree("/games");
+
+  const afterSync = async () => {
+    refreshRomState();
+    await Promise.all([loadBundledRoms(), loadBundledGlide()]);
+    await autoProvision();
+  };
+
+  try {
+    Module.FS.mount(Module.IDBFS, {}, "/geardox");
+    Module.FS.syncfs(true, afterSync);
+  } catch (e) {
+    log(`IndexedDB mount failed; ROMs will not persist: ${e}`, "warn");
+    afterSync();
+  }
+
+  const ok = Module._gdox_init();
+  $("s-core").textContent = `${Module.UTF8ToString(Module._gdox_core_name())} ${Module.UTF8ToString(Module._gdox_core_version())}`;
+  log(`Core init ${ok ? "OK" : "failed"}`);
+  log("Pick an MT-32 ROM set (or upload your own), then load a game; select Roland MT-32 / LAPC-I as the music device in the game.");
+  requestAnimationFrame(loop);
+}
+
+// The generated loader is injected with async, so Module can still be missing
+// when this script runs, and onRuntimeInitialized may already have fired. Poll
+// for a usable runtime instead of hooking that one-shot callback.
+let booted = false;
+
+function whenModuleReady(tries) {
+  tries = tries || 0;
+  const usable = typeof Module !== "undefined"
+    && typeof Module._gdox_init === "function"
+    && Module.HEAPU8;
+
+  if (!usable) {
+    if (tries > 1200) { log("Module did not load; index.js did not run", "error"); return; }
+    setTimeout(() => whenModuleReady(tries + 1), 50);
+    return;
+  }
+
+  if (booted) return;
+  booted = true;
+  boot();
+}
+
+whenModuleReady(0);
+</script>
+</body>
+</html>

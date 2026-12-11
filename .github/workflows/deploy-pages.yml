@@ -1,0 +1,72 @@
+name: Deploy Geardox wasm to GitHub Pages
+
+# Builds the libretro core with Emscripten, links the browser host, and publishes
+# platforms/emscripten/dist as a static site. The MT-32 ROMs and the known-good
+# Glide 2.42 DOS driver are fetched at build time and are not committed.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'platforms/libretro/**'
+      - 'platforms/shared/**'
+      - 'platforms/emscripten/**'
+      - '.github/workflows/deploy-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: geardox-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Set up Emscripten
+        uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 6.0.13
+          actions-cache-folder: emsdk-cache
+
+      - name: Build libretro core and wasm page
+        run: bash platforms/emscripten/build.sh --core
+
+      - name: Fetch MT-32 ROMs and 3dfx driver for the page
+        run: |
+          python -c "import sys; sys.path.insert(0, 'platforms/emscripten'); import serve; serve.bootstrap_roms()"
+
+      - name: Make sure Jekyll does not touch the output
+        run: touch platforms/emscripten/dist/.nojekyll
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: platforms/emscripten/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
