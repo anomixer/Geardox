@@ -880,6 +880,9 @@ void UltraSound::WriteRegister(u8 index, u16 value, bool word)
 
 void UltraSound::WriteVoice(UltraSound_Voice& voice, u8 index, u16 value)
 {
+    if ((voice.address_pending && (index != 0x0A)) || (index == 0x0B))
+        voice.end_held = false;
+
     voice.address_pending = (index == 0x0A);
 
     switch (index)
