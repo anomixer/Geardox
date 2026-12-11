@@ -47,6 +47,7 @@ static int next_program = -1;
 static bool open_choice = false;
 static bool open_programs = false;
 static bool open_write_back = false;
+static bool open_discard = false;
 
 static bool start(const GameDisk_Found& found);
 static void boot_to(int target, int program);
@@ -60,6 +61,7 @@ static void popup_choice(void);
 static void popup_programs(void);
 static void save_descriptor(void);
 static void popup_write_back(void);
+static void popup_discard(void);
 
 void gui_game_menu(void)
 {
@@ -107,7 +109,8 @@ void gui_game_menu(void)
         open_write_back = true;
 
     if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-        ImGui::SetTooltip("What the last game saved on closing:\nfiles saved, deleted, not saved.");
+        ImGui::SetTooltip("What the game saved the last time it closed or opened:\nfiles saved, deleted, not saved.\n"
+            "Saves still waiting to be written can be discarded here.");
 
     ImGui::Separator();
     menu_options();
@@ -435,9 +438,17 @@ void gui_game_popups(void)
         ImGui::OpenPopup("Last Save Report");
     }
 
+    if (open_discard)
+    {
+        open_discard = false;
+        gui_dialog_in_use = true;
+        ImGui::OpenPopup("Discard Waiting Saves");
+    }
+
     popup_choice();
     popup_programs();
     popup_write_back();
+    popup_discard();
 }
 
 bool gui_game_open(const std::vector<GameDisk_Found>& found)
@@ -663,21 +674,35 @@ static void popup_write_back(void)
         return;
 
     const FolderDisk_Result& r = emu_game_get_last_write_back();
+    bool waiting = emu_game_has_waiting_saves();
+    const char* folder = emu_game_get_last_write_back_folder();
     ImGui::TextColored(cyan, "%s", emu_game_get_last_write_back_name());
 
-    if (r.refused)
-        ImGui::TextColored(red, "%s", r.kept ? "A disk didn't add up. Its changes are kept for the next time the game opens." :
-            "A disk didn't add up. Its changes are kept aside.");
+    if (!r.done && r.refused && r.kept)
+        ImGui::TextColored(yellow, "%s", "DOS left the drive unfinished. The game goes on with it as it was left.");
+    else if (!r.done && r.kept)
+        ImGui::TextColored(yellow, "%s", waiting ?
+            "Some saves are waiting to be written. Geardox tries again the next time the game opens." :
+            "Some saves were waiting to be written.");
+    else if (!r.done && (r.refused || (r.failed != 0)))
+        ImGui::TextColored(red, "%s", "Some saves couldn't be written.");
 
     ImGui::Text("%u files saved, %u deleted, %u folders, %u not saved", r.written, r.deleted, r.directories, r.failed);
 
-    if (!r.notes.empty())
+    if (!r.files.empty() || !r.notes.empty())
     {
         ImGui::Separator();
-        ImGui::BeginChild("##notes", ImVec2(560, 200), true);
+        ImGui::BeginChild("##notes", ImVec2(720, 240), true, ImGuiWindowFlags_HorizontalScrollbar);
 
         for (size_t i = 0; i < r.notes.size(); i++)
             ImGui::TextWrapped("%s", r.notes[i].c_str());
+
+        for (size_t i = 0; i < r.files.size(); i++)
+        {
+            ImGui::TextColored(r.files[i].failed ? red : white, "%s", r.files[i].outcome.c_str());
+            ImGui::SameLine();
+            ImGui::TextDisabled("%s", r.files[i].path.c_str());
+        }
 
         ImGui::EndChild();
     }
@@ -687,5 +712,58 @@ static void popup_write_back(void)
         gui_close_popup();
     }
 
+    if (folder[0] != 0)
+    {
+        ImGui::SameLine();
+
+        if (ImGui::Button("Show Folder", ImVec2(120, 0)))
+            show_folder(folder);
+    }
+
+    if (waiting)
+    {
+        ImGui::SameLine();
+
+        if (ImGui::Button("Discard Waiting Saves"))
+        {
+            gui_close_popup();
+            open_discard = true;
+        }
+    }
+
+    ImGui::EndPopup();
+}
+
+static void popup_discard(void)
+{
+    gui_center_next_window();
+
+    if (!ImGui::BeginPopupModal("Discard Waiting Saves", NULL, ImGuiWindowFlags_AlwaysAutoResize))
+        return;
+
+    ImGui::Text("The saves %s made the last time and couldn't write are deleted for good.\n"
+        "The next time, the game opens with its files as they are now.\n\n", emu_game_get_last_write_back_name());
+
+    ImGui::Separator();
+
+    if (ImGui::Button("Discard", ImVec2(120, 0)))
+    {
+        gui_close_popup();
+
+        if (emu_game_discard_waiting_saves())
+            gui_notify(gui_NotificationSuccess, ICON_MD_SAVE, "The waiting saves were discarded",
+                emu_game_get_last_write_back_name());
+        else
+            gui_set_error_message("Unable to discard the waiting saves.\nAnother Geardox may have the game open.");
+    }
+
+    ImGui::SameLine();
+
+    if (ImGui::Button("Cancel", ImVec2(120, 0)))
+    {
+        gui_close_popup();
+    }
+
+    ImGui::SetItemDefaultFocus();
     ImGui::EndPopup();
 }

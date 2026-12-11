@@ -21,6 +21,7 @@
 #include "emu_game.h"
 
 #include <algorithm>
+#include <map>
 #include <SDL3/SDL.h>
 #include "emu.h"
 #include "config.h"
@@ -32,6 +33,14 @@
 #include "gui_notifications.h"
 #include "media/media_file.h"
 #include "drive/folder_disk.h"
+
+struct Save_Report
+{
+    std::string name;
+    std::string folder;
+    FolderDisk_Result result;
+    std::vector<std::string> waiting;
+};
 
 static GameDisk disk;
 static int target = GDOX_GAME_TARGET_GAME;
@@ -61,8 +70,9 @@ static GDOX_Machine_Config prepare_config;
 static GDOX_Boot_Device saved_boot_device = GDOX_BOOT_DEVICE_AUTO;
 static std::string error_text;
 static std::string saves_path;
-static FolderDisk_Result last_result;
-static std::string last_result_name;
+static std::map<std::string, Save_Report> save_reports;
+static std::string last_report;
+static const FolderDisk_Result k_no_result = FolderDisk_Result();
 static bool game_floppies[2] = { false, false };
 static bool game_cdrom = false;
 static std::string floppy_lists[2];
@@ -90,8 +100,10 @@ static void update_machines(void);
 static void apply_game_settings(void);
 static std::string write_list(const std::vector<std::string>& paths, const char* name);
 static std::string relative_path(const std::string& path, const std::string& folder);
-static void merge_write_backs(void);
-static void notify_write_back(void);
+static void merge_write_backs(FolderDisk_Result* merged, std::vector<std::string>* waiting);
+static void notify_write_back(const FolderDisk_Result& result);
+static void keep_report(const FolderDisk_Result& result, const std::vector<std::string>& waiting);
+static const Save_Report* find_report(void);
 static void notify_message(const GameDisk_Message& message);
 
 bool emu_game_find(const char* path, std::vector<GameDisk_Found>* found)
@@ -181,7 +193,15 @@ bool emu_game_start(void)
 
     if (!prepared)
     {
+        const FolderDisk_Result& recovery = disk.GetRecovery();
         error_text = disk.GetError();
+
+        if (recovery.kept && !recovery.done)
+        {
+            keep_report(recovery, std::vector<std::string>(1, recovery.data));
+            error_text += "\n\nGame > Last Save Report can discard them.";
+        }
+
         disk.Close();
         core->ClearGameSettings();
         emu_update_joystick_type();
@@ -280,10 +300,7 @@ bool emu_game_start(void)
     config_push_recent_game(disk.GetDescriptorPath());
 
     if (disk.GetRecovery().done || disk.GetRecovery().refused)
-    {
-        last_result = disk.GetRecovery();
-        last_result_name = disk.GetName();
-    }
+        keep_report(disk.GetRecovery(), std::vector<std::string>());
 
     std::vector<GameDisk_Message> messages;
     disk.GetMessages(&messages);
@@ -347,9 +364,10 @@ bool emu_game_close(bool force)
 
     game_cdrom = false;
 
-    merge_write_backs();
-    last_result_name = disk.GetName();
-    notify_write_back();
+    FolderDisk_Result merged;
+    std::vector<std::string> waiting;
+    merge_write_backs(&merged, &waiting);
+    notify_write_back(merged);
     disk.Close();
 
     core->ClearGameSettings();
@@ -980,12 +998,56 @@ const char* emu_game_get_keys(void)
 
 const FolderDisk_Result& emu_game_get_last_write_back(void)
 {
-    return last_result;
+    const Save_Report* report = find_report();
+    return IsValidPointer(report) ? report->result : k_no_result;
 }
 
 const char* emu_game_get_last_write_back_name(void)
 {
-    return last_result_name.c_str();
+    const Save_Report* report = find_report();
+    return IsValidPointer(report) ? report->name.c_str() : "";
+}
+
+const char* emu_game_get_last_write_back_folder(void)
+{
+    const Save_Report* report = find_report();
+    return IsValidPointer(report) ? report->folder.c_str() : "";
+}
+
+bool emu_game_has_waiting_saves(void)
+{
+    const Save_Report* report = find_report();
+
+    if (!IsValidPointer(report) || emu_game_is_open())
+        return false;
+
+    for (size_t i = 0; i < report->waiting.size(); i++)
+    {
+        if (FolderDisk::HasSession(report->waiting[i]))
+            return true;
+    }
+
+    return false;
+}
+
+bool emu_game_discard_waiting_saves(void)
+{
+    std::map<std::string, Save_Report>::iterator it = save_reports.find(last_report);
+    bool ok = true;
+
+    if (emu_game_is_open() || (it == save_reports.end()))
+        return false;
+
+    for (size_t i = 0; i < it->second.waiting.size(); i++)
+        ok = FolderDisk::DiscardSession(it->second.waiting[i]) && ok;
+
+    if (!ok)
+        return false;
+
+    it->second.waiting.clear();
+    it->second.result.kept = false;
+    it->second.result.notes.push_back("The waiting saves were discarded");
+    return true;
 }
 
 const char* emu_game_get_saves_path(void)
@@ -1432,57 +1494,70 @@ static std::string write_list(const std::vector<std::string>& paths, const char*
     return list;
 }
 
-static void merge_write_backs(void)
+static void merge_write_backs(FolderDisk_Result* merged, std::vector<std::string>* waiting)
 {
     std::vector<FolderDisk_Result> results;
     emu_hard_disk_take_write_backs(&results);
-    last_result = FolderDisk_Result();
-    last_result.done = !results.empty();
+    *merged = FolderDisk_Result();
+    merged->done = !results.empty();
+    merged->kept = true;
+    waiting->clear();
 
     for (size_t i = 0; i < results.size(); i++)
     {
         const FolderDisk_Result& r = results[i];
         std::string name = r.path == disk.GetSourcePath() ? std::string() : path_filename(r.path) + ": ";
-        last_result.done = last_result.done && r.done;
-        last_result.refused = last_result.refused || r.refused;
-        last_result.kept = last_result.kept || r.kept;
-        last_result.written += r.written;
-        last_result.deleted += r.deleted;
-        last_result.directories += r.directories;
-        last_result.failed += r.failed;
+        merged->done = merged->done && r.done;
+        merged->refused = merged->refused || r.refused;
+        merged->kept = merged->kept && (r.done || r.kept);
+        merged->written += r.written;
+        merged->deleted += r.deleted;
+        merged->directories += r.directories;
+        merged->failed += r.failed;
+        merged->files.insert(merged->files.end(), r.files.begin(), r.files.end());
+
+        if (!r.done && r.kept)
+            waiting->push_back(r.data);
 
         for (size_t n = 0; n < r.notes.size(); n++)
-            last_result.notes.push_back(name + r.notes[n]);
+            merged->notes.push_back(name + r.notes[n]);
     }
+
+    merged->kept = merged->kept && !merged->done;
+
+    if (!results.empty())
+        keep_report(*merged, *waiting);
 }
 
-static void notify_write_back(void)
+static void notify_write_back(const FolderDisk_Result& result)
 {
-    const FolderDisk_Result& r = last_result;
+    std::string title;
     std::string detail;
+    FolderDisk::Describe(result, disk.GetName(), &title, &detail);
 
-    if (!r.done)
-    {
-        if (r.refused || (r.failed > 0))
-        {
-            for (size_t i = 0; i < r.notes.size(); i++)
-                detail += (i > 0 ? "\n" : "") + r.notes[i];
-
-            gui_notify(gui_NotificationError, ICON_MD_SAVE, r.kept ? "The game's changes are kept for the next time it opens" :
-                "The game's changes weren't written back", detail.c_str());
-        }
-
+    if (title.empty())
         return;
-    }
 
-    char message[128];
-    snprintf(message, sizeof(message), "%s: %u written, %u deleted", disk.GetName(), r.written, r.deleted + r.directories);
+    if (result.done)
+        gui_notify(gui_NotificationInfo, ICON_MD_SAVE, title.c_str());
+    else
+        gui_notify(gui_NotificationError, ICON_MD_SAVE, title.c_str(), detail.c_str(), NULL, gui_NotificationDurationLong);
+}
 
-    for (size_t i = 0; i < r.notes.size() && i < 4; i++)
-        detail += (i > 0 ? "\n" : "") + r.notes[i];
+static void keep_report(const FolderDisk_Result& result, const std::vector<std::string>& waiting)
+{
+    std::string key = std::string(disk.GetSourcePath()) + "|" + disk.GetName();
+    Save_Report& report = save_reports[key];
+    report.name = disk.GetName();
+    report.folder = disk.GetSavesPath();
+    report.result = result;
+    report.waiting = waiting;
+    last_report = key;
+}
 
-    if (r.failed > 0)
-        gui_notify(gui_NotificationWarning, ICON_MD_SAVE, message, detail.c_str());
-    else if ((r.written > 0) || (r.deleted > 0))
-        gui_notify(gui_NotificationInfo, ICON_MD_SAVE, message);
+static const Save_Report* find_report(void)
+{
+    std::string key = emu_game_is_open() ? std::string(disk.GetSourcePath()) + "|" + disk.GetName() : last_report;
+    std::map<std::string, Save_Report>::const_iterator it = save_reports.find(key);
+    return it == save_reports.end() ? NULL : &it->second;
 }

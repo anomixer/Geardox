@@ -17,6 +17,7 @@
  *
  */
 
+#include <errno.h>
 #include <stdarg.h>
 #include <algorithm>
 #include <chrono>
@@ -50,6 +51,11 @@ static const char k_folder_disk_guarded[] = "Guarded";
 static const char k_folder_disk_saves[] = "Saves";
 static const char k_folder_disk_base[] = ".base";
 static const char k_folder_disk_staging[] = ".gdxtmp";
+#if defined(_WIN32)
+static const char k_folder_disk_denied[] = "access denied, it may be read-only or in use";
+#else
+static const char k_folder_disk_denied[] = "access denied, it may be read-only";
+#endif
 
 enum FolderDisk_Content
 {
@@ -474,6 +480,87 @@ bool FolderDiskView::Flush()
     return true;
 }
 
+static void clear_file_error(void)
+{
+    errno = 0;
+#if defined(_WIN32)
+    SetLastError(0);
+#endif
+}
+
+static std::string file_error_reason(void)
+{
+#if defined(_WIN32)
+    DWORD error = GetLastError();
+
+    if ((error == ERROR_SHARING_VIOLATION) || (error == ERROR_LOCK_VIOLATION))
+        return "in use by another program";
+
+    if (error == ERROR_ACCESS_DENIED)
+        return k_folder_disk_denied;
+
+    if ((error == ERROR_DISK_FULL) || (error == ERROR_HANDLE_DISK_FULL))
+        return "the disk is full";
+
+    if (error == ERROR_WRITE_PROTECT)
+        return "the disk is write-protected";
+
+    if (error == ERROR_DIR_NOT_EMPTY)
+        return "it isn't empty";
+#endif
+
+    int code = errno;
+
+    if (code == EBUSY)
+        return "in use by another program";
+
+#if defined(ETXTBSY)
+    if (code == ETXTBSY)
+        return "in use by another program";
+#endif
+
+    if ((code == EACCES) || (code == EPERM))
+        return k_folder_disk_denied;
+
+#if defined(EROFS)
+    if (code == EROFS)
+        return "the disk is read-only";
+#endif
+
+    if (code == ENOSPC)
+        return "the disk is full";
+
+#if defined(EDQUOT)
+    if (code == EDQUOT)
+        return "the disk is full";
+#endif
+
+#if defined(ENOTEMPTY)
+    if (code == ENOTEMPTY)
+        return "it isn't empty";
+#endif
+
+    return std::string();
+}
+
+static void add_file(FolderDisk_Result* result, const std::string& path, const char* outcome, const std::string& reason,
+    bool failed)
+{
+    FolderDisk_File file;
+    file.path = path;
+    file.outcome = reason.empty() ? std::string(outcome) : std::string(outcome) + ": " + reason;
+    file.failed = failed;
+    result->files.push_back(file);
+
+    if (failed)
+        result->failed++;
+}
+
+static std::string count_files(u32 count, const char* what)
+{
+    return format_string("%u %s %s", count, count == 1 ? "file" : "files", what);
+}
+
 static bool unlist(std::vector<std::string>* list, const std::string& path)
 {
     bool found = false;
@@ -519,6 +606,7 @@ FolderDisk::FolderDisk()
     m_based = false;
     m_synced_known = false;
     m_stale = false;
+    m_replaced = false;
     m_loaded_time = 0;
     m_volume.blocks = 0;
     m_recovery = FolderDisk_Result();
@@ -609,6 +697,30 @@ bool FolderDisk::HasSession(const std::string& data_folder)
     return MediaFile::Exists(path.c_str());
 }
 
+bool FolderDisk::DiscardSession(const std::string& data_folder)
+{
+    std::string folder = path_join(data_folder, k_folder_disk_folder);
+    std::string lock = path_join(folder, k_folder_disk_lock);
+    std::string changes = path_join(folder, k_folder_disk_changes);
+
+    if (data_folder.empty() || !MediaFile::TakeLock(lock.c_str()))
+        return false;
+
+    MediaFile::RemoveFile(changes.c_str());
+    bool ok = !MediaFile::Exists(changes.c_str());
+
+    if (ok)
+    {
+        MediaFile::RemoveFile(path_join(folder, k_folder_disk_session).c_str());
+        MediaFile::RemoveFile(path_join(folder, k_folder_disk_point).c_str());
+        MediaFile::RemoveFile(path_join(folder, k_folder_disk_guarded).c_str());
+        Log("The saves waiting in %s were discarded", folder.c_str());
+    }
+
+    MediaFile::RemoveFile(lock.c_str());
+    return ok;
+}
+
 bool FolderDisk::Recover(FatImage* tree, const std::vector<FolderDisk_Layer>& layers, const std::string& data_folder,
     const std::string& temporary, const std::string& path)
 {
@@ -627,6 +739,8 @@ bool FolderDisk::Recover(FatImage* tree, const std::vector<FolderDisk_Layer>& la
 
     Log("The last session of %s wasn't written back, trying now", m_data.c_str());
     FolderDisk_Result recovery = FolderDisk_Result();
+    recovery.path = m_path;
+    recovery.data = m_data;
     u64 session = 0;
     u64 write = 0;
     std::string reason;
@@ -658,12 +772,16 @@ bool FolderDisk::Recover(FatImage* tree, const std::vector<FolderDisk_Layer>& la
 
     m_temporary.clear();
 
-    if (!ok || !LoadChanges())
+    if (!ok)
+    {
+        recovery.refused = true;
+        recovery.notes.push_back(point ? reason : "The record of the game's drive can't be read");
+    }
+    else if (!LoadChanges())
     {
         ok = false;
         recovery.refused = true;
-        recovery.notes.push_back(point ? "Its disk can't be rebuilt: " + reason :
-            "The last session's layout can't be read: " + GetLayoutPath());
+        recovery.notes.push_back("The waiting writes can't be read");
     }
     else
         ok = WriteBack(session, write, &recovery, NULL, NULL, NULL);
@@ -673,8 +791,30 @@ bool FolderDisk::Recover(FatImage* tree, const std::vector<FolderDisk_Layer>& la
     if (ok)
         RemoveSession();
     else if (!recovery.refused)
-        Fail("The last session's changes can't all be written back: %s",
-            recovery.notes.empty() ? GetDiskPath(k_folder_disk_changes).c_str() : recovery.notes.back().c_str());
+    {
+        std::string problem = recovery.notes.empty() ? std::string("they can't be written") : recovery.notes[0];
+
+        for (size_t i = 0; i < recovery.files.size(); i++)
+        {
+            if (recovery.files[i].failed)
+            {
+                problem = DescribeFile(recovery.files[i]);
+                break;
+            }
+        }
+
+        if (m_replaced)
+        {
+            recovery.refused = true;
+            recovery.notes.insert(recovery.notes.begin(), problem);
+            recovery.notes.push_back("Other files of the same save were already written, so the rest can't be kept");
+        }
+        else
+        {
+            recovery.kept = true;
+            Fail("Last time's saves are waiting: %s", problem.c_str());
+        }
+    }
 
     std::string error = m_error;
     Clear();
@@ -837,7 +977,7 @@ bool FolderDisk::LoadPoint(const std::string& part, bool open, std::string* reas
         Log("The disk of %s can't write back what DOS saved before the state: %s", m_path.c_str(),
             result.notes.empty() ? "" : result.notes.back().c_str());
 
-    if (!ReadPoint(part, &point, reason))
+    if (!ReadPoint(part, true, &point, reason))
         return false;
 
     if (!open)
@@ -921,9 +1061,23 @@ bool FolderDisk::Close(u64 session, u64 write, bool resumed, FolderDisk_Result* 
         FolderDiskView view(this, &m_volume, false);
         FatImage parser;
         std::string layout;
-        bool same = (session == m_end_session) && (write == m_end_write);
-        ok = same || !parser.Read(&view) || (MakeLayout(parser, session, write, NULL, &layout) && SaveLayout(layout));
-        result->done = ok;
+        result->data = m_data;
+        result->done = true;
+        clear_file_error();
+
+        if ((session != m_end_session) || (write != m_end_write))
+        {
+            if (!parser.Read(&view))
+                result->notes.push_back(std::string("DOS left the drive's files unfinished: ") + parser.GetReadError());
+            else if (!MakeLayout(parser, session, write, NULL, &layout))
+                add_file(result, GetLayoutPath(), "can't be made", std::string(), false);
+            else if (!SaveLayout(layout))
+                add_file(result, GetLayoutPath(), "can't be written", file_error_reason(), false);
+        }
+
+        if (!result->files.empty() || !result->notes.empty())
+            Log("The layout of %s can't be kept: %s", m_path.c_str(), result->notes.empty() ?
+                DescribeFile(result->files[0]).c_str() : result->notes[0].c_str());
     }
 
     result->path = m_path;
@@ -937,18 +1091,59 @@ bool FolderDisk::Close(u64 session, u64 write, bool resumed, FolderDisk_Result* 
     {
         std::string part;
         std::string reason;
-        result->kept = true;
-        SaveSession(session, write);
+        std::string lost;
+        std::string session_path = GetDiskPath(k_folder_disk_session);
+        std::string changes_path = GetDiskPath(k_folder_disk_changes);
+        std::string point_path = GetDiskPath(k_folder_disk_point);
+        clear_file_error();
 
-        if (!IsValidPointer(m_changes))
-            MediaFile::WriteFileAtomic(GetDiskPath(k_folder_disk_changes).c_str(), "", 0);
+        if (!SaveSession(session, write))
+            add_file(result, session_path, "can't be written", file_error_reason(), false);
 
-        if (!MakePoint(session, write, 0, &part, &reason) ||
-            !MediaFile::WriteFileAtomic(GetDiskPath(k_folder_disk_point).c_str(), part.data(), part.size()))
-            Log("Unable to keep the disk of %s for the next launch: %s", m_path.c_str(), reason.c_str());
+        clear_file_error();
 
-        Log("The changes of %s stay in %s, the next launch tries again: %s", m_path.c_str(),
-            GetDiskPath(k_folder_disk_changes).c_str(), result->notes.empty() ? "" : result->notes.back().c_str());
+        if (!IsValidPointer(m_changes) && !MediaFile::WriteFileAtomic(changes_path.c_str(), "", 0))
+        {
+            reason = file_error_reason();
+            add_file(result, changes_path, "can't be written", reason, false);
+            lost = reason.empty() ? std::string("the save folder can't be written") : reason;
+        }
+        else if (!MediaFile::Exists(changes_path.c_str()))
+            lost = "the waiting writes were removed from the save folder";
+
+        if (!MakePoint(session, write, 0, &part, &reason))
+        {
+            add_file(result, point_path, "can't be made", reason, false);
+
+            if (m_point && lost.empty())
+                lost = reason;
+        }
+        else
+        {
+            clear_file_error();
+
+            if (!MediaFile::WriteFileAtomic(point_path.c_str(), part.data(), part.size()))
+            {
+                reason = file_error_reason();
+                add_file(result, point_path, "can't be written", reason, false);
+
+                if (m_point && lost.empty())
+                    lost = reason.empty() ? std::string("the save folder can't be written") : reason;
+            }
+        }
+
+        if (lost.empty() && m_replaced)
+            lost = "other files of the same save were already written";
+
+        result->kept = lost.empty();
+
+        if (result->kept)
+            Log("The changes of %s stay in %s, the next launch tries again", m_path.c_str(), changes_path.c_str());
+        else
+        {
+            result->notes.push_back("They can't be kept for the next time: " + lost);
+            Log("The changes of %s can't be kept for the next launch: %s", m_path.c_str(), lost.c_str());
+        }
     }
 
     Clear();
@@ -985,13 +1180,68 @@ const FolderDisk_Result& FolderDisk::GetRecovery() const
 const char* FolderDisk::DescribeRecovery(const FolderDisk_Result& recovery)
 {
     if (recovery.done)
-        return "The last session's changes were saved";
+        return "Last time's saves were written";
 
     if (recovery.refused)
-        return recovery.kept ? "The last session's disk didn't add up, it goes on as it was left" :
-            "The last session's changes weren't saved";
+        return recovery.kept ? "Last time's drive goes on as it was left" : "Last time's saves couldn't be written";
 
     return NULL;
+}
+
+void FolderDisk::Describe(const FolderDisk_Result& result, const std::string& name, std::string* title, std::string* detail)
+{
+    std::string problem = result.notes.empty() ? std::string() : result.notes[0];
+    title->clear();
+    detail->clear();
+
+    for (size_t i = 0; i < result.files.size(); i++)
+    {
+        if (result.files[i].failed)
+        {
+            problem = DescribeFile(result.files[i]);
+            break;
+        }
+    }
+
+    if (result.done)
+    {
+        std::string counts = result.written > 0 ? count_files(result.written, "saved") : std::string();
+
+        if (result.deleted > 0)
+            counts += counts.empty() ? count_files(result.deleted, "deleted") :
+                format_string(", %u deleted", result.deleted);
+
+        if (!counts.empty())
+            *title = name + ": " + counts;
+
+        return;
+    }
+
+    if (!result.refused && (result.failed == 0))
+        return;
+
+    if (result.kept)
+    {
+        *title = name + ": saves are waiting";
+        *detail = problem + (problem.empty() ? "" : "\n") +
+            "Nothing was lost: Geardox tries again the next time the game opens.";
+        return;
+    }
+
+    *title = name + ": some saves couldn't be written";
+    *detail = problem;
+
+    for (size_t i = 0; i < result.notes.size(); i++)
+    {
+        if (result.notes[i] != problem)
+            *detail += (detail->empty() ? "" : "\n") + result.notes[i];
+    }
+}
+
+std::string FolderDisk::DescribeFile(const FolderDisk_File& file)
+{
+    std::string name = path_filename(file.path);
+    return (name.empty() ? file.path : name) + " " + file.outcome;
 }
 
 const char* FolderDisk::GetError() const
@@ -1173,12 +1423,12 @@ void FolderDisk::Clear()
     m_slots.clear();
     m_rest.clear();
     ReleaseLock();
+    SafeDelete(m_tree);
 
     if (!m_temporary.empty())
         MediaFile::RemoveTree(m_temporary.c_str());
 
     m_temporary.clear();
-    SafeDelete(m_tree);
     m_layers.clear();
     m_data.clear();
     m_path.clear();
@@ -1201,6 +1451,7 @@ void FolderDisk::Clear()
     m_based = false;
     m_synced_known = false;
     m_stale = false;
+    m_replaced = false;
     m_recovery = FolderDisk_Result();
     m_error.clear();
 }
@@ -1697,14 +1948,15 @@ bool FolderDisk::MakePoint(u64 session, u64 write, u64 budget, std::string* part
     return true;
 }
 
-bool FolderDisk::ReadPoint(const std::string& part, FolderDisk_Point* point, std::string* reason)
+bool FolderDisk::ReadPoint(const std::string& part, bool state, FolderDisk_Point* point, std::string* reason)
 {
     const u8* bytes = (const u8*)part.data();
     bool header = (part.size() >= k_folder_disk_point_header) && (read_u32_le(bytes) == k_folder_disk_point_magic);
     mz_ulong raw_size = header ? read_u32_le(bytes + 4) : 0;
     u32 packed_size = header ? read_u32_le(bytes + 8) : 0;
     std::vector<u8> body;
-    *reason = "The state's disk can't be read";
+    const char* since = state ? " changed since this state was saved" : " changed since the game last ran";
+    *reason = state ? "The state's disk can't be read" : "The record of the game's drive can't be read";
 
     if (!header || (packed_size > part.size() - k_folder_disk_point_header) || !is_inflatable(raw_size, packed_size))
         return false;
@@ -1818,7 +2070,7 @@ bool FolderDisk::ReadPoint(const std::string& part, FolderDisk_Point* point, std
     if (archive && (m_temporary.empty() || !MediaFile::GetFileInfo(m_path.c_str(), &size, &modified) ||
         (size != archive_size) || !close_times(modified, archive_modified)))
     {
-        *reason = path_filename(m_path) + " changed since this state was saved";
+        *reason = path_filename(m_path) + since;
         return false;
     }
 
@@ -1854,7 +2106,8 @@ bool FolderDisk::ReadPoint(const std::string& part, FolderDisk_Point* point, std
 
             if (!same)
             {
-                *reason = names[i + 1] + (found ? " changed since this state was saved" : " is missing");
+                *reason = names[i + 1] + (found ? std::string(since) : state ? std::string(" is missing") :
+                    std::string(" was moved or deleted since the game last ran"));
                 return false;
             }
         }
@@ -1891,6 +2144,7 @@ void FolderDisk::UsePoint(FolderDisk_Point* point)
     m_rest.swap(point->disk.m_rest);
     m_layout.swap(point->disk.m_layout);
     m_point = true;
+    m_replaced = false;
 }
 
 bool FolderDisk::LoadPointFile(std::string* reason)
@@ -1900,11 +2154,11 @@ bool FolderDisk::LoadPointFile(std::string* reason)
 
     if (!MediaFile::ReadFile(GetDiskPath(k_folder_disk_point).c_str(), k_media_file_no_limit, &part))
     {
-        *reason = GetDiskPath(k_folder_disk_point) + " can't be read";
+        *reason = "The record of the game's drive can't be read";
         return false;
     }
 
-    if (!ReadPoint(part, &point, reason))
+    if (!ReadPoint(part, false, &point, reason))
         return false;
 
     UsePoint(&point);
@@ -2021,6 +2275,7 @@ bool FolderDisk::Rebuild(FatImage* disk, const std::map<std::string, FolderDisk_
     m_rest.swap(point.disk.m_rest);
     m_end_session = point.disk.m_end_session;
     m_end_write = point.disk.m_end_write;
+    m_replaced = false;
     return true;
 }
 
@@ -2141,13 +2396,15 @@ bool FolderDisk::WriteBack(u64 session, u64 write, FolderDisk_Result* result,
     std::set<std::string>* held)
 {
     *result = FolderDisk_Result();
+    result->path = m_path;
+    result->data = m_data;
     FolderDiskView view(this, &m_volume, true);
     FatImage parser;
 
     if (!parser.Read(&view))
     {
         result->refused = true;
-        result->notes.push_back(std::string("The disk doesn't add up: ") + parser.GetReadError());
+        result->notes.push_back(std::string("DOS left the drive's files unfinished: ") + parser.GetReadError());
         return false;
     }
 
@@ -2206,24 +2463,23 @@ bool FolderDisk::WriteBack(u64 session, u64 write, FolderDisk_Result* result,
 
             if (!Route(file.path, &items, &item))
             {
-                result->failed++;
-                result->notes.push_back("No folder to write " + file.path + " to");
+                add_file(result, file.path, "has no folder to go to", std::string(), true);
                 continue;
             }
 
             item.directory = true;
             items[file.path] = item;
+            std::string folder = path_join(m_layers[item.layer].folder, item.host);
+            clear_file_error();
 
-            if (MediaFile::MakeDirectories(path_join(m_layers[item.layer].folder, item.host).c_str()))
+            if (MediaFile::MakeDirectories(folder.c_str()))
             {
                 result->directories++;
+                add_file(result, folder, "folder made", std::string(), false);
                 lists[item.layer] = unlist(&deleted[item.layer], item.host) || lists[item.layer];
             }
             else
-            {
-                result->failed++;
-                result->notes.push_back("Unable to make " + path_join(m_layers[item.layer].folder, item.host));
-            }
+                add_file(result, folder, "folder can't be made", file_error_reason(), true);
 
             continue;
         }
@@ -2240,8 +2496,7 @@ bool FolderDisk::WriteBack(u64 session, u64 write, FolderDisk_Result* result,
 
         if (!known && !Route(file.path, &items, &item))
         {
-            result->failed++;
-            result->notes.push_back("No folder to write " + file.path + " to");
+            add_file(result, file.path, "has no folder to go to", std::string(), true);
             continue;
         }
 
@@ -2285,11 +2540,13 @@ bool FolderDisk::WriteBack(u64 session, u64 write, FolderDisk_Result* result,
         writes.push_back(copy);
         std::string staging = copy.target + k_folder_disk_staging;
         bool dated = (item.date != file.date) || (item.time != file.time);
+        clear_file_error();
 
         if (!MediaFile::MakeDirectories(path_directory(copy.target).c_str()) || !parser.CopyOut(file, staging.c_str()))
         {
-            result->failed++;
-            result->notes.push_back("Unable to write " + copy.target);
+            add_file(result, copy.target, "can't be written", file_error_reason(), true);
+            MediaFile::RemoveFile(staging.c_str());
+            writes.pop_back();
         }
         else if (!missing && known && (item.entry > 0) && (item.size == file.size) && IsPresented(item.entry, staging) &&
             (!dated || (MediaFile::Exists(copy.target.c_str()) &&
@@ -2333,15 +2590,15 @@ bool FolderDisk::WriteBack(u64 session, u64 write, FolderDisk_Result* result,
     }
 
     if ((result->failed == 0) && !m_guarded && !MakeLayout(parser, session, write, &freed, &layout))
-    {
-        result->failed++;
-        result->notes.push_back("Unable to lay out " + GetLayoutPath());
-    }
+        add_file(result, GetLayoutPath(), "can't be made", std::string(), true);
 
     if (result->failed != 0)
     {
         for (size_t i = 0; i < writes.size(); i++)
+        {
             MediaFile::RemoveFile((writes[i].target + k_folder_disk_staging).c_str());
+            add_file(result, writes[i].target, "not written, the save stopped", std::string(), true);
+        }
 
         return false;
     }
@@ -2355,16 +2612,25 @@ bool FolderDisk::WriteBack(u64 session, u64 write, FolderDisk_Result* result,
         const std::string& target = writes[i].target;
         std::string temporary = target + k_folder_disk_staging;
         std::string rest;
+        clear_file_error();
 
         if (!MediaFile::MoveIntoPlace(temporary.c_str(), target.c_str()))
         {
+            add_file(result, target, "can't be written", file_error_reason(), true);
             MediaFile::RemoveFile(temporary.c_str());
-            result->failed++;
-            result->notes.push_back("Unable to write " + target);
             continue;
         }
 
-        MediaFile::SetModified(target.c_str(), dos_time_to_host(file.date, file.time));
+        if ((item.entry > 0) && same_path(m_tree->GetEntry((u32)item.entry).source, target))
+            m_replaced = true;
+
+        clear_file_error();
+
+        if (MediaFile::SetModified(target.c_str(), dos_time_to_host(file.date, file.time)))
+            add_file(result, target, "saved", std::string(), false);
+        else
+            add_file(result, target, "saved, but its date can't be set", file_error_reason(), false);
+
         result->written++;
         lists[item.layer] = unlist(&deleted[item.layer], item.host) || lists[item.layer];
 
@@ -2383,13 +2649,11 @@ bool FolderDisk::WriteBack(u64 session, u64 write, FolderDisk_Result* result,
         {
             const std::string& text = m_tree->GetBase((u32)item.entry);
             std::string base = path_join(path_join(m_layers[item.layer].folder, k_folder_disk_base), item.host);
+            clear_file_error();
 
             if (!MediaFile::MakeDirectories(path_directory(base).c_str()) ||
                 !MediaFile::WriteFileAtomic(base.c_str(), text.data(), text.size()))
-            {
-                result->failed++;
-                result->notes.push_back("Unable to write " + base);
-            }
+                add_file(result, base, "can't be written", file_error_reason(), true);
         }
     }
 
@@ -2409,16 +2673,30 @@ bool FolderDisk::WriteBack(u64 session, u64 write, FolderDisk_Result* result,
     {
         const FolderDisk_Item& item = removals[i];
         std::string target = path_join(m_layers[item.layer].folder, item.host);
+        clear_file_error();
+        bool removed = item.directory ? MediaFile::DeleteDirectory(target.c_str()) :
+            MediaFile::RemoveFile(target.c_str());
+        std::string reason = removed ? std::string() : file_error_reason();
 
-        if (item.directory)
+        if (!removed && !item.directory && MediaFile::Exists(target.c_str()))
         {
-            MediaFile::DeleteDirectory(target.c_str());
-            result->directories++;
+            add_file(result, target, "can't be deleted", reason, true);
+            continue;
         }
+
+        if (!removed && item.directory && MediaFile::IsDirectory(target.c_str()))
+            add_file(result, target, "folder kept", reason, false);
         else
         {
-            MediaFile::RemoveFile(target.c_str());
-            result->deleted++;
+            if (item.directory)
+                result->directories++;
+            else
+                result->deleted++;
+
+            add_file(result, target, item.directory ? "folder deleted" : "deleted", std::string(), false);
+
+            if ((item.entry > 0) && same_path(m_tree->GetEntry((u32)item.entry).source, target))
+                m_replaced = true;
         }
 
         if (m_layers[item.layer].deletions)
@@ -2431,22 +2709,23 @@ bool FolderDisk::WriteBack(u64 session, u64 write, FolderDisk_Result* result,
 
     for (size_t l = 0; l < m_layers.size(); l++)
     {
+        clear_file_error();
+
         if (lists[l] && !dos_fs_write_deleted(m_layers[l].folder, deleted[l]))
-        {
-            result->failed++;
-            result->notes.push_back("Unable to write " + path_join(m_layers[l].folder, k_dos_deleted_list));
-        }
+            add_file(result, path_join(m_layers[l].folder, k_dos_deleted_list), "can't be written", file_error_reason(),
+                true);
     }
 
     if (result->failed != 0)
         return false;
 
+    clear_file_error();
+
     if (m_guarded)
         MediaFile::RemoveFile(GetLayoutPath().c_str());
     else if (!SaveLayout(layout))
     {
-        result->failed++;
-        result->notes.push_back("Unable to write " + GetLayoutPath());
+        add_file(result, GetLayoutPath(), "can't be written", file_error_reason(), true);
         return false;
     }
 

@@ -3824,15 +3824,27 @@ static void log_write_back(void)
         bool game = game_disk.IsOpen() && (r.path == game_disk.GetSourcePath());
         std::string name = game ? std::string(game_disk.GetName()) : path_filename(r.path);
 
+        std::string title;
+        std::string detail;
+        FolderDisk::Describe(r, name, &title, &detail);
+
         log_cb(r.done ? RETRO_LOG_INFO : RETRO_LOG_ERROR, "Write-back of %s: %u written, %u deleted, %u folders, "
             "%u failed\n", name.c_str(), r.written, r.deleted, r.directories, r.failed);
+
+        for (size_t i = 0; i < r.files.size(); i++)
+        {
+            if (r.files[i].failed)
+                log_cb(RETRO_LOG_WARN, "%s %s\n", r.files[i].path.c_str(), r.files[i].outcome.c_str());
+        }
 
         for (size_t i = 0; i < r.notes.size(); i++)
             log_cb(RETRO_LOG_WARN, "%s\n", r.notes[i].c_str());
 
-        if (!r.done)
-            log_cb(RETRO_LOG_ERROR, "The changes of %s weren't written back, %s\n", name.c_str(),
-                r.kept ? "the next load tries again" : "they're kept as Disk/Changes.refused");
+        if (!r.done && !title.empty())
+        {
+            log_cb(RETRO_LOG_ERROR, "%s: %s\n", title.c_str(), detail.c_str());
+            show_message(title.c_str(), 3, RETRO_LOG_ERROR);
+        }
     }
 }
 
