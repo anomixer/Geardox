@@ -412,6 +412,8 @@ void retro_init(void)
     struct retro_vfs_interface_info vfs_interface_info = { };
     vfs_interface_info.required_interface_version = 1;
 
+    default_machine_settings(&machine_settings);
+
     if (environ_cb(RETRO_ENVIRONMENT_GET_VFS_INTERFACE, &vfs_interface_info) && vfs_interface_info.iface)
         MediaFile::SetVfsInterface(vfs_interface_info.iface, vfs_interface_info.required_interface_version);
     else
