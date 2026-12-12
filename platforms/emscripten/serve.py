@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Static server for the Geardox wasm build, with ROM and 3dfx driver bootstrap.
 
+For local development only. The public GitHub Pages build does not run this
+bootstrap and ships no ROM or driver binaries; users upload them in the page.
+
 Before serving, tries to make a usable MT-32 ROM set available at dist/roms/
 and a known-good Glide DOS driver at dist/3dfx/, so the page can offer both for
 selection. If a download fails the page just falls back to its manual picker.

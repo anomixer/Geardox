@@ -371,27 +371,34 @@ server starts:
 - failure only warns — the server still starts and the page falls back to
   manual upload.
 
-The page lists server-provided sets in the "MT-32 ROM" panel with a **Use**
+This bootstrap is for local development only. The public GitHub Pages build
+does not run it (see §8); the page then shows only the manual upload boxes.
+
+In local development, the page lists server-provided sets in the "MT-32 ROM"
+panel with a **Use**
 button; pressing it copies the files into `/geardox/mt32` (IDBFS). The manual
 upload box is shown as a secondary option and is the only path when there is no
 manifest. ROM files are **not** committed to git.
 
-The same bootstrap now handles the 3dfx DOS driver. `bootstrap_glide()` downloads
-the Glide 2.42 `glide2x.ovl` plus its license/readme from a pinned
-`dosbox-staging` commit into `dist/3dfx/`, writes `3dfx/manifest.json`, and the
-page offers it in a "3dfx drivers provided by the server" box. Pressing **Use**
+For local development, the same bootstrap handles the 3dfx DOS driver.
+`bootstrap_glide()` downloads the Glide 2.42 `glide2x.ovl` plus its
+license/readme from a pinned `dosbox-staging` commit into `dist/3dfx/`, writes
+`3dfx/manifest.json`, and the page offers it in a "3dfx drivers provided by the
+server" box. Pressing **Use**
 copies the bytes to `/geardox/3dfx/GLIDE2X.OVL` (the exact name the core scans
 for, because the host reports system dir `/`) and persists it in IDBFS. Manual
 upload / drag-drop of `GLIDE2X.OVL` or `GLIDE2X.OV_` remains the fallback when
 the download failed. The driver binary is **not** committed to git.
 
 **Game-on-Demand (GoD).** The target UX is that the player only picks a game.
-After IDBFS sync, `autoProvision()` silently installs the server-provided MT-32
-pair and `GLIDE2X.OVL` if they are missing; the **Use** buttons and upload boxes
-remain as advanced overrides/fallbacks, not required steps. Catalog import also
-writes the `.gdox` descriptor (EMS size, MIDI, folder/exe fixups) and applies the
-machine options automatically. The only thing still sourced from outside is the
-game binary itself, via the catalog's online ZIP links, because those files are
+In local development, after IDBFS sync, `autoProvision()` silently installs the
+server-provided MT-32 pair and `GLIDE2X.OVL` if they are missing; the **Use**
+buttons and upload boxes remain as advanced overrides/fallbacks, not required
+steps. On the public GitHub Pages build there are no bundled assets, so
+`autoProvision()` is a no-op and the upload boxes are the only path. Catalog
+import still writes the `.gdox` descriptor (EMS size, MIDI, folder/exe fixups)
+and applies the machine options automatically. The game itself always comes
+from outside, via the catalog's online ZIP links, because those files are
 copyrighted and cannot be bundled.
 
 ---
@@ -436,9 +443,14 @@ Load it as content; the screen should show `XY` and play the arpeggio.
 
 1. checkout, Python 3.13, `setup-emsdk@v14` with version `6.0.13`;
 2. `bash platforms/emscripten/build.sh --core`;
-3. `python -c "... import serve; serve.bootstrap_roms()"`;
+3. verify `dist/` contains no `roms/` or `3dfx/` directory;
 4. `touch dist/.nojekyll`;
 5. `upload-pages-artifact@v3` → `deploy-pages@v4`.
+
+The Pages build deliberately does **not** run `serve.bootstrap_roms()`: the
+public site must not host MT-32 ROMs or the Glide driver. Local development
+still uses `serve.py`, and the page's upload boxes remain the only path on
+Pages.
 
 Repository setting required: **Settings → Pages → Source = GitHub Actions**.
 

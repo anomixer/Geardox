@@ -1,8 +1,8 @@
 name: Deploy Geardox wasm to GitHub Pages
 
 # Builds the libretro core with Emscripten, links the browser host, and publishes
-# platforms/emscripten/dist as a static site. The MT-32 ROMs and the known-good
-# Glide 2.42 DOS driver are fetched at build time and are not committed.
+# platforms/emscripten/dist as a static site. The deployment intentionally does
+# not include MT-32 ROMs or the Glide driver: users provide those in the page.
 
 on:
   push:
@@ -45,9 +45,12 @@ jobs:
       - name: Build libretro core and wasm page
         run: bash platforms/emscripten/build.sh --core
 
-      - name: Fetch MT-32 ROMs and 3dfx driver for the page
+      - name: Verify no ROM or driver binaries are bundled
         run: |
-          python -c "import sys; sys.path.insert(0, 'platforms/emscripten'); import serve; serve.bootstrap_roms()"
+          if [ -e platforms/emscripten/dist/roms ] || [ -e platforms/emscripten/dist/3dfx ]; then
+            echo "Refusing to publish ROM/driver assets from dist"
+            exit 1
+          fi
 
       - name: Make sure Jekyll does not touch the output
         run: touch platforms/emscripten/dist/.nojekyll
