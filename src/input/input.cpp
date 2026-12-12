@@ -25,7 +25,7 @@
 Input::Input()
 {
     m_trace_logger = TraceLogger::GetDisabled();
-    m_joystick_type = GDOX_JOYSTICK_GAMEPAD;
+    m_joystick_type = GDOX_JOYSTICK_NONE;
     Reset();
 }
 

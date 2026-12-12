@@ -1293,7 +1293,10 @@ bool GameDisk::Prepare(const GDOX_Machine_Config& machine)
             ok = false;
         }
         else if (!disk->Recover(tree, layers, m_disk_folder, m_extracted, m_source))
+        {
+            m_recovery = disk->GetRecovery();
             ok = Fail("%s", disk->GetError());
+        }
     }
 
     if (ok)
@@ -1773,7 +1776,7 @@ void GameDisk::GetMessages(std::vector<GameDisk_Message>* messages) const
         message.title = title;
 
         if (r.done)
-            message.detail = format_string("%u files written back", r.written);
+            message.detail = format_string("%u %s saved", r.written, r.written == 1 ? "file" : "files");
         else
             message.detail = r.notes.empty() ? std::string() : r.notes[0];
 

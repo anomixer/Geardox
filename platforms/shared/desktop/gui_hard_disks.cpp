@@ -786,18 +786,16 @@ static void notify_attached(int id, const char* path, const char* message)
 
 static void notify_write_back(const FolderDisk_Result& result)
 {
-    std::string name = path_filename(result.path);
+    std::string title;
     std::string detail;
+    FolderDisk::Describe(result, path_filename(result.path), &title, &detail);
 
-    for (size_t i = 0; i < result.notes.size() && i < 4; i++)
-        detail += (i > 0 ? "\n" : "") + result.notes[i];
+    if (title.empty())
+        return;
 
-    std::string message = format_string("%s: %u written, %u deleted", name.c_str(), result.written,
-        result.deleted + result.directories);
-
-    if (!result.done && (result.refused || (result.failed > 0)))
-        gui_notify(gui_NotificationError, ICON_MD_STORAGE, (name + (result.kept ? "'s changes are kept for the next time it opens" :
-            "'s changes weren't written back")).c_str(), detail.c_str());
-    else if ((result.written > 0) || (result.deleted > 0))
-        gui_notify(gui_NotificationInfo, ICON_MD_STORAGE, message.c_str());
+    if (result.done)
+        gui_notify(gui_NotificationInfo, ICON_MD_STORAGE, title.c_str());
+    else
+        gui_notify(gui_NotificationError, ICON_MD_STORAGE, title.c_str(), detail.c_str(), NULL,
+            gui_NotificationDurationLong);
 }

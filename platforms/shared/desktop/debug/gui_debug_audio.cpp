@@ -1352,7 +1352,7 @@ static void draw_gus_global(UltraSound* gus, bool present)
     draw_audio_flag("INV", (state->dma_control & 0x80) != 0, green);
     draw_audio_flag("TC", state->dma_tc, yellow);
     gui_debug_grid_label("DMA 42h");
-    ImGui::TextColored(white, "$%04X0", state->dma_address); ImGui::SameLine(0.0f, space);
+    ImGui::TextColored(white, "$%04X0", (state->dma_pointer >> 4) & 0xFFFF); ImGui::SameLine(0.0f, space);
     ImGui::TextColored(white, "PTR $%05X", state->dma_pointer & (ULTRASOUND_DRAM_SIZE - 1));
     gui_debug_grid_label("DRAM 43h");
     ImGui::TextColored(white, "$%05X", dram_address);

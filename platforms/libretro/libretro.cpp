@@ -120,7 +120,7 @@ static unsigned audio_buffer_occupancy = 0;
 static bool audio_buffer_underrun = false;
 
 static int mouse_sensitivity = 7;
-static GDOX_Joystick_Type joystick_type = GDOX_JOYSTICK_GAMEPAD;
+static GDOX_Joystick_Type joystick_type = GDOX_JOYSTICK_NONE;
 static int cga_output = GDOX_CGA_OUTPUT_AUTO;
 static unsigned input_devices[GDOX_MAX_GAMEPADS] = { RETRO_DEVICE_JOYPAD, RETRO_DEVICE_JOYPAD };
 static int gamepad_mouse[GDOX_MAX_GAMEPADS] = { GDOX_GAMEPAD_MOUSE_LEFT_STICK, GDOX_GAMEPAD_MOUSE_LEFT_STICK };
@@ -510,7 +510,7 @@ void retro_deinit(void)
     frameskip_changed = false;
     audio_buffer_active = false;
     mouse_sensitivity = 7;
-    joystick_type = GDOX_JOYSTICK_GAMEPAD;
+    joystick_type = GDOX_JOYSTICK_NONE;
     cga_output = GDOX_CGA_OUTPUT_AUTO;
     disk_initial_index = 0;
     disk_initial_path.clear();
@@ -2208,6 +2208,14 @@ static void check_variables(void)
         core->GetAudio()->SetBuzzerVolume((float)CLAMP(atoi(var.value), 0, 200) / 100.0f);
     }
 
+    var.key = "geardox_gus_volume";
+    var.value = NULL;
+
+    if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
+    {
+        core->GetAudio()->SetGUSVolume((float)CLAMP(atoi(var.value), 0, 200) / 100.0f);
+    }
+
     var.key = "geardox_mt32_volume";
     var.value = NULL;
 
@@ -3835,15 +3843,27 @@ static void log_write_back(void)
         bool game = game_disk.IsOpen() && (r.path == game_disk.GetSourcePath());
         std::string name = game ? std::string(game_disk.GetName()) : path_filename(r.path);
 
+        std::string title;
+        std::string detail;
+        FolderDisk::Describe(r, name, &title, &detail);
+
         log_cb(r.done ? RETRO_LOG_INFO : RETRO_LOG_ERROR, "Write-back of %s: %u written, %u deleted, %u folders, "
             "%u failed\n", name.c_str(), r.written, r.deleted, r.directories, r.failed);
+
+        for (size_t i = 0; i < r.files.size(); i++)
+        {
+            if (r.files[i].failed)
+                log_cb(RETRO_LOG_WARN, "%s %s\n", r.files[i].path.c_str(), r.files[i].outcome.c_str());
+        }
 
         for (size_t i = 0; i < r.notes.size(); i++)
             log_cb(RETRO_LOG_WARN, "%s\n", r.notes[i].c_str());
 
-        if (!r.done)
-            log_cb(RETRO_LOG_ERROR, "The changes of %s weren't written back, %s\n", name.c_str(),
-                r.kept ? "the next load tries again" : "they're kept as Disk/Changes.refused");
+        if (!r.done && !title.empty())
+        {
+            log_cb(RETRO_LOG_ERROR, "%s: %s\n", title.c_str(), detail.c_str());
+            show_message(title.c_str(), 3, RETRO_LOG_ERROR);
+        }
     }
 }
 

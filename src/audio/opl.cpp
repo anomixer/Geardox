@@ -2,6 +2,13 @@
  * Geardox - MS-DOS PC/AT Emulator
  * Copyright (C) 2026  Ignacio Sanchez
 
+ * This file is a derivative work of Nuked OPL3 and Nuked OPL2 Lite:
+ * Nuked OPL3, Copyright (C) 2013-2020 Nuke.YKT, https://github.com/nukeykt/Nuked-OPL3
+ * Nuked OPL2 Lite, Copyright (C) 2026 Nuke.YKT, https://github.com/nukeykt/Nuked-OPL2-Lite
+ * Both are licensed under the GNU Lesser General Public License version 2.1 or later.
+ * As section 3 of that license allows, this derivative work is distributed under the
+ * GNU General Public License version 3 or later.
+
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or

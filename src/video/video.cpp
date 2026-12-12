@@ -1317,6 +1317,10 @@ void Video::StartFrame(u64 clocks)
     else if (m_state.running)
     {
         LatchFrameTiming();
+
+        if (m_ega)
+            m_state.start_address = GetStartAddress() & GetCounterMask();
+
         m_state.row_address = m_state.start_address;
         m_state.row_scan = m_state.crtc[k_video_cr_preset_row] & 0x1F;
         m_state.row_repeat = false;
@@ -1333,7 +1337,7 @@ void Video::StartFrame(u64 clocks)
         TraceFrameStart(clocks);
 }
 
-// The picture is finished as soon as retrace starts, which is also when the start address latches
+// The picture is finished as soon as retrace starts, which is also when the VGA latches the start address
 void Video::CompleteFrame()
 {
     bool blink = GetBlinkPhase();
@@ -1352,7 +1356,9 @@ void Video::CompleteFrame()
     if (m_cga)
         return;
 
-    m_state.start_address = (GetStartAddress() + ((m_state.crtc[k_video_cr_preset_row] >> 5) & 0x03)) & GetCounterMask();
+    if (!m_ega)
+        m_state.start_address = (GetStartAddress() + ((m_state.crtc[k_video_cr_preset_row] >> 5) & 0x03)) &
+            GetCounterMask();
 
     if (unlikely(m_trace_logger->IsEventEnabled(TRACE_VIDEO, TRACE_VIDEO_FRAME)))
         TraceFrameComplete();

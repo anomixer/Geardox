@@ -38,6 +38,13 @@ struct FolderDisk_Layer
     std::vector<std::string> names;
 };
 
+struct FolderDisk_File
+{
+    std::string path;
+    std::string outcome;
+    bool failed;
+};
+
 struct FolderDisk_Result
 {
     bool done;
@@ -48,6 +55,8 @@ struct FolderDisk_Result
     u32 directories;
     u32 failed;
     std::string path;
+    std::string data;
+    std::vector<FolderDisk_File> files;
     std::vector<std::string> notes;
 };
 
@@ -80,6 +89,7 @@ public:
     static std::string GetDataFolder(const char* save_folder, const std::string& name, const std::string& key);
     static bool IsWritable(const std::string& folder);
     static bool HasSession(const std::string& data_folder);
+    static bool DiscardSession(const std::string& data_folder);
     static bool IsLockedElsewhere(const std::string& data_folder);
     bool Recover(FatImage* tree, const std::vector<FolderDisk_Layer>& layers, const std::string& data_folder,
         const std::string& temporary, const std::string& path);
@@ -99,6 +109,8 @@ public:
     const char* GetDataFolder() const;
     const FolderDisk_Result& GetRecovery() const;
     static const char* DescribeRecovery(const FolderDisk_Result& recovery);
+    static void Describe(const FolderDisk_Result& result, const std::string& name, std::string* title, std::string* detail);
+    static std::string DescribeFile(const FolderDisk_File& file);
     const char* GetError() const;
     u32 GetLeftOut() const;
     std::string GetHostPath(const std::string& dos_path) const;
@@ -121,7 +133,7 @@ private:
     void GetRest(const FatImage& disk, const std::vector<FatImage_Extent>& extents, bool old, const std::set<int>* freed,
         std::vector<FatImage_Extent>* rest);
     bool MakePoint(u64 session, u64 write, u64 budget, std::string* part, std::string* reason);
-    bool ReadPoint(const std::string& part, FolderDisk_Point* point, std::string* reason);
+    bool ReadPoint(const std::string& part, bool state, FolderDisk_Point* point, std::string* reason);
     void UsePoint(FolderDisk_Point* point);
     bool LoadPointFile(std::string* reason);
     bool Rebuild(FatImage* disk, const std::map<std::string, FolderDisk_Item>& items,
@@ -172,6 +184,7 @@ private:
     bool m_based;
     bool m_synced_known;
     bool m_stale;
+    bool m_replaced;
     FolderDisk_Result m_recovery;
     std::string m_error;
 };

@@ -369,6 +369,19 @@
      if (ShadowBDF < 0) {
          dprintf(1, "Unable to lock ram - bridge not found\n");
          return;
+--- seabios-28aa463/src/hw/ata.c
++++ seabios/src/hw/ata.c
+@@ -321,6 +321,10 @@ ata_pio_transfer(struct disk_op_s *op, int iswrite, int blocksize)
+             op->count -= count;
+             return -6;
+         }
++
++        // IBM 5170 BIOS (11/15/85) listing p5-123: COMMANDI waits for each sector with interrupts enabled and
++        // disables them only around its REP INSW
++        yield();
+     }
+ 
+     status &= (ATA_CB_STAT_BSY | ATA_CB_STAT_DF | ATA_CB_STAT_DRQ
 --- seabios-28aa463/src/hw/floppy.c
 +++ seabios/src/hw/floppy.c
 @@ -426,6 +426,8 @@ floppy_drive_seek(u8 floppyid, u8 cylinder)
