@@ -323,6 +323,13 @@ static const Import_Source k_import_ultrasnd = { "ultrasnd", k_gus_import_file, 
 static const Import_Source k_import_glide = { "3dfx", k_glide_import_file, true, "3dfx Voodoo driver",
     "3dfx Voodoo driver", "its import was removed", import_glide };
 
+/* Debug hook for the Emscripten host in platforms/emscripten: the core is
+ * file-static, and the page wants to show what the MIDI synth is doing. */
+extern "C" GeardoxCore* geardox_libretro_core(void)
+{
+    return core;
+}
+
 static void fallback_log(enum retro_log_level level, const char *fmt, ...)
 {
     (void)level;
@@ -535,6 +542,8 @@ void retro_deinit(void)
     clear_input_state();
 }
 
+static void set_machine_config(void);
+
 void retro_reset(void)
 {
     if (secondary_instance)
@@ -543,6 +552,11 @@ void retro_reset(void)
     log_cb(RETRO_LOG_DEBUG, "Resetting...\n");
 
     check_variables();
+    // Model, CPU, RAM, video card and the Voodoo are hardware: the core only
+    // reads them when it powers the machine on. check_variables() alone leaves
+    // the new values in machine_settings and the pending config stays stale, so
+    // a frontend could never apply a hardware change without reloading content.
+    set_machine_config();
     cmos_save();
 
     if (game_active)

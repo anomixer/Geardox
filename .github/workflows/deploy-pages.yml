@@ -1,0 +1,84 @@
+name: Deploy Geardox wasm to GitHub Pages
+
+# Builds the libretro core with Emscripten, links the browser host, and publishes
+# platforms/emscripten/dist as a static site. This workflow exists only on the
+# `wasm` branch: `main` mirrors upstream Geardox and contains none of this code.
+# Only pushes that touch the paths below redeploy; an empty commit does not.
+# The `wasm` branch bundles a usable MT-32 ROM set and the known-good Glide 2.42
+# DOS driver at build time so the demo works with no setup. The binaries are
+# fetched by serve.py and are not committed; upstream ships none of them.
+
+on:
+  push:
+    branches: [wasm]
+    paths:
+      - 'src/**'
+      - 'platforms/libretro/**'
+      - 'platforms/shared/**'
+      - 'platforms/emscripten/**'
+      - '.github/workflows/deploy-pages.yml'
+      - 'AGENTS.md'
+      - 'poc_suggestion.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: geardox-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Set up Emscripten
+        uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 6.0.13
+          actions-cache-folder: emsdk-cache
+
+      - name: Build libretro core and wasm page
+        run: bash platforms/emscripten/build.sh --core
+
+      - name: Fetch MT-32 ROMs and 3dfx driver for the page
+        run: |
+          python -c "import sys; sys.path.insert(0, 'platforms/emscripten'); import serve; serve.bootstrap_roms()"
+
+      - name: Make sure Jekyll does not touch the output
+        run: touch platforms/emscripten/dist/.nojekyll
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+        with:
+          # A fresh fork has no Pages site at all, and deploy-pages then fails
+          # with "Get Pages site failed". Enabling it here makes the workflow
+          # self-sufficient once the repository allows the `wasm` branch in the
+          # github-pages environment.
+          enablement: true
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: platforms/emscripten/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,88 @@
+# Geardox - MinGW-w64 (MSYS2) build for Windows
+#
+# Alternative to platforms/windows/Geardox.sln (MSVC). Uses the SDL3 package
+# from MSYS2 (pacman -S mingw-w64-x86_64-sdl3) through pkg-config.
+#
+#   cd platforms/windows && make -f Makefile.mingw -j8
+#
+# The object files land next to the sources they came from, same as the other
+# platform makefiles, and geardox.exe is written to platforms/windows.
+
+include ../shared/makefiles/Makefile.sources
+
+TARGET_NAME = geardox
+GIT_VERSION := $(shell git describe --abbrev=7 --dirty --always --tags 2>/dev/null || echo unknown)
+
+# The dynarec needs executable memory from GNU lightning, Windows has it
+SOURCES_C += $(SOURCES_LIGHTNING)
+SOURCES_CXX += $(SOURCES_MT32)
+SOURCES_C += $(filter %.c,$(SOURCES_SOUNDFONT))
+SOURCES_CXX += $(filter %.cpp,$(SOURCES_SOUNDFONT))
+
+# WinSock backend, the MSVC project adds this one on its own
+SOURCES_CXX += $(DESKTOP_SRC_DIR)/net/net_socket_win32.cpp
+
+OBJECTS := $(SOURCES_C:.c=.o) $(SOURCES_CXX:.cpp=.o)
+
+INCLUDES += -I$(SRC_DIR) -I$(DESKTOP_SRC_DIR)
+INCLUDES += -I$(DEPS_DIR)/bochs_fpu
+INCLUDES += -I$(DEPS_DIR)/fluidsynth/include
+INCLUDES += -I$(DEPS_DIR)/fluidsynth/src
+INCLUDES += -I$(DEPS_DIR)/fluidsynth/src/bindings
+INCLUDES += -I$(DEPS_DIR)/fluidsynth/src/drivers
+INCLUDES += -I$(DEPS_DIR)/fluidsynth/src/midi
+INCLUDES += -I$(DEPS_DIR)/fluidsynth/src/rvoice
+INCLUDES += -I$(DEPS_DIR)/fluidsynth/src/sfloader
+INCLUDES += -I$(DEPS_DIR)/fluidsynth/src/synth
+INCLUDES += -I$(DEPS_DIR)/fluidsynth/src/utils
+INCLUDES += -I$(DEPS_DIR)/glad
+INCLUDES += -I$(DEPS_DIR)/imgui
+INCLUDES += -I$(DEPS_DIR)/json
+INCLUDES += -I$(DEPS_DIR)/libchdr/include
+INCLUDES += -I$(DEPS_DIR)/lightning/include
+INCLUDES += -I$(DEPS_DIR)/lzma/include
+INCLUDES += -I$(DEPS_DIR)/mINI
+INCLUDES += -I$(DEPS_DIR)/minivorbis
+INCLUDES += -I$(DEPS_DIR)/miniz
+INCLUDES += -I$(DEPS_DIR)/mt32emu/src
+INCLUDES += -I$(DEPS_DIR)/seabios
+INCLUDES += -I$(DEPS_DIR)/freedos
+INCLUDES += -I$(DEPS_DIR)/doskey
+INCLUDES += -I$(DEPS_DIR)/stb
+INCLUDES += -I$(DEPS_DIR)/zstd
+
+SDL3_CFLAGS := $(shell pkg-config --cflags sdl3 2>/dev/null)
+SDL3_LIBS   := $(shell pkg-config --libs-only-L sdl3 2>/dev/null) -lSDL3
+
+CPPFLAGS += $(INCLUDES) $(SDL3_CFLAGS)
+CPPFLAGS += -Wall -Wextra -Wformat -DEMULATOR_BUILD=\"$(GIT_VERSION)\" -DZ7_ST -DZSTD_DISABLE_ASM
+CPPFLAGS += -DGDOX_ENABLE_VOODOO_THREAD -DNDEBUG
+
+$(DEPS_DIR)/%.o: CPPFLAGS += -w
+
+CXXFLAGS += -std=c++11 -fno-exceptions -fno-rtti -O2
+CFLAGS   += -std=gnu99 -O2
+
+LDFLAGS += -O2
+LDFLAGS += $(SDL3_LIBS)
+LDFLAGS += -lopengl32 -lgdi32 -lshell32 -lwinmm -lws2_32 -liphlpapi
+LDFLAGS += -static-libgcc -static-libstdc++
+
+TARGET := $(TARGET_NAME).exe
+
+all: $(TARGET)
+	@echo Build completed: $(TARGET_NAME).exe - $(GIT_VERSION)
+
+$(TARGET): $(OBJECTS)
+	$(CXX) -o $@ $(OBJECTS) $(LDFLAGS)
+
+%.o: %.cpp
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c -o $@ $<
+
+%.o: %.c
+	$(CC) $(CPPFLAGS) $(CFLAGS) -c -o $@ $<
+
+clean:
+	rm -f $(OBJECTS) $(TARGET)
+
+.PHONY: all clean
