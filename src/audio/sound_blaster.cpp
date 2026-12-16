@@ -1433,14 +1433,40 @@ void SoundBlaster::WriteMixer(u8 value)
             {
                 int low = (value & 0x01) != 0 ? 0 : (value & 0x02) != 0 ? 1 : (value & 0x08) != 0 ? 3 : m_state.dma_8;
                 int high = (value & 0x20) != 0 ? 5 : (value & 0x40) != 0 ? 6 : (value & 0x80) != 0 ? 7 : -1;
+                bool pcm16 = m_state.transfer.format == SOUND_BLASTER_FORMAT_PCM16;
+                bool word = pcm16 && high >= 0;
+                bool changed = GetChannel() != (word ? high : low);
+                bool move_e2 = m_state.e2_pending && low != m_state.dma_8;
 
-                SetRequest(false);
+                if (changed)
+                {
+                    SetRequest(false);
+                    DropAhead();
+
+                    if (pcm16 && word != IsWordChannel() && m_state.transfers_needed != 0)
+                    {
+                        if (word)
+                        {
+                            m_state.latch_count &= 0xFE;
+                            m_state.transfers_needed = (u8)((m_state.transfers_needed + 1) / 2);
+                        }
+                        else
+                            m_state.transfers_needed *= 2;
+                    }
+                }
+
+                if (move_e2)
+                    m_dma->SetRequest(m_state.dma_8, false);
+
                 m_state.dma_8 = low;
                 m_state.dma_16 = high;
                 UpdateResources();
 
-                if (m_state.transfers_needed != 0)
+                if (changed && m_state.transfers_needed != 0)
                     SetRequest(!m_state.transfer.paused);
+
+                if (m_state.e2_pending && (move_e2 || changed))
+                    m_dma->SetRequest(low, true);
                 break;
             }
             default:
