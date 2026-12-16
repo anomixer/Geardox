@@ -120,7 +120,11 @@ u16 Video::ReadLinear16Callback(void* device, u32 offset)
     Video* video = (Video*)device;
 
     if (unlikely(video->IsLinearSpecial() || offset >= video->m_vram_size))
-        return (u16)(ReadLinearCallback(device, offset) | (ReadLinearCallback(device, offset + 1) << 8));
+    {
+        u16 value = ReadLinearCallback(device, offset);
+        value |= (u16)ReadLinearCallback(device, offset + 1) << 8;
+        return value;
+    }
 
     u32 mask = video->m_vram_mask;
     u16 value = video->ReadMemory(offset & mask);
@@ -133,7 +137,11 @@ u32 Video::ReadLinear32Callback(void* device, u32 offset)
     Video* video = (Video*)device;
 
     if (unlikely(video->IsLinearSpecial() || offset >= video->m_vram_size))
-        return (u32)ReadLinear16Callback(device, offset) | ((u32)ReadLinear16Callback(device, offset + 2) << 16);
+    {
+        u32 value = ReadLinear16Callback(device, offset);
+        value |= (u32)ReadLinear16Callback(device, offset + 2) << 16;
+        return value;
+    }
 
     u32 mask = video->m_vram_mask;
     u32 value = video->ReadMemory(offset & mask);
