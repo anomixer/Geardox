@@ -58,7 +58,21 @@
  /****************************************************************
 --- seabios-28aa463/src/boot.c
 +++ seabios/src/boot.c
-@@ -895,10 +895,14 @@ boot_disk(u8 bootdrv, int checksig)
+@@ -365,6 +365,13 @@ int bootprio_find_fdc_device(struct pci_device *pci, i
+ {
+     if (CONFIG_CSM)
+         return csm_bootprio_fdc(pci, port, fdid);
++    if (CONFIG_QEMU && fdid == 1) {
++        u8 flags = rtc_read(CMOS_BIOS_BOOTFLAG1);
++        if (flags & 0x02) {
++            rtc_write(CMOS_BIOS_BOOTFLAG1, flags & ~0x02);
++            return 1;
++        }
++    }
+     if (!CONFIG_BOOTORDER)
+         return -1;
+     if (!pci)
+@@ -895,10 +902,14 @@ boot_disk(u8 bootdrv, int checksig)
      call16_int(0x13, &br);
  
      if (br.flags & F_CF) {
@@ -74,7 +88,7 @@
      if (checksig) {
          struct mbr_s *mbr = (void*)0;
          if (GET_FARVAR(bootseg, mbr->signature) != MBR_SIGNATURE) {
-@@ -996,7 +1000,6 @@ do_boot(int seq_nr)
+@@ -996,7 +1007,6 @@ do_boot(int seq_nr)
      struct bev_s *ie = &BEV[seq_nr];
      switch (ie->type) {
      case IPL_TYPE_FLOPPY:

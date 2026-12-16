@@ -3485,7 +3485,8 @@ void GeardoxCore::InitCMOS()
     m_rtc->WriteRAM(0x31, (u8)(extended_kb >> 8));
     m_rtc->WriteRAM(0x34, (u8)high_blocks);
     m_rtc->WriteRAM(0x35, (u8)(high_blocks >> 8));
-    m_rtc->WriteRAM(0x38, (u8)(0x01 | (order[2] << 4)));
+    bool boot_second_floppy = m_boot_device == GDOX_BOOT_DEVICE_FLOPPY_1 && drives > 1;
+    m_rtc->WriteRAM(0x38, (u8)(0x01 | (boot_second_floppy ? 0x02 : 0) | (order[2] << 4)));
     m_rtc->WriteRAM(0x39, translation);
     m_rtc->WriteRAM(0x3D, (u8)(order[0] | (order[1] << 4)));
 

@@ -212,6 +212,9 @@ json DebugAdapter::Reset(const std::string& boot, const json& stop_at_start)
     if (!boot.empty() && (device == GDOX_BOOT_DEVICE_AUTO))
         return {{"error", "Unknown boot device"}};
 
+    if ((device == GDOX_BOOT_DEVICE_FLOPPY_1) && (m_core->GetPendingMachineConfig().floppy_drives < 2))
+        return {{"error", "No second floppy drive is fitted"}};
+
     if ((device == GDOX_BOOT_DEVICE_CDROM) && (m_core->GetPendingMachineConfig().cdrom == GDOX_CDROM_NONE))
         return {{"error", "No CD-ROM drive is fitted"}};
 
