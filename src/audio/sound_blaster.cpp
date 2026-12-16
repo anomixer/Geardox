@@ -185,10 +185,7 @@ void SoundBlaster::ResetDSP()
     m_state.rate_numerator = k_sound_blaster_default_rate;
     m_state.rate_denominator = 1;
     m_state.block_size = k_sound_blaster_default_block;
-    m_state.left_sample = 0;
-    m_state.right_sample = 0;
-    m_state.previous_left_sample = 0;
-    m_state.previous_right_sample = 0;
+    ClearSamples();
     m_state.adpcm_reference = 0x80;
     m_state.adpcm_step = 0;
     m_state.adpcm_codes = 0;
@@ -199,6 +196,12 @@ void SoundBlaster::ResetDSP()
 void SoundBlaster::Tick()
 {
     SoundBlaster_Transfer& transfer = m_state.transfer;
+
+    if (unlikely(m_state.final_sample))
+    {
+        ClearSamples();
+        return;
+    }
 
     if (transfer.format == SOUND_BLASTER_FORMAT_SILENCE)
     {
@@ -387,6 +390,11 @@ void SoundBlaster::EndBlock()
     }
 
     StopTransfer();
+
+    if (transfer.input || transfer.format == SOUND_BLASTER_FORMAT_SILENCE)
+        ClearSamples();
+    else
+        m_state.final_sample = true;
 }
 
 void SoundBlaster::StopTransfer()
@@ -404,7 +412,12 @@ void SoundBlaster::StopTransfer()
     m_state.transfer.high_speed = false;
     m_state.transfers_needed = 0;
     m_state.latch_count = 0;
+}
+
+void SoundBlaster::ClearSamples()
+{
     m_state.phase = 0;
+    m_state.final_sample = false;
     m_state.left_sample = 0;
     m_state.right_sample = 0;
     m_state.previous_left_sample = 0;
@@ -1151,6 +1164,15 @@ void SoundBlaster::StartTransfer(u8 format, bool auto_init, bool input, u32 leng
 
     StopTransfer();
 
+    if (m_state.final_sample && !input && format != SOUND_BLASTER_FORMAT_SILENCE)
+    {
+        m_state.previous_left_sample = m_state.left_sample;
+        m_state.previous_right_sample = m_state.right_sample;
+        m_state.final_sample = false;
+    }
+    else
+        ClearSamples();
+
     transfer.format = format;
     transfer.auto_init = auto_init;
     transfer.input = input;
@@ -1195,6 +1217,7 @@ void SoundBlaster::SetDirect(u8 value)
 {
     s16 sample = (s16)((u16)(value ^ 0x80) << 8);
 
+    m_state.final_sample = false;
     m_state.left_sample = sample;
     m_state.right_sample = sample;
     m_state.previous_left_sample = sample;
@@ -1685,6 +1708,7 @@ void SoundBlaster::Serialize(StateSerializer& serializer)
     G_SERIALIZE(serializer, m_state.right_sample);
     G_SERIALIZE(serializer, m_state.previous_left_sample);
     G_SERIALIZE(serializer, m_state.previous_right_sample);
+    G_SERIALIZE(serializer, m_state.final_sample);
     G_SERIALIZE(serializer, m_state.speaker);
     G_SERIALIZE(serializer, m_state.adpcm_reference);
     G_SERIALIZE(serializer, m_state.adpcm_step);
