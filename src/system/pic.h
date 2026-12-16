@@ -29,12 +29,23 @@ class TraceLogger;
 class PIC
 {
 public:
+    enum PIC_Source
+    {
+        PIC_SOURCE_FIXED = 0x01,
+        PIC_SOURCE_VIDEO = 0x02,
+        PIC_SOURCE_MPU401 = 0x04,
+        PIC_SOURCE_SOUND_BLASTER = 0x08,
+        PIC_SOURCE_ULTRASOUND = 0x10,
+        PIC_SOURCE_NE2000 = 0x20
+    };
+
+public:
     void Init();
     void Reset();
     u8 Read(u16 port);
     u8 Peek(u16 port) const;
     void Write(u16 port, u8 value);
-    void SetIRQLine(int irq, bool high);
+    void SetIRQLine(int irq, bool high, PIC_Source source = PIC_SOURCE_FIXED);
     void SetTraceLogger(TraceLogger* trace_logger);
     bool IsInterruptPending() const;
     u8 AcknowledgeInterrupt();
@@ -55,6 +66,7 @@ private:
 private:
     I8259 m_master;
     I8259 m_slave;
+    u8 m_irq_sources[16];
     TraceLogger* m_trace_logger;
 };
 

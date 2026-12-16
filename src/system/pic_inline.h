@@ -24,10 +24,21 @@
 #include "../common/trace_logger.h"
 
 // An ISA card on IRQ2 drives the slave's IR1, IRQ9, as the master's IR2 is the cascade
-INLINE void PIC::SetIRQLine(int irq, bool high)
+INLINE void PIC::SetIRQLine(int irq, bool high, PIC_Source source)
 {
     if (irq == k_pic_cascade_line)
         irq = k_pic_redirected_irq;
+
+    u8& sources = m_irq_sources[irq];
+    bool asserted = sources != 0;
+
+    if (high)
+        sources |= source;
+    else
+        sources &= ~source;
+
+    if (asserted == (sources != 0))
+        return;
 
     if (unlikely(m_trace_logger->IsEnabled(TRACE_PIC)))
     {

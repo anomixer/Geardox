@@ -276,7 +276,7 @@ void Audio::UpdateMPUInterrupt()
     if ((standalone != m_mpu_irq) && IsValidPointer(m_pic))
     {
         m_mpu_irq = standalone;
-        m_pic->SetIRQLine(k_mpu401_irq, standalone);
+        m_pic->SetIRQLine(k_mpu401_irq, standalone, PIC::PIC_SOURCE_MPU401);
     }
 }
 

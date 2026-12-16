@@ -18,12 +18,14 @@
  */
 
 #include "pic.h"
+#include "../common/state_serializer.h"
 
 void PIC::Init()
 {
     m_trace_logger = TraceLogger::GetDisabled();
     m_master.Init(true);
     m_slave.Init(false);
+    memset(m_irq_sources, 0, sizeof(m_irq_sources));
 }
 
 void PIC::SetTraceLogger(TraceLogger* trace_logger)
@@ -106,6 +108,7 @@ void PIC::Reset()
 {
     m_master.Reset();
     m_slave.Reset();
+    memset(m_irq_sources, 0, sizeof(m_irq_sources));
 }
 
 // Master at 20h and 21h, slave at A0h and A1h
@@ -193,10 +196,14 @@ void PIC::SaveState(std::ostream& stream)
 {
     m_master.SaveState(stream);
     m_slave.SaveState(stream);
+    StateSerializer serializer(stream);
+    G_SERIALIZE_ARRAY(serializer, m_irq_sources, 16);
 }
 
 void PIC::LoadState(std::istream& stream)
 {
     m_master.LoadState(stream);
     m_slave.LoadState(stream);
+    StateSerializer serializer(stream);
+    G_SERIALIZE_ARRAY(serializer, m_irq_sources, 16);
 }

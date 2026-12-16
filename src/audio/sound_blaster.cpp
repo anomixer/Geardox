@@ -1509,10 +1509,10 @@ void SoundBlaster::UpdateIRQ()
         return;
 
     if (m_asserted_line >= 0)
-        m_pic->SetIRQLine(m_asserted_line, false);
+        m_pic->SetIRQLine(m_asserted_line, false, PIC::PIC_SOURCE_SOUND_BLASTER);
 
     if (line >= 0)
-        m_pic->SetIRQLine(line, true);
+        m_pic->SetIRQLine(line, true, PIC::PIC_SOURCE_SOUND_BLASTER);
 
     m_asserted_line = line;
 }
