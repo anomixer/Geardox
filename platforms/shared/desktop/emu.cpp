@@ -111,6 +111,7 @@ static std::string key_map_path;
 static std::string global_key_map_path;
 
 static void load_media_thread_func(void);
+static void reset_mcp_audio(void);
 static void reset_buffers(void);
 static void set_debug_start_state(void);
 static void leave_breakpoint(void);
@@ -459,6 +460,9 @@ void emu_update(void)
 
         rewind_push(frame_completed);
 
+        if (emu_mcp_is_running())
+            mcp_manager->GetAudio().Push(audio_buffer, sample_count, emu_frame_counter, frame_completed);
+
         if (video_recorder_is_recording())
         {
             video_recorder_add_audio(audio_buffer, sample_count);
@@ -639,6 +643,8 @@ bool emu_finish_media_loading(void)
 #endif
         return false;
     }
+
+    reset_mcp_audio();
 
     emu_audio_reset();
     update_savestates_data();
@@ -1296,6 +1302,8 @@ static bool restart_for_state(const char* path, int index)
 
 void emu_debug_state_restored(void)
 {
+    reset_mcp_audio();
+
     emu_dev_reset_output();
     geardox->GetI386()->ResetDebuggerExecutionState();
     emu_debug_command = Debug_Command_None;
@@ -2308,8 +2316,16 @@ static void load_media_thread_func(void)
     loading_state.store(Loading_State_Finished);
 }
 
+static void reset_mcp_audio(void)
+{
+    if (emu_mcp_is_running())
+        mcp_manager->GetAudio().Reset();
+}
+
 static void reset_buffers(void)
 {
+    reset_mcp_audio();
+
     size_t frame_buffer_size = (size_t)GDOX_MAX_FRAME_BUFFER_WIDTH * GDOX_MAX_FRAME_BUFFER_HEIGHT * 4;
     memset(emu_frame_buffer, 0, frame_buffer_size);
     memset(audio_buffer, 0, GDOX_AUDIO_BUFFER_SIZE * sizeof(s16));

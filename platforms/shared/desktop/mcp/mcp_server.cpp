@@ -107,6 +107,11 @@ void McpServer::Run()
             }
             else
             {
+                if (resp->result.contains("__mcp_audio"))
+                {
+                    mcpResult["content"].push_back(std::move(resp->result["__mcp_audio"]));
+                    resp->result.erase("__mcp_audio");
+                }
                 mcpResult["content"].push_back({
                     {"type", "text"},
                     {"text", mcp_result_text(resp->result)}
@@ -349,7 +354,7 @@ void McpServer::HandleInitialize(const json& request)
             {"description", "Debug/control " GDOX_TITLE " MS-DOS PC: execution, breakpoints, memory, Intel 80386 CPU, "
                 "descriptor tables, paging, disassembly, symbols, call stack, trace logger, profiler, DOS programs, system, "
                 "network, video, 3dfx Voodoo, audio, CD-ROM, floppy and hard disk hardware, media, save states, rewind, "
-                "input, keyboard, screenshots, video recording."},
+                "input, keyboard, screenshots, audio samples, video recording."},
             {"version", GDOX_VERSION}
         }}
     };
@@ -359,7 +364,7 @@ void McpServer::HandleInitialize(const json& request)
         "memory inspection, Intel 80386 debugging in real, protected and VM86 mode, execute, data, I/O and interrupt "
         "breakpoints, disassembly, symbols, trace logging, profiling, running DOS programs through GDXDBG, inspecting "
         "the video, 3dfx Voodoo, audio, network, CD-ROM, floppy, hard disk and system hardware, save states, rewind, "
-        "mouse, joystick and keyboard input, screenshots, and video recording. "
+        "mouse, joystick and keyboard input, screenshots, audio samples, and video recording. "
         "Addresses take linear hex (1234ABCD, 0x1234ABCD, $1234ABCD), SR:offset with a segment register (CS:1234) or "
         "SSSS:offset with a selector or real-mode segment (0008:00001234).";
 
@@ -1626,6 +1631,30 @@ json McpServer::BuildToolList()
         }));
 
     // Capture tools
+    tools.push_back(make_tool("get_audio_samples", "Get Audio Samples",
+        "Read recent mixed stereo audio without advancing. Each executed update has a frame number, "
+        "frame_completed, offset and count in individual interleaved S16LE samples (L,R). A partial first update "
+        "has source_offset. Pass last_update as after_update for deltas. Check truncated and discontinuity.",
+        k_mcp_tool_read,
+        {
+            {"type", "object"},
+            {"properties", {
+                {"format", {
+                    {"type", "string"}, {"enum", json::array({"wav", "pcm", "stats"})}, {"default", "wav"},
+                    {"description", "WAV or raw PCM audio plus JSON metadata, or stats only (peak, RMS, clipping, balance)."}
+                }},
+                {"duration_ms", {
+                    {"type", "integer"}, {"minimum", 1}, {"maximum", 2000},
+                    {"description", "Latest milliseconds (default 500). Omit when using after_update."}
+                }},
+                {"after_update", {
+                    {"type", "integer"}, {"minimum", 0},
+                    {"description", "Only updates after this cursor, up to 2 seconds or 512 updates. Scoped to this server."}
+                }}
+            }},
+            {"additionalProperties", false}
+        }));
+
     tools.push_back(make_tool("get_screenshot", "Get Screenshot",
         "Capture the screen as a PNG.", k_mcp_tool_read, empty_schema()));
 
@@ -3315,6 +3344,10 @@ json McpServer::ExecuteCommand(const std::string& toolName, const json& argument
             arguments.value("filter", ""));
     }
     // Capture
+    else if (normalizedTool == "get_audio_samples")
+    {
+        return m_audio.Read(arguments);
+    }
     else if (normalizedTool == "get_screenshot")
     {
         return m_debugAdapter.GetScreenshot();
