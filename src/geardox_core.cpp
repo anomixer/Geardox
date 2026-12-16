@@ -590,7 +590,7 @@ bool GeardoxCore::RunFrame(u64 frame_start)
         u32 dma = MIN(m_dma->GetAheadClocks(end), slice - 1);
         u32 cycles = m_scheduler->GetSliceCycles(slice - dma);
         GDOX_Bus_Access_Context context = BeginSlice();
-        bool nmi = unlikely(m_system_control->IsNMIPending()) && m_i386->CanAcceptNMI();
+        bool nmi = m_system_control->IsNMIPending();
 
         I386_Run_Result result = m_i386->RunFor(cycles, context, nmi, m_pic->IsInterruptPending());
 
