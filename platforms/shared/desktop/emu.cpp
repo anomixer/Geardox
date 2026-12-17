@@ -172,6 +172,7 @@ bool emu_init(bool host_audio)
     if (!init_debug())
     {
         Error("Unable to allocate debugger buffers");
+        destroy_debug();
         SafeDeleteArray(emu_frame_buffer);
         SafeDeleteArray(audio_buffer);
         return false;
@@ -224,6 +225,7 @@ bool emu_init(bool host_audio)
         runahead_destroy();
         rewind_destroy();
         emu_midi_destroy();
+        emu_net_destroy();
         sound_queue_destroy();
         SafeDelete(geardox);
         destroy_debug();

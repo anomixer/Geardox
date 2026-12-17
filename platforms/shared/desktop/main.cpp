@@ -535,7 +535,7 @@ int main(int argc, char* argv[])
 
         restore_machine_settings();
 
-        if (!app_params.dev.active)
+        if ((ret == 0) && !app_params.dev.active)
             config_write();
 
         config_destroy();
@@ -575,7 +575,9 @@ int main(int argc, char* argv[])
     application_destroy();
 
     restore_machine_settings();
-    config_write();
+    if (ret == 0)
+        config_write();
+
     config_destroy();
 
     return (ret == 0) && dev_quit ? dev_exit_code : ret;
