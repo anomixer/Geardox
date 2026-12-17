@@ -2682,6 +2682,9 @@ void GeardoxCore::SanitizeMachineConfig(GDOX_Machine_Config& config)
     for (int i = 0; i < 2; i++)
         config.com_link[i] = config.com_link[i] < SERIAL_LINK_KIND_COUNT ? config.com_link[i] : (u8)SERIAL_LINK_NONE;
 
+    if (config.mouse == GDOX_MOUSE_SERIAL)
+        config.com_link[0] = SERIAL_LINK_NONE;
+
     config.video_card = (u8)machine_video_card(config.model, config.video_card);
 
     if (config.cpu_clock_rate == 0)

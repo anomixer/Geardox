@@ -116,7 +116,6 @@ static int current_screen_height = 0;
 static float current_aspect_ratio = 0.0f;
 static float current_fps = 60.0f;
 static u8* network_frame = NULL;
-static bool network_card_added = false;
 static int serial_link_option = 0;
 static int serial_link_visible = -1;
 static float aspect_ratio = 0.0f;
@@ -223,7 +222,6 @@ static void set_machine_config(void);
 static void report_machine(void);
 static void show_message(const char* message, unsigned priority, enum retro_log_level level);
 static void network_event(int event, int machine);
-static void apply_serial_link(void);
 static int network_boost(void);
 static void get_system_av_info(struct retro_system_av_info* info);
 static void audio_buffer_status(bool active, unsigned occupancy, bool underrun_likely);
@@ -492,7 +490,6 @@ void retro_deinit(void)
     SafeDeleteArray(network_frame);
     SafeDelete(core);
     MediaFile::SetVfsInterface(NULL);
-    network_card_added = false;
 
     message_interface_version = 0;
     libretro_supports_bitmasks = false;
@@ -1130,9 +1127,27 @@ static void unload_content(void)
 
 static void set_machine_config(void)
 {
-    core->SetMachineSettings(machine_settings);
+    GDOX_Machine_Settings settings = machine_settings;
+    const GDOX_Machine_Settings& game = core->GetGameSettings();
+    bool network = libretro_net_is_active();
 
-    if (floppy_drive == 1 && core->GetPendingMachineConfig().floppy_drives < 2)
+    if (network)
+    {
+        int mouse = game.mouse >= 0 ? game.mouse : settings.mouse;
+        settings.com_link[mouse == GDOX_MOUSE_SERIAL ? 1 : 0] = serial_link_option;
+    }
+
+    core->SetMachineSettings(settings);
+    const GDOX_Machine_Config& pending = core->GetPendingMachineConfig();
+
+    if (network && (game.network_card < 0) && (pending.network_card == GDOX_NETWORK_CARD_NONE) &&
+        (pending.com_link[0] == SERIAL_LINK_NONE) && (pending.com_link[1] == SERIAL_LINK_NONE))
+    {
+        settings.network_card = GDOX_NETWORK_CARD_NE2000;
+        core->SetMachineSettings(settings);
+    }
+
+    if (floppy_drive == 1 && pending.floppy_drives < 2)
         log_cb(RETRO_LOG_WARN, "The machine has one floppy drive, disk control uses Floppy 1\n");
 }
 
@@ -1444,14 +1459,6 @@ static void show_message(const char* message, unsigned priority, enum retro_log_
     environ_cb(RETRO_ENVIRONMENT_SET_MESSAGE, &msg);
 }
 
-static void apply_serial_link(void)
-{
-    int link = libretro_net_is_active() ? serial_link_option : SERIAL_LINK_NONE;
-    bool mouse = machine_settings.mouse == GDOX_MOUSE_SERIAL;
-    machine_settings.com_link[0] = mouse ? SERIAL_LINK_NONE : link;
-    machine_settings.com_link[1] = mouse ? link : SERIAL_LINK_NONE;
-}
-
 static int network_boost(void)
 {
     if (!libretro_net_is_active())
@@ -1476,18 +1483,9 @@ static void network_event(int event, int machine)
         case LIBRETRO_NET_STARTED:
         {
             update_core_options_display();
-            apply_serial_link();
             set_machine_config();
             const GDOX_Machine_Config& pending = core->GetPendingMachineConfig();
             const GDOX_Machine_Config& live = core->GetMachineConfig();
-            bool serial = (pending.com_link[0] != SERIAL_LINK_NONE) || (pending.com_link[1] != SERIAL_LINK_NONE);
-
-            if ((pending.network_card == GDOX_NETWORK_CARD_NONE) && !serial && !network_card_added)
-            {
-                network_card_added = true;
-                machine_settings.network_card = GDOX_NETWORK_CARD_NE2000;
-                set_machine_config();
-            }
 
             if ((pending.network_card != live.network_card) || (pending.com_link[0] != live.com_link[0]) ||
                 (pending.com_link[1] != live.com_link[1]))
@@ -2534,8 +2532,6 @@ static void check_variables(void)
     if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
         serial_link_option = strcmp(var.value, "null_modem") == 0 ? SERIAL_LINK_NULL_MODEM :
             strcmp(var.value, "modem") == 0 ? SERIAL_LINK_MODEM : SERIAL_LINK_NONE;
-
-    apply_serial_link();
 
     var.key = "geardox_midi";
     var.value = NULL;
@@ -3852,6 +3848,9 @@ static bool game_open(const char* path, bool* game)
     GDOX_Machine_Settings settings;
     game_disk.GetGameSettings(machine_settings, &settings);
     core->SetGameSettings(settings, game_disk.GetName());
+
+    if (libretro_net_is_active())
+        set_machine_config();
 
     if (!game_disk.Prepare(core->GetPendingMachineConfig()))
     {
