@@ -102,7 +102,7 @@ void gui_action_power_off(void)
 
 void gui_action_reset(void)
 {
-    if (emu_is_empty() || gui_game_restart_if_needed())
+    if (emu_is_empty() || (gui_game_restart_if_needed() != gui_GameRestartNotNeeded))
         return;
 
     gui_notify(gui_NotificationInfo, ICON_MD_REFRESH, "Reset");

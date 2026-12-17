@@ -1259,6 +1259,14 @@ void emu_clear_state_machine(void)
         state_machine_content.clear();
 }
 
+static void apply_state_machine(void)
+{
+    if (emu_game_is_open())
+        emu_game_refresh_settings();
+    else
+        emu_apply_machine_settings();
+}
+
 bool emu_load_pending_state(bool started)
 {
     if (!state_pending)
@@ -1267,12 +1275,22 @@ bool emu_load_pending_state(bool started)
     state_pending = false;
 
     const char* path = state_pending_path.empty() ? NULL : state_pending_path.c_str();
+    bool loaded = started && load_state(path, state_pending_index, false);
+    state_pending_path.clear();
+    state_pending_index = -1;
 
-    if (!started || !load_state(path, state_pending_index, false))
+    if (!loaded)
     {
         state_machine_content.clear();
-        emu_apply_machine_settings();
-        gui_notify(gui_NotificationError, NULL, "Unable to load the state", started ? geardox->GetStateError() : NULL);
+        apply_state_machine();
+
+        if (!started)
+        {
+            const char* error = emu_game_get_error();
+            return geardox->FailState("%s", error[0] ? error : "Unable to restart the game to load the state");
+        }
+
+        gui_notify(gui_NotificationError, NULL, "Unable to load the state", geardox->GetStateError());
         return false;
     }
 
@@ -1300,14 +1318,15 @@ static bool restart_for_state(const char* path, int index)
     state_pending_path = IsValidPointer(path) ? path : "";
     state_pending_index = index;
     state_pending = true;
+    apply_state_machine();
 
-    if (emu_game_is_open())
-        emu_game_refresh_settings();
-    else
-        emu_apply_machine_settings();
+    gui_GameRestartResult result = gui_game_restart_if_needed();
 
-    if (gui_game_restart_if_needed())
+    if (result == gui_GameRestartStarted)
         return true;
+
+    if (result == gui_GameRestartFailed)
+        return emu_load_pending_state(false);
 
     emu_reset();
     return emu_load_pending_state(true);

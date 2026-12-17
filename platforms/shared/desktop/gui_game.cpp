@@ -490,17 +490,19 @@ void gui_game_set_next_program(int program)
     next_program = program;
 }
 
-bool gui_game_restart_if_needed(void)
+gui_GameRestartResult gui_game_restart_if_needed(void)
 {
+    if (!emu_game_needs_restart())
+        return gui_GameRestartNotNeeded;
+
     GameDisk_Found found;
 
-    if (!emu_game_needs_restart() || !emu_game_get_found(&found))
-        return false;
+    if (!emu_game_get_found(&found))
+        return gui_GameRestartFailed;
 
     next_target = emu_game_get_target();
     next_program = emu_game_get_program();
-    start(found, true);
-    return true;
+    return start(found, true) ? gui_GameRestartStarted : gui_GameRestartFailed;
 }
 
 void gui_game_loaded(void)

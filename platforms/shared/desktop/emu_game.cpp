@@ -336,7 +336,10 @@ bool emu_game_close(bool force)
     for (int i = 0; !force && (i < GDOX_MAX_HARD_DISKS); i++)
     {
         if (!emu_hard_disk_save_changes(i))
+        {
+            error_text = "Unable to save the hard disk changes. The disks stay attached until they are saved.";
             return false;
+        }
     }
 
     if (emu_is_powered_on())

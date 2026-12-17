@@ -30,12 +30,19 @@
 
 struct GameDisk_Found;
 
+enum gui_GameRestartResult
+{
+    gui_GameRestartNotNeeded,
+    gui_GameRestartStarted,
+    gui_GameRestartFailed
+};
+
 EXTERN void gui_game_menu(void);
 EXTERN void gui_game_popups(void);
 EXTERN bool gui_game_open(const std::vector<GameDisk_Found>& found);
 EXTERN void gui_game_set_next_target(int target);
 EXTERN void gui_game_set_next_program(int program);
-EXTERN bool gui_game_restart_if_needed(void);
+EXTERN gui_GameRestartResult gui_game_restart_if_needed(void);
 EXTERN void gui_game_loaded(void);
 EXTERN void gui_game_load_auto_state(bool explicit_state);
 EXTERN void gui_game_dialog_save_descriptor(const char* path);
