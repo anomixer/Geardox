@@ -205,9 +205,7 @@ GeardoxCore::GeardoxCore()
     m_debug_step = GDOX_DEBUG_STEP_NONE;
     m_debug_step_resume = false;
     m_debug_interrupt_deferred = false;
-    m_slice_active = false;
-    m_slice_frame_start = 0;
-    m_slice_limit = GDOX_NO_EVENT;
+    ResetFrameSlice();
 }
 
 GeardoxCore::~GeardoxCore()
@@ -486,7 +484,7 @@ GDOX_Run_Result GeardoxCore::RunToFrameSlice(u8* frame_buffer, s16* sample_buffe
 
     if (!m_powered)
     {
-        m_slice_active = false;
+        ResetFrameSlice();
         *frame_ended = true;
         return GDOX_RUN_NOT_READY;
     }
@@ -505,12 +503,19 @@ GDOX_Run_Result GeardoxCore::RunToFrameSlice(u8* frame_buffer, s16* sample_buffe
     return GDOX_RUN_FRAME_READY;
 }
 
+void GeardoxCore::ResetFrameSlice()
+{
+    m_slice_active = false;
+    m_slice_frame_start = 0;
+    m_slice_limit = GDOX_NO_EVENT;
+}
+
 void GeardoxCore::FinishSlice(s16* sample_buffer, int* sample_count)
 {
     if (m_video->IsFrameReady() || (m_scheduler->GetClocks() >= GetFrameLimit(m_slice_frame_start)) || !m_powered)
     {
-        m_slice_active = false;
         EndFrame(m_slice_frame_start, sample_buffer, sample_count);
+        ResetFrameSlice();
         return;
     }
 
@@ -522,6 +527,9 @@ template<bool debugger>
 GDOX_Run_Result GeardoxCore::RunToFrameTemplate(u8* frame_buffer, s16* sample_buffer, int* sample_count,
     GDOX_Debug_Run* debug, bool render, u32 slice_clocks)
 {
+    if (m_slice_active)
+        ResetFrameSlice();
+
     m_frame_buffer = frame_buffer;
 
     if (sample_count != NULL)
@@ -1149,6 +1157,7 @@ bool GeardoxCore::PowerOn()
 void GeardoxCore::PowerOff()
 {
     m_powered = false;
+    ResetFrameSlice();
     FlushHardDisks();
 
     if (IsValidPointer(m_i386))
@@ -2472,6 +2481,7 @@ bool GeardoxCore::LoadState(std::istream& stream, GDOX_SaveState_Media* media, b
     }
 
     ApplyBusTiming();
+    ResetFrameSlice();
     m_trace_logger->Mark(TRACE_MARK_STATE_LOAD, m_scheduler->GetClocks());
     return true;
 }
@@ -2782,6 +2792,7 @@ void GeardoxCore::GetRuntimeInfo(GDOX_Runtime_Info& runtime_info)
 void GeardoxCore::Reset()
 {
     m_paused = false;
+    ResetFrameSlice();
     m_debug_step = GDOX_DEBUG_STEP_NONE;
     m_debug_step_resume = false;
     m_debug_interrupt_deferred = false;

@@ -227,6 +227,7 @@ private:
     template<bool debugger>
     GDOX_Run_Result RunToFrameTemplate(u8* frame_buffer, s16* sample_buffer, int* sample_count, GDOX_Debug_Run* debug,
         bool render, u32 slice_clocks = 0);
+    void ResetFrameSlice();
     void FinishSlice(s16* sample_buffer, int* sample_count);
     template<bool debugger>
     bool RunFrame(u64 frame_start);
