@@ -35,6 +35,7 @@ EXTERN void gui_floppy_open_disks(const char* path);
 EXTERN bool gui_floppy_open(const char* path, const char* symbol_path);
 EXTERN bool gui_floppy_insert(int drive, const char* path);
 EXTERN bool gui_floppy_is_pending(void);
+EXTERN void gui_floppy_open_save_error(int drive);
 EXTERN void gui_floppy_dialog_insert(int drive, const char* path);
 EXTERN void gui_floppy_dialog_save_as(int drive, const char* path);
 EXTERN void gui_floppy_dialog_new_blank(int drive, const char* path);

@@ -35,6 +35,7 @@
 #include "gui_actions.h"
 #include "gui_colors.h"
 #include "gui_filedialogs.h"
+#include "gui_floppy.h"
 #include "gui_hard_disks.h"
 #include "gui_menus.h"
 #include "gui_notifications.h"
@@ -581,6 +582,9 @@ static bool start(const GameDisk_Found& found, bool restart)
 
     if (!gui_start_game(found, target, program))
     {
+        if (gui_floppy_is_pending())
+            return false;
+
         std::string message("Unable to open the game:\n");
         message += emu_game_get_error();
         gui_set_error_message(message.c_str());

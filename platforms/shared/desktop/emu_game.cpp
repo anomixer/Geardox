@@ -31,8 +31,10 @@
 #include "emu_hard_disk.h"
 #include "emu_dev.h"
 #include "emu_synth.h"
+#include "gui_floppy.h"
 #include "gui_notifications.h"
 #include "media/media_file.h"
+#include "drive/floppy_disk.h"
 #include "drive/folder_disk.h"
 
 struct Save_Report
@@ -329,8 +331,6 @@ bool emu_game_close(bool force)
     if (!disk.IsOpen())
         return true;
 
-    emu_clear_state_machine();
-
     GeardoxCore* core = emu_get_core();
 
     for (int i = 0; !force && (i < GDOX_MAX_HARD_DISKS); i++)
@@ -341,6 +341,21 @@ bool emu_game_close(bool force)
             return false;
         }
     }
+
+    for (int drive = 0; !force && (drive < config_floppy_drives); drive++)
+    {
+        if (game_floppies[drive] && core->GetFloppy(drive)->IsDirty() && !emu_floppy_save(drive))
+        {
+            error_text = format_string("Unable to save changes in floppy drive %d. The game is still open.", drive + 1);
+
+            if (!emu_dev_get_session().headless)
+                gui_floppy_open_save_error(drive);
+
+            return false;
+        }
+    }
+
+    emu_clear_state_machine();
 
     if (emu_is_powered_on())
     {
@@ -365,12 +380,15 @@ bool emu_game_close(bool force)
             return false;
     }
 
-    for (int drive = 0; drive < 2; drive++)
+    for (int drive = 0; drive < config_floppy_drives; drive++)
     {
-        if (game_floppies[drive])
-            emu_floppy_eject(drive, false);
+        if (!game_floppies[drive])
+            continue;
 
-        game_floppies[drive] = false;
+        if (emu_floppy_eject(drive, false))
+            game_floppies[drive] = false;
+        else if (!force)
+            return false;
     }
 
     if (game_cdrom)

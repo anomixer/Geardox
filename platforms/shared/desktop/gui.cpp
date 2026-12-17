@@ -557,11 +557,10 @@ bool gui_start_game(const GameDisk_Found& found, int target, int program)
     if (loading_rom_active)
         return false;
 
-    emu_resume();
-
     if (!emu_game_open(found, target, program))
         return false;
 
+    emu_resume();
     loading_game = true;
     loading_rom_active = true;
     loading_symbol_path[0] = '\0';

@@ -41,7 +41,8 @@ enum Floppy_Action
     Floppy_Action_Insert,
     Floppy_Action_Select,
     Floppy_Action_Blank,
-    Floppy_Action_Eject
+    Floppy_Action_Eject,
+    Floppy_Action_Save
 };
 
 static const char* blank_types = "360 KB 5.25\0" "720 KB 3.5\0" "1.2 MB 5.25\0" "1.44 MB 3.5\0" "2.88 MB 3.5\0\0";
@@ -351,6 +352,13 @@ bool gui_floppy_is_pending(void)
     return pending_action != Floppy_Action_None;
 }
 
+void gui_floppy_open_save_error(int drive)
+{
+    pending_drive = drive;
+    pending_action = Floppy_Action_Save;
+    open_dirty = true;
+}
+
 bool gui_floppy_insert(int drive, const char* path)
 {
     return request(drive, Floppy_Action_Insert, path, 0);
@@ -470,6 +478,20 @@ static bool perform(bool discard_changes)
             done = emu_floppy_eject(pending_drive, discard_changes);
             error = "Unable to save the disk changes before ejecting.";
             break;
+        case Floppy_Action_Save:
+            done = discard_changes ? emu_floppy_discard(pending_drive) : emu_floppy_save(pending_drive);
+            if (!done && !discard_changes)
+            {
+                open_dirty = true;
+                return false;
+            }
+
+            clear_pending();
+            if (!done)
+                gui_set_error_message("Unable to reload the floppy image.");
+            else if (!discard_changes)
+                gui_notify(gui_NotificationSuccess, ICON_MD_SAVE, "Disk saved");
+            return done;
         default:
             return true;
     }
@@ -573,13 +595,28 @@ static void draw_dirty_popup(void)
     if (!ImGui::BeginPopupModal("Unsaved Floppy Changes", NULL, ImGuiWindowFlags_AlwaysAutoResize))
         return;
 
-    ImGui::Text("The disk in floppy drive %d has unsaved changes.\n\n", pending_drive + 1);
+    bool save_failed = pending_action == Floppy_Action_Save;
+    if (save_failed)
+        ImGui::Text("%s\n\n", emu_game_get_error());
+    else
+        ImGui::Text("The disk in floppy drive %d has unsaved changes.\n\n", pending_drive + 1);
     ImGui::Separator();
 
-    if (ImGui::Button("Save and Continue", ImVec2(150, 0)))
+    if (ImGui::Button(save_failed ? "Retry" : "Save and Continue", ImVec2(150, 0)))
     {
         gui_close_popup();
         perform(false);
+    }
+
+    if (save_failed)
+    {
+        ImGui::SameLine();
+        if (ImGui::Button("Save As...", ImVec2(100, 0)))
+        {
+            gui_close_popup();
+            clear_pending();
+            gui_file_dialog_save_floppy(pending_drive);
+        }
     }
 
     ImGui::SameLine();
