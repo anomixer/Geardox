@@ -21,6 +21,7 @@
 #include "emu.h"
 
 #include <SDL3/SDL.h>
+#include <algorithm>
 #include <atomic>
 #include <fstream>
 #include <iterator>
@@ -102,6 +103,7 @@ static std::thread loading_thread;
 static bool loading_thread_active = false;
 static bool loading_result = false;
 static char loading_file_path[GDOX_MAX_PATH] = { };
+static std::string loading_cdrom_label;
 static Loading_Request_Type loading_request_type = Loading_Request_File;
 static void (*loading_task)(void) = NULL;
 static std::vector<std::string> cdrom_playlist;
@@ -526,6 +528,17 @@ void emu_load_media_async(const char* file_path)
 
     gui_debug_trace_logger_reset("media_change");
     strncpy_fit(loading_file_path, file_path, sizeof(loading_file_path));
+    loading_cdrom_label.clear();
+
+    if (emu_game_is_open())
+    {
+        GameDisk* disk = emu_game_get_disk();
+        const std::vector<std::string>& cds = disk->GetCdRoms();
+
+        if (std::find(cds.begin(), cds.end(), trim_trailing_separators(file_path)) != cds.end())
+            loading_cdrom_label = disk->GetCdRomLabel();
+    }
+
     loading_request_type = Loading_Request_File;
     loading_result = false;
     loading_state.store(Loading_State_Loading);
@@ -2311,7 +2324,7 @@ static void load_media_thread_func(void)
         loading_result = geardox->LoadPhysicalCdRom(loading_file_path);
     else
 #endif
-        loading_result = geardox->LoadMedia(loading_file_path);
+        loading_result = geardox->LoadMedia(loading_file_path, loading_cdrom_label.c_str());
 
     loading_state.store(Loading_State_Finished);
 }

@@ -171,6 +171,7 @@ struct DiskSetImage
     std::string path;
     std::string label;
     std::string label_suffix;
+    std::string volume_label;
     int image;
     int disk;
     u32 crc;
@@ -270,7 +271,7 @@ static void create_temp_path(void);
 static std::string get_save_folder(const char* folder);
 static void log_write_back(void);
 static bool disk_add_images(const char* path, std::vector<DiskSetImage>& images);
-static bool disk_add_cdrom(const char* path, std::vector<DiskSetImage>& images);
+static bool disk_add_cdrom(const char* path, std::vector<DiskSetImage>& images, const char* volume_label = "");
 static bool disk_add_playlist(const char* path, std::vector<DiskSetImage>& images);
 static bool disk_add_floppy_images(const char* path, std::vector<DiskSetImage>& images);
 static bool disk_add_save_disk(const std::string& name, const char* label, const char* volume, std::vector<DiskSetImage>& images);
@@ -286,7 +287,7 @@ static bool mount_state_media(const GDOX_SaveState_Media& media);
 static bool mount_entries(const int* entries);
 static int find_floppy_entry(u32 crc);
 static int find_cdrom_entry(u32 crc);
-static bool get_cdrom_crc(const char* path, u32* crc);
+static bool get_cdrom_crc(DiskSetImage& image);
 static void register_disk_control(void);
 static bool disk_set_eject_state(bool ejected);
 static bool disk_get_eject_state(void);
@@ -2775,7 +2776,7 @@ static bool disk_add_images(const char* path, std::vector<DiskSetImage>& images)
     return disk_add_cdrom(path, images);
 }
 
-static bool disk_add_cdrom(const char* path, std::vector<DiskSetImage>& images)
+static bool disk_add_cdrom(const char* path, std::vector<DiskSetImage>& images, const char* volume_label)
 {
     if (!IsCdRomUri(path) && !MediaFile::IsDirectory(path))
     {
@@ -2790,6 +2791,7 @@ static bool disk_add_cdrom(const char* path, std::vector<DiskSetImage>& images)
     DiskSetImage image;
     image.path = path;
     image.label = get_file_name(path, false);
+    image.volume_label = volume_label;
     image.image = 0;
     image.disk = 0;
     image.crc = 0;
@@ -2944,7 +2946,7 @@ static bool disk_insert(unsigned index, int drive)
 
     if (drive == DISK_DRIVE_CDROM)
     {
-        bool loaded = core->LoadMedia(image.path.c_str());
+        bool loaded = core->LoadMedia(image.path.c_str(), image.volume_label.c_str());
         drive_entry[DISK_DRIVE_CDROM] = loaded ? (int)index : -1;
 
         if (loaded)
@@ -3152,7 +3154,7 @@ static int find_cdrom_entry(u32 crc)
             continue;
 
         if (!image.crc_known)
-            image.crc_known = get_cdrom_crc(image.path.c_str(), &image.crc);
+            image.crc_known = get_cdrom_crc(image);
 
         if (image.crc_known && image.crc == crc)
             return (int)i;
@@ -3161,15 +3163,18 @@ static int find_cdrom_entry(u32 crc)
     return -1;
 }
 
-static bool get_cdrom_crc(const char* path, u32* crc)
+static bool get_cdrom_crc(DiskSetImage& image)
 {
     CdRomMedia media;
     media.Init();
 
-    if (!media.LoadFromFile(path, false))
+    bool loaded = image.volume_label.empty() ? media.LoadFromFile(image.path.c_str(), false) :
+        media.LoadFromFolder(image.path.c_str(), image.volume_label.c_str(), false);
+
+    if (!loaded)
         return false;
 
-    *crc = media.GetCRC();
+    image.crc = media.GetCRC();
     return true;
 }
 
@@ -3881,8 +3886,8 @@ static bool game_open(const char* path, bool* game)
         for (size_t j = 0; j < paths.size(); j++)
         {
             const char* path = paths[j].c_str();
-            bool added = cd && MediaFile::IsDirectory(path) ? disk_add_cdrom(path, disk_images) :
-                disk_add_images(path, disk_images);
+            bool added = cd && MediaFile::IsDirectory(path) ?
+                disk_add_cdrom(path, disk_images, game_disk.GetCdRomLabel()) : disk_add_images(path, disk_images);
 
             if (!added)
                 return false;

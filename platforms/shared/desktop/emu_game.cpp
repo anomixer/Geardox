@@ -278,7 +278,10 @@ bool emu_game_start(bool auto_state)
         bool floppies = false;
 
         if (!cdrom_list.empty())
-            emu_cdrom_playlist_load(cdrom_list.c_str(), &floppies);
+        {
+            if (emu_cdrom_playlist_load(cdrom_list.c_str(), &floppies) && cdrom_loaded)
+                emu_cdrom_playlist_select(cds[0].c_str());
+        }
         else if (!emu_cdrom_playlist_select(cds[0].c_str()))
             emu_cdrom_playlist_clear();
 
