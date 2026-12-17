@@ -103,7 +103,9 @@ static void overlay_settings(config_Machine* machine, const GDOX_Machine_Setting
 static void update_machines(void);
 static void apply_game_settings(void);
 static std::string write_list(const std::vector<std::string>& paths, const char* name);
+static std::string absolute_path(const std::string& path);
 static std::string relative_path(const std::string& path, const std::string& folder);
+static std::string descriptor_media_path(const std::string& path, const std::string& folder);
 static void save_synth_paths(GameDescriptor& out, const std::string& folder, bool image);
 static void merge_write_backs(FolderDisk_Result* merged, std::vector<std::string>* waiting);
 static void notify_write_back(const FolderDisk_Result& result);
@@ -865,7 +867,6 @@ bool emu_game_reset_settings(void)
     return cleared;
 }
 
-// The descriptor with its overrides as one file. Elsewhere than its folder, its paths become absolute
 bool emu_game_save_descriptor(const char* path, const char* program)
 {
     if (!emu_game_is_open())
@@ -876,41 +877,41 @@ bool emu_game_save_descriptor(const char* path, const char* program)
     if (IsValidPointer(program) && (program[0] != 0))
         out.Set("run", "exe", program);
 
-    std::string folder = trim_trailing_separators(path_directory(path));
-    std::string source = trim_trailing_separators(disk.GetSourcePath());
-    bool zip = ends_with_no_case(source.c_str(), ".zip");
-    bool in_source = !zip && (path_forward_slashes(folder) == path_forward_slashes(source));
-    std::string root = (in_source || zip) ? std::string(disk.GetRootPath()) : std::string();
-    char base[GDOX_MAX_PATH];
-    get_directory(disk.GetDescriptorPath(), base, sizeof(base));
+    std::string folder = absolute_path(path_directory(path));
+    std::string source = relative_path(absolute_path(disk.GetSourcePath()), folder);
 
-    if (folder != trim_trailing_separators(base))
+    if (source == ".")
+        out.Unset("game", "source");
+    else
     {
-        if (!in_source)
-            out.Set("game", "source", disk.GetSourceSetting().c_str());
+        source += disk.GetSourceSetting().substr(strlen(disk.GetSourcePath()));
+        out.Set("game", "source", source.c_str());
+    }
 
-        save_synth_paths(out, root, false);
+    save_synth_paths(out, folder, false);
 
-        static const char* const k_lists[3] = { "floppy_a", "floppy_b", "cdrom" };
+    static const char* const k_lists[3] = { "floppy_a", "floppy_b", "cdrom" };
 
-        for (int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
+    {
+        const std::vector<std::string>& paths = i < 2 ? disk.GetFloppies(i) : disk.GetCdRoms();
+        std::string value;
+
+        for (size_t p = 0; p < paths.size(); p++)
         {
-            const std::vector<std::string>& paths = i < 2 ? disk.GetFloppies(i) : disk.GetCdRoms();
-            std::string value;
-
-            for (size_t p = 0; p < paths.size(); p++)
-                value += (p > 0 ? ", " : "") + relative_path(paths[p], root);
-
-            if (!value.empty())
-                out.Set("drives", k_lists[i], value.c_str());
+            std::string media = paths[p] == disk.GetRootPath() ? "." : descriptor_media_path(paths[p], folder);
+            value += (p > 0 ? ", " : "") + media;
         }
 
-        for (int i = 1; i < GDOX_MAX_HARD_DISKS; i++)
-        {
-            if (disk.GetHardDisk(i)[0] != 0)
-                out.Set("drives", GameDescriptor::GetHardDiskKey(i),
-                    relative_path(disk.GetHardDisk(i), in_source ? root : std::string()).c_str());
-        }
+        if (!value.empty())
+            out.Set("drives", k_lists[i], value.c_str());
+    }
+
+    for (int i = 1; i < GDOX_MAX_HARD_DISKS; i++)
+    {
+        if (disk.GetHardDisk(i)[0] != 0)
+            out.Set("drives", GameDescriptor::GetHardDiskKey(i),
+                relative_path(absolute_path(disk.GetHardDisk(i)), folder).c_str());
     }
 
     out.SetKeys(emu_get_core()->GetKeyMap()->GetMerged());
@@ -1507,6 +1508,36 @@ void emu_game_refresh_settings(void)
         apply_game_settings();
 }
 
+static std::string absolute_path(const std::string& path)
+{
+#if defined(_WIN32)
+    wchar_t full[GDOX_MAX_PATH];
+    DWORD length = GetFullPathNameW(utf8_to_wstring(path.c_str()).c_str(), GDOX_MAX_PATH, full, NULL);
+    if (length && (length < GDOX_MAX_PATH))
+        return path_forward_slashes(wstring_to_utf8(full));
+#else
+    bool folder = MediaFile::IsDirectory(path.c_str());
+    char* full = realpath(folder ? path.c_str() : path_directory(path).c_str(), NULL);
+    if (full)
+    {
+        std::string result(full);
+        free(full);
+        return folder ? result : path_join(result, path_filename(path));
+    }
+#endif
+
+    if (is_absolute_path(path))
+        return path;
+
+    char* directory = SDL_GetCurrentDirectory();
+    if (!directory)
+        return path;
+
+    std::string result = path_join(directory, path);
+    SDL_free(directory);
+    return result;
+}
+
 static std::string relative_path(const std::string& path, const std::string& folder)
 {
     std::string prefix = path_forward_slashes(trim_trailing_separators(folder)) + "/";
@@ -1519,6 +1550,21 @@ static std::string relative_path(const std::string& path, const std::string& fol
         return path;
 
     return normal.substr(prefix.size());
+}
+
+static std::string descriptor_media_path(const std::string& path, const std::string& folder)
+{
+    if (ends_with_no_case(disk.GetSourcePath(), ".zip"))
+    {
+        std::string inside = relative_path(path, disk.GetRootPath());
+
+        if (inside != path)
+            return inside;
+    }
+
+    std::string full = absolute_path(path);
+    std::string relative = relative_path(full, folder);
+    return relative == "." ? full : relative;
 }
 
 static void save_synth_paths(GameDescriptor& out, const std::string& folder, bool image)
@@ -1534,8 +1580,10 @@ static void save_synth_paths(GameDescriptor& out, const std::string& folder, boo
 
         if (image && (relative_path(path, config_temp_path) != path))
             out.Unset("sound", k_keys[i]);
-        else
+        else if (image)
             out.Set("sound", k_keys[i], relative_path(path, folder).c_str());
+        else
+            out.Set("sound", k_keys[i], descriptor_media_path(path, folder).c_str());
     }
 }
 
