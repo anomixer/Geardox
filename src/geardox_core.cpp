@@ -2052,7 +2052,8 @@ bool GeardoxCore::SaveState(std::ostream& stream, size_t& size, bool screenshot,
     }
 
     state_media.cdrom_inserted = m_media->IsReady();
-    state_media.cdrom_crc = m_media->GetCRC();
+    if (state_media.cdrom_inserted && !m_media->GetStateCRC(&state_media.cdrom_crc))
+        return FailState("Unable to identify the CD-ROM disc");
 
     for (int i = 0; i < GDOX_MAX_HARD_DISKS; i++)
     {
@@ -2124,7 +2125,7 @@ bool GeardoxCore::SaveState(std::ostream& stream, size_t& size, bool screenshot,
     header.version = GDOX_SAVESTATE_VERSION;
     header.timestamp = (s64)time(NULL);
     strncpy_fit(header.rom_name, m_media->GetFileName(), sizeof(header.rom_name));
-    header.rom_crc = m_media->GetCRC();
+    header.rom_crc = state_media.cdrom_crc;
     strncpy_fit(header.emu_build, GDOX_VERSION, sizeof(header.emu_build));
 
     Debug("Save state header magic: 0x%08X", header.magic);
@@ -2266,6 +2267,11 @@ bool GeardoxCore::LoadState(std::istream& stream, GDOX_SaveState_Media* media, b
     if ((header.version < GDOX_SAVESTATE_MIN_VERSION) || (header.version > GDOX_SAVESTATE_VERSION))
         return FailState("Invalid save state version: %u", header.version);
 
+    u32 disc_crc = 0;
+
+    if (m_media->IsReady() && !m_media->GetStateCRC(&disc_crc))
+        return FailState("Unable to identify the CD-ROM disc");
+
 #if !defined(__LIBRETRO__)
     if (is_desktop_savestate)
     {
@@ -2281,7 +2287,7 @@ bool GeardoxCore::LoadState(std::istream& stream, GDOX_SaveState_Media* media, b
         if (desktop_header.size != size)
             return FailState("Invalid save state size: %u", desktop_header.size);
 
-        if (desktop_header.rom_crc != m_media->GetCRC())
+        if (desktop_header.rom_crc != disc_crc)
             return FailState("Invalid save state media crc: 0x%08X", desktop_header.rom_crc);
     }
 #endif
@@ -2368,10 +2374,8 @@ bool GeardoxCore::LoadState(std::istream& stream, GDOX_SaveState_Media* media, b
             return FailState("Save state is for another disk in floppy drive %d", i + 1);
     }
 
-    bool other_disc = state_media.cdrom_inserted ?
-        (m_media->IsReady() ? state_media.cdrom_crc != m_media->GetCRC() : mount) : (mount && m_media->IsReady());
-
-    if (other_disc)
+    if ((state_media.cdrom_inserted != m_media->IsReady()) ||
+        (state_media.cdrom_inserted && (state_media.cdrom_crc != disc_crc)))
         return FailState("Save state is for another CD-ROM disc");
 
     if (restore_disks)

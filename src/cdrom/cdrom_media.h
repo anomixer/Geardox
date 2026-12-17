@@ -51,6 +51,7 @@ public:
     void Reset();
     bool IsReady();
     u32 GetCRC();
+    bool GetStateCRC(u32* crc) const;
     const char* GetFileName();
     const char* GetFileExtension();
     const std::vector<CdRomImage::Track>& GetTracks();
