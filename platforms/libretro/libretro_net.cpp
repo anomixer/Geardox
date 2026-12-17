@@ -28,7 +28,7 @@ enum Libretro_Net_Packet
     LIBRETRO_NET_PACKET_PEERS
 };
 
-static const char k_protocol_version[] = "geardox-net-1";
+static const char k_protocol_version[] = "geardox-net-2";
 
 static GeardoxCore* net_core = NULL;
 static libretro_net_event_t net_event = NULL;
@@ -38,6 +38,7 @@ static bool net_active = false;
 static bool net_host = false;
 static int net_machine = 0;
 static int net_machine_count = 0;
+static u8 net_machine_mask = 0;
 static int net_clients[NET_SWITCH_PORTS];
 static u8 net_packet[NETWORK_FRAME_MAX + 1];
 
@@ -54,7 +55,7 @@ static int find_port(uint16_t client_id);
 static void move_serial(NetworkPort* port);
 static void route_serial(int from, int channel, int to, int kind, const u8* data, int size);
 static void deliver_serial(int target, int channel, int from, int kind, const u8* data, int size);
-static void serial_disconnect_all(void);
+static void serial_disconnect(u8 mask);
 
 void libretro_net_init(retro_environment_t environ_cb, GeardoxCore* core, libretro_net_event_t event_cb)
 {
@@ -145,6 +146,7 @@ static void RETRO_CALLCONV net_start(uint16_t client_id, retro_netpacket_send_t 
     net_host = client_id == 0;
     net_machine = net_host ? 1 : 0;
     net_machine_count = net_host ? 1 : 0;
+    net_machine_mask = net_host ? 1 : 0;
     net_switch->Reset();
     net_switch->OpenPort(1);
 
@@ -193,17 +195,17 @@ static void RETRO_CALLCONV net_receive(const void* buf, size_t len, uint16_t cli
             }
             break;
         case LIBRETRO_NET_PACKET_PEERS:
-            if (!net_host && (len >= 3))
+            if (!net_host && (client_id == 0) && (len == 4))
             {
-                int count = net_machine_count;
                 net_machine = data[1];
                 net_machine_count = data[2];
 
-                if (net_machine_count < count)
-                    serial_disconnect_all();
-
-                if (net_machine_count != count)
+                if (net_machine_mask != data[3])
+                {
+                    serial_disconnect(net_machine_mask & ~data[3]);
+                    net_machine_mask = data[3];
                     net_core->GetNetworkPort()->DeliverSerialResync();
+                }
             }
             break;
         default:
@@ -218,9 +220,10 @@ static void RETRO_CALLCONV net_stop(void)
     net_send = NULL;
     net_machine = 0;
     net_machine_count = 0;
+    net_machine_mask = 0;
     net_switch->Reset();
     net_switch->OpenPort(1);
-    serial_disconnect_all();
+    serial_disconnect(0xFF);
 
     if (IsValidPointer(net_event))
         net_event(LIBRETRO_NET_STOPPED, 0);
@@ -267,6 +270,7 @@ static bool RETRO_CALLCONV net_connected(uint16_t client_id)
         net_clients[i] = client_id;
         net_switch->OpenPort(i);
         net_machine_count++;
+        net_machine_mask |= 1 << (i - 1);
         send_peers();
         net_core->GetNetworkPort()->DeliverSerialResync();
 
@@ -292,6 +296,7 @@ static void RETRO_CALLCONV net_disconnected(uint16_t client_id)
     net_clients[port] = -1;
     net_switch->ClosePort(port);
     net_machine_count--;
+    net_machine_mask &= ~(1 << (port - 1));
     send_peers();
     net_core->GetNetworkPort()->DeliverSerialDisconnect(port);
     net_core->GetNetworkPort()->DeliverSerialResync();
@@ -329,7 +334,7 @@ static void send_peers(void)
         if (net_clients[i] < 0)
             continue;
 
-        u8 packet[3] = { LIBRETRO_NET_PACKET_PEERS, (u8)i, (u8)net_machine_count };
+        u8 packet[4] = { LIBRETRO_NET_PACKET_PEERS, (u8)i, (u8)net_machine_count, net_machine_mask };
         net_send(RETRO_NETPACKET_RELIABLE, packet, sizeof(packet), (uint16_t)net_clients[i]);
     }
 }
@@ -405,13 +410,16 @@ static void deliver_serial(int target, int channel, int from, int kind, const u8
     net_send(RETRO_NETPACKET_RELIABLE, packet, (size_t)size + 5, (uint16_t)net_clients[target]);
 }
 
-static void serial_disconnect_all(void)
+static void serial_disconnect(u8 mask)
 {
-    if (!IsValidPointer(net_core))
+    if (!mask || !IsValidPointer(net_core))
         return;
 
     for (int machine = 1; machine <= NET_SWITCH_MACHINES; machine++)
-        net_core->GetNetworkPort()->DeliverSerialDisconnect(machine);
+    {
+        if (mask & (1 << (machine - 1)))
+            net_core->GetNetworkPort()->DeliverSerialDisconnect(machine);
+    }
 }
 
 static int find_port(uint16_t client_id)
