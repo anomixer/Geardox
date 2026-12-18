@@ -106,6 +106,7 @@ public:
     bool SendSerial(int channel, int to, int kind, const u8* data, int size);
     void QueueSerial(int channel, int from, int kind, const u8* data, int size);
     bool TakeSerial(Net_Session_Serial* serial);
+    void ClearSerial();
 
 private:
     struct Net_Session_Link

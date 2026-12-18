@@ -40,6 +40,7 @@ EXTERN bool emu_net_is_active(void);
 EXTERN bool emu_net_is_connected(void);
 EXTERN bool emu_net_has_device(void);
 EXTERN NetSession* emu_net_get_session(void);
+EXTERN void emu_net_clear_queues(void);
 EXTERN void emu_net_state_loaded(void);
 EXTERN void emu_net_set_command_line(int mode, const char* host, int port);
 EXTERN void emu_net_start_command_line(void);

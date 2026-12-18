@@ -1244,3 +1244,8 @@ bool NetSession::TakeSerial(Net_Session_Serial* serial)
 {
     return m_serial.Pop(&serial->channel, &serial->kind, &serial->from, serial->data, &serial->size);
 }
+
+void NetSession::ClearSerial()
+{
+    m_serial.Clear();
+}
