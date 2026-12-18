@@ -35,7 +35,7 @@ static float mouse_remainder_x = 0.0f;
 static float mouse_remainder_y = 0.0f;
 static bool keyboard_scancode_down[SDL_SCANCODE_COUNT] = { };
 
-static void input_update(bool check_shortcuts);
+static void input_update(void);
 static GDOX_Joystick_State input_build_joystick(void);
 static void keyboard_send_key(SDL_Scancode scancode, bool pressed);
 static bool keyboard_captures_event(const SDL_Event* event);
@@ -93,7 +93,7 @@ void events_emu(const SDL_Event* event, bool shortcut_consumed)
                 !emu_key_mapper_is_open())
                 mouse_buttons |= button;
 
-            input_update(true);
+            input_update();
             input_updated = true;
             break;
         }
@@ -104,7 +104,7 @@ void events_emu(const SDL_Event* event, bool shortcut_consumed)
         case SDL_EVENT_GAMEPAD_BUTTON_UP:
         case SDL_EVENT_GAMEPAD_AXIS_MOTION:
         {
-            input_update(true);
+            input_update();
             input_updated = true;
             break;
         }
@@ -120,7 +120,7 @@ void events_emu(void)
         return;
 
     SDL_PumpEvents();
-    input_update(true);
+    input_update();
     input_updated = true;
 }
 
@@ -129,7 +129,7 @@ void events_sync_input(void)
     events_release_keyboard();
     events_release_mouse();
     SDL_PumpEvents();
-    input_update(false);
+    input_update();
 }
 
 void events_release_keyboard(void)
@@ -167,16 +167,10 @@ bool events_input_updated(void)
     return input_updated;
 }
 
-static void input_update(bool check_shortcuts)
+static void input_update(void)
 {
     emu_set_joystick_state(input_build_joystick());
     emu_set_mouse_buttons(mouse_buttons);
-
-    if (check_shortcuts)
-    {
-        for (int i = 0; i < GDOX_MAX_GAMEPADS; i++)
-            gamepad_check_shortcuts(i);
-    }
 }
 
 // The left stick and the D-pad move stick A, the right stick's throttle is stick B's Y
