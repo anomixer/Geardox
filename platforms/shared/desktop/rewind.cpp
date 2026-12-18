@@ -22,7 +22,6 @@
 #include "emu.h"
 #include "emu_hard_disk.h"
 #include "config.h"
-#include "events.h"
 #include "geardox.h"
 #include "common/memory_stream.h"
 #include "audio/audio.h"
@@ -993,7 +992,7 @@ static bool load_snapshot(const u8* blob, int age)
 #if defined(REWIND_CHECK)
         check_picture(age);
 #endif
-        events_sync_input();
+        emu_input_state_restored();
     }
 
     return ok;

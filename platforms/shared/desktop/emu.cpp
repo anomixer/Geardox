@@ -1346,6 +1346,12 @@ void emu_debug_state_restored(void)
     emu_machine_generation++;
 }
 
+void emu_input_state_restored(void)
+{
+    events_sync_input();
+    geardox->ReleaseAllKeys();
+}
+
 void update_savestates_data(void)
 {
     emu_savestates_generation++;
@@ -2447,7 +2453,7 @@ static void after_state_loaded(const char* path, int index)
     emu_floppy_reconcile();
     emu_hard_disk_state_loaded(false);
     emu_debug_state_restored();
-    events_sync_input();
+    emu_input_state_restored();
     rewind_reset();
     emu_midi_state_loaded();
     emu_net_state_loaded();
