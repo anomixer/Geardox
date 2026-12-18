@@ -380,7 +380,6 @@ bool emu_floppy_discard(int drive)
     return mount(drive, hosts[drive].entry, true);
 }
 
-// A disk restored from a save state has no file to save into, so it stays protected until saved as one
 bool emu_floppy_set_write_protected(int drive, bool write_protected)
 {
     if (!valid_drive(drive))
@@ -388,7 +387,7 @@ bool emu_floppy_set_write_protected(int drive, bool write_protected)
 
     FloppyDisk* disk = emu_get_core()->GetFloppy(drive);
 
-    if (!disk->IsInserted() || (hosts[drive].state_owned && !write_protected))
+    if (!disk->IsInserted() || (!write_protected && hosts[drive].working_path.empty()))
         return false;
 
     disk->SetWriteProtected(write_protected);
@@ -513,14 +512,18 @@ void emu_floppy_reconcile(void)
             continue;
         }
 
-        if (!hosts[i].source_path.empty() && hosts[i].base_crc == disk->GetBaseCRC())
-            continue;
+        if (hosts[i].source_path.empty() || (hosts[i].base_crc != disk->GetBaseCRC()))
+        {
+            clear_host(i);
+            hosts[i].state_owned = true;
+            hosts[i].base_crc = disk->GetBaseCRC();
+        }
 
-        clear_host(i);
-        hosts[i].state_owned = true;
-        hosts[i].base_crc = disk->GetBaseCRC();
-        disk->SetWriteProtected(true);
-        disk->ClearDirty();
+        if (hosts[i].working_path.empty())
+        {
+            disk->SetWriteProtected(true);
+            disk->ClearDirty();
+        }
     }
 }
 
