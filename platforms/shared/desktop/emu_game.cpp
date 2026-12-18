@@ -145,7 +145,6 @@ bool emu_game_open(const GameDisk_Found& found, int game_target, int program)
     saved_boot_device = emu_get_core()->GetBootDevice();
     update_machines();
     apply_game_settings();
-    emu_audio_update_levels();
     prepare_config = emu_get_core()->GetPendingMachineConfig();
     preparing = true;
     prepared = false;
@@ -308,6 +307,7 @@ bool emu_game_start(bool auto_state)
     core->SetBootDevice(disk.GetDescriptor().GetInfo().boot_floppy ? GDOX_BOOT_DEVICE_FLOPPY_0 : GDOX_BOOT_DEVICE_HARD_DISK);
     emu_update_joystick_type();
     emu_update_cga_output();
+    emu_audio_update_levels();
     config_push_recent_game(disk.GetDescriptorPath());
 
     if (disk.GetRecovery().done || disk.GetRecovery().refused)
