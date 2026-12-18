@@ -77,7 +77,6 @@ static std::string saves_path;
 static std::map<std::string, Save_Report> save_reports;
 static std::string last_report;
 static const FolderDisk_Result k_no_result = FolderDisk_Result();
-static bool game_floppies[2] = { false, false };
 static bool game_cdrom = false;
 static std::string floppy_lists[2];
 static std::string cdrom_list;
@@ -267,9 +266,7 @@ bool emu_game_start(bool auto_state)
         if (floppy_lists[drive].empty())
             continue;
 
-        game_floppies[drive] = emu_floppy_insert(drive, floppy_lists[drive].c_str(), false, disk.IsWritingToSaves());
-
-        if (!game_floppies[drive])
+        if (!emu_floppy_insert_game(drive, floppy_lists[drive].c_str(), disk.IsWritingToSaves()))
             gui_notify(gui_NotificationWarning, ICON_MD_SAVE, "Unable to insert the game's floppy",
                 floppy_lists[drive].c_str());
     }
@@ -346,7 +343,7 @@ bool emu_game_close(bool force)
 
     for (int drive = 0; !force && (drive < config_floppy_drives); drive++)
     {
-        if (game_floppies[drive] && core->GetFloppy(drive)->IsDirty() && !emu_floppy_save(drive))
+        if (emu_floppy_is_game_disk(drive) && core->GetFloppy(drive)->IsDirty() && !emu_floppy_save(drive))
         {
             error_text = format_string("Unable to save changes in floppy drive %d. The game is still open.", drive + 1);
 
@@ -384,12 +381,7 @@ bool emu_game_close(bool force)
 
     for (int drive = 0; drive < config_floppy_drives; drive++)
     {
-        if (!game_floppies[drive])
-            continue;
-
-        if (emu_floppy_eject(drive, false))
-            game_floppies[drive] = false;
-        else if (!force)
+        if (emu_floppy_is_game_disk(drive) && !emu_floppy_eject(drive, false) && !force)
             return false;
     }
 
