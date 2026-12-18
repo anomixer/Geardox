@@ -374,6 +374,11 @@ bool rewind_pop(double seconds)
 
     bool ok = load_snapshot(newest, 0);
     drop_newest();
+
+    Video* video = emu_get_core()->GetVideo();
+    if (ok && (count > 0) && video->HasVoodoo())
+        memset(video->GetVoodoo()->GetTrex()->GetDirtyPages(), 1, VOODOO_TREX_PAGES);
+
     update_keyframe_debt();
     return ok;
 }
