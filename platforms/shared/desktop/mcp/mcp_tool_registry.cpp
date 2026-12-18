@@ -228,7 +228,7 @@ static const McpToolCategory kMcpToolCategories[] =
     {"hardware_floppy", "The 82077 floppy controller, and reading a track's sectors."},
     {"hardware_hard_disk", "The IDE channels, and reading hard disk sectors."},
     {"media", "Load media and games, the CD-ROM tray and playlist, insert, create, eject, swap and write-protect floppies, attach, detach, flush and save hard disks, recent media and the open game."},
-    {"capture", "Screenshots and AVI video recording."},
+    {"capture", "Screenshots, audio samples and AVI video recording."},
     {"state", "Save state slots, and saving or loading state in a slot or a file."},
     {"rewind", "The rewind buffer and seeking its snapshots."},
     {"input", "The joystick, the mouse and the PC keyboard, typed text, frame-timed input macros, the host key map and the keyboard mapper."},
@@ -316,7 +316,7 @@ static const char* const kMcpMediaTools[] =
 
 static const char* const kMcpCaptureTools[] =
 {
-    "get_screenshot", "start_video_recording", "stop_video_recording"
+    "get_screenshot", "get_audio_samples", "start_video_recording", "stop_video_recording"
 };
 
 static const char* const kMcpStateTools[] =
@@ -352,7 +352,7 @@ static const char* const kMcpDirectTools[] =
 {
     "load_media", "get_media_info", "debug_pause", "debug_continue", "debug_step_into", "debug_step_over",
     "debug_step_out", "debug_get_status", "get_i386_status", "read_memory", "write_memory", "get_disassembly",
-    "breakpoints", "get_screenshot", "get_text_screen", "keyboard_key", "keyboard_type"
+    "breakpoints", "get_screenshot", "get_audio_samples", "get_text_screen", "keyboard_key", "keyboard_type"
 };
 
 static const McpToolCategoryTools kMcpToolCategoryTools[] =

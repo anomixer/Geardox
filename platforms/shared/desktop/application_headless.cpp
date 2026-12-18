@@ -53,16 +53,16 @@ int application_headless_init(const ApplicationParams& params)
     if (!SDL_Init(0))
     {
         Error("Failed to initialize SDL (headless)");
+        SDL_Quit();
         return 1;
     }
 
-    if (!emu_init())
+    if (!emu_init(false))
     {
         Error("Failed to initialize emulator");
+        SDL_Quit();
         return 2;
     }
-
-    emu_audio_mute(true);
 
     gui_debug_init();
     emu_apply_machine_settings();

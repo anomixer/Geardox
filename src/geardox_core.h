@@ -227,6 +227,7 @@ private:
     template<bool debugger>
     GDOX_Run_Result RunToFrameTemplate(u8* frame_buffer, s16* sample_buffer, int* sample_count, GDOX_Debug_Run* debug,
         bool render, u32 slice_clocks = 0);
+    void ResetFrameSlice();
     void FinishSlice(s16* sample_buffer, int* sample_count);
     template<bool debugger>
     bool RunFrame(u64 frame_start);
@@ -265,7 +266,9 @@ private:
     void Reset();
     void ResetCPU();
     u8 GetAutoFloppyType(int drive);
+    void ResolveFloppyTypes();
     void ResolveMachineConfig();
+    void UpdateMachineReport();
     void ApplyHardDisks();
     bool AttachFolderDisk(int id, FolderDisk* disk);
     bool CloseHardDisk(int id, bool force = false);
@@ -334,6 +337,7 @@ private:
     GDOX_Machine_Settings m_machine_settings;
     GDOX_Machine_Settings m_game_settings;
     std::string m_game_name;
+    std::string m_machine_title;
     bool m_game;
     GDOX_Machine_Bus_Waits m_card_bus_waits;
     GDOX_Machine_Bus_Timing m_card_bus_timing;

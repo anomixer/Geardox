@@ -185,10 +185,7 @@ void SoundBlaster::ResetDSP()
     m_state.rate_numerator = k_sound_blaster_default_rate;
     m_state.rate_denominator = 1;
     m_state.block_size = k_sound_blaster_default_block;
-    m_state.left_sample = 0;
-    m_state.right_sample = 0;
-    m_state.previous_left_sample = 0;
-    m_state.previous_right_sample = 0;
+    ClearSamples();
     m_state.adpcm_reference = 0x80;
     m_state.adpcm_step = 0;
     m_state.adpcm_codes = 0;
@@ -199,6 +196,12 @@ void SoundBlaster::ResetDSP()
 void SoundBlaster::Tick()
 {
     SoundBlaster_Transfer& transfer = m_state.transfer;
+
+    if (unlikely(m_state.final_sample))
+    {
+        ClearSamples();
+        return;
+    }
 
     if (transfer.format == SOUND_BLASTER_FORMAT_SILENCE)
     {
@@ -387,6 +390,11 @@ void SoundBlaster::EndBlock()
     }
 
     StopTransfer();
+
+    if (transfer.input || transfer.format == SOUND_BLASTER_FORMAT_SILENCE)
+        ClearSamples();
+    else
+        m_state.final_sample = true;
 }
 
 void SoundBlaster::StopTransfer()
@@ -404,7 +412,12 @@ void SoundBlaster::StopTransfer()
     m_state.transfer.high_speed = false;
     m_state.transfers_needed = 0;
     m_state.latch_count = 0;
+}
+
+void SoundBlaster::ClearSamples()
+{
     m_state.phase = 0;
+    m_state.final_sample = false;
     m_state.left_sample = 0;
     m_state.right_sample = 0;
     m_state.previous_left_sample = 0;
@@ -1151,6 +1164,15 @@ void SoundBlaster::StartTransfer(u8 format, bool auto_init, bool input, u32 leng
 
     StopTransfer();
 
+    if (m_state.final_sample && !input && format != SOUND_BLASTER_FORMAT_SILENCE)
+    {
+        m_state.previous_left_sample = m_state.left_sample;
+        m_state.previous_right_sample = m_state.right_sample;
+        m_state.final_sample = false;
+    }
+    else
+        ClearSamples();
+
     transfer.format = format;
     transfer.auto_init = auto_init;
     transfer.input = input;
@@ -1195,6 +1217,7 @@ void SoundBlaster::SetDirect(u8 value)
 {
     s16 sample = (s16)((u16)(value ^ 0x80) << 8);
 
+    m_state.final_sample = false;
     m_state.left_sample = sample;
     m_state.right_sample = sample;
     m_state.previous_left_sample = sample;
@@ -1410,14 +1433,40 @@ void SoundBlaster::WriteMixer(u8 value)
             {
                 int low = (value & 0x01) != 0 ? 0 : (value & 0x02) != 0 ? 1 : (value & 0x08) != 0 ? 3 : m_state.dma_8;
                 int high = (value & 0x20) != 0 ? 5 : (value & 0x40) != 0 ? 6 : (value & 0x80) != 0 ? 7 : -1;
+                bool pcm16 = m_state.transfer.format == SOUND_BLASTER_FORMAT_PCM16;
+                bool word = pcm16 && high >= 0;
+                bool changed = GetChannel() != (word ? high : low);
+                bool move_e2 = m_state.e2_pending && low != m_state.dma_8;
 
-                SetRequest(false);
+                if (changed)
+                {
+                    SetRequest(false);
+                    DropAhead();
+
+                    if (pcm16 && word != IsWordChannel() && m_state.transfers_needed != 0)
+                    {
+                        if (word)
+                        {
+                            m_state.latch_count &= 0xFE;
+                            m_state.transfers_needed = (u8)((m_state.transfers_needed + 1) / 2);
+                        }
+                        else
+                            m_state.transfers_needed *= 2;
+                    }
+                }
+
+                if (move_e2)
+                    m_dma->SetRequest(m_state.dma_8, false);
+
                 m_state.dma_8 = low;
                 m_state.dma_16 = high;
                 UpdateResources();
 
-                if (m_state.transfers_needed != 0)
+                if (changed && m_state.transfers_needed != 0)
                     SetRequest(!m_state.transfer.paused);
+
+                if (m_state.e2_pending && (move_e2 || changed))
+                    m_dma->SetRequest(low, true);
                 break;
             }
             default:
@@ -1509,10 +1558,10 @@ void SoundBlaster::UpdateIRQ()
         return;
 
     if (m_asserted_line >= 0)
-        m_pic->SetIRQLine(m_asserted_line, false);
+        m_pic->SetIRQLine(m_asserted_line, false, PIC::PIC_SOURCE_SOUND_BLASTER);
 
     if (line >= 0)
-        m_pic->SetIRQLine(line, true);
+        m_pic->SetIRQLine(line, true, PIC::PIC_SOURCE_SOUND_BLASTER);
 
     m_asserted_line = line;
 }
@@ -1685,6 +1734,7 @@ void SoundBlaster::Serialize(StateSerializer& serializer)
     G_SERIALIZE(serializer, m_state.right_sample);
     G_SERIALIZE(serializer, m_state.previous_left_sample);
     G_SERIALIZE(serializer, m_state.previous_right_sample);
+    G_SERIALIZE(serializer, m_state.final_sample);
     G_SERIALIZE(serializer, m_state.speaker);
     G_SERIALIZE(serializer, m_state.adpcm_reference);
     G_SERIALIZE(serializer, m_state.adpcm_step);

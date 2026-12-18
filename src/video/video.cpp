@@ -1560,7 +1560,8 @@ void Video::UpdateGeometry()
 
 void Video::UpdateIRQ()
 {
-    m_pic->SetIRQLine(k_video_irq, m_state.vertical_interrupt && (m_state.crtc[k_video_cr_retrace_end] & 0x20) == 0);
+    bool irq = m_state.vertical_interrupt && (m_state.crtc[k_video_cr_retrace_end] & 0x20) == 0;
+    m_pic->SetIRQLine(k_video_irq, irq, PIC::PIC_SOURCE_VIDEO);
 }
 
 void Video::UpdateDACColor(int index)

@@ -583,7 +583,7 @@ void FloppyDisk::SanitizeState()
         return;
     }
 
-    m_state.media = (u8)MIN((int)m_state.media, (int)FLOPPY_MEDIA_2HD);
+    m_state.media = (u8)MIN((int)m_state.media, (int)FLOPPY_MEDIA_ED);
     m_state.rpm = m_state.rpm == 360 ? 360 : 300;
     u32 kept = 0;
 

@@ -28,7 +28,7 @@ INLINE void SoundBlaster::Clock(u32 clocks)
     if (unlikely(m_state.trigger_clocks != 0))
         ClockTrigger(clocks);
 
-    if (!IsRunning())
+    if (!IsRunning() && !m_state.final_sample)
         return;
 
     u64 period = GetPeriod();

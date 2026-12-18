@@ -114,6 +114,7 @@ public:
         s16 right_sample;
         s16 previous_left_sample;
         s16 previous_right_sample;
+        bool final_sample;
         bool speaker;
 
         u8 adpcm_reference;
@@ -178,6 +179,7 @@ private:
     void ConsumeUnits(u32 units);
     void EndBlock();
     void StopTransfer();
+    void ClearSamples();
     void RequestFrame();
     void ReadAhead();
     bool TakeAhead(u32 units);

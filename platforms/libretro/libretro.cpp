@@ -116,7 +116,6 @@ static int current_screen_height = 0;
 static float current_aspect_ratio = 0.0f;
 static float current_fps = 60.0f;
 static u8* network_frame = NULL;
-static bool network_card_added = false;
 static int serial_link_option = 0;
 static int serial_link_visible = -1;
 static float aspect_ratio = 0.0f;
@@ -171,6 +170,7 @@ struct DiskSetImage
     std::string path;
     std::string label;
     std::string label_suffix;
+    std::string volume_label;
     int image;
     int disk;
     u32 crc;
@@ -222,12 +222,11 @@ static void set_machine_config(void);
 static void report_machine(void);
 static void show_message(const char* message, unsigned priority, enum retro_log_level level);
 static void network_event(int event, int machine);
-static void apply_serial_link(void);
 static int network_boost(void);
 static void get_system_av_info(struct retro_system_av_info* info);
 static void audio_buffer_status(bool active, unsigned occupancy, bool underrun_likely);
 static void update_frameskip(void);
-static void midi_begin_frame(int av_enable);
+static void midi_begin_frame(int av_enable, bool fast);
 static void midi_end_frame(int av_enable, int frame_samples);
 static void midi_write(MidiOut* midi);
 static void midi_create_folders(const std::string& mt32, const std::string& soundfonts);
@@ -270,7 +269,7 @@ static void create_temp_path(void);
 static std::string get_save_folder(const char* folder);
 static void log_write_back(void);
 static bool disk_add_images(const char* path, std::vector<DiskSetImage>& images);
-static bool disk_add_cdrom(const char* path, std::vector<DiskSetImage>& images);
+static bool disk_add_cdrom(const char* path, std::vector<DiskSetImage>& images, const char* volume_label = "");
 static bool disk_add_playlist(const char* path, std::vector<DiskSetImage>& images);
 static bool disk_add_floppy_images(const char* path, std::vector<DiskSetImage>& images);
 static bool disk_add_save_disk(const std::string& name, const char* label, const char* volume, std::vector<DiskSetImage>& images);
@@ -286,7 +285,7 @@ static bool mount_state_media(const GDOX_SaveState_Media& media);
 static bool mount_entries(const int* entries);
 static int find_floppy_entry(u32 crc);
 static int find_cdrom_entry(u32 crc);
-static bool get_cdrom_crc(const char* path, u32* crc);
+static bool get_cdrom_crc(DiskSetImage& image);
 static void register_disk_control(void);
 static bool disk_set_eject_state(bool ejected);
 static bool disk_get_eject_state(void);
@@ -498,7 +497,6 @@ void retro_deinit(void)
     SafeDeleteArray(network_frame);
     SafeDelete(core);
     MediaFile::SetVfsInterface(NULL);
-    network_card_added = false;
 
     message_interface_version = 0;
     libretro_supports_bitmasks = false;
@@ -708,7 +706,22 @@ void retro_run(void)
     bool powered = core->IsPoweredOn();
     int boost = network_boost();
     bool frame_ended = true;
-    midi_begin_frame(av_enable);
+
+    bool fast = false;
+    if (!environ_cb(RETRO_ENVIRONMENT_GET_FASTFORWARDING, &fast))
+        fast = false;
+
+    bool hidden = (av_enable & (RETRO_AV_ENABLE_AUDIO | RETRO_AV_ENABLE_VIDEO)) == 0;
+    bool restored = (midi_restores & 1) != 0;
+    bool discard_midi = speculative || (hidden && !fast && !restored);
+    MidiOut* midi = core->GetAudio()->GetMidiOut();
+    MidiOut::MidiOut_Capture capture = midi->GetCapture();
+
+    if (discard_midi)
+        midi->SetCapture(MidiOut::MIDI_OUT_CAPTURE_OFF);
+    else
+        midi_begin_frame(av_enable, fast);
+
     libretro_net_begin_run(av_enable);
 
     if (libretro_net_is_active())
@@ -720,7 +733,11 @@ void retro_run(void)
         core->RunToFrame(frame_buffer, audio_buf, &audio_sample_count, render);
 
     libretro_net_end_run();
-    midi_end_frame(av_enable, audio_sample_count / 2);
+
+    if (discard_midi)
+        midi->SetCapture(capture);
+    else
+        midi_end_frame(av_enable, audio_sample_count / 2);
 
     if (!secondary_instance && !speculative)
     {
@@ -1124,9 +1141,27 @@ static void unload_content(void)
 
 static void set_machine_config(void)
 {
-    core->SetMachineSettings(machine_settings);
+    GDOX_Machine_Settings settings = machine_settings;
+    const GDOX_Machine_Settings& game = core->GetGameSettings();
+    bool network = libretro_net_is_active();
 
-    if (floppy_drive == 1 && core->GetPendingMachineConfig().floppy_drives < 2)
+    if (network)
+    {
+        int mouse = game.mouse >= 0 ? game.mouse : settings.mouse;
+        settings.com_link[mouse == GDOX_MOUSE_SERIAL ? 1 : 0] = serial_link_option;
+    }
+
+    core->SetMachineSettings(settings);
+    const GDOX_Machine_Config& pending = core->GetPendingMachineConfig();
+
+    if (network && (game.network_card < 0) && (pending.network_card == GDOX_NETWORK_CARD_NONE) &&
+        (pending.com_link[0] == SERIAL_LINK_NONE) && (pending.com_link[1] == SERIAL_LINK_NONE))
+    {
+        settings.network_card = GDOX_NETWORK_CARD_NE2000;
+        core->SetMachineSettings(settings);
+    }
+
+    if (floppy_drive == 1 && pending.floppy_drives < 2)
         log_cb(RETRO_LOG_WARN, "The machine has one floppy drive, disk control uses Floppy 1\n");
 }
 
@@ -1161,13 +1196,12 @@ static void report_machine(void)
 
 // The frames RetroArch throws away for runahead have their audio off, and their MIDI goes with it. RetroArch rewinds
 // with ordinary loads, so loads before two frames in a row are a rewind and play no notes
-static void midi_begin_frame(int av_enable)
+static void midi_begin_frame(int av_enable, bool fast)
 {
     MidiOut* midi = core->GetAudio()->GetMidiOut();
     MidiSynth* synth = core->GetAudio()->GetMidiSynth();
     bool wanted = midi_is_builtin();
     bool output = !wanted && midi_supported && midi_interface.output_enabled();
-    bool fast = false;
     bool rewinding = midi_restores == 3;
     midi_restores = (u8)((midi_restores & 1) << 1);
 
@@ -1198,9 +1232,6 @@ static void midi_begin_frame(int av_enable)
         else if (output)
             midi->Sync();
     }
-
-    if (!environ_cb(RETRO_ENVIRONMENT_GET_FASTFORWARDING, &fast))
-        fast = false;
 
     bool enabled = (output || builtin) && ((av_enable & RETRO_AV_ENABLE_AUDIO) != 0);
     MidiOut::MidiOut_Capture_Change change = midi->UpdateCapture(enabled, fast || rewinding, builtin);
@@ -1442,14 +1473,6 @@ static void show_message(const char* message, unsigned priority, enum retro_log_
     environ_cb(RETRO_ENVIRONMENT_SET_MESSAGE, &msg);
 }
 
-static void apply_serial_link(void)
-{
-    int link = libretro_net_is_active() ? serial_link_option : SERIAL_LINK_NONE;
-    bool mouse = machine_settings.mouse == GDOX_MOUSE_SERIAL;
-    machine_settings.com_link[0] = mouse ? SERIAL_LINK_NONE : link;
-    machine_settings.com_link[1] = mouse ? link : SERIAL_LINK_NONE;
-}
-
 static int network_boost(void)
 {
     if (!libretro_net_is_active())
@@ -1474,18 +1497,9 @@ static void network_event(int event, int machine)
         case LIBRETRO_NET_STARTED:
         {
             update_core_options_display();
-            apply_serial_link();
             set_machine_config();
             const GDOX_Machine_Config& pending = core->GetPendingMachineConfig();
             const GDOX_Machine_Config& live = core->GetMachineConfig();
-            bool serial = (pending.com_link[0] != SERIAL_LINK_NONE) || (pending.com_link[1] != SERIAL_LINK_NONE);
-
-            if ((pending.network_card == GDOX_NETWORK_CARD_NONE) && !serial && !network_card_added)
-            {
-                network_card_added = true;
-                machine_settings.network_card = GDOX_NETWORK_CARD_NE2000;
-                set_machine_config();
-            }
 
             if ((pending.network_card != live.network_card) || (pending.com_link[0] != live.com_link[0]) ||
                 (pending.com_link[1] != live.com_link[1]))
@@ -2533,8 +2547,6 @@ static void check_variables(void)
         serial_link_option = strcmp(var.value, "null_modem") == 0 ? SERIAL_LINK_NULL_MODEM :
             strcmp(var.value, "modem") == 0 ? SERIAL_LINK_MODEM : SERIAL_LINK_NONE;
 
-    apply_serial_link();
-
     var.key = "geardox_midi";
     var.value = NULL;
 
@@ -2789,7 +2801,7 @@ static bool disk_add_images(const char* path, std::vector<DiskSetImage>& images)
     return disk_add_cdrom(path, images);
 }
 
-static bool disk_add_cdrom(const char* path, std::vector<DiskSetImage>& images)
+static bool disk_add_cdrom(const char* path, std::vector<DiskSetImage>& images, const char* volume_label)
 {
     if (!IsCdRomUri(path) && !MediaFile::IsDirectory(path))
     {
@@ -2804,6 +2816,7 @@ static bool disk_add_cdrom(const char* path, std::vector<DiskSetImage>& images)
     DiskSetImage image;
     image.path = path;
     image.label = get_file_name(path, false);
+    image.volume_label = volume_label;
     image.image = 0;
     image.disk = 0;
     image.crc = 0;
@@ -2958,14 +2971,11 @@ static bool disk_insert(unsigned index, int drive)
 
     if (drive == DISK_DRIVE_CDROM)
     {
-        bool loaded = core->LoadMedia(image.path.c_str());
+        bool loaded = core->LoadMedia(image.path.c_str(), image.volume_label.c_str());
         drive_entry[DISK_DRIVE_CDROM] = loaded ? (int)index : -1;
 
         if (loaded)
-        {
-            image.crc = core->GetMedia()->GetCRC();
-            image.crc_known = true;
-        }
+            image.crc_known = core->GetMedia()->GetStateCRC(&image.crc);
 
         return loaded;
     }
@@ -3085,9 +3095,11 @@ static bool mount_state_media(const GDOX_SaveState_Media& media)
     for (int i = 0; i < DISK_DRIVE_COUNT; i++)
         entries[i] = drive_entry[i];
 
+    u32 disc_crc = 0;
+
     if (!media.cdrom_inserted)
         entries[DISK_DRIVE_CDROM] = -1;
-    else if (!core->GetMedia()->IsReady() || core->GetMedia()->GetCRC() != media.cdrom_crc)
+    else if (!core->GetMedia()->GetStateCRC(&disc_crc) || disc_crc != media.cdrom_crc)
     {
         entries[DISK_DRIVE_CDROM] = find_cdrom_entry(media.cdrom_crc);
 
@@ -3166,7 +3178,7 @@ static int find_cdrom_entry(u32 crc)
             continue;
 
         if (!image.crc_known)
-            image.crc_known = get_cdrom_crc(image.path.c_str(), &image.crc);
+            image.crc_known = get_cdrom_crc(image);
 
         if (image.crc_known && image.crc == crc)
             return (int)i;
@@ -3175,16 +3187,18 @@ static int find_cdrom_entry(u32 crc)
     return -1;
 }
 
-static bool get_cdrom_crc(const char* path, u32* crc)
+static bool get_cdrom_crc(DiskSetImage& image)
 {
     CdRomMedia media;
     media.Init();
 
-    if (!media.LoadFromFile(path, false))
+    bool loaded = image.volume_label.empty() ? media.LoadFromFile(image.path.c_str(), false) :
+        media.LoadFromFolder(image.path.c_str(), image.volume_label.c_str(), false);
+
+    if (!loaded)
         return false;
 
-    *crc = media.GetCRC();
-    return true;
+    return media.GetStateCRC(&image.crc);
 }
 
 static void register_disk_control(void)
@@ -3849,6 +3863,9 @@ static bool game_open(const char* path, bool* game)
     game_disk.GetGameSettings(machine_settings, &settings);
     core->SetGameSettings(settings, game_disk.GetName());
 
+    if (libretro_net_is_active())
+        set_machine_config();
+
     if (!game_disk.Prepare(core->GetPendingMachineConfig()))
     {
         snprintf(message, sizeof(message), "%s", game_disk.GetError());
@@ -3895,8 +3912,8 @@ static bool game_open(const char* path, bool* game)
         for (size_t j = 0; j < paths.size(); j++)
         {
             const char* path = paths[j].c_str();
-            bool added = cd && MediaFile::IsDirectory(path) ? disk_add_cdrom(path, disk_images) :
-                disk_add_images(path, disk_images);
+            bool added = cd && MediaFile::IsDirectory(path) ?
+                disk_add_cdrom(path, disk_images, game_disk.GetCdRomLabel()) : disk_add_images(path, disk_images);
 
             if (!added)
                 return false;

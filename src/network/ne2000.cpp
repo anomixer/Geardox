@@ -139,7 +139,7 @@ void NE2000::SetTraceLogger(TraceLogger* trace_logger)
 void NE2000::SetConfig(bool enabled, u16 base, u8 irq)
 {
     if (m_enabled && m_state.irq)
-        m_pic->SetIRQLine(m_irq_line, false);
+        m_pic->SetIRQLine(m_irq_line, false, PIC::PIC_SOURCE_NE2000);
 
     m_enabled = enabled;
     m_base = enabled ? base : 0xF000;
@@ -901,7 +901,7 @@ void NE2000::UpdateIRQ()
         return;
 
     m_state.irq = irq;
-    m_pic->SetIRQLine(m_irq_line, irq);
+    m_pic->SetIRQLine(m_irq_line, irq, PIC::PIC_SOURCE_NE2000);
 
     if (unlikely(m_trace_logger->IsEventEnabled(TRACE_NET, TRACE_NET_IRQ)))
         TraceEvent(TRACE_NET_IRQ, 0, irq ? 1 : 0, NULL, 0, 0);
@@ -1015,7 +1015,7 @@ void NE2000::LoadState(std::istream& stream, int version)
     SanitizeState();
 
     if (m_enabled)
-        m_pic->SetIRQLine(m_irq_line, m_state.irq);
+        m_pic->SetIRQLine(m_irq_line, m_state.irq, PIC::PIC_SOURCE_NE2000);
 
     UpdateEvent();
 }

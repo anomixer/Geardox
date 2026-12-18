@@ -1283,13 +1283,13 @@ void UltraSound::UpdateIRQ()
         int old = m_asserted_irq[i];
 
         if ((old != 0) && (old != lines[0]) && (old != lines[1]))
-            m_pic->SetIRQLine(old, false);
+            m_pic->SetIRQLine(old, false, PIC::PIC_SOURCE_ULTRASOUND);
     }
 
     for (int i = 0; i < 2; i++)
     {
         if ((lines[i] != 0) && (lines[i] != m_asserted_irq[0]) && (lines[i] != m_asserted_irq[1]))
-            m_pic->SetIRQLine(lines[i], true);
+            m_pic->SetIRQLine(lines[i], true, PIC::PIC_SOURCE_ULTRASOUND);
     }
 
     m_asserted_irq[0] = lines[0];

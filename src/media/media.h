@@ -75,6 +75,7 @@ public:
     const u8* GetData() const;
     int GetSize() const;
     u32 GetCRC() const;
+    bool GetStateCRC(u32* crc) const;
 
 private:
     bool LoadFile(const char* file_path);

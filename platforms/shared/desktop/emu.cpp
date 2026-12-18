@@ -21,6 +21,7 @@
 #include "emu.h"
 
 #include <SDL3/SDL.h>
+#include <algorithm>
 #include <atomic>
 #include <fstream>
 #include <iterator>
@@ -102,6 +103,7 @@ static std::thread loading_thread;
 static bool loading_thread_active = false;
 static bool loading_result = false;
 static char loading_file_path[GDOX_MAX_PATH] = { };
+static std::string loading_cdrom_label;
 static Loading_Request_Type loading_request_type = Loading_Request_File;
 static void (*loading_task)(void) = NULL;
 static std::vector<std::string> cdrom_playlist;
@@ -111,6 +113,7 @@ static std::string key_map_path;
 static std::string global_key_map_path;
 
 static void load_media_thread_func(void);
+static void reset_mcp_audio(void);
 static void reset_buffers(void);
 static void set_debug_start_state(void);
 static void leave_breakpoint(void);
@@ -150,7 +153,7 @@ static std::string state_pending_path;
 static int state_pending_index = -1;
 static bool state_pending = false;
 
-bool emu_init(void)
+bool emu_init(bool host_audio)
 {
     size_t frame_buffer_size = (size_t)GDOX_MAX_FRAME_BUFFER_WIDTH * GDOX_MAX_FRAME_BUFFER_HEIGHT * 4;
     emu_frame_buffer = new (std::nothrow) u8[frame_buffer_size];
@@ -169,6 +172,7 @@ bool emu_init(void)
     if (!init_debug())
     {
         Error("Unable to allocate debugger buffers");
+        destroy_debug();
         SafeDeleteArray(emu_frame_buffer);
         SafeDeleteArray(audio_buffer);
         return false;
@@ -190,9 +194,15 @@ bool emu_init(void)
     geardox->SetHardDiskMarkFolder(emu_get_save_folder(Save_Folder_Disks, NULL).c_str());
     emu_floppy_init();
 
-    sound_queue_init();
+    emu_host_audio_enabled = host_audio;
+    if (emu_host_audio_enabled)
+        sound_queue_init();
+
     emu_net_init();
-    emu_midi_init();
+
+    if (emu_host_audio_enabled)
+        emu_midi_init();
+
     emu_synth_init();
     emu_midi_update_port();
 
@@ -215,6 +225,7 @@ bool emu_init(void)
         runahead_destroy();
         rewind_destroy();
         emu_midi_destroy();
+        emu_net_destroy();
         sound_queue_destroy();
         SafeDelete(geardox);
         destroy_debug();
@@ -453,6 +464,9 @@ void emu_update(void)
 
         rewind_push(frame_completed);
 
+        if (emu_mcp_is_running())
+            mcp_manager->GetAudio().Push(audio_buffer, sample_count, emu_frame_counter, frame_completed);
+
         if (video_recorder_is_recording())
         {
             video_recorder_add_audio(audio_buffer, sample_count);
@@ -516,6 +530,17 @@ void emu_load_media_async(const char* file_path)
 
     gui_debug_trace_logger_reset("media_change");
     strncpy_fit(loading_file_path, file_path, sizeof(loading_file_path));
+    loading_cdrom_label.clear();
+
+    if (emu_game_is_open())
+    {
+        GameDisk* disk = emu_game_get_disk();
+        const std::vector<std::string>& cds = disk->GetCdRoms();
+
+        if (std::find(cds.begin(), cds.end(), trim_trailing_separators(file_path)) != cds.end())
+            loading_cdrom_label = disk->GetCdRomLabel();
+    }
+
     loading_request_type = Loading_Request_File;
     loading_result = false;
     loading_state.store(Loading_State_Loading);
@@ -633,6 +658,8 @@ bool emu_finish_media_loading(void)
 #endif
         return false;
     }
+
+    reset_mcp_audio();
 
     emu_audio_reset();
     update_savestates_data();
@@ -1115,6 +1142,9 @@ void emu_audio_reset(void)
 
 void emu_audio_restart(void)
 {
+    if (!emu_host_audio_enabled)
+        return;
+
     sound_queue_stop();
 
     if (audio_enabled)
@@ -1231,6 +1261,14 @@ void emu_clear_state_machine(void)
         state_machine_content.clear();
 }
 
+static void apply_state_machine(void)
+{
+    if (emu_game_is_open())
+        emu_game_refresh_settings();
+    else
+        emu_apply_machine_settings();
+}
+
 bool emu_load_pending_state(bool started)
 {
     if (!state_pending)
@@ -1239,12 +1277,22 @@ bool emu_load_pending_state(bool started)
     state_pending = false;
 
     const char* path = state_pending_path.empty() ? NULL : state_pending_path.c_str();
+    bool loaded = started && load_state(path, state_pending_index, false);
+    state_pending_path.clear();
+    state_pending_index = -1;
 
-    if (!started || !load_state(path, state_pending_index, false))
+    if (!loaded)
     {
         state_machine_content.clear();
-        emu_apply_machine_settings();
-        gui_notify(gui_NotificationError, NULL, "Unable to load the state", started ? geardox->GetStateError() : NULL);
+        apply_state_machine();
+
+        if (!started)
+        {
+            const char* error = emu_game_get_error();
+            return geardox->FailState("%s", error[0] ? error : "Unable to restart the game to load the state");
+        }
+
+        gui_notify(gui_NotificationError, NULL, "Unable to load the state", geardox->GetStateError());
         return false;
     }
 
@@ -1272,14 +1320,15 @@ static bool restart_for_state(const char* path, int index)
     state_pending_path = IsValidPointer(path) ? path : "";
     state_pending_index = index;
     state_pending = true;
+    apply_state_machine();
 
-    if (emu_game_is_open())
-        emu_game_refresh_settings();
-    else
-        emu_apply_machine_settings();
+    gui_GameRestartResult result = gui_game_restart_if_needed();
 
-    if (gui_game_restart_if_needed())
+    if (result == gui_GameRestartStarted)
         return true;
+
+    if (result == gui_GameRestartFailed)
+        return emu_load_pending_state(false);
 
     emu_reset();
     return emu_load_pending_state(true);
@@ -1287,6 +1336,8 @@ static bool restart_for_state(const char* path, int index)
 
 void emu_debug_state_restored(void)
 {
+    reset_mcp_audio();
+
     emu_dev_reset_output();
     geardox->GetI386()->ResetDebuggerExecutionState();
     emu_debug_command = Debug_Command_None;
@@ -2294,13 +2345,21 @@ static void load_media_thread_func(void)
         loading_result = geardox->LoadPhysicalCdRom(loading_file_path);
     else
 #endif
-        loading_result = geardox->LoadMedia(loading_file_path);
+        loading_result = geardox->LoadMedia(loading_file_path, loading_cdrom_label.c_str());
 
     loading_state.store(Loading_State_Finished);
 }
 
+static void reset_mcp_audio(void)
+{
+    if (emu_mcp_is_running())
+        mcp_manager->GetAudio().Reset();
+}
+
 static void reset_buffers(void)
 {
+    reset_mcp_audio();
+
     size_t frame_buffer_size = (size_t)GDOX_MAX_FRAME_BUFFER_WIDTH * GDOX_MAX_FRAME_BUFFER_HEIGHT * 4;
     memset(emu_frame_buffer, 0, frame_buffer_size);
     memset(audio_buffer, 0, GDOX_AUDIO_BUFFER_SIZE * sizeof(s16));

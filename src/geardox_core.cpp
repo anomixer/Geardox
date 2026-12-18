@@ -71,15 +71,44 @@
 #include "osd/key_mapper.h"
 #include "common/random_utils.h"
 
-static void add_difference(std::string* list, bool differs, const char* name)
+static bool add_difference(std::string* list, bool differs, const char* name)
 {
-    if (!differs)
-        return;
+    if (!differs || !IsValidPointer(list))
+        return differs;
 
     if (!list->empty())
         *list += ", ";
 
     *list += name;
+    return true;
+}
+
+static bool machine_hardware_differs(const GDOX_Machine_Config& a, const GDOX_Machine_Config& b, std::string* list = NULL)
+{
+    bool differs = false;
+    differs |= add_difference(list, a.model != b.model, "model");
+    differs |= add_difference(list, a.cpu != b.cpu, "CPU");
+    differs |= add_difference(list, a.ram_size != b.ram_size, "RAM");
+    differs |= add_difference(list, a.floppy_drives != b.floppy_drives, "floppy drives");
+
+    for (int i = 0; i < MIN(a.floppy_drives, b.floppy_drives); i++)
+        differs |= add_difference(list, a.floppy_type[i] != b.floppy_type[i], i == 0 ? "floppy drive A" : "floppy drive B");
+
+    differs |= add_difference(list, a.ide != b.ide, "IDE");
+    differs |= add_difference(list, a.fpu != b.fpu, "FPU");
+    differs |= add_difference(list, a.sound_card != b.sound_card || a.sound_irq != b.sound_irq ||
+        a.sound_dma != b.sound_dma, "sound card");
+    differs |= add_difference(list, a.mpu != b.mpu, "MPU-401");
+    differs |= add_difference(list, a.gus != b.gus, "Gravis UltraSound");
+    differs |= add_difference(list, a.mouse != b.mouse, "mouse");
+    differs |= add_difference(list, a.cdrom != b.cdrom || a.cdrom_speed != b.cdrom_speed, "CD-ROM drive");
+    differs |= add_difference(list, a.drive_timing != b.drive_timing, "drive timing");
+    differs |= add_difference(list, a.video_card != b.video_card, "video card");
+    differs |= add_difference(list, a.voodoo != b.voodoo, "3dfx Voodoo");
+    differs |= add_difference(list, a.network_card != b.network_card || a.network_base != b.network_base ||
+        a.network_irq != b.network_irq, "network card");
+    differs |= add_difference(list, a.com_link[0] != b.com_link[0] || a.com_link[1] != b.com_link[1], "serial links");
+    return differs;
 }
 
 static bool discard_state(const char* data, size_t size)
@@ -168,7 +197,7 @@ GeardoxCore::GeardoxCore()
     m_game_timing = GDOX_MACHINE_AUTO;
     ResolveMachineConfig();
     m_machine_config = m_pending_machine_config;
-    m_machine_report = m_pending_machine_report;
+    UpdateMachineReport();
     memset(m_cmos_saved, 0, sizeof(m_cmos_saved));
     m_powered = false;
     m_paused = false;
@@ -176,9 +205,7 @@ GeardoxCore::GeardoxCore()
     m_debug_step = GDOX_DEBUG_STEP_NONE;
     m_debug_step_resume = false;
     m_debug_interrupt_deferred = false;
-    m_slice_active = false;
-    m_slice_frame_start = 0;
-    m_slice_limit = GDOX_NO_EVENT;
+    ResetFrameSlice();
 }
 
 GeardoxCore::~GeardoxCore()
@@ -457,7 +484,7 @@ GDOX_Run_Result GeardoxCore::RunToFrameSlice(u8* frame_buffer, s16* sample_buffe
 
     if (!m_powered)
     {
-        m_slice_active = false;
+        ResetFrameSlice();
         *frame_ended = true;
         return GDOX_RUN_NOT_READY;
     }
@@ -476,12 +503,19 @@ GDOX_Run_Result GeardoxCore::RunToFrameSlice(u8* frame_buffer, s16* sample_buffe
     return GDOX_RUN_FRAME_READY;
 }
 
+void GeardoxCore::ResetFrameSlice()
+{
+    m_slice_active = false;
+    m_slice_frame_start = 0;
+    m_slice_limit = GDOX_NO_EVENT;
+}
+
 void GeardoxCore::FinishSlice(s16* sample_buffer, int* sample_count)
 {
     if (m_video->IsFrameReady() || (m_scheduler->GetClocks() >= GetFrameLimit(m_slice_frame_start)) || !m_powered)
     {
-        m_slice_active = false;
         EndFrame(m_slice_frame_start, sample_buffer, sample_count);
+        ResetFrameSlice();
         return;
     }
 
@@ -493,6 +527,9 @@ template<bool debugger>
 GDOX_Run_Result GeardoxCore::RunToFrameTemplate(u8* frame_buffer, s16* sample_buffer, int* sample_count,
     GDOX_Debug_Run* debug, bool render, u32 slice_clocks)
 {
+    if (m_slice_active)
+        ResetFrameSlice();
+
     m_frame_buffer = frame_buffer;
 
     if (sample_count != NULL)
@@ -590,7 +627,7 @@ bool GeardoxCore::RunFrame(u64 frame_start)
         u32 dma = MIN(m_dma->GetAheadClocks(end), slice - 1);
         u32 cycles = m_scheduler->GetSliceCycles(slice - dma);
         GDOX_Bus_Access_Context context = BeginSlice();
-        bool nmi = unlikely(m_system_control->IsNMIPending()) && m_i386->CanAcceptNMI();
+        bool nmi = m_system_control->IsNMIPending();
 
         I386_Run_Result result = m_i386->RunFor(cycles, context, nmi, m_pic->IsInterruptPending());
 
@@ -1120,6 +1157,7 @@ bool GeardoxCore::PowerOn()
 void GeardoxCore::PowerOff()
 {
     m_powered = false;
+    ResetFrameSlice();
     FlushHardDisks();
 
     if (IsValidPointer(m_i386))
@@ -1130,9 +1168,7 @@ void GeardoxCore::SetMachineSettings(const GDOX_Machine_Settings& settings)
 {
     m_machine_settings = settings;
     ResolveMachineConfig();
-
-    if (!IsMachineConfigPending())
-        m_machine_report = m_pending_machine_report;
+    UpdateMachineReport();
 }
 
 void GeardoxCore::SetGameSettings(const GDOX_Machine_Settings& settings, const char* name)
@@ -1141,9 +1177,7 @@ void GeardoxCore::SetGameSettings(const GDOX_Machine_Settings& settings, const c
     m_game_name = IsValidPointer(name) ? name : "";
     m_game = true;
     ResolveMachineConfig();
-
-    if (!IsMachineConfigPending())
-        m_machine_report = m_pending_machine_report;
+    UpdateMachineReport();
 }
 
 void GeardoxCore::ClearGameSettings()
@@ -1152,20 +1186,23 @@ void GeardoxCore::ClearGameSettings()
     m_game_name.clear();
     m_game = false;
     ResolveMachineConfig();
+    UpdateMachineReport();
+}
 
-    if (!IsMachineConfigPending())
-        m_machine_report = m_pending_machine_report;
+void GeardoxCore::UpdateMachineReport()
+{
+    if (IsMachineConfigPending())
+        return;
+
+    m_machine_report = m_pending_machine_report;
+    m_machine_title = m_game_name;
+    m_machine_report.title = m_game ? m_machine_title.c_str() : NULL;
 }
 
 bool GeardoxCore::IsMachineConfigPending()
 {
-    return (m_pending_machine_config.model != m_machine_config.model) ||
-        (m_pending_machine_config.cpu != m_machine_config.cpu) ||
-        (m_pending_machine_config.ram_size != m_machine_config.ram_size) ||
-        (m_pending_machine_config.floppy_drives != m_machine_config.floppy_drives) ||
-        (m_pending_machine_config.cpu_clock_rate != m_machine_config.cpu_clock_rate) ||
-        (m_pending_machine_config.ide != m_machine_config.ide) ||
-        (m_pending_machine_config.fpu != m_machine_config.fpu);
+    return m_pending_machine_config.cpu_clock_rate != m_machine_config.cpu_clock_rate ||
+        machine_hardware_differs(m_machine_config, m_pending_machine_config);
 }
 
 // The Turbo button: off holds the CPU two thirds of the time, as OPTi's 386 and 486 chipsets do (82C391 p11, 82C491
@@ -1278,6 +1315,7 @@ void GeardoxCore::EjectMedia()
 
 void GeardoxCore::ResetMedia()
 {
+    ResolveFloppyTypes();
     Reset();
 }
 
@@ -1352,9 +1390,7 @@ bool GeardoxCore::AttachHardDisk(int id, const char* path, bool write_protected,
     }
 
     ResolveMachineConfig();
-
-    if (!IsMachineConfigPending())
-        m_machine_report = m_pending_machine_report;
+    UpdateMachineReport();
 
     return true;
 }
@@ -1395,9 +1431,7 @@ bool GeardoxCore::AttachHardDisk(int id, FolderDisk* disk)
     }
 
     ResolveMachineConfig();
-
-    if (!IsMachineConfigPending())
-        m_machine_report = m_pending_machine_report;
+    UpdateMachineReport();
 
     return true;
 }
@@ -1455,9 +1489,7 @@ bool GeardoxCore::AttachHardDisk(int id, HardDiskImage* image, bool write_protec
     }
 
     ResolveMachineConfig();
-
-    if (!IsMachineConfigPending())
-        m_machine_report = m_pending_machine_report;
+    UpdateMachineReport();
 
     return true;
 }
@@ -1563,9 +1595,7 @@ bool GeardoxCore::DetachHardDisk(int id, bool force)
         m_hard_disk_pending[id] = false;
 
     ResolveMachineConfig();
-
-    if (!IsMachineConfigPending())
-        m_machine_report = m_pending_machine_report;
+    UpdateMachineReport();
 
     return true;
 }
@@ -1628,9 +1658,7 @@ void GeardoxCore::SetBootDevice(GDOX_Boot_Device device)
 {
     m_boot_device = ((device >= GDOX_BOOT_DEVICE_AUTO) && (device < GDOX_BOOT_DEVICE_COUNT)) ? device : GDOX_BOOT_DEVICE_AUTO;
     ResolveMachineConfig();
-
-    if (!IsMachineConfigPending())
-        m_machine_report = m_pending_machine_report;
+    UpdateMachineReport();
 }
 
 GDOX_Boot_Device GeardoxCore::GetBootDevice() const
@@ -1642,9 +1670,7 @@ void GeardoxCore::LockRAMSize(bool locked)
 {
     m_ram_size_locked = locked;
     ResolveMachineConfig();
-
-    if (!IsMachineConfigPending())
-        m_machine_report = m_pending_machine_report;
+    UpdateMachineReport();
 }
 
 // SeaBIOS shows its boot menu prompt for 2.5 seconds when asked to
@@ -2035,7 +2061,8 @@ bool GeardoxCore::SaveState(std::ostream& stream, size_t& size, bool screenshot,
     }
 
     state_media.cdrom_inserted = m_media->IsReady();
-    state_media.cdrom_crc = m_media->GetCRC();
+    if (state_media.cdrom_inserted && !m_media->GetStateCRC(&state_media.cdrom_crc))
+        return FailState("Unable to identify the CD-ROM disc");
 
     for (int i = 0; i < GDOX_MAX_HARD_DISKS; i++)
     {
@@ -2107,7 +2134,7 @@ bool GeardoxCore::SaveState(std::ostream& stream, size_t& size, bool screenshot,
     header.version = GDOX_SAVESTATE_VERSION;
     header.timestamp = (s64)time(NULL);
     strncpy_fit(header.rom_name, m_media->GetFileName(), sizeof(header.rom_name));
-    header.rom_crc = m_media->GetCRC();
+    header.rom_crc = state_media.cdrom_crc;
     strncpy_fit(header.emu_build, GDOX_VERSION, sizeof(header.emu_build));
 
     Debug("Save state header magic: 0x%08X", header.magic);
@@ -2249,6 +2276,11 @@ bool GeardoxCore::LoadState(std::istream& stream, GDOX_SaveState_Media* media, b
     if ((header.version < GDOX_SAVESTATE_MIN_VERSION) || (header.version > GDOX_SAVESTATE_VERSION))
         return FailState("Invalid save state version: %u", header.version);
 
+    u32 disc_crc = 0;
+
+    if (m_media->IsReady() && !m_media->GetStateCRC(&disc_crc))
+        return FailState("Unable to identify the CD-ROM disc");
+
 #if !defined(__LIBRETRO__)
     if (is_desktop_savestate)
     {
@@ -2264,7 +2296,7 @@ bool GeardoxCore::LoadState(std::istream& stream, GDOX_SaveState_Media* media, b
         if (desktop_header.size != size)
             return FailState("Invalid save state size: %u", desktop_header.size);
 
-        if (desktop_header.rom_crc != m_media->GetCRC())
+        if (desktop_header.rom_crc != disc_crc)
             return FailState("Invalid save state media crc: 0x%08X", desktop_header.rom_crc);
     }
 #endif
@@ -2278,31 +2310,9 @@ bool GeardoxCore::LoadState(std::istream& stream, GDOX_SaveState_Media* media, b
 
     // The CPU speed may differ, the hardware may not
     // The running machine keeps its own configuration either way
-    const GDOX_Machine_Config& running = m_machine_config;
     std::string differences;
-    add_difference(&differences, running.model != machine_config.model, "model");
-    add_difference(&differences, running.cpu != machine_config.cpu, "CPU");
-    add_difference(&differences, running.ram_size != machine_config.ram_size, "RAM");
-    add_difference(&differences, running.floppy_drives != machine_config.floppy_drives, "floppy drives");
-    add_difference(&differences, running.ide != machine_config.ide, "IDE");
-    add_difference(&differences, running.fpu != machine_config.fpu, "FPU");
-    add_difference(&differences, (running.sound_card != machine_config.sound_card) ||
-        (running.sound_irq != machine_config.sound_irq) || (running.sound_dma != machine_config.sound_dma), "sound card");
-    add_difference(&differences, running.mpu != machine_config.mpu, "MPU-401");
-    add_difference(&differences, running.gus != machine_config.gus, "Gravis UltraSound");
-    add_difference(&differences, running.mouse != machine_config.mouse, "mouse");
-    add_difference(&differences, (running.cdrom != machine_config.cdrom) ||
-        (running.cdrom_speed != machine_config.cdrom_speed), "CD-ROM drive");
-    add_difference(&differences, running.drive_timing != machine_config.drive_timing, "drive timing");
-    add_difference(&differences, running.video_card != machine_config.video_card, "video card");
-    add_difference(&differences, running.voodoo != machine_config.voodoo, "3dfx Voodoo");
-    add_difference(&differences, (running.network_card != machine_config.network_card) ||
-        (running.network_base != machine_config.network_base) || (running.network_irq != machine_config.network_irq),
-        "network card");
-    add_difference(&differences, (running.com_link[0] != machine_config.com_link[0]) ||
-        (running.com_link[1] != machine_config.com_link[1]), "serial links");
 
-    if (!differences.empty())
+    if (machine_hardware_differs(m_machine_config, machine_config, &differences))
     {
         m_state_machine = machine_config;
         m_state_machine_differences = differences;
@@ -2373,10 +2383,8 @@ bool GeardoxCore::LoadState(std::istream& stream, GDOX_SaveState_Media* media, b
             return FailState("Save state is for another disk in floppy drive %d", i + 1);
     }
 
-    bool other_disc = state_media.cdrom_inserted ?
-        (m_media->IsReady() ? state_media.cdrom_crc != m_media->GetCRC() : mount) : (mount && m_media->IsReady());
-
-    if (other_disc)
+    if ((state_media.cdrom_inserted != m_media->IsReady()) ||
+        (state_media.cdrom_inserted && (state_media.cdrom_crc != disc_crc)))
         return FailState("Save state is for another CD-ROM disc");
 
     if (restore_disks)
@@ -2473,6 +2481,7 @@ bool GeardoxCore::LoadState(std::istream& stream, GDOX_SaveState_Media* media, b
     }
 
     ApplyBusTiming();
+    ResetFrameSlice();
     m_trace_logger->Mark(TRACE_MARK_STATE_LOAD, m_scheduler->GetClocks());
     return true;
 }
@@ -2683,6 +2692,9 @@ void GeardoxCore::SanitizeMachineConfig(GDOX_Machine_Config& config)
     for (int i = 0; i < 2; i++)
         config.com_link[i] = config.com_link[i] < SERIAL_LINK_KIND_COUNT ? config.com_link[i] : (u8)SERIAL_LINK_NONE;
 
+    if (config.mouse == GDOX_MOUSE_SERIAL)
+        config.com_link[0] = SERIAL_LINK_NONE;
+
     config.video_card = (u8)machine_video_card(config.model, config.video_card);
 
     if (config.cpu_clock_rate == 0)
@@ -2780,6 +2792,7 @@ void GeardoxCore::GetRuntimeInfo(GDOX_Runtime_Info& runtime_info)
 void GeardoxCore::Reset()
 {
     m_paused = false;
+    ResetFrameSlice();
     m_debug_step = GDOX_DEBUG_STEP_NONE;
     m_debug_step_resume = false;
     m_debug_interrupt_deferred = false;
@@ -2920,6 +2933,17 @@ static int pick_setting(int game, int user, int unset, GDOX_Machine_Source* sour
     return game > unset ? game : user;
 }
 
+void GeardoxCore::ResolveFloppyTypes()
+{
+    for (int i = 0; i < GDOX_MAX_FLOPPY_DRIVES; i++)
+    {
+        GDOX_Machine_Source source;
+        int type = pick_setting(m_game_settings.floppy_type[i], m_machine_settings.floppy_type[i], 0, &source);
+        m_pending_machine_config.floppy_type[i] = (type > 0 && type < GDOX_FLOPPY_TYPE_COUNT) ?
+            (u8)type : GetAutoFloppyType(i);
+    }
+}
+
 // The game's settings over the user's, then the defaults: the 486DX2-66 with 8 MB and an FPU. Only the clock, the
 // video card's bus and the floppy drives follow the model or the media
 void GeardoxCore::ResolveMachineConfig()
@@ -2928,7 +2952,6 @@ void GeardoxCore::ResolveMachineConfig()
     GDOX_Machine_Report& report = m_pending_machine_report;
     const GDOX_Machine_Settings& game = m_game_settings;
     const GDOX_Machine_Settings& user = m_machine_settings;
-    GDOX_Machine_Source floppy_source;
     GDOX_Machine_Source source;
     u32 megabyte = 1024 * 1024;
 
@@ -2943,18 +2966,13 @@ void GeardoxCore::ResolveMachineConfig()
     config.cpu_clock_rate = cpu_mhz > 0 ? (u32)cpu_mhz * 1000000 : 0;
     bool pci_board = (k_machine_profiles[config.model].features & GDOX_MACHINE_FEATURE_PCI) != 0;
     config.ram_size = (u32)(ram_mb > 0 ? ram_mb : (pci_board ? k_machine_pci_default_ram_mb : k_machine_default_ram_mb)) * megabyte;
-    config.ide = HasHardDisks();
     config.fpu = fpu != 0;
     config.speed_mode = speed_mode != 0 ? 1 : 0;
 
     if (cpu_mhz <= 0)
         report.cpu_clock = GDOX_MACHINE_SOURCE_MODEL;
 
-    for (int i = 0; i < GDOX_MAX_FLOPPY_DRIVES; i++)
-    {
-        int type = pick_setting(game.floppy_type[i], user.floppy_type[i], 0, &floppy_source);
-        config.floppy_type[i] = (type > 0 && type < GDOX_FLOPPY_TYPE_COUNT) ? (u8)type : GetAutoFloppyType(i);
-    }
+    ResolveFloppyTypes();
 
     int sound_card = pick_setting(game.sound_card, user.sound_card, -1, &source);
     int mouse = pick_setting(game.mouse, user.mouse, -1, &source);
@@ -2974,6 +2992,7 @@ void GeardoxCore::ResolveMachineConfig()
     config.mouse = (mouse >= 0) && (mouse < GDOX_MOUSE_TYPE_COUNT) ? (u8)mouse : (u8)GDOX_MOUSE_PS2;
     config.cdrom = (cdrom >= 0) && (cdrom < GDOX_CDROM_POSITION_COUNT) ? (u8)cdrom : (u8)GDOX_CDROM_SECONDARY_MASTER;
     config.cdrom_speed = (cdrom_speed >= 0) && (cdrom_speed < GDOX_CDROM_SPEED_COUNT) ? (u8)cdrom_speed : (u8)GDOX_CDROM_SPEED_4X;
+    config.ide = HasHardDisks();
     int network_card = pick_setting(game.network_card, user.network_card, -1, &source);
     config.network_card = network_card > 0 ? (u8)GDOX_NETWORK_CARD_NE2000 : (u8)GDOX_NETWORK_CARD_NONE;
     config.network_base = (u16)pick_setting(game.network_base, user.network_base, 0, &source);
@@ -3102,7 +3121,7 @@ void GeardoxCore::LoadMachineFirmware()
 void GeardoxCore::ApplyMachineConfig()
 {
     m_machine_config = m_pending_machine_config;
-    m_machine_report = m_pending_machine_report;
+    UpdateMachineReport();
     const GDOX_Machine_Profile& profile = k_machine_profiles[m_machine_config.model];
 
     ApplyCPUSpeed();
@@ -3179,14 +3198,8 @@ void GeardoxCore::ApplyMachineConfig()
         m_fdc->SetInternalDrives(m_machine_config.floppy_drives);
         m_fdc->SetDelayDivider(k_drive_timing_dividers[m_machine_config.drive_timing]);
 
-        // Auto looks at the disks in the drives at every reset, they can change after the last resolve
         for (int i = 0; i < FDC_DRIVES; i++)
-        {
-            if ((m_game_settings.floppy_type[i] <= 0) && (m_machine_settings.floppy_type[i] <= 0))
-                m_machine_config.floppy_type[i] = GetAutoFloppyType(i);
-
             m_fdc->SetDriveType(i, m_machine_config.floppy_type[i]);
-        }
     }
 
     ApplyFirmwareDevices();
@@ -3490,7 +3503,8 @@ void GeardoxCore::InitCMOS()
     m_rtc->WriteRAM(0x31, (u8)(extended_kb >> 8));
     m_rtc->WriteRAM(0x34, (u8)high_blocks);
     m_rtc->WriteRAM(0x35, (u8)(high_blocks >> 8));
-    m_rtc->WriteRAM(0x38, (u8)(0x01 | (order[2] << 4)));
+    bool boot_second_floppy = m_boot_device == GDOX_BOOT_DEVICE_FLOPPY_1 && drives > 1;
+    m_rtc->WriteRAM(0x38, (u8)(0x01 | (boot_second_floppy ? 0x02 : 0) | (order[2] << 4)));
     m_rtc->WriteRAM(0x39, translation);
     m_rtc->WriteRAM(0x3D, (u8)(order[0] | (order[1] << 4)));
 

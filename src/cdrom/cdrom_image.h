@@ -66,6 +66,7 @@ public:
     const char* GetFileExtension();
     TableOfContents* GetTOC();
     u32 GetCRC();
+    bool GetStateCRC(u32* crc) const;
     u32 GetCurrentSector();
     void SetCurrentSector(u32 sector);
     bool IsAudioSector(u32 lba, bool include_lead_in = false);
@@ -77,6 +78,8 @@ protected:
     void InitTrack(Track& track);
     void FillRawHeader(u32 lba, u8 mode, u8* buffer);
     void CalculateCRC();
+    bool CalculateAudioCRC();
+    virtual bool ReadAudioCRCSector(u32 lba, s16* samples);
     virtual bool ReadCRCSector(u32 lba, u8* buffer);
     s32 FindSamplesTrack(u32 lba, const s16* buffer);
     bool SetTotalLength();
@@ -90,6 +93,8 @@ protected:
     char m_file_extension[512];
     u32 m_current_sector;
     u32 m_crc;
+    u32 m_state_crc;
+    bool m_state_crc_valid;
 };
 
 #endif /* CDROM_IMAGE_H */
