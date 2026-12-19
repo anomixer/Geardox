@@ -118,7 +118,7 @@ static void reset_buffers(void);
 static void set_debug_start_state(void);
 static void leave_breakpoint(void);
 static void reset_run_state(void);
-static void sync_debugger(void);
+static void on_machine_changed(void);
 static void gdb_program_event(void* context, u8 type);
 static const char* get_savestates_dir(void);
 static void get_video_recording_size(const GDOX_Runtime_Info& runtime, int* width, int* height);
@@ -1343,7 +1343,7 @@ void emu_debug_state_restored(void)
 {
     reset_mcp_audio();
     geardox->GetI386()->ResetDebuggerExecutionState();
-    sync_debugger();
+    on_machine_changed();
 }
 
 void emu_input_state_restored(void)
@@ -2403,7 +2403,7 @@ const u8* emu_get_rgba_frame(int width, int height)
     return rgba_frame_buffer;
 }
 
-static void sync_debugger(void)
+static void on_machine_changed(void)
 {
     emu_dev_sync_state();
     if (IsValidPointer(gdb_target))
@@ -2413,11 +2413,15 @@ static void sync_debugger(void)
     emu_debug_step_frames_pending = 0;
     emu_debug_pc_changed = true;
     emu_machine_generation++;
+    input_macro_stop();
+
+    if (IsValidPointer(mcp_manager))
+        mcp_manager->ReleasePendingButtons();
 }
 
 static void reset_run_state(void)
 {
-    sync_debugger();
+    on_machine_changed();
     emu_frame_counter = 0;
     reset_buffers();
     emu_audio_reset();

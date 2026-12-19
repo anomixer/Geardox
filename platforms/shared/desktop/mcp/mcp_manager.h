@@ -282,20 +282,7 @@ public:
         SafeDelete(m_server);
         m_command_queue.Clear();
         SafeDelete(m_pending_state_load);
-
-        for (size_t i = 0; i < m_delayed_releases.size(); i++)
-        {
-            if (m_delayed_releases[i].host_key >= 0)
-                emu_host_key_released(m_delayed_releases[i].host_key);
-            else if (!IsValidPointer(m_debug_adapter))
-                continue;
-            else if (m_delayed_releases[i].key != GDOX_KEY_NONE)
-                m_debug_adapter->ReleaseKey(m_delayed_releases[i].key);
-            else
-                m_debug_adapter->ReleaseJoystick(m_delayed_releases[i].joystick_buttons, m_delayed_releases[i].joystick_hat);
-        }
-
-        m_delayed_releases.clear();
+        ReleasePendingButtons();
         m_pending_media_load = false;
         m_pending_media_load_file_path.clear();
         m_pending_media_load_stop = json();
@@ -312,6 +299,14 @@ public:
             m_debug_adapter->ClearInjectedInput();
             m_debug_adapter->ClearLoadMedia();
         }
+    }
+
+    void ReleasePendingButtons()
+    {
+        for (size_t i = 0; i < m_delayed_releases.size(); i++)
+            release_button(m_delayed_releases[i]);
+
+        m_delayed_releases.clear();
     }
 
     bool IsRunning() const
@@ -360,14 +355,7 @@ public:
         {
             if (emu_frame_counter >= m_delayed_releases[i].release_at_frame)
             {
-                if (m_delayed_releases[i].host_key >= 0)
-                    emu_host_key_released(m_delayed_releases[i].host_key);
-                else if (m_delayed_releases[i].key != GDOX_KEY_NONE)
-                    m_debug_adapter->ReleaseKey(m_delayed_releases[i].key);
-                else
-                    m_debug_adapter->ReleaseJoystick(m_delayed_releases[i].joystick_buttons,
-                        m_delayed_releases[i].joystick_hat);
-
+                release_button(m_delayed_releases[i]);
                 m_delayed_releases.erase(m_delayed_releases.begin() + i);
             }
             else
@@ -650,6 +638,16 @@ private:
         response->errorMessage = response->result["error"];
     }
 
+    void release_button(const DelayedButtonRelease& release)
+    {
+        if (release.host_key >= 0)
+            emu_host_key_released(release.host_key);
+        else if (release.key != GDOX_KEY_NONE)
+            m_debug_adapter->ReleaseKey(release.key);
+        else
+            m_debug_adapter->ReleaseJoystick(release.joystick_buttons, release.joystick_hat);
+    }
+
     void AppendInputRuntimeState(json& result) const
     {
         if (result.contains("error"))
@@ -837,8 +835,10 @@ private:
 
     void pump_input_macro()
     {
-        if (input_macro_get_owner() != Input_Macro_Owner_MCP)
-            finish_input_macro_error("Input macro stopped");
+        if (!emu_is_powered_on())
+            finish_input_macro_error("Emulator is powered off");
+        else if (input_macro_get_owner() != Input_Macro_Owner_MCP)
+            finish_input_macro_error("Input macro interrupted by a reset, state load or rewind");
         else if (input_macro_update(Input_Macro_Owner_MCP))
             continue_input_macro_wait();
         else
