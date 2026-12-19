@@ -394,6 +394,7 @@ void emu_update(void)
             emu_midi_begin_frame();
             rewind_commit_seek();
 
+            GdbTarget::BreakpointScope breakpoints(gdb_target);
             GDOX_Run_Result result = geardox->RunToFrame(emu_frame_buffer, audio_buffer, &sample_count, &debug_run);
             frame_executed = result != GDOX_RUN_NOT_READY;
             frame_completed = result == GDOX_RUN_FRAME_READY && !debug_run.stopped;
@@ -1580,7 +1581,10 @@ bool emu_get_start_paused(void)
 static void leave_breakpoint(void)
 {
     if (IsValidPointer(geardox) && config_debug.debug && (emu_debug_command == Debug_Command_None))
+    {
+        GdbTarget::BreakpointScope breakpoints(gdb_target);
         geardox->GetI386()->SkipBreakpointAtPC();
+    }
 }
 
 static void set_debug_start_state(void)

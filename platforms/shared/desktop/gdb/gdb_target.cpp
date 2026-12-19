@@ -76,7 +76,7 @@ GdbTarget::GdbTarget()
     m_mode = GDB_ADDRESS_AUTO;
     m_base_override = false;
     m_base = 0;
-    m_armed_base = 0;
+    m_breakpoint_base = 0;
     m_exited = false;
     m_exit_code = 0;
     m_interrupted = false;
@@ -136,7 +136,7 @@ void GdbTarget::OnProgramEvent(u8 type)
     if (!m_attached)
         return;
 
-    RearmBreakpoints();
+    m_breakpoint_base = GetBase();
 
     if ((type == DEV_PORT_EVENT_EXITED) && m_running)
     {
@@ -156,12 +156,12 @@ void GdbTarget::OnStateRestored()
     m_interrupted = false;
     m_output_mark = emu_dev_get_output_count();
     m_target_xml.clear();
-    RearmBreakpoints();
+    m_breakpoint_base = GetBase();
 }
 
 void GdbTarget::Connect()
 {
-    ClearBreakpoints();
+    m_breakpoints.clear();
     m_attached = true;
     m_resume_on_detach = m_wait_program && !emu_is_paused();
     m_running = false;
@@ -169,7 +169,7 @@ void GdbTarget::Connect()
     m_interrupted = false;
     m_target_xml.clear();
     m_output_mark = emu_dev_get_output_count();
-    m_armed_base = GetBase();
+    m_breakpoint_base = GetBase();
     m_holding = m_wait_program;
     m_hold_start = SDL_GetTicks();
 }
@@ -179,7 +179,7 @@ void GdbTarget::Detach()
     if (!m_attached)
         return;
 
-    ClearBreakpoints();
+    m_breakpoints.clear();
     m_attached = false;
     m_running = false;
     m_holding = false;
@@ -202,7 +202,7 @@ bool GdbTarget::IsHolding()
     if (stopped || (program.state == DEV_PORT_PROGRAM_EXITED) || (SDL_GetTicks() - m_hold_start > k_gdb_hold_ms))
     {
         m_holding = false;
-        m_armed_base = GetBase();
+        m_breakpoint_base = GetBase();
         m_output_mark = emu_dev_get_output_count();
     }
 
@@ -429,7 +429,8 @@ std::string GdbTarget::StopReply()
 
             for (size_t i = 0; i < m_breakpoints.size(); i++)
             {
-                if (m_breakpoints[i].armed && (m_breakpoints[i].type == 1) && (m_breakpoints[i].linear == hit.address))
+                if (hit.space == I386_BREAKPOINT_LINEAR && m_breakpoints[i].type == 1 &&
+                    m_breakpoint_base + m_breakpoints[i].address == hit.address)
                     reason = "hwbreak:;";
             }
         }
@@ -766,16 +767,13 @@ std::string GdbTarget::Breakpoint(bool insert, const std::string& args)
 
     for (size_t i = 0; i < m_breakpoints.size(); i++)
     {
-        Gdb_Breakpoint& existing = m_breakpoints[i];
+        const Gdb_Breakpoint& existing = m_breakpoints[i];
 
         if ((existing.type != (int)type) || (existing.address != address) || (existing.length != length))
             continue;
 
         if (!insert)
-        {
-            DisarmBreakpoint(existing);
             m_breakpoints.erase(m_breakpoints.begin() + (long)i);
-        }
 
         return "OK";
     }
@@ -783,79 +781,44 @@ std::string GdbTarget::Breakpoint(bool insert, const std::string& args)
     if (!insert)
         return "OK";
 
-    Gdb_Breakpoint breakpoint;
-    breakpoint.type = (int)type;
-    breakpoint.address = address;
-    breakpoint.length = length;
-    breakpoint.linear = 0;
-    breakpoint.armed = false;
-    ArmBreakpoint(breakpoint);
-
-    if (!breakpoint.armed)
+    u32 linear = m_breakpoint_base + address;
+    if ((u64)linear + length > 0x100000000ULL)
         return "E01";
 
+    Gdb_Breakpoint breakpoint = { (int)type, address, length };
     m_breakpoints.push_back(breakpoint);
     return "OK";
 }
 
-void GdbTarget::ArmBreakpoint(Gdb_Breakpoint& breakpoint)
+GdbTarget::BreakpointScope::BreakpointScope(GdbTarget* target)
 {
     static const u8 k_types[5] = { I386_BREAKPOINT_EXECUTE, I386_BREAKPOINT_EXECUTE, I386_BREAKPOINT_WRITE,
         I386_BREAKPOINT_READ, I386_BREAKPOINT_READ | I386_BREAKPOINT_WRITE };
 
-    breakpoint.linear = GetBase() + breakpoint.address;
-    breakpoint.armed = m_core->GetI386()->AddBreakpoint(breakpoint.linear, breakpoint.linear + breakpoint.length - 1,
-        k_types[breakpoint.type], I386_BREAKPOINT_LINEAR);
-}
-
-void GdbTarget::DisarmBreakpoint(Gdb_Breakpoint& breakpoint)
-{
-    static const u8 k_types[5] = { I386_BREAKPOINT_EXECUTE, I386_BREAKPOINT_EXECUTE, I386_BREAKPOINT_WRITE,
-        I386_BREAKPOINT_READ, I386_BREAKPOINT_READ | I386_BREAKPOINT_WRITE };
-
-    if (!breakpoint.armed)
+    InitPointer(m_breakpoints);
+    if (!IsValidPointer(target) || target->m_breakpoints.empty())
         return;
 
-    bool shared = false;
+    m_breakpoints = target->m_core->GetI386()->GetBreakpoints();
+    m_count = m_breakpoints->size();
 
-    for (size_t i = 0; i < m_breakpoints.size(); i++)
+    for (size_t i = 0; i < target->m_breakpoints.size(); i++)
     {
-        const Gdb_Breakpoint& other = m_breakpoints[i];
+        const Gdb_Breakpoint& entry = target->m_breakpoints[i];
+        u32 start = target->m_breakpoint_base + entry.address;
+        u32 end = start + entry.length - 1;
+        if (end < start)
+            continue;
 
-        if ((&other != &breakpoint) && other.armed && (other.linear == breakpoint.linear) &&
-            (other.length == breakpoint.length) && (k_types[other.type] == k_types[breakpoint.type]))
-            shared = true;
+        I386_Breakpoint breakpoint = { true, start, end, entry.length > 1, k_types[entry.type], I386_BREAKPOINT_LINEAR };
+        m_breakpoints->push_back(breakpoint);
     }
-
-    if (!shared)
-        m_core->GetI386()->RemoveBreakpoint(breakpoint.linear, breakpoint.linear + breakpoint.length - 1,
-            k_types[breakpoint.type], I386_BREAKPOINT_LINEAR);
-
-    breakpoint.armed = false;
 }
 
-void GdbTarget::RearmBreakpoints()
+GdbTarget::BreakpointScope::~BreakpointScope()
 {
-    u32 base = GetBase();
-
-    if (base == m_armed_base)
-        return;
-
-    for (size_t i = 0; i < m_breakpoints.size(); i++)
-        DisarmBreakpoint(m_breakpoints[i]);
-
-    for (size_t i = 0; i < m_breakpoints.size(); i++)
-        ArmBreakpoint(m_breakpoints[i]);
-
-    m_armed_base = base;
-}
-
-void GdbTarget::ClearBreakpoints()
-{
-    for (size_t i = 0; i < m_breakpoints.size(); i++)
-        DisarmBreakpoint(m_breakpoints[i]);
-
-    m_breakpoints.clear();
+    if (IsValidPointer(m_breakpoints))
+        m_breakpoints->resize(m_count);
 }
 
 std::string GdbTarget::Monitor(const std::string& command)
@@ -899,7 +862,7 @@ std::string GdbTarget::Monitor(const std::string& command)
         else
             return hex_text("mode linear, program or auto\n");
 
-        RearmBreakpoints();
+        m_breakpoint_base = GetBase();
         snprintf(line, sizeof(line), "mode %s, base %08X\n", argument.c_str(), GetBase());
         text = line;
     }
@@ -917,7 +880,7 @@ std::string GdbTarget::Monitor(const std::string& command)
         else
             return hex_text("base ADDRESS (hex) or auto\n");
 
-        RearmBreakpoints();
+        m_breakpoint_base = GetBase();
         snprintf(line, sizeof(line), "base %08X\n", GetBase());
         text = line;
     }
