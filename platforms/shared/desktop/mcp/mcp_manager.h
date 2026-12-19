@@ -201,6 +201,7 @@ public:
         m_transport_mode = MCP_TRANSPORT_STDIO;
         m_tcp_port = 7777;
         m_tcp_address = "127.0.0.1";
+        m_pending_state_load = NULL;
         m_pending_media_load = false;
         m_pending_media_load_request_id = json();
         m_pending_media_load_stop = json();
@@ -241,6 +242,7 @@ public:
 
         m_command_queue.Clear();
         m_response_queue.Reset();
+        SafeDelete(m_pending_state_load);
         m_delayed_releases.clear();
         m_pending_media_load = false;
         m_pending_media_load_file_path.clear();
@@ -275,6 +277,7 @@ public:
     {
         SafeDelete(m_server);
         m_command_queue.Clear();
+        SafeDelete(m_pending_state_load);
 
         for (size_t i = 0; i < m_delayed_releases.size(); i++)
         {
@@ -332,8 +335,23 @@ public:
         return m_tcp_port;
     }
 
+    void FinishStateLoad(bool loaded)
+    {
+        if (!IsValidPointer(m_pending_state_load))
+            return;
+
+        DebugResponse* response = m_pending_state_load;
+        m_pending_state_load = NULL;
+        response->result = m_debug_adapter->StateLoadResult(response->result, loaded);
+        UpdateResponseError(response);
+        m_response_queue.Push(response);
+    }
+
     void PumpCommands()
     {
+        if (IsValidPointer(m_pending_state_load))
+            return;
+
         for (size_t i = 0; i < m_delayed_releases.size();)
         {
             if (emu_frame_counter >= m_delayed_releases[i].release_at_frame)
@@ -544,6 +562,13 @@ public:
             DebugResponse* response = new DebugResponse();
             response->requestId = command->requestId;
             response->result = m_server->ExecuteCommand(command->toolName, command->arguments);
+
+            if (tool == "load_state" && emu_is_state_pending() && !response->result.contains("error"))
+            {
+                m_pending_state_load = response;
+                SafeDelete(command);
+                break;
+            }
 
             if (tool == "get_input_state")
                 AppendInputRuntimeState(response->result);
@@ -1922,6 +1947,7 @@ private:
     McpTransportMode m_transport_mode;
     int m_tcp_port;
     std::string m_tcp_address;
+    DebugResponse* m_pending_state_load;
     bool m_pending_media_load;
     json m_pending_media_load_request_id;
     std::string m_pending_media_load_file_path;

@@ -367,6 +367,7 @@ public:
     json LoadState();
     json SaveStateFile(const std::string& file_path);
     json LoadStateFile(const std::string& file_path);
+    json StateLoadResult(json result, bool loaded);
 
     // Input
     json JoystickSet(const json& arguments);

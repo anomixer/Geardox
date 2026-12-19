@@ -1291,15 +1291,18 @@ bool emu_load_pending_state(bool started)
         if (!started)
         {
             const char* error = emu_game_get_error();
-            return geardox->FailState("%s", error[0] ? error : "Unable to restart the game to load the state");
+            geardox->FailState("%s", error[0] ? error : "Unable to restart the game to load the state");
         }
-
-        gui_notify(gui_NotificationError, NULL, "Unable to load the state", geardox->GetStateError());
-        return false;
+        else
+            gui_notify(gui_NotificationError, NULL, "Unable to load the state", geardox->GetStateError());
     }
+    else
+        gui_notify(gui_NotificationInfo, ICON_MD_RESTORE, "Machine set as in the state", state_machine_differences.c_str());
 
-    gui_notify(gui_NotificationInfo, ICON_MD_RESTORE, "Machine set as in the state", state_machine_differences.c_str());
-    return true;
+    if (IsValidPointer(mcp_manager))
+        mcp_manager->FinishStateLoad(loaded);
+
+    return loaded;
 }
 
 bool emu_is_state_pending(void)

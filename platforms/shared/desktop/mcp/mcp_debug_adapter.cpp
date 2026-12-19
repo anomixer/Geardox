@@ -6260,20 +6260,7 @@ json DebugAdapter::LoadState()
         return result;
     }
 
-    if (!emu_load_state_slot(slot))
-    {
-        result["error"] = m_core->GetStateError()[0] != 0 ? std::string("Failed to load state: ") +
-            m_core->GetStateError() : "Failed to load state";
-        Log("[MCP] LoadState failed: Slot %d", slot);
-        return result;
-    }
-
-    result["success"] = true;
-    result["slot"] = slot;
-    result["frame_restored"] = !emu_frame_stale;
-    AddMediaStateChanges(result);
-
-    return result;
+    return StateLoadResult({{"slot", slot}}, emu_load_state_slot(slot));
 }
 
 json DebugAdapter::SaveStateFile(const std::string& file_path)
@@ -6337,16 +6324,25 @@ json DebugAdapter::LoadStateFile(const std::string& file_path)
         return result;
     }
 
-    if (!emu_load_state_file(file_path.c_str()))
+    return StateLoadResult({{"file_path", file_path}}, emu_load_state_file(file_path.c_str()));
+}
+
+json DebugAdapter::StateLoadResult(json result, bool loaded)
+{
+    if (!loaded)
     {
-        result["error"] = m_core->GetStateError()[0] != 0 ? std::string("Failed to load state file: ") +
-            m_core->GetStateError() : "Failed to load state file";
-        Log("[MCP] LoadStateFile failed: %s", file_path.c_str());
-        return result;
+        std::string error = result.contains("file_path") ? "Failed to load state file" : "Failed to load state";
+        if (m_core->GetStateError()[0] != 0)
+            error += std::string(": ") + m_core->GetStateError();
+
+        Log("[MCP] %s", error.c_str());
+        return {{"error", error}};
     }
 
+    if (emu_is_state_pending())
+        return result;
+
     result["success"] = true;
-    result["file_path"] = file_path;
     result["frame_restored"] = !emu_frame_stale;
     AddMediaStateChanges(result);
 
