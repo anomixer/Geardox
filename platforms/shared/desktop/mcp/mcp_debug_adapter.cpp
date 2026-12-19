@@ -7533,6 +7533,7 @@ json DebugAdapter::HostKey(const std::string& key, const std::string& action)
         return {{"error", "Unknown host key '" + key + "'"}};
 
     bool delayed_release = false;
+    bool mapper_open = m_core->GetKeyMapper()->IsOpen();
 
     if (action == "press")
         emu_host_key_pressed(usage);
@@ -7541,14 +7542,17 @@ json DebugAdapter::HostKey(const std::string& key, const std::string& action)
     else if (action == "press_and_release")
     {
         emu_host_key_pressed(usage);
-        delayed_release = true;
+        if (mapper_open)
+            emu_host_key_released(usage);
+        else
+            delayed_release = true;
     }
     else
         return {{"error", "Invalid action"}};
 
     json result = {{"success", true}, {"key", KeyMap::GetHostKeyName((u16)usage)}, {"action", action}};
 
-    if (m_core->GetKeyMapper()->IsOpen())
+    if (mapper_open)
         result["to_mapper"] = true;
     else
         result["drives"] = KeyMap::FormatTargets(m_core->GetKeyMap()->GetEntry((u16)usage));
