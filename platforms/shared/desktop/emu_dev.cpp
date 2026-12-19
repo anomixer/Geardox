@@ -68,6 +68,9 @@ static u32 auto_continue_generation = 0;
 static bool launch(void);
 static void apply_settings(void);
 static void process_events(void);
+static void resolve_program_path(const char* path);
+static void set_program(const DevPort::DevPort_State* state, int status);
+static void set_program_base(const DevPort::DevPort_State* state);
 static void handle_event(const DevPort::DevPort_State* state, u8 type);
 static void deliver_output(void);
 static void update_speed(void);
@@ -158,15 +161,49 @@ void emu_dev_update(void)
     }
 }
 
-void emu_dev_reset_output(void)
+void emu_dev_sync_state(void)
 {
     GeardoxCore* core = emu_get_core();
 
     if (!IsValidPointer(core))
         return;
 
-    event_mark = core->GetDevPort()->GetState()->sequence;
+    const DevPort::DevPort_State* state = core->GetDevPort()->GetState();
+    event_mark = state->sequence;
     output_mark = core->GetDevPort()->GetConsole()->GetWrittenCount();
+
+    if (!core->IsPoweredOn() || state->program_state == DEV_PORT_PROGRAM_NONE)
+    {
+        u32 runs = program.runs;
+        program = Dev_Program_Info();
+        program.runs = runs;
+        gui_debug_clear_program_symbols();
+        return;
+    }
+
+    booting = false;
+    bool same_program = program.state != DEV_PORT_PROGRAM_NONE && program.dos_path == state->path;
+    bool was_running = program.state == DEV_PORT_PROGRAM_RUNNING;
+    u16 previous_segment = program.load_segment;
+    u32 previous_base = program.base;
+
+    if (!same_program)
+        resolve_program_path(state->path);
+
+    set_program(state, state->program_state);
+
+    if (program.state == DEV_PORT_PROGRAM_EXITED)
+    {
+        gui_debug_clear_program_symbols();
+        program.symbol_count = 0;
+    }
+    else if (!same_program || !was_running || program.load_segment != previous_segment || program.base != previous_base)
+    {
+        if (program.symbol_path.empty())
+            load_symbols();
+        else
+            emu_dev_load_program_symbols(program.symbol_path.c_str());
+    }
 }
 
 void emu_dev_prepare_run(const char* exe, const char* args)
@@ -387,41 +424,53 @@ static void process_events(void)
     event_mark = state->sequence;
 }
 
+static void resolve_program_path(const char* path)
+{
+    program.dos_path = path;
+    program.host_path.clear();
+    program.symbol_path.clear();
+    emu_dev_dos_to_host(path, &program.host_path);
+}
+
+static void set_program_base(const DevPort::DevPort_State* state)
+{
+    program.based = state->based;
+    program.base = state->base;
+    program.code_selector = state->code_selector;
+    program.data_selector = state->data_selector;
+    program.code_size = state->code_size;
+}
+
+static void set_program(const DevPort::DevPort_State* state, int status)
+{
+    program.state = status;
+    program.load_flags = state->load_flags;
+    program.psp = state->psp;
+    program.entry_cs = state->entry_cs;
+    program.entry_ip = state->entry_ip;
+    program.stack_ss = state->stack_ss;
+    program.stack_sp = state->stack_sp;
+    program.load_segment = state->entry_cs == state->psp ? state->psp : (u16)(state->psp + 0x10);
+    program.exit_code = status == DEV_PORT_PROGRAM_EXITED ? state->exit_code : -1;
+    program.exit_type = status == DEV_PORT_PROGRAM_EXITED ? state->exit_type : -1;
+    set_program_base(state);
+}
+
 static void handle_event(const DevPort::DevPort_State* state, u8 type)
 {
     switch (type)
     {
         case DEV_PORT_EVENT_LOADED:
             booting = false;
-            program.state = DEV_PORT_PROGRAM_RUNNING;
-            program.load_flags = state->load_flags;
-            program.dos_path = state->path;
-            program.host_path.clear();
-            program.psp = state->psp;
-            program.entry_cs = state->entry_cs;
-            program.entry_ip = state->entry_ip;
-            program.stack_ss = state->stack_ss;
-            program.stack_sp = state->stack_sp;
-            program.load_segment = state->entry_cs == state->psp ? state->psp : (u16)(state->psp + 0x10);
-            program.based = false;
-            program.base = state->base;
-            program.code_selector = state->code_selector;
-            program.data_selector = state->data_selector;
-            program.code_size = state->code_size;
-            program.exit_code = -1;
-            program.exit_type = -1;
+            resolve_program_path(state->path);
+            set_program(state, DEV_PORT_PROGRAM_RUNNING);
             program.runs++;
-            emu_dev_dos_to_host(state->path, &program.host_path);
             load_symbols();
             Log("Program loaded: %s, PSP %04X, entry %04X:%04X", state->path, state->psp, state->entry_cs,
                 state->entry_ip);
             break;
         case DEV_PORT_EVENT_BASED:
-            program.based = true;
-            program.base = state->base;
-            program.code_selector = state->code_selector;
-            program.data_selector = state->data_selector;
-            program.code_size = state->code_size;
+            set_program_base(state);
 
             if (!program.symbol_path.empty())
                 emu_dev_load_program_symbols(program.symbol_path.c_str());
@@ -434,6 +483,7 @@ static void handle_event(const DevPort::DevPort_State* state, u8 type)
             program.exit_code = state->exit_code;
             program.exit_type = state->exit_type;
             gui_debug_clear_program_symbols();
+            program.symbol_count = 0;
             Log("Program exited: code %d, type %d", state->exit_code, state->exit_type);
 
             if (session.active && session.exit_on_exit && !quit)

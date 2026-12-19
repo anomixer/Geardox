@@ -81,7 +81,7 @@ EXTERN void emu_dev_start_session(const Dev_Session_Params& params);
 EXTERN bool emu_dev_is_session(void);
 EXTERN const Dev_Session_Params& emu_dev_get_session(void);
 EXTERN void emu_dev_update(void);
-EXTERN void emu_dev_reset_output(void);
+EXTERN void emu_dev_sync_state(void);
 EXTERN void emu_dev_prepare_run(const char* exe, const char* args);
 EXTERN bool emu_dev_run_program(const char* command, bool stop_at_entry);
 EXTERN bool emu_dev_relaunch(void);

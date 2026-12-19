@@ -54,6 +54,7 @@ public:
     void Pump();
     void Detach();
     void OnProgramEvent(u8 type);
+    void OnStateRestored();
 
 private:
     void Connect();

@@ -1989,7 +1989,7 @@ json DebugAdapter::GetProgramStatus()
         {"output_bytes", emu_dev_get_output_count()}
     };
 
-    if (info.runs == 0)
+    if (info.state == DEV_PORT_PROGRAM_NONE)
         return result;
 
     result["path"] = info.dos_path;

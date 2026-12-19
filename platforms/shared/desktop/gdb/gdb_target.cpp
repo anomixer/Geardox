@@ -128,6 +128,18 @@ void GdbTarget::OnProgramEvent(u8 type)
     }
 }
 
+void GdbTarget::OnStateRestored()
+{
+    if (!m_attached)
+        return;
+
+    m_exited = false;
+    m_interrupted = false;
+    m_output_mark = emu_dev_get_output_count();
+    m_target_xml.clear();
+    RearmBreakpoints();
+}
+
 void GdbTarget::Connect()
 {
     ClearBreakpoints();
