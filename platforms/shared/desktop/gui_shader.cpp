@@ -57,7 +57,8 @@ void gui_shader_menu(void)
     if (!ImGui::BeginMenu("Shader"))
         return;
 
-    bool has_preset = ogl_shader_chain_has_preset() && config_video.shader_mode == config_ShaderMode_External;
+    bool has_preset = ogl_shader_chain_has_preset();
+    ImGui::BeginDisabled(ogl_renderer_has_game_shader());
 
     if (ImGui::MenuItem("Pixel Perfect", NULL, !has_preset) && has_preset)
     {
@@ -99,6 +100,7 @@ void gui_shader_menu(void)
 
     ImGui::Separator();
 
+    ImGui::EndDisabled();
     bool has_parameters = has_preset && ogl_shader_chain_get_parameter_count() > 0;
 
     if (ImGui::MenuItem("Parameters...", NULL, show_parameters && has_parameters, has_parameters))
@@ -121,8 +123,7 @@ void gui_shader_parameters_window(void)
     if (!show_parameters)
         return;
 
-    if (!ogl_shader_chain_has_preset() || config_video.shader_mode != config_ShaderMode_External ||
-        ogl_shader_chain_get_parameter_count() <= 0)
+    if (!ogl_shader_chain_has_preset() || ogl_shader_chain_get_parameter_count() <= 0)
     {
         show_parameters = false;
         return;
@@ -229,7 +230,7 @@ static void menu_preset(const ShaderPresetInfo* info, bool selected)
 
 static void load_preset(const ShaderPresetInfo* info, int variant)
 {
-    if (!is_active_preset(info) || !ogl_shader_chain_has_preset() || config_video.shader_mode != config_ShaderMode_External)
+    if (!is_active_preset(info) || !ogl_shader_chain_has_preset())
     {
         if (!ogl_renderer_load_shader_preset(info->path))
         {
@@ -254,7 +255,7 @@ static void load_preset(const ShaderPresetInfo* info, int variant)
 
 static bool is_active_preset(const ShaderPresetInfo* info)
 {
-    return shader_preset_config_path_matches(config_video.shader_preset_path.c_str(), info->path);
+    return shader_preset_config_path_matches(ogl_shader_chain_get_preset_path(), info->path);
 }
 
 static void draw_variant_combo(float width)

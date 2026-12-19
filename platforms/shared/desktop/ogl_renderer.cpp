@@ -47,6 +47,7 @@ static u32 savestates_texture_generation = 0;
 static u8* recording_buffer = NULL;
 static int recording_buffer_size = 0;
 static bool shader_output_valid = false;
+static bool game_shader = false;
 static int shader_output_width = 0;
 static int shader_output_height = 0;
 static int shader_source_width = 0;
@@ -323,6 +324,48 @@ bool ogl_renderer_get_output_size(int* width, int* height)
     return true;
 }
 
+bool ogl_renderer_set_game_shader(const char* shader)
+{
+    if (!ogl_shader_chain_is_initialized())
+        return true;
+
+    if (strings_equal_ignore_case(shader, "off"))
+        ogl_shader_chain_unload_preset();
+    else
+    {
+        char path[SHADER_PRESET_MAX_PATH];
+
+        if (!shader_preset_resolve_config_path(shader, path, sizeof(path)) || !ogl_shader_chain_load_preset(path))
+            return false;
+
+        apply_shader_parameter_config();
+    }
+
+    shader_output_valid = false;
+    game_shader = true;
+    return true;
+}
+
+void ogl_renderer_clear_game_shader(void)
+{
+    if (!game_shader)
+        return;
+
+    game_shader = false;
+
+    if (!ogl_shader_chain_is_initialized())
+        return;
+
+    ogl_shader_chain_unload_preset();
+    shader_output_valid = false;
+    load_configured_shader_preset();
+}
+
+bool ogl_renderer_has_game_shader(void)
+{
+    return game_shader;
+}
+
 bool ogl_renderer_load_shader_preset(const char* path)
 {
     char resolved_path[SHADER_PRESET_MAX_PATH];
@@ -414,7 +457,6 @@ static void render_gui(void)
 static bool should_use_internal_shader_chain(void)
 {
     return ogl_shader_chain_is_initialized() &&
-            config_video.shader_mode == config_ShaderMode_External &&
             ogl_shader_chain_has_preset() &&
             !config_debug.debug &&
             screen_geometry.physical_width > 0 &&

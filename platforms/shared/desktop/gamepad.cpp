@@ -509,8 +509,9 @@ void gamepad_update_keys(void)
 
         GDOX_Gamepad_Mapping mapping;
         mapping.mouse = keys ? gamepad_get_mouse(pad) : (int)GDOX_GAMEPAD_MOUSE_OFF;
-        mapping.mouse_speed = config_input_gamepad_keys[pad].mouse_speed;
-        mapping.dead_zone = config_input_gamepad_keys[pad].dead_zone;
+        const GDOX_Gamepad_Game& game = emu_game_get_info().gamepads[pad];
+        mapping.mouse_speed = game.mouse_speed >= 0 ? game.mouse_speed : config_input_gamepad_keys[pad].mouse_speed;
+        mapping.dead_zone = game.mouse_dead_zone >= 0 ? game.mouse_dead_zone : config_input_gamepad_keys[pad].dead_zone;
 
         for (int i = 0; i < GDOX_GAMEPAD_INPUT_COUNT; i++)
             mapping.targets[i] = gamepad_get_target(pad, i);

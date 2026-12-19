@@ -794,7 +794,9 @@ static void main_window(void)
     int physical_w = (int)floorf(logical_w * framebuffer_scale_x);
     int physical_h = (int)floorf(logical_h * framebuffer_scale_y);
 
-    int selected_ratio = config_debug.debug ? config_debug.ratio : config_video.ratio;
+    const GDOX_Game_Info& game = emu_game_get_info();
+    int selected_ratio = emu_game_get_aspect_ratio();
+    int scale = game.scale >= 0 ? game.scale : config_video.scale;
     float ratio = 0;
 
     switch (selected_ratio)
@@ -815,7 +817,7 @@ static void main_window(void)
             ratio = (float)runtime.display_width / (float)runtime.display_height;
     }
 
-    if (!config_debug.debug && config_video.scale == 3)
+    if (!config_debug.debug && scale == 3)
     {
         ratio = logical_w / logical_h;
     }
@@ -842,7 +844,7 @@ static void main_window(void)
     }
     else
     {
-        switch (config_video.scale)
+        switch (scale)
         {
         case 0:
         {
@@ -853,7 +855,7 @@ static void main_window(void)
         }
 
         case 1:
-            scale_multiplier = config_video.scale_manual;
+            scale_multiplier = game.scale == 1 ? game.scale_manual : config_video.scale_manual;
             break;
         case 2:
             scale_multiplier = 1;
@@ -870,7 +872,7 @@ static void main_window(void)
             break;
         }
 
-        if (config_video.scale <= 1 && scale_multiplier < 1)
+        if (scale <= 1 && scale_multiplier < 1)
         {
             scale_multiplier = 1;
         }
@@ -879,7 +881,7 @@ static void main_window(void)
     float image_w = (float)(w_corrected * scale_multiplier);
     float image_h = (float)(h_corrected * scale_multiplier);
 
-    if (config_debug.debug || config_video.scale <= 1)
+    if (config_debug.debug || scale <= 1)
     {
         image_w /= framebuffer_scale_x;
         image_h /= framebuffer_scale_y;

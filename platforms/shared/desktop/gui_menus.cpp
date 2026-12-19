@@ -2396,30 +2396,41 @@ static void menu_video(void)
 
         ImGui::Separator();
 
-        if (ImGui::BeginMenu("Scale"))
+        const GDOX_Game_Info& game = emu_game_get_info();
+
+        if (begin_game_menu("Scale", emu_game_get_source("video", "scale")))
         {
+            int scale = game.scale;
+            int manual = game.scale_manual;
+            ImGui::BeginDisabled(scale >= 0);
             const char* scales = "Integer Scale (Auto)\0Integer Scale (Manual)\0"
                 "Scale to Window Height\0Scale to Window Width & Height\0\0";
             ImGui::PushItemWidth(get_combo_items_width(scales));
-            ImGui::Combo("##scale", &config_video.scale, scales);
+            ImGui::Combo("##scale", scale >= 0 ? &scale : &config_video.scale, scales);
 
-            if (config_video.scale == 1)
-                ImGui::SliderInt("##scale_manual", &config_video.scale_manual, 1, 20);
+            if ((scale >= 0 ? scale : config_video.scale) == 1)
+                ImGui::SliderInt("##scale_manual", scale >= 0 ? &manual : &config_video.scale_manual, 1, 20);
 
             ImGui::PopItemWidth();
+            ImGui::EndDisabled();
             ImGui::EndMenu();
         }
 
-        if (ImGui::BeginMenu("Aspect Ratio"))
+        if (begin_game_menu("Aspect Ratio", emu_game_get_source("video", "aspect_ratio")))
         {
+            int ratio = game.aspect_ratio;
+            ImGui::BeginDisabled(ratio >= 0);
             const char* ratios = "Square Pixels (1:1 PAR)\0Standard (4:3 DAR)\0Wide (16:9 DAR)\0Wide (16:10 DAR)\0\0";
             ImGui::PushItemWidth(get_combo_items_width(ratios));
-            ImGui::Combo("##ratio", &config_video.ratio, ratios);
+            ImGui::Combo("##ratio", ratio >= 0 ? &ratio : &config_video.ratio, ratios);
+            ImGui::EndDisabled();
             ImGui::PopItemWidth();
             ImGui::EndMenu();
         }
 
-        if (ImGui::MenuItem("Native Resolution", "", &config_video.native_resolution))
+        bool native = game.native_resolution != 0;
+        if (ImGui::MenuItem("Native Resolution", "", game.native_resolution >= 0 ? &native : &config_video.native_resolution,
+            game.native_resolution < 0))
             emu_set_native_resolution(config_video.native_resolution);
 
         if (ImGui::IsItemHovered())
@@ -2702,9 +2713,13 @@ static void menu_input(void)
             ImGui::EndMenu();
         }
 
-        if (ImGui::BeginMenu("Mouse"))
+        if (begin_game_menu("Mouse", emu_game_get_source("input", "mouse_sensitivity")))
         {
-            ImGui::SliderInt("##mouse_sensitivity", &config_emulator.mouse_sensitivity, 1, 15, "Sensitivity = %d");
+            int sensitivity = emu_game_get_info().mouse_sensitivity;
+            ImGui::BeginDisabled(sensitivity >= 0);
+            ImGui::SliderInt("##mouse_sensitivity", sensitivity >= 0 ? &sensitivity : &config_emulator.mouse_sensitivity,
+                1, 15, "Sensitivity = %d");
+            ImGui::EndDisabled();
 
             ImGui::EndMenu();
         }
@@ -4361,8 +4376,17 @@ static void menu_input_gamepad(int pad)
         }
 
         ImGui::PushItemWidth(200.0f);
-        ImGui::SliderInt("##gamepad_mouse_speed", &config_input_gamepad_keys[pad].mouse_speed, 1, 15, "Speed = %d");
-        ImGui::SliderInt("##gamepad_mouse_dead_zone", &config_input_gamepad_keys[pad].dead_zone, 0, 50, "Dead Zone = %d%%");
+        const GDOX_Gamepad_Game& game = emu_game_get_info().gamepads[pad];
+        int speed = game.mouse_speed;
+        int zone = game.mouse_dead_zone;
+        ImGui::BeginDisabled(speed >= 0);
+        ImGui::SliderInt("##gamepad_mouse_speed", speed >= 0 ? &speed : &config_input_gamepad_keys[pad].mouse_speed,
+            1, 15, "Speed = %d");
+        ImGui::EndDisabled();
+        ImGui::BeginDisabled(zone >= 0);
+        ImGui::SliderInt("##gamepad_mouse_dead_zone", zone >= 0 ? &zone : &config_input_gamepad_keys[pad].dead_zone,
+            0, 50, "Dead Zone = %d%%");
+        ImGui::EndDisabled();
         ImGui::PopItemWidth();
         ImGui::EndMenu();
     }

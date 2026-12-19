@@ -125,7 +125,7 @@ static void get_video_recording_size(const GDOX_Runtime_Info& runtime, int* widt
 static void reset_rewind_timing(void);
 static double get_rewind_pop_seconds(void);
 static bool unload_media(void);
-static bool get_state_path(int index, char* path, size_t path_size);
+static std::string get_state_path(int index);
 static bool is_physical_cdrom(void);
 static std::string get_content_path(void);
 static void restore_state_frame(const char* path, int index);
@@ -1073,7 +1073,10 @@ bool emu_is_dynarec_enabled(void)
 void emu_set_native_resolution(bool enabled)
 {
     if (IsValidPointer(geardox))
-        geardox->GetVideo()->EnableNativeResolution(enabled);
+    {
+        int native = emu_game_get_info().native_resolution;
+        geardox->GetVideo()->EnableNativeResolution(native < 0 ? enabled : native != 0);
+    }
 }
 
 void emu_apply_machine_settings(void)
@@ -1163,11 +1166,14 @@ bool emu_save_state_slot(int index)
     if (emu_is_empty())
         return false;
 
-    const char* dir = get_savestates_dir();
-    char path[GDOX_MAX_PATH];
-    bool has_path = get_state_path(index, path, sizeof(path));
-    MediaFile::MakeDirectories(has_path ? path_directory(path).c_str() : dir);
-    bool saved = has_path ? geardox->SaveState(path, -1, true) : geardox->SaveState(dir, index, true);
+    std::string path = get_state_path(index);
+    std::string directory = path.empty() ? get_savestates_dir() : path_directory(path);
+
+    if (!MediaFile::MakeDirectories(directory.c_str()))
+        return geardox->FailState("Unable to create the save state directory %s", directory.c_str());
+
+    bool saved = path.empty() ? geardox->SaveState(directory.c_str(), index, true) :
+        geardox->SaveState(path.c_str(), -1, true);
 
     if (index > 0)
         update_savestates_data();
@@ -1192,14 +1198,11 @@ bool emu_load_state_slot(int index)
         return false;
 
     bool restart = index != 0;
-    const char* dir = get_savestates_dir();
-    char path[GDOX_MAX_PATH];
+    std::string path = get_state_path(index);
+    const char* dir = path.empty() ? get_savestates_dir() : path.c_str();
 
-    if (get_state_path(index, path, sizeof(path)))
-    {
-        dir = path;
+    if (!path.empty())
         index = -1;
-    }
 
     if (!restart)
     {
@@ -1371,15 +1374,9 @@ void update_savestates_data(void)
 
     for (int i = 0; i < 5; i++)
     {
-        const char* dir = get_savestates_dir();
-        char path[GDOX_MAX_PATH];
-        int index = i + 1;
-
-        if (get_state_path(index, path, sizeof(path)))
-        {
-            dir = path;
-            index = -1;
-        }
+        std::string path = get_state_path(i + 1);
+        const char* dir = path.empty() ? get_savestates_dir() : path.c_str();
+        int index = path.empty() ? i + 1 : -1;
 
         if (!geardox->GetSaveStateHeader(index, dir, &emu_savestates[i]))
             continue;
@@ -2199,7 +2196,7 @@ bool emu_is_video_recording(void)
 
 static void get_video_recording_size(const GDOX_Runtime_Info& runtime, int* width, int* height)
 {
-    int selected_ratio = config_debug.debug ? config_debug.ratio : config_video.ratio;
+    int selected_ratio = emu_game_get_aspect_ratio();
     float ratio = 0.0f;
 
     if (config_video.recording_ratio > 0)
@@ -2436,11 +2433,7 @@ static const char* get_savestates_dir(void)
         case Directory_Location_Default:
             return config_default_save_states_path;
         case Directory_Location_ROM:
-#if defined(GDOX_ENABLE_PHYSICAL_CDROM)
-            if (geardox->GetMedia()->IsPhysicalCdRom())
-                return config_default_save_states_path;
-#endif
-            return NULL;
+            return !emu_game_is_open() && is_physical_cdrom() ? config_default_save_states_path : NULL;
         case Directory_Location_Custom:
             return config_emulator.savestates_path.c_str();
     }
@@ -2498,23 +2491,24 @@ static void restore_state_frame(const char* path, int index)
     SafeDeleteArray(screenshot.data);
 }
 
-static bool get_state_path(int index, char* path, size_t path_size)
+static std::string get_state_path(int index)
 {
     if (!emu_game_is_open() && is_physical_cdrom())
-        return false;
+        return "";
 
-    std::string folder = emu_get_content_folder();
+    std::string directory = emu_game_get_disk()->GetOutputDirectory("save_states_dir");
+
+    if (directory.empty())
+    {
+        const char* configured = get_savestates_dir();
+        directory = IsValidPointer(configured) ? configured : emu_get_content_folder();
+
+        if (directory.empty())
+            directory = config_default_save_states_path;
+    }
+
     std::string name = emu_get_content_name(true);
-    const char* directory = config_default_save_states_path;
-
-    if ((Directory_Location)config_emulator.savestates_dir_option == Directory_Location_ROM)
-        directory = folder.empty() ? config_default_save_states_path : folder.c_str();
-    else if ((Directory_Location)config_emulator.savestates_dir_option == Directory_Location_Custom)
-        directory = config_emulator.savestates_path.c_str();
-
-    char file_name[GDOX_MAX_PATH];
-    snprintf(file_name, sizeof(file_name), "%s.state%d", name.empty() ? "PC" : name.c_str(), index);
-    return join_path(directory, file_name, path, path_size);
+    return path_join(directory, (name.empty() ? "PC" : name) + ".state" + int_to_string(index));
 }
 
 static bool is_physical_cdrom(void)

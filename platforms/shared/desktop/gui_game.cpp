@@ -304,6 +304,7 @@ void gui_game_set_system(int system)
 
 static void menu_options(void)
 {
+    const GDOX_Game_Info& game = emu_game_get_info();
     if (ImGui::BeginMenu("Save Games To"))
     {
         static const char* const k_places[2] = { "The Game's Folder", "The Save Files Folder" };
@@ -314,7 +315,8 @@ static void menu_options(void)
             "The game's folder is never written.\nIts changes go to its own folder in Save Files\n"
             "and are laid over it each run."
         };
-        int selected = config_game.write_back != 0 ? 1 : 0;
+        ImGui::BeginDisabled(game.write_back >= 0);
+        int selected = game.write_back >= 0 ? game.write_back : config_game.write_back;
         float text_width = MAX(ImGui::CalcTextSize(k_places[0]).x, ImGui::CalcTextSize(k_places[1]).x);
 
         ImGui::PushItemWidth(gui_get_combo_width(text_width));
@@ -336,6 +338,7 @@ static void menu_options(void)
             ImGui::SetTooltip("%s", k_tooltips[selected]);
 
         ImGui::PopItemWidth();
+        ImGui::EndDisabled();
         ImGui::EndMenu();
     }
 
@@ -386,11 +389,15 @@ static void menu_options(void)
     if (ImGui::IsItemHovered())
         ImGui::SetTooltip("What happens when a game quits.\nA running game uses it from its next start.");
 
-    ImGui::MenuItem("Auto Save State", "", &config_game.auto_save_state);
+    bool save = game.auto_save_state != 0;
+    ImGui::MenuItem("Auto Save State", "", game.auto_save_state >= 0 ? &save : &config_game.auto_save_state,
+        game.auto_save_state < 0);
     if (ImGui::IsItemHovered())
         ImGui::SetTooltip("Save the running game to a dedicated slot when closing it, opening another game or quitting.");
 
-    ImGui::MenuItem("Auto Load State", "", &config_game.auto_load_state);
+    bool load = game.auto_load_state != 0;
+    ImGui::MenuItem("Auto Load State", "", game.auto_load_state >= 0 ? &load : &config_game.auto_load_state,
+        game.auto_load_state < 0);
     if (ImGui::IsItemHovered())
         ImGui::SetTooltip("Resume from the auto state when opening a game.\nThis can overwrite newer in-game saves.");
 
@@ -535,7 +542,9 @@ void gui_game_load_auto_state(bool explicit_state)
         return;
 
     auto_load_pending = false;
-    if (!explicit_state && config_game.auto_load_state && emu_game_is_open() && !emu_net_is_active() &&
+    int setting = emu_game_get_info().auto_load_state;
+    bool load = setting < 0 ? config_game.auto_load_state : setting != 0;
+    if (!explicit_state && load && emu_game_is_open() && !emu_net_is_active() &&
         emu_load_state_slot(0))
         gui_notify(gui_NotificationSuccess, ICON_MD_RESTORE, "Auto state loaded");
 }

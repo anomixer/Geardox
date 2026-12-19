@@ -119,6 +119,7 @@ static u8* network_frame = NULL;
 static int serial_link_option = 0;
 static int serial_link_visible = -1;
 static float aspect_ratio = 0.0f;
+static bool native_resolution = true;
 static int frameskip_type = 0;
 static unsigned frameskip_threshold = 33;
 static unsigned frameskip_counter = 0;
@@ -503,6 +504,7 @@ void retro_deinit(void)
     current_screen_width = 0;
     current_screen_height = 0;
     current_aspect_ratio = 0.0f;
+    native_resolution = true;
     current_fps = 60.0f;
     aspect_ratio = 0.0f;
     frameskip_type = 0;
@@ -1531,8 +1533,11 @@ static void get_system_av_info(struct retro_system_av_info* info)
     info->geometry.base_height  = runtime_info.screen_height;
     info->geometry.max_width    = GDOX_MAX_FRAME_BUFFER_WIDTH;
     info->geometry.max_height   = GDOX_MAX_FRAME_BUFFER_HEIGHT;
-    info->geometry.aspect_ratio = aspect_ratio == 0.0f ?
-        (float)runtime_info.display_width / (float)runtime_info.display_height : aspect_ratio;
+    static const float k_ratios[] = { 0.0f, 4.0f / 3.0f, 16.0f / 9.0f, 16.0f / 10.0f };
+    int selected = game_active ? game_disk.GetDescriptor().GetInfo().aspect_ratio : -1;
+    float ratio = selected >= 0 ? k_ratios[selected] : aspect_ratio;
+    info->geometry.aspect_ratio = ratio == 0.0f ?
+        (float)runtime_info.display_width / (float)runtime_info.display_height : ratio;
     info->timing.fps            = 1000.0f / runtime_info.frame_time * (libretro_net_is_active() ? 4.0f : 1.0f);
     info->timing.sample_rate    = GDOX_AUDIO_SAMPLE_RATE;
 }
@@ -1785,8 +1790,9 @@ static void apply_gamepad_keys(void)
         GDOX_Gamepad_Mapping mapping;
         bool keys = IsGamepadKeysDevice(port) && !core->GetKeyMapper()->IsOpen();
         mapping.mouse = keys ? gamepad_mouse[port] : (int)GDOX_GAMEPAD_MOUSE_OFF;
-        mapping.mouse_speed = gamepad_mouse_speed;
-        mapping.dead_zone = (int)(JOYSTICK_DEAD_ZONE * 100.0f);
+        const GDOX_Gamepad_Game& pad = game_disk.GetDescriptor().GetInfo().gamepads[port];
+        mapping.mouse_speed = game_active && pad.mouse_speed >= 0 ? pad.mouse_speed : gamepad_mouse_speed;
+        mapping.dead_zone = game_active && pad.mouse_dead_zone >= 0 ? pad.mouse_dead_zone : (int)(JOYSTICK_DEAD_ZONE * 100.0f);
 
         for (int i = 0; i < GDOX_GAMEPAD_INPUT_COUNT; i++)
             mapping.targets[i] = GDOX_GAMEPAD_TARGET_NONE;
@@ -1853,7 +1859,8 @@ static void apply_mouse(void)
         return;
     }
 
-    float scale = powf(2.0f, (float)(mouse_sensitivity - 7) / 4.0f);
+    int sensitivity = game_active ? game_disk.GetDescriptor().GetInfo().mouse_sensitivity : -1;
+    float scale = powf(2.0f, (float)((sensitivity >= 0 ? sensitivity : mouse_sensitivity) - 7) / 4.0f);
     mouse_remainder_x += (float)input_state_cb(0, RETRO_DEVICE_MOUSE, 0, RETRO_DEVICE_ID_MOUSE_X) * scale;
     mouse_remainder_y += (float)input_state_cb(0, RETRO_DEVICE_MOUSE, 0, RETRO_DEVICE_ID_MOUSE_Y) * scale;
 
@@ -2137,6 +2144,8 @@ static bool update_game_options_display(void)
         { "geardox_gus", "sound", "gus" },
         { "geardox_mouse", "input", "mouse" }, { "geardox_joystick", "input", "joystick" },
         { "geardox_cdrom_drive", "drives", "cdrom" },
+        { "geardox_aspect_ratio", "video", "aspect_ratio" }, { "geardox_native_resolution", "video", "native_resolution" },
+        { "geardox_mouse_sensitivity", "input", "mouse_sensitivity" }, { "geardox_write_back", "game", "write_back" },
         { "geardox_cdrom_speed", "machine", "cdrom_speed" }, { "geardox_drive_timing", "machine", "drive_timing" } };
     bool hide = game_active && game_descriptors;
 
@@ -2203,7 +2212,10 @@ static void check_variables(void)
 
     if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
     {
-        core->GetVideo()->EnableNativeResolution(strcmp(var.value, "Enabled") == 0);
+        native_resolution = strcmp(var.value, "Enabled") == 0;
+
+        if (!game_active || !game_disk.GetDescriptor().Has("video", "native_resolution"))
+            core->GetVideo()->EnableNativeResolution(native_resolution);
     }
 
     var.key = "geardox_cga_output";
@@ -3794,6 +3806,7 @@ static void game_message(const GameDisk_Message& message)
             log_cb(RETRO_LOG_ERROR, "%s: %s\n", message.title.c_str(), message.detail.c_str());
             show_message(message.title.c_str(), 3, RETRO_LOG_ERROR);
             break;
+        case GAME_DISK_MESSAGE_RESOURCE:
         case GAME_DISK_MESSAGE_VOODOO:
             snprintf(text, sizeof(text), "%s: %s", message.title.c_str(), message.detail.c_str());
             show_message(text, 3, RETRO_LOG_WARN);
@@ -3927,6 +3940,9 @@ static bool game_open(const char* path, bool* game)
     if (info.joystick >= 0)
         core->GetInput()->SetJoystickType((GDOX_Joystick_Type)info.joystick);
 
+    if (info.native_resolution >= 0)
+        core->GetVideo()->EnableNativeResolution(info.native_resolution != 0);
+
     if (info.cga_output >= 0)
         core->GetVideo()->SetCGAOutput(info.cga_output);
 
@@ -4025,6 +4041,7 @@ static bool game_end(void)
     core->ClearGameSettings();
     core->SetGameTarget(-1);
     core->GetVideo()->SetCGAOutput(cga_output);
+    core->GetVideo()->EnableNativeResolution(native_resolution);
     update_core_options_display();
     return true;
 }

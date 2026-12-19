@@ -634,7 +634,7 @@ bool GameDisk::OpenFromDatabase(const GameDisk_Found& found)
 
 bool GameDisk::Open(const GameDisk_Found& found, const char* save_directory, const char* temp_directory, bool settings,
     bool write_to_folder, const char* msdos_path, const char* ultrasnd_path, const char* glide_path,
-    const char* disks_directory)
+    const char* disks_directory, bool no_write_back)
 {
     Close();
     m_error.clear();
@@ -741,7 +741,8 @@ bool GameDisk::Open(const GameDisk_Found& found, const char* save_directory, con
 
     m_descriptor = m_base;
     m_descriptor.Merge(m_overrides);
-    m_write_saves = m_source_zip || !write_to_folder;
+    int write_back = m_descriptor.GetInfo().write_back;
+    m_write_saves = m_source_zip || no_write_back || (write_back < 0 ? !write_to_folder : write_back != 0);
 
     if (!m_write_saves && !m_source_image && ReshapesFolder())
     {
@@ -853,6 +854,8 @@ void GameDisk::Close()
     m_msdos.name.clear();
     m_msdos_loaded = false;
     m_ultrasnd_path.clear();
+    m_invalid_ultrasnd.clear();
+    m_invalid_glide.clear();
     m_ultrasnd.zip.clear();
     m_ultrasnd.name.clear();
     m_ultrasnd_loaded = false;
@@ -1102,6 +1105,16 @@ bool GameDisk::LoadGlide()
 
     m_glide_loaded = true;
 
+    std::string path = GetMediaPath(m_descriptor.Get("machine", "glide_driver_file"));
+
+    if (!path.empty())
+    {
+        if (GlideImport::Load(path.c_str(), &m_glide, &m_glide_name))
+            return true;
+
+        m_invalid_glide = path;
+    }
+
     if (!m_glide_path.empty() && !GlideImport::Load(m_glide_path.c_str(), &m_glide, &m_glide_name))
         Log("%s is not a GLIDE2X.OVL Geardox uses", m_glide_path.c_str());
 
@@ -1113,10 +1126,22 @@ bool GameDisk::LoadUltraSound()
     if (m_ultrasnd_loaded)
         return true;
 
+    std::string error;
+    std::string path = GetMediaPath(m_descriptor.Get("sound", "gus_software_file"));
+
+    if (!path.empty())
+    {
+        if (GusImport::Load(path.c_str(), &m_ultrasnd, &error))
+        {
+            m_ultrasnd_loaded = true;
+            return true;
+        }
+
+        m_invalid_ultrasnd = path;
+    }
+
     if (m_ultrasnd_path.empty())
         return false;
-
-    std::string error;
 
     if (!GusImport::Load(m_ultrasnd_path.c_str(), &m_ultrasnd, &error))
     {
@@ -1868,6 +1893,24 @@ void GameDisk::GetMessages(std::vector<GameDisk_Message>* messages) const
         messages->push_back(message);
     }
 
+    if (!m_invalid_ultrasnd.empty())
+    {
+        message.kind = GAME_DISK_MESSAGE_RESOURCE;
+        message.title = m_ultrasnd_loaded ? "Using the default UltraSound software instead" :
+            "Unable to load UltraSound software";
+        message.detail = m_invalid_ultrasnd;
+        messages->push_back(message);
+    }
+
+    if (!m_invalid_glide.empty())
+    {
+        message.kind = GAME_DISK_MESSAGE_RESOURCE;
+        message.title = m_glide.empty() ? "Unable to load the 3dfx Voodoo driver" :
+            "Using the default 3dfx Voodoo driver instead";
+        message.detail = m_invalid_glide;
+        messages->push_back(message);
+    }
+
     if (!m_voodoo_note.title.empty())
         messages->push_back(m_voodoo_note);
 }
@@ -1943,6 +1986,23 @@ bool GameDisk::BuildTree(const GDOX_Machine_Config& machine, FatImage* image, st
 
     if (!image->AddGame(m_root.c_str(), info.folder.c_str(), k_game_disk_layer_game, k_game_disk_layer_c))
         return Fail("Unable to read the game's files: %s", m_root.c_str());
+
+    if (!m_source_zip && m_descriptor.Has("game", "save_states_dir"))
+    {
+        std::string directory = GetOutputDirectory("save_states_dir");
+        std::string root = collapse(path_forward_slashes(m_root));
+        std::string stem = collapse(path_forward_slashes(path_join(directory, path_filename(m_folder)))) + ".state";
+
+        if (!root.empty())
+            root += "/";
+
+        if ((is_absolute_path(m_root) == is_absolute_path(directory)) && (stem.size() > root.size()) &&
+            same_folder(stem.substr(0, root.size()), root))
+        {
+            for (int slot = 0; slot <= 5; slot++)
+                image->LeaveOut((stem.substr(root.size()) + int_to_string(slot)).c_str());
+        }
+    }
 
     for (size_t i = 0; i < info.leave_out.size(); i++)
     {
@@ -2033,6 +2093,16 @@ bool GameDisk::ReshapesFolder() const
     }
 
     return false;
+}
+
+std::string GameDisk::GetOutputDirectory(const char* key) const
+{
+    std::string path = m_descriptor.Get("game", key);
+
+    if (path.empty() || is_absolute_path(path))
+        return path;
+
+    return path_join(m_base_directory, path_forward_slashes(path));
 }
 
 std::string GameDisk::GetMediaPath(const std::string& value) const

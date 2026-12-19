@@ -22,6 +22,7 @@
 #include "application.h"
 #include "config.h"
 #include "emu.h"
+#include "emu_game.h"
 #include "gamepad.h"
 #include "gui.h"
 #include "game_focus.h"
@@ -63,7 +64,12 @@ void events_emu(const SDL_Event* event, bool shortcut_consumed)
             if ((!game_focus_pointer_captured() && !gui_main_window_hovered) || emu_key_mapper_is_open())
                 break;
 
-            float scale = powf(2.0f, (float)(CLAMP(config_emulator.mouse_sensitivity, 1, 15) - 7) / 4.0f);
+            int sensitivity = emu_game_get_info().mouse_sensitivity;
+
+            if (sensitivity < 0)
+                sensitivity = config_emulator.mouse_sensitivity;
+
+            float scale = powf(2.0f, (float)(CLAMP(sensitivity, 1, 15) - 7) / 4.0f);
             mouse_remainder_x += event->motion.xrel * scale;
             mouse_remainder_y += event->motion.yrel * scale;
             int x = (int)mouse_remainder_x;
