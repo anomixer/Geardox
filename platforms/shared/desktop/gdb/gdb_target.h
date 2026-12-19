@@ -67,7 +67,8 @@ private:
     std::string TargetXml();
     std::string ReadRegisters();
     std::string ReadRegister(int index);
-    bool WriteRegister(int index, const std::string& hex);
+    bool WriteRegisters(int first, int count, const std::string& hex);
+    bool WriteCpuRegisters(const u8* const* fields);
     std::string ReadMemory(u32 address, u32 length);
     bool WriteMemory(u32 address, const std::vector<u8>& data);
     std::string Breakpoint(bool insert, const std::string& args);
