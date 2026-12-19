@@ -74,7 +74,14 @@ int application_headless_init(const ApplicationParams& params)
     emu_dev_start_session(params.dev);
 
     if (params.dev.gdb)
-        emu_gdb_start(params.dev.gdb_port > 0 ? params.dev.gdb_port : config_debug.gdb_port, params.dev.gdb_wait);
+    {
+        int port = params.dev.gdb_port > 0 ? params.dev.gdb_port : config_debug.gdb_port;
+        if (!emu_gdb_start(port, params.dev.gdb_wait))
+        {
+            application_headless_destroy();
+            return 3;
+        }
+    }
 
     application_load_media(params);
 

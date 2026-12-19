@@ -46,21 +46,20 @@ bool GdbServer::Start(int port)
     if (m_running)
         return true;
 
-#ifdef _WIN32
-    WSADATA wsa_data;
-    WSAStartup(MAKEWORD(2, 2), &wsa_data);
-#endif
-
     m_listen = socket(AF_INET, SOCK_STREAM, 0);
 
     if (m_listen == INVALID_SOCKET_VALUE)
     {
-        Error("[GDB] Failed to create socket");
+        fprintf(stderr, "[GDB] Failed to create socket\n");
         return false;
     }
 
     int opt = 1;
+#if defined(_WIN32)
+    setsockopt(m_listen, SOL_SOCKET, SO_EXCLUSIVEADDRUSE, (const char*)&opt, sizeof(opt));
+#else
     setsockopt(m_listen, SOL_SOCKET, SO_REUSEADDR, (const char*)&opt, sizeof(opt));
+#endif
 
     struct sockaddr_in addr;
     memset(&addr, 0, sizeof(addr));
@@ -70,7 +69,7 @@ bool GdbServer::Start(int port)
 
     if ((bind(m_listen, (struct sockaddr*)&addr, sizeof(addr)) < 0) || (listen(m_listen, 1) < 0))
     {
-        Error("[GDB] Failed to listen on 127.0.0.1:%d", port);
+        fprintf(stderr, "[GDB] Failed to listen on 127.0.0.1:%d\n", port);
         SOCKET_CLOSE(m_listen);
         m_listen = INVALID_SOCKET_VALUE;
         return false;

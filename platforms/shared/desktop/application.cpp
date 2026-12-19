@@ -25,6 +25,7 @@
 #include "gui.h"
 #include "gui_filedialogs.h"
 #include "gui_floppy.h"
+#include "gui_notifications.h"
 #include "debug/gui_debug.h"
 #include "ogl_renderer.h"
 #include "emu.h"
@@ -184,7 +185,11 @@ int application_init(const ApplicationParams& params)
     emu_dev_start_session(params.dev);
 
     if (params.dev.gdb)
-        emu_gdb_start(params.dev.gdb_port > 0 ? params.dev.gdb_port : config_debug.gdb_port, params.dev.gdb_wait);
+    {
+        int port = params.dev.gdb_port > 0 ? params.dev.gdb_port : config_debug.gdb_port;
+        if (!emu_gdb_start(port, params.dev.gdb_wait))
+            gui_notify(gui_NotificationError, ICON_MD_BUG_REPORT, "Unable to start the GDB server", NULL, "gdb");
+    }
 
     application_load_media(params);
 
