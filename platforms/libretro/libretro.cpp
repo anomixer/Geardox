@@ -1626,7 +1626,7 @@ static void network_event(int event, int machine)
                     break;
                 }
 
-                show_message("Network session: restart the content to connect the network devices", 4, RETRO_LOG_WARN);
+                show_message("Choose Quick Menu > Restart to connect the network devices.", 4, RETRO_LOG_WARN);
                 break;
             }
 

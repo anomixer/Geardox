@@ -59,12 +59,14 @@ struct retro_core_option_v2_category option_cats_us[] = {
     {
         "floppy",
         "Floppy",
-        "Configure floppy drives and save disks."
+        "Disk Control Floppy Drive changes immediately. For the other options, choose Close Content and load "
+        "the content again."
     },
     {
         "system",
         "System",
-        "Configure the emulated machine."
+        "Unmarked options apply immediately. For Restart, choose Quick Menu > Restart. For Close and Reopen, "
+        "choose Quick Menu > Close Content, then load the content again."
     },
     { NULL, NULL, NULL },
 };
@@ -428,9 +430,10 @@ struct retro_core_option_v2_definition option_defs_us[] = {
 
     {
         "geardox_cdrom_preload",
-        "Preload CD-ROM (restart)",
+        "Preload CD-ROM (Next Disc)",
         NULL,
-        "Preload all CD-ROM tracks into RAM. This increases memory usage but may improve performance.",
+        "Load all tracks into RAM when you insert a CD. To apply the change to the current disc, resume the game, "
+        "then eject and reinsert the disc in Disc Control. Preloading uses more memory but may improve performance.",
         NULL,
         "cdrom",
         {
@@ -459,7 +462,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
     },
     {
         "geardox_floppy_multidrive",
-        "Floppy MultiDrive (restart)",
+        "Floppy MultiDrive (Close and Reopen)",
         NULL,
         "Also insert the floppy that follows the boot floppy into drive 2, for software that reads from both drives.",
         NULL,
@@ -473,7 +476,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
     },
     {
         "geardox_save_disk",
-        "Save Disk (restart)",
+        "Save Disk (Close and Reopen)",
         NULL,
         "Add a blank 2HD floppy disk to the disk control list for software that asks for a user or save disk. It is stored in the save directory.",
         NULL,
@@ -490,7 +493,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
 
     {
         "geardox_model",
-        "Model (restart)",
+        "Model (Close and Reopen)",
         NULL,
         "The PC/AT machine to emulate. The 486DX2-66 suits most games of 1990 to 1995; a game that runs too fast wants a 386, or Turbo off. RetroArch's 'Save Game Options' keeps a choice for one game.",
         NULL,
@@ -514,7 +517,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
     },
     {
         "geardox_cpu_clock",
-        "CPU Speed (restart)",
+        "CPU Speed (Close and Reopen)",
         NULL,
         "Model Default runs the CPU at the model's original clock. Devices keep their real timing at any speed. Some software may not expect a faster CPU.",
         NULL,
@@ -542,7 +545,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
     },
     {
         "geardox_main_ram",
-        "Main RAM (restart)",
+        "Main RAM (Close and Reopen)",
         NULL,
         "8 MB runs nearly every DOS game. A size the model doesn't offer uses its next size up, or its largest. Save states grow with it.",
         NULL,
@@ -562,7 +565,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
     },
     {
         "geardox_fpu",
-        "FPU (restart)",
+        "FPU (Close and Reopen)",
         NULL,
         "The math coprocessor: an 80387 in the socket of the 386 models and a 487SX in the 486SX's; the other 486s and the Pentiums have one built in. A few games need one, and some run different code with one fitted.",
         NULL,
@@ -576,7 +579,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
     },
     {
         "geardox_floppy_a",
-        "Floppy A Drive (restart)",
+        "Floppy A Drive (Close and Reopen)",
         NULL,
         "The drive type of floppy A. Auto fits the smallest drive that holds the disk at power on.",
         NULL,
@@ -594,7 +597,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
     },
     {
         "geardox_floppy_b",
-        "Floppy B Drive (restart)",
+        "Floppy B Drive (Close and Reopen)",
         NULL,
         "The drive type of floppy B. Auto fits the smallest drive that holds the disk at power on.",
         NULL,
@@ -612,7 +615,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
     },
     {
         "geardox_video_card",
-        "Video Card (restart)",
+        "Video Card (Close and Reopen)",
         NULL,
         "The video card in the machine. Model Default fits a Cirrus Logic GD5428, on the VL-Bus in the 486, and a PCI GD5446 in the Pentiums. The VL-Bus and PCI cards fall back to the ISA one on models without their slot. The IBM CGA and EGA are 8-bit cards for older games.",
         NULL,
@@ -631,7 +634,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
     },
     {
         "geardox_voodoo",
-        "3dfx Voodoo Graphics (restart)",
+        "3dfx Voodoo Graphics (Close and Reopen)",
         NULL,
         "A 3dfx Voodoo Graphics with 4 MB as a second PCI card, on the Pentiums only, for DOS games with 3dfx support. Games that load GLIDE2X.OVL need it from your own 3dfx DOS driver: put its ZIP, or the GLIDE2X.OVL file, in <system>/geardox/3dfx.",
         NULL,
@@ -645,7 +648,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
     },
     {
         "geardox_mouse",
-        "Mouse (restart)",
+        "Mouse (Close and Reopen)",
         NULL,
         "The mouse in the machine. PS/2 is the usual one, Serial is a Microsoft mouse on COM1. The frontend's mouse drives it.",
         NULL,
@@ -660,7 +663,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
     },
     {
         "geardox_cdrom_drive",
-        "CD-ROM Drive (restart)",
+        "CD-ROM Drive (Close and Reopen)",
         NULL,
         "Where the ATAPI CD-ROM drive sits on the IDE cables. The position it takes is closed to hard disks.",
         NULL,
@@ -677,7 +680,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
     },
     {
         "geardox_cdrom_speed",
-        "CD-ROM Speed (restart)",
+        "CD-ROM Speed (Close and Reopen)",
         NULL,
         "How fast the CD-ROM drive spins, so how long a seek or a read takes. Games that stream from the disc may want 4x or more.",
         NULL,
@@ -693,7 +696,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
     },
     {
         "geardox_drive_timing",
-        "Drive Timing (restart)",
+        "Drive Timing (Close and Reopen)",
         NULL,
         "How long disk, floppy and CD-ROM seeks, rotation and spin-up take. Auto is fast for games and real otherwise; transfers keep their rate either way.",
         NULL,
@@ -708,7 +711,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
     },
     {
         "geardox_sound_card",
-        "Sound Card (restart)",
+        "Sound Card (Close and Reopen)",
         NULL,
         "The card in the machine. Games ask it what it is and choose, so a Sound Blaster 16 suits nearly all of them.",
         NULL,
@@ -727,7 +730,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
     },
     {
         "geardox_sound_irq",
-        "Sound Card IRQ (restart)",
+        "Sound Card IRQ (Close and Reopen)",
         NULL,
         "The card's interrupt. Some old games only work with a fixed one.",
         NULL,
@@ -741,7 +744,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
     },
     {
         "geardox_sound_dma",
-        "Sound Card DMA (restart)",
+        "Sound Card DMA (Close and Reopen)",
         NULL,
         "The card's 8-bit DMA channel. Some old games only work with a fixed one.",
         NULL,
@@ -755,7 +758,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
     },
     {
         "geardox_mpu",
-        "MPU-401 (restart)",
+        "MPU-401 (Close and Reopen)",
         NULL,
         "The MIDI port at 330. The Sound Blaster 16 has its own; other cards get a separate MPU-401 on IRQ 2 (9). Intelligent has the MPU-401's own sequencer, which older MT-32 games need; UART Only is the plain port most later games use. The music plays as MIDI sets.",
         NULL,
@@ -800,7 +803,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
     },
     {
         "geardox_gus",
-        "Gravis UltraSound (restart)",
+        "Gravis UltraSound (Close and Reopen)",
         NULL,
         "A Gravis UltraSound at 240 next to the sound card, for trackers, demos and games that support it. Games that play their music through it need the patches: put your own Gravis 4.11 install disks, or a folder with the software installed, in <system>/geardox/ultrasnd.",
         NULL,
@@ -814,9 +817,10 @@ struct retro_core_option_v2_definition option_defs_us[] = {
     },
     {
         "geardox_serial_link",
-        "Serial Link (restart)",
+        "Serial Link (Next Netplay Session)",
         NULL,
-        "During a network session: COM1, or COM2 when the serial mouse is on COM1, as a null modem cable to the other machine of a session of two, or as a modem that dials the session's machines by their number. A game's own setting wins.",
+        "Start a new netplay session to apply the change. Use Null Modem to connect two machines or Modem to dial "
+        "another machine by its number. The link uses COM1, or COM2 if a serial mouse uses COM1. A game's own setting wins.",
         NULL,
         "system",
         {
@@ -829,7 +833,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
     },
     {
         "geardox_descriptor",
-        "Game Descriptors (restart)",
+        "Game Descriptors (Close and Reopen)",
         NULL,
         "A .gdox file, or a folder or ZIP with one in its root, opens its game: the machine it asks for, DOS set up for it and the game running, with its saves kept. The machine options it sets are hidden while it runs. Disabled, the folder or ZIP is a plain disk as before.",
         NULL,
@@ -843,7 +847,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
     },
     {
         "geardox_game_database",
-        "Game Database (restart)",
+        "Game Database (Close and Reopen)",
         NULL,
         "A game folder or ZIP without a .gdox is recognised from Geardox's built-in game database and opens like one with its .gdox. A .gdox in the folder always wins.",
         NULL,
@@ -857,7 +861,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
     },
     {
         "geardox_game_pick",
-        "Game In Folder (restart)",
+        "Game In Folder (Close and Reopen)",
         NULL,
         "When a folder or ZIP holds more than one game, which one opens, in the order of their names.",
         NULL,
@@ -877,9 +881,10 @@ struct retro_core_option_v2_definition option_defs_us[] = {
     },
     {
         "geardox_game_target",
-        "Game Runs (restart)",
+        "Game Runs (Restart)",
         NULL,
-        "What a game descriptor runs at each boot: the game, its 3dfx program with the 3dfx Voodoo fitted, its setup program, or the DOS prompt on its drive.",
+        "Choose Quick Menu > Restart to launch the game, its 3dfx Voodoo version, its setup program or the DOS prompt "
+        "on the game's drive.",
         NULL,
         "system",
         {
@@ -893,9 +898,10 @@ struct retro_core_option_v2_definition option_defs_us[] = {
     },
     {
         "geardox_write_back",
-        "Game Saves (restart)",
+        "Game Saves (Close and Reopen)",
         NULL,
-        "Where what a game changes goes when its session ends: a folder in the save directory, or the game's own folder. A ZIP always uses the save directory.",
+        "Choose the save directory or the game's own folder for changes made by the game. The new location applies "
+        "the next time you open the game. ZIPs always use the save directory.",
         NULL,
         "system",
         {
@@ -907,7 +913,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
     },
     {
         "geardox_game_dos",
-        "Game DOS (restart)",
+        "Game DOS (Close and Reopen)",
         NULL,
         "Your own MS-DOS: put its Setup disk images, or a ZIP of them, in the system folder's geardox/msdos. Geardox imports them once, then games boot it unless their descriptor asks for FreeDOS. FreeDOS here runs every game on FreeDOS; the built-in disk follows Built-in DOS Disk. MS-DOS 5.0 to 6.22, in any language.",
         NULL,
@@ -921,9 +927,10 @@ struct retro_core_option_v2_definition option_defs_us[] = {
     },
     {
         "geardox_keyboard_layout",
-        "DOS Keyboard Layout (restart)",
+        "DOS Keyboard Layout (Close and Reopen)",
         NULL,
-        "The layout of your keyboard, for DOS in games: Geardox loads KEYB with it in the AUTOEXEC.BAT it makes for each game, on FreeDOS or MS-DOS, and in a built-in disk when it makes one. A game's descriptor can set its own with keyboard = under [dos].",
+        "Choose the DOS keyboard layout for games and newly created built-in disks. Existing built-in disks keep their "
+        "layout. A game's descriptor can set its own with keyboard = under [dos].",
         NULL,
         "system",
         {
@@ -947,7 +954,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
     },
     {
         "geardox_dos_disk",
-        "Built-in DOS Disk (restart)",
+        "Built-in DOS Disk (Close and Reopen)",
         NULL,
         "With no hard disk in the content, a built-in DOS disk goes on Primary Master: your MS-DOS when its Setup disks are in the system folder's geardox/msdos, or FreeDOS. They live in the save folder as MS-DOS.hdd and FreeDOS.hdd, and they're yours: Geardox never changes them again. Delete one for a new one.",
         NULL,
@@ -962,9 +969,10 @@ struct retro_core_option_v2_definition option_defs_us[] = {
     },
     {
         "geardox_boot_device",
-        "Boot Device (restart)",
+        "Boot Device (Restart)",
         NULL,
-        "The device the machine boots from at power-on and on every restart. Auto follows the BIOS boot order.",
+        "Choose Quick Menu > Restart to boot from the selected device. Auto follows the BIOS boot order. "
+        "Games launched by Geardox use their own boot device.",
         NULL,
         "system",
         {
@@ -979,7 +987,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
     },
     {
         "geardox_cmos",
-        "CMOS (restart)",
+        "CMOS (Close and Reopen)",
         NULL,
         "Where the battery-backed CMOS with the BIOS settings is kept. 'Shared' keeps one CMOS for all content in the save directory, like the real machine. 'Per Game' keeps a separate CMOS in each content's save file, a better choice for netplay.",
         NULL,
@@ -1007,9 +1015,10 @@ struct retro_core_option_v2_definition option_defs_us[] = {
     },
     {
         "geardox_boot_menu",
-        "BIOS Boot Menu (restart)",
+        "BIOS Boot Menu (Restart)",
         NULL,
-        "SeaBIOS offers its boot menu with Esc for 2.5 seconds at each boot.",
+        "Choose Quick Menu > Restart to apply the change. When enabled, press Esc during the 2.5-second boot prompt "
+        "to open the SeaBIOS boot menu.",
         NULL,
         "system",
         {
@@ -1021,9 +1030,10 @@ struct retro_core_option_v2_definition option_defs_us[] = {
     },
     {
         "geardox_rtc",
-        "Clock Start (restart)",
+        "Clock Start (Restart)",
         NULL,
-        "Start the PC clock from the host time or from a fixed date (January 1, 1990). A fixed date makes netplay and replays independent of each computer's clock.",
+        "Choose Quick Menu > Restart to set the PC clock to the host time or January 1, 1990. The fixed date keeps "
+        "netplay and replays independent of each computer's clock.",
         NULL,
         "system",
         {
