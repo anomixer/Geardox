@@ -95,6 +95,9 @@ static char retro_game_path[4096];
 static bool content_loaded = false;
 static bool secondary_instance = false;
 static bool primary_instance = false;
+static bool execution_phase_supported = false;
+static bool legacy_run_ahead = false;
+static bool retained_hidden = false;
 static std::string temp_path;
 static int shutdown_retry = 0;
 
@@ -481,6 +484,8 @@ void retro_init(void)
     uint64_t quirks = RETRO_SERIALIZATION_QUIRK_ENDIAN_DEPENDENT;
     environ_cb(RETRO_ENVIRONMENT_SET_SERIALIZATION_QUIRKS, &quirks);
 
+    execution_phase_supported = true;
+
     memset(&midi_interface, 0, sizeof(midi_interface));
     midi_supported = environ_cb(RETRO_ENVIRONMENT_GET_MIDI_INTERFACE, &midi_interface) &&
         IsValidPointer(midi_interface.output_enabled) && IsValidPointer(midi_interface.write);
@@ -552,6 +557,8 @@ void retro_reset(void)
 
     log_cb(RETRO_LOG_DEBUG, "Resetting...\n");
 
+    legacy_run_ahead = false;
+    retained_hidden = false;
     check_variables();
     cmos_save();
 
@@ -635,18 +642,45 @@ static void request_shutdown(void)
     environ_cb(RETRO_ENVIRONMENT_SHUTDOWN, NULL);
 }
 
-static bool speculative_frame(int av_enable)
+static int savestate_context(void)
 {
-    if (av_enable & RETRO_AV_ENABLE_HARD_DISABLE_AUDIO)
-        return true;
-
-    if (av_enable & RETRO_AV_ENABLE_AUDIO)
-        return false;
-
     int context = RETRO_SAVESTATE_CONTEXT_NORMAL;
-    return environ_cb(RETRO_ENVIRONMENT_GET_SAVESTATE_CONTEXT, &context) &&
-        ((context == RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_INSTANCE) ||
-        (context == RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_BINARY));
+    if (environ_cb(RETRO_ENVIRONMENT_GET_SAVESTATE_CONTEXT, &context))
+        return context;
+
+    int av_enable = 0;
+    if (environ_cb(RETRO_ENVIRONMENT_GET_AUDIO_VIDEO_ENABLE, &av_enable) && (av_enable & RETRO_AV_ENABLE_FAST_SAVESTATES))
+        return RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_INSTANCE;
+
+    return RETRO_SAVESTATE_CONTEXT_NORMAL;
+}
+
+static retro_execution_phase execution_phase(int av_enable)
+{
+    if (execution_phase_supported)
+    {
+        retro_execution_phase phase = RETRO_EXECUTION_PHASE_UNKNOWN;
+        if (environ_cb(RETRO_ENVIRONMENT_GET_EXECUTION_PHASE, &phase) && (phase != RETRO_EXECUTION_PHASE_UNKNOWN))
+            return phase;
+
+        execution_phase_supported = false;
+    }
+
+    if (legacy_run_ahead)
+    {
+        if (av_enable & (RETRO_AV_ENABLE_AUDIO | RETRO_AV_ENABLE_VIDEO))
+            legacy_run_ahead = false;
+
+        return RETRO_EXECUTION_PHASE_SPECULATIVE;
+    }
+
+    if (av_enable & RETRO_AV_ENABLE_HARD_DISABLE_AUDIO)
+        return RETRO_EXECUTION_PHASE_SPECULATIVE;
+
+    if (!(av_enable & RETRO_AV_ENABLE_AUDIO) && (savestate_context() != RETRO_SAVESTATE_CONTEXT_NORMAL))
+        return RETRO_EXECUTION_PHASE_REPLAY;
+
+    return RETRO_EXECUTION_PHASE_RETAINED;
 }
 
 void retro_run(void)
@@ -656,14 +690,24 @@ void retro_run(void)
     if (!environ_cb(RETRO_ENVIRONMENT_GET_AUDIO_VIDEO_ENABLE, &av_enable))
         av_enable = RETRO_AV_ENABLE_VIDEO | RETRO_AV_ENABLE_AUDIO;
 
-    bool speculative = speculative_frame(av_enable);
+    if (!primary_instance && !secondary_instance)
+    {
+        secondary_instance = (av_enable & RETRO_AV_ENABLE_HARD_DISABLE_AUDIO) != 0;
+        primary_instance = !secondary_instance;
+    }
+
+    retro_execution_phase phase = execution_phase(av_enable);
+    bool repeated = secondary_instance || (phase != RETRO_EXECUTION_PHASE_RETAINED);
+
+    if (!repeated)
+        retained_hidden = (av_enable & (RETRO_AV_ENABLE_AUDIO | RETRO_AV_ENABLE_VIDEO)) == 0;
 
     if (shutdown_retry > 0)
     {
         input_poll_cb();
         video_cb(frame_buffer, runtime_info.screen_width, runtime_info.screen_height, runtime_info.screen_width * sizeof(u32));
 
-        if (speculative)
+        if (repeated)
             return;
 
         if (shutdown_retry == 1)
@@ -682,14 +726,8 @@ void retro_run(void)
     if (frameskip_changed)
         update_frameskip();
 
-    if (!primary_instance && !secondary_instance)
-    {
-        secondary_instance = (av_enable & RETRO_AV_ENABLE_HARD_DISABLE_AUDIO) != 0;
-        primary_instance = !secondary_instance;
-    }
-
     poll_input();
-    apply_input(speculative && !secondary_instance);
+    apply_input(repeated && !secondary_instance);
 
     bool render = (av_enable & RETRO_AV_ENABLE_VIDEO) != 0;
 
@@ -706,7 +744,6 @@ void retro_run(void)
             frameskip_counter = 0;
     }
 
-    audio_sample_count = 0;
     bool powered = core->IsPoweredOn();
     int boost = network_boost();
     bool frame_ended = true;
@@ -715,36 +752,35 @@ void retro_run(void)
     if (!environ_cb(RETRO_ENVIRONMENT_GET_FASTFORWARDING, &fast))
         fast = false;
 
-    bool hidden = (av_enable & (RETRO_AV_ENABLE_AUDIO | RETRO_AV_ENABLE_VIDEO)) == 0;
-    bool restored = (midi_restores & 1) != 0;
-    bool discard_midi = speculative || (hidden && !fast && !restored);
+    bool keep_audio = retained_hidden && (phase == RETRO_EXECUTION_PHASE_SPECULATIVE);
+    int midi_enable = retained_hidden && !fast ? av_enable | RETRO_AV_ENABLE_AUDIO : av_enable;
     MidiOut* midi = core->GetAudio()->GetMidiOut();
     MidiOut::MidiOut_Capture capture = midi->GetCapture();
 
-    if (discard_midi)
+    if (repeated)
         midi->SetCapture(MidiOut::MIDI_OUT_CAPTURE_OFF);
     else
-        midi_begin_frame(av_enable, fast);
+        midi_begin_frame(midi_enable, fast);
 
-    libretro_net_begin_run(av_enable);
+    libretro_net_begin_run(repeated);
 
     if (libretro_net_is_active())
     {
         u32 frame_clocks = (u32)((double)GDOX_MACHINE_CLOCK_RATE * runtime_info.frame_time / 1000.0);
         core->RunToFrameSlice(frame_buffer, audio_buf, &audio_sample_count, render, frame_clocks / (u32)boost, &frame_ended);
     }
+    else if (keep_audio)
+        core->RunToFrame(frame_buffer, NULL, NULL, render);
     else
         core->RunToFrame(frame_buffer, audio_buf, &audio_sample_count, render);
 
     libretro_net_end_run();
 
-    if (discard_midi)
+    if (repeated)
         midi->SetCapture(capture);
     else
-        midi_end_frame(av_enable, audio_sample_count / 2);
-
-    if (!secondary_instance && !speculative)
     {
+        midi_end_frame(midi_enable, audio_sample_count / 2);
         key_map_update();
         floppy_update();
         hard_disk_update();
@@ -808,7 +844,7 @@ void retro_run(void)
         audio_sample_count = frames * 2;
     }
 
-    if (audio_sample_count > 0)
+    if ((av_enable & RETRO_AV_ENABLE_AUDIO) && (audio_sample_count > 0))
         audio_batch_cb(audio_buf, audio_sample_count / 2);
 }
 
@@ -851,11 +887,18 @@ bool retro_serialize(void *data, size_t size)
     save_input_state(buffer + core_size);
     memset(buffer + core_size + INPUT_STATE_SIZE, 0, savestate_capacity - core_size);
     write_u32_le(buffer + savestate_capacity + INPUT_STATE_SIZE, (u32)core_size);
+
+    if (!execution_phase_supported && retained_hidden)
+        legacy_run_ahead = savestate_context() == RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_INSTANCE;
+
     return true;
 }
 
 bool retro_unserialize(const void *data, size_t size)
 {
+    legacy_run_ahead = false;
+    retained_hidden = false;
+
     const u8* buffer = reinterpret_cast<const u8*>(data);
 
     if (!data || !savestate_capacity || (size < retro_serialize_size()))
@@ -866,8 +909,7 @@ bool retro_unserialize(const void *data, size_t size)
     if ((core_size < sizeof(GDOX_SaveState_Header_Libretro)) || (core_size > savestate_capacity))
         return false;
 
-    int context = RETRO_SAVESTATE_CONTEXT_NORMAL;
-    bool known = environ_cb(RETRO_ENVIRONMENT_GET_SAVESTATE_CONTEXT, &context);
+    int context = savestate_context();
 
     if (!primary_instance && (context == RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_BINARY))
         secondary_instance = true;
@@ -912,13 +954,6 @@ bool retro_unserialize(const void *data, size_t size)
         }
 
         hard_disk_state_warned = changed;
-        int av_enable = 0;
-
-        bool fast_states = environ_cb(RETRO_ENVIRONMENT_GET_AUDIO_VIDEO_ENABLE, &av_enable) &&
-            ((av_enable & RETRO_AV_ENABLE_FAST_SAVESTATES) != 0);
-
-        if (!known && fast_states)
-            context = RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_INSTANCE;
 
         if (context == RETRO_SAVESTATE_CONTEXT_NORMAL)
         {
@@ -1134,6 +1169,8 @@ static void unload_content(void)
     temp_path.clear();
     secondary_instance = false;
     primary_instance = false;
+    legacy_run_ahead = false;
+    retained_hidden = false;
 
     content_loaded = false;
     retro_game_path[0] = 0;
@@ -1197,8 +1234,6 @@ static void report_machine(void)
     show_message(message, 2, report.warning_count > 0 ? RETRO_LOG_WARN : RETRO_LOG_INFO);
 }
 
-// The frames RetroArch throws away for runahead have their audio off, and their MIDI goes with it. RetroArch rewinds
-// with ordinary loads, so loads before two frames in a row are a rewind and play no notes
 static void midi_begin_frame(int av_enable, bool fast)
 {
     MidiOut* midi = core->GetAudio()->GetMidiOut();

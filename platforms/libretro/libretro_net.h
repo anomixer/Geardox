@@ -37,7 +37,7 @@ enum Libretro_Net_Event
 
 void libretro_net_init(retro_environment_t environ_cb, GeardoxCore* core, libretro_net_event_t event_cb);
 void libretro_net_deinit(void);
-void libretro_net_begin_run(int av_enable);
+void libretro_net_begin_run(bool repeated);
 void libretro_net_end_run(void);
 bool libretro_net_is_active(void);
 bool libretro_net_is_host(void);

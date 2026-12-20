@@ -496,6 +496,8 @@ void FloppyDisk::SerializeChanges(StateSerializer& serializer)
 
     if (serializer.IsLoading() && IsValidPointer(m_journal) && (generation == m_journal->generation))
     {
+        bool already_saved = !m_state.dirty && (position == m_journal->position);
+
         if (!RestoreChanges(position))
         {
             serializer.GetInputStream()->setstate(std::ios::failbit);
@@ -503,7 +505,7 @@ void FloppyDisk::SerializeChanges(StateSerializer& serializer)
         }
 
         m_write_count = writes;
-        m_state.dirty = dirty;
+        m_state.dirty = dirty && !already_saved;
         m_state.media = media;
         m_state.rpm = rpm;
     }

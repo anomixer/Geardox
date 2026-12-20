@@ -81,9 +81,9 @@ void libretro_net_deinit(void)
     net_core = NULL;
 }
 
-void libretro_net_begin_run(int av_enable)
+void libretro_net_begin_run(bool repeated)
 {
-    net_core->GetNetworkPort()->SetSpeculative((av_enable & RETRO_AV_ENABLE_AUDIO) == 0);
+    net_core->GetNetworkPort()->SetSpeculative(repeated);
 }
 
 void libretro_net_end_run(void)
