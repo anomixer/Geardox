@@ -433,6 +433,7 @@ static inline void process(config_Operation operation)
         GDOX_JOYSTICK_TYPE_COUNT - 1);
     CONFIG_INT_RANGE("Input", "MouseSensitivity", config_emulator.mouse_sensitivity, 7, 1, 15);
     CONFIG_STRING("Input", "KeyboardLayout", config_input.keyboard_layout, "us");
+    CONFIG_INT_RANGE("Input", "VirtualKeyboardPosition", config_input.virtual_keyboard_position, 0, 0, 1);
     CONFIG_INT_RANGE("Input", "VirtualKeyboardOpacity", config_input.virtual_keyboard_opacity, 2, 0, 3);
 
     // Gamepad

@@ -37,6 +37,7 @@ public:
     void Toggle(int pad);
     void Close();
     bool IsOpen() const;
+    void SetTop(bool top);
     bool IsTop() const;
     int GetPad() const;
     bool IsPadCaptured(int pad) const;
@@ -53,7 +54,6 @@ private:
     void Press(GDOX_Keys key, u8 source);
     void Release(u8 source);
     void Latch(GDOX_Keys key);
-    void Flip();
     int FindButton(int x, int y) const;
 
 private:

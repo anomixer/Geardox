@@ -241,6 +241,7 @@ struct config_Rewind
 struct config_Input
 {
     int joystick_type;
+    int virtual_keyboard_position;
     int virtual_keyboard_opacity;
     std::string keyboard_layout;
 };

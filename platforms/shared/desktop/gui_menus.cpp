@@ -2657,11 +2657,9 @@ static void menu_input(void)
             ImGui::EndTooltip();
         }
 
-        ImGui::Separator();
-
-        if (ImGui::BeginMenu("Keyboard"))
+        if (ImGui::BeginMenu("Virtual Keyboard"))
         {
-            if (ImGui::MenuItem("Virtual Keyboard", config_hotkeys[config_HotkeyIndex_VirtualKeyboard].str,
+            if (ImGui::MenuItem("Show Keyboard", config_hotkeys[config_HotkeyIndex_VirtualKeyboard].str,
                 emu_virtual_keyboard_is_open(), !emu_is_empty() && !emu_key_mapper_is_open()))
                 emu_virtual_keyboard_toggle();
 
@@ -2673,7 +2671,17 @@ static void menu_input(void)
                 ImGui::EndTooltip();
             }
 
-            if (ImGui::BeginMenu("Virtual Keyboard Opacity"))
+            if (ImGui::BeginMenu("Position"))
+            {
+                const char* values = "Bottom\0Top\0";
+                ImGui::PushItemWidth(get_combo_items_width(values));
+                if (ImGui::Combo("##virtual_keyboard_position", &config_input.virtual_keyboard_position, values))
+                    emu_get_core()->GetVirtualKeyboard()->SetTop(config_input.virtual_keyboard_position == 1);
+                ImGui::PopItemWidth();
+                ImGui::EndMenu();
+            }
+
+            if (ImGui::BeginMenu("Opacity"))
             {
                 const char* values = "50%\0" "65%\0" "85%\0" "100%\0";
                 ImGui::PushItemWidth(get_combo_items_width(values));
@@ -2682,6 +2690,13 @@ static void menu_input(void)
                 ImGui::EndMenu();
             }
 
+            ImGui::EndMenu();
+        }
+
+        ImGui::Separator();
+
+        if (ImGui::BeginMenu("Keyboard"))
+        {
             if (ImGui::MenuItem("Keyboard Mapper...", config_hotkeys[config_HotkeyIndex_KeyboardMapper].str,
                 emu_key_mapper_is_open(), !emu_is_empty()))
                 emu_key_mapper_toggle();

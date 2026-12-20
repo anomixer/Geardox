@@ -114,6 +114,15 @@ bool VirtualKeyboard::IsOpen() const
     return m_pad >= 0;
 }
 
+void VirtualKeyboard::SetTop(bool top)
+{
+    if (m_top == top)
+        return;
+
+    m_top = top;
+    m_dirty = true;
+}
+
 bool VirtualKeyboard::IsTop() const
 {
     return m_top;
@@ -191,12 +200,6 @@ void VirtualKeyboard::Latch(GDOX_Keys key)
     m_hold = false;
 }
 
-void VirtualKeyboard::Flip()
-{
-    m_top = !m_top;
-    m_dirty = true;
-}
-
 int VirtualKeyboard::FindButton(int x, int y) const
 {
     if (y >= k_button_y && y < k_button_y + k_button_height)
@@ -246,7 +249,7 @@ void VirtualKeyboard::SetPointer(int x, int y, bool left, bool right, bool curso
             switch (button)
             {
                 case 0: m_hold = !m_hold; break;
-                case 1: Flip(); break;
+                case 1: SetTop(!m_top); break;
                 case 2: Close(); break;
             }
         }
@@ -298,7 +301,7 @@ void VirtualKeyboard::UpdateGamepad(int pad, const GDOX_Gamepad_State& state, fl
     }
 
     if (pressed & (1U << GDOX_GAMEPAD_INPUT_R1))
-        Flip();
+        SetTop(!m_top);
 
     int direction = get_direction(state, m_direction);
     if (direction)

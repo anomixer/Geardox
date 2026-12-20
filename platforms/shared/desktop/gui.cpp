@@ -171,6 +171,7 @@ void gui_apply_settings(void)
     emu_audio_update_levels();
 
     emu_update_joystick_type();
+    emu_get_core()->GetVirtualKeyboard()->SetTop(config_input.virtual_keyboard_position == 1);
 
     strncpy_fit(gui_savestates_path, config_emulator.savestates_path.c_str(), sizeof(gui_savestates_path));
     strncpy_fit(gui_savefiles_path, config_emulator.savefiles_path.c_str(), sizeof(gui_savefiles_path));
@@ -1087,6 +1088,7 @@ static void draw_virtual_keyboard(const ImVec2& min, const ImVec2& max)
     int x = over ? (int)((mouse.x - min.x) * VirtualKeyboard::Width / width) : -1;
     int y = over ? (int)((mouse.y - top) * VirtualKeyboard::Height / height) : -1;
     keyboard->SetPointer(x, y, ImGui::IsMouseDown(ImGuiMouseButton_Left), ImGui::IsMouseDown(ImGuiMouseButton_Right), false);
+    config_input.virtual_keyboard_position = keyboard->IsTop() ? 1 : 0;
 
     if (keyboard->IsOpen())
     {

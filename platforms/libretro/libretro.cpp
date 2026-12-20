@@ -121,6 +121,7 @@ static int keyboard_button_option = -1;
 static int keyboard_button = -1;
 static bool keyboard_button_down = false;
 static bool keyboard_mouse_blocked = false;
+static bool keyboard_option_top = false;
 static int serial_link_option = 0;
 static int serial_link_visible = -1;
 static float aspect_ratio = 0.0f;
@@ -1833,6 +1834,8 @@ static GDOX_Gamepad_State read_gamepad(unsigned port)
 static void apply_input(bool speculative)
 {
     VirtualKeyboard* keyboard = core->GetVirtualKeyboard();
+    bool was_top = keyboard->IsTop();
+
     if (!speculative)
     {
         bool toggle = keyboard_button >= 0 && keyboard_button < GDOX_GAMEPAD_INPUT_COUNT &&
@@ -1855,6 +1858,13 @@ static void apply_input(bool speculative)
 
     if (!keyboard->IsOpen() || !speculative)
         apply_mouse();
+
+    if (!speculative && !secondary_instance && was_top != keyboard->IsTop())
+    {
+        struct retro_variable position = { "geardox_virtual_keyboard_position", keyboard->IsTop() ? "top" : "bottom" };
+        if (environ_cb(RETRO_ENVIRONMENT_SET_VARIABLE, &position))
+            keyboard_option_top = keyboard->IsTop();
+    }
 }
 
 static void apply_joystick(void)
@@ -2398,6 +2408,16 @@ static void check_variables(void)
         keyboard_button_option = strcmp(var.value, "l3") == 0 ? GDOX_GAMEPAD_INPUT_L3 :
             strcmp(var.value, "r3") == 0 ? GDOX_GAMEPAD_INPUT_R3 :
             strcmp(var.value, "off") == 0 ? GDOX_GAMEPAD_INPUT_COUNT : -1;
+    }
+
+    var.key = "geardox_virtual_keyboard_position";
+    var.value = NULL;
+    if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
+    {
+        bool top = strcmp(var.value, "top") == 0;
+        if (!content_loaded || top != keyboard_option_top)
+            core->GetVirtualKeyboard()->SetTop(top);
+        keyboard_option_top = top;
     }
 
     var.key = "geardox_virtual_keyboard_opacity";

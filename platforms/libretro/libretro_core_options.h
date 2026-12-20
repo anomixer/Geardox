@@ -281,6 +281,20 @@ struct retro_core_option_v2_definition option_defs_us[] = {
         "auto"
     },
     {
+        "geardox_virtual_keyboard_position",
+        "Virtual Keyboard Position",
+        NULL,
+        "Choose where the virtual keyboard appears. Use the arrow above the numeric keypad or the right shoulder button to move it during play.",
+        NULL,
+        "input",
+        {
+            { "bottom", "Bottom" },
+            { "top", "Top" },
+            { NULL, NULL },
+        },
+        "bottom"
+    },
+    {
         "geardox_virtual_keyboard_opacity",
         "Virtual Keyboard Opacity",
         NULL,
