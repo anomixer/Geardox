@@ -141,6 +141,8 @@ EXTERN void emu_host_hotkey_used(void);
 EXTERN int emu_get_built_in_key(int usage);
 EXTERN void emu_gamepad_update(int pad, const GDOX_Gamepad_State& state, const GDOX_Gamepad_Mapping& mapping);
 EXTERN bool emu_has_pointer(void);
+EXTERN bool emu_virtual_keyboard_is_open(void);
+EXTERN void emu_virtual_keyboard_toggle(int pad = 0);
 EXTERN bool emu_key_mapper_is_open(void);
 EXTERN void emu_key_mapper_toggle(void);
 EXTERN void emu_key_mapper_set_pointer(int x, int y);

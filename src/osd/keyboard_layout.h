@@ -17,12 +17,12 @@
  *
  */
 
-#ifndef KEY_MAPPER_LAYOUT_H
-#define KEY_MAPPER_LAYOUT_H
+#ifndef KEYBOARD_LAYOUT_H
+#define KEYBOARD_LAYOUT_H
 
 #include "../common/common.h"
 
-struct GDOX_Key_Mapper_Key
+struct GDOX_Keyboard_Key
 {
     u8 x;
     u8 y;
@@ -32,17 +32,11 @@ struct GDOX_Key_Mapper_Key
     const char* label;
 };
 
-static const int k_key_mapper_width = 640;
-static const int k_key_mapper_height = 400;
-static const int k_key_mapper_display_width = 640;
-static const int k_key_mapper_display_height = 480;
-static const int k_key_mapper_grid = 4;
-static const int k_key_mapper_unit_x = 26;
-static const int k_key_mapper_unit_y = 22;
-static const int k_key_mapper_origin_x = 27;
-static const int k_key_mapper_origin_y = 30;
+static const int k_keyboard_grid = 4;
+static const int k_keyboard_unit_x = 26;
+static const int k_keyboard_unit_y = 22;
 
-static const GDOX_Key_Mapper_Key k_key_mapper_layout[] =
+static const GDOX_Keyboard_Key k_keyboard_layout[] =
 {
     { 0, 0, 4, 4, GDOX_KEY_ESCAPE, "Esc" },
     { 8, 0, 4, 4, GDOX_KEY_F1, "F1" },
@@ -156,6 +150,6 @@ static const GDOX_Key_Mapper_Key k_key_mapper_layout[] =
     { 82, 22, 4, 4, GDOX_KEY_KP_PERIOD, "." }
 };
 
-static const int k_key_mapper_key_count = (int)(sizeof(k_key_mapper_layout) / sizeof(k_key_mapper_layout[0]));
+static const int k_keyboard_key_count = (int)(sizeof(k_keyboard_layout) / sizeof(k_keyboard_layout[0]));
 
-#endif /* KEY_MAPPER_LAYOUT_H */
+#endif /* KEYBOARD_LAYOUT_H */

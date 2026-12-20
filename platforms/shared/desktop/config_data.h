@@ -241,6 +241,7 @@ struct config_Rewind
 struct config_Input
 {
     int joystick_type;
+    int virtual_keyboard_opacity;
     std::string keyboard_layout;
 };
 
@@ -270,6 +271,7 @@ enum config_HotkeyIndex
     config_HotkeyIndex_MouseCapture,
     config_HotkeyIndex_KeyboardMapper,
     config_HotkeyIndex_KeyMapping,
+    config_HotkeyIndex_VirtualKeyboard,
     config_HotkeyIndex_PasteKeystrokes,
     config_HotkeyIndex_Fullscreen,
     config_HotkeyIndex_ShowMainMenu,

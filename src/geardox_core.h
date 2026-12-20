@@ -40,6 +40,7 @@ class Input;
 class GamepadKeys;
 class KeyMap;
 class KeyMapper;
+class VirtualKeyboard;
 class Media;
 class Memory;
 class IO;
@@ -186,6 +187,7 @@ public:
     Input* GetInput();
     KeyMap* GetKeyMap();
     KeyMapper* GetKeyMapper();
+    VirtualKeyboard* GetVirtualKeyboard();
     GamepadKeys* GetGamepadKeys();
     Memory* GetMemory();
     I386* GetI386();
@@ -300,6 +302,7 @@ private:
     Input* m_input;
     KeyMap* m_key_map;
     KeyMapper* m_key_mapper;
+    VirtualKeyboard* m_virtual_keyboard;
     GamepadKeys* m_gamepad_keys;
     Media* m_media;
     Memory* m_memory;

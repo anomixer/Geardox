@@ -265,6 +265,39 @@ struct retro_core_option_v2_definition option_defs_us[] = {
     /* Input */
 
     {
+        "geardox_virtual_keyboard",
+        "Virtual Keyboard Button",
+        NULL,
+        "Show or hide the keyboard with controller 1. Auto prefers L3, then R3 if available. Choose Off to leave both buttons available for games.",
+        NULL,
+        "input",
+        {
+            { "auto", "Auto" },
+            { "l3", "L3" },
+            { "r3", "R3" },
+            { "off", "Off" },
+            { NULL, NULL },
+        },
+        "auto"
+    },
+    {
+        "geardox_virtual_keyboard_opacity",
+        "Virtual Keyboard Opacity",
+        NULL,
+        "Set the opacity of the virtual keyboard. Labels remain opaque.",
+        NULL,
+        "input",
+        {
+            { "50", "50%" },
+            { "65", "65%" },
+            { "85", "85%" },
+            { "100", "100%" },
+            { NULL, NULL },
+        },
+        "85"
+    },
+
+    {
         "geardox_joystick",
         "Joystick",
         NULL,

@@ -69,6 +69,7 @@
 #include "video/video.h"
 #include "video/voodoo.h"
 #include "osd/key_mapper.h"
+#include "osd/virtual_keyboard.h"
 #include "common/random_utils.h"
 
 static bool add_difference(std::string* list, bool differs, const char* name)
@@ -125,6 +126,7 @@ GeardoxCore::GeardoxCore()
     InitPointer(m_input);
     InitPointer(m_key_map);
     InitPointer(m_key_mapper);
+    InitPointer(m_virtual_keyboard);
     InitPointer(m_gamepad_keys);
     InitPointer(m_media);
     InitPointer(m_memory);
@@ -213,6 +215,7 @@ GeardoxCore::~GeardoxCore()
     SafeDelete(m_audio);
     SafeDelete(m_input);
     SafeDelete(m_key_mapper);
+    SafeDelete(m_virtual_keyboard);
     SafeDelete(m_gamepad_keys);
     SafeDelete(m_key_map);
     SafeDelete(m_media);
@@ -282,6 +285,9 @@ void GeardoxCore::Init()
 
     if (!IsValidPointer(m_key_mapper))
         m_key_mapper = new KeyMapper();
+
+    if (!IsValidPointer(m_virtual_keyboard))
+        m_virtual_keyboard = new VirtualKeyboard();
 
     if (!IsValidPointer(m_gamepad_keys))
         m_gamepad_keys = new GamepadKeys();
@@ -417,6 +423,7 @@ void GeardoxCore::Init()
     m_input->Init();
     m_key_map->Init(&GeardoxCore::KeyMapCallback, this);
     m_key_mapper->Init(m_key_map);
+    m_virtual_keyboard->Init(m_key_map);
     m_gamepad_keys->Init(m_input, &GeardoxCore::GamepadKeyCallback, this);
     m_trace_logger->Init(&m_scheduler->GetState()->clocks);
     m_trace_logger->SetPCSource(m_i386->GetCodeBasePointer(), m_i386->GetEIPPointer());
@@ -1156,6 +1163,9 @@ bool GeardoxCore::PowerOn()
 
 void GeardoxCore::PowerOff()
 {
+    if (IsValidPointer(m_virtual_keyboard))
+        m_virtual_keyboard->Close();
+
     m_powered = false;
     ResetFrameSlice();
     FlushHardDisks();
@@ -1852,14 +1862,19 @@ void GeardoxCore::HostKeyPressed(u16 usage)
 {
     bool mod = m_key_map->IsHostKeyDown(k_host_key_left_hotkey_mod) || m_key_map->IsHostKeyDown(k_host_key_right_hotkey_mod);
 
-    if (m_host_hotkeys && mod && ((usage == k_host_key_f1) || (usage == k_host_key_f2)))
+    if (m_host_hotkeys && mod && ((usage == k_host_key_f1) || (usage == k_host_key_f2) || (usage == k_host_key_f4)))
     {
         if (usage == k_host_key_f2)
             m_key_map->SetEnabled(!m_key_map->IsEnabled());
+        else if (usage == k_host_key_f4)
+            m_virtual_keyboard->Toggle(0);
         else if (m_key_mapper->IsOpen())
             m_key_mapper->Close();
         else
+        {
+            m_virtual_keyboard->Close();
             m_key_mapper->Open();
+        }
 
         m_key_map->IgnoreHostKey(usage);
         m_key_map->DiscardDeferredHostKeys();
@@ -1882,6 +1897,7 @@ void GeardoxCore::HostKeyReleased(u16 usage)
 
 void GeardoxCore::ReleaseAllHostKeys()
 {
+    m_virtual_keyboard->ReleaseAll();
     m_key_map->ReleaseAll();
     m_gamepad_keys->ReleaseAll();
     m_key_mapper->ReleaseHostKeys();
@@ -2791,6 +2807,9 @@ void GeardoxCore::GetRuntimeInfo(GDOX_Runtime_Info& runtime_info)
 
 void GeardoxCore::Reset()
 {
+    if (IsValidPointer(m_virtual_keyboard))
+        m_virtual_keyboard->Close();
+
     m_paused = false;
     ResetFrameSlice();
     m_debug_step = GDOX_DEBUG_STEP_NONE;

@@ -32,6 +32,7 @@
 #include "input/gamepad_keys.h"
 #include "input/key_map.h"
 #include "osd/key_mapper.h"
+#include "osd/virtual_keyboard.h"
 #include "audio/audio.h"
 #include "cdrom/cdrom_audio.h"
 #include "cdrom/cdrom_media.h"

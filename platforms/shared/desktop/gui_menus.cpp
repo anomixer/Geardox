@@ -2653,7 +2653,7 @@ static void menu_input(void)
         {
             ImGui::BeginTooltip();
             ImGui::Text("Locks the mouse in the window and turns hotkeys off,");
-            ImGui::Text("except Game Focus, Fullscreen and the keyboard mapper's.");
+            ImGui::Text("except Game Focus, Fullscreen, Keyboard Mapper and Virtual Keyboard.");
             ImGui::EndTooltip();
         }
 
@@ -2661,6 +2661,27 @@ static void menu_input(void)
 
         if (ImGui::BeginMenu("Keyboard"))
         {
+            if (ImGui::MenuItem("Virtual Keyboard", config_hotkeys[config_HotkeyIndex_VirtualKeyboard].str,
+                emu_virtual_keyboard_is_open(), !emu_is_empty() && !emu_key_mapper_is_open()))
+                emu_virtual_keyboard_toggle();
+
+            if (ImGui::IsItemHovered())
+            {
+                ImGui::BeginTooltip();
+                ImGui::Text("Press PC keys while the game runs.");
+                ImGui::Text("Right-click a key or use Hold to keep it pressed.");
+                ImGui::EndTooltip();
+            }
+
+            if (ImGui::BeginMenu("Virtual Keyboard Opacity"))
+            {
+                const char* values = "50%\0" "65%\0" "85%\0" "100%\0";
+                ImGui::PushItemWidth(get_combo_items_width(values));
+                ImGui::Combo("##virtual_keyboard_opacity", &config_input.virtual_keyboard_opacity, values);
+                ImGui::PopItemWidth();
+                ImGui::EndMenu();
+            }
+
             if (ImGui::MenuItem("Keyboard Mapper...", config_hotkeys[config_HotkeyIndex_KeyboardMapper].str,
                 emu_key_mapper_is_open(), !emu_is_empty()))
                 emu_key_mapper_toggle();

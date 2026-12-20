@@ -139,6 +139,8 @@
     <ClCompile Include="..\..\src\video\video_cga.cpp" />
     <ClCompile Include="..\..\src\video\mc6845.cpp" />
     <ClCompile Include="..\..\src\osd\osd_canvas.cpp" />
+    <ClCompile Include="..\..\src\osd\osd_keyboard.cpp" />
+    <ClCompile Include="..\..\src\osd\virtual_keyboard.cpp" />
     <ClCompile Include="..\..\src\osd\key_mapper.cpp" />
     <ClCompile Include="..\..\src\audio\vgm_recorder.cpp" />
     <ClCompile Include="..\shared\dependencies\libchdr\src\libchdr_bitstream.c">
@@ -747,8 +749,10 @@
     <ClInclude Include="..\..\src\input\gamepad_keys.h" />
     <ClInclude Include="..\..\src\osd\osd_font.h" />
     <ClInclude Include="..\..\src\osd\osd_canvas.h" />
+    <ClInclude Include="..\..\src\osd\osd_keyboard.h" />
+    <ClInclude Include="..\..\src\osd\virtual_keyboard.h" />
     <ClInclude Include="..\..\src\osd\key_mapper.h" />
-    <ClInclude Include="..\..\src\osd\key_mapper_layout.h" />
+    <ClInclude Include="..\..\src\osd\keyboard_layout.h" />
     <ClInclude Include="..\..\src\system\memory.h" />
     <ClInclude Include="..\..\src\system\memory_inline.h" />
     <ClInclude Include="..\..\src\audio\vgm_recorder.h" />
