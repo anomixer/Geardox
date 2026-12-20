@@ -2004,6 +2004,7 @@ bool GeardoxCore::SaveState(u8* buffer, size_t& size, bool screenshot, bool medi
         return true;
     }
 
+    m_state_error[0] = 0;
     memory_stream direct_stream(reinterpret_cast<char*>(buffer), size);
 
     if (!SaveState(direct_stream, size, screenshot, media))

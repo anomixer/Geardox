@@ -292,7 +292,7 @@ static void disk_close_open_drive(int drive);
 static void disk_sync(void);
 static void disk_clear(void);
 static void disk_shift_entry(int& entry, unsigned index, int delta);
-static bool mount_state_media(const GDOX_SaveState_Media& media);
+static bool mount_state_media(const GDOX_SaveState_Media& media, const char** error);
 static bool mount_entries(const int* entries);
 static int find_floppy_entry(u32 crc);
 static int find_cdrom_entry(u32 crc);
@@ -876,13 +876,73 @@ size_t retro_serialize_size(void)
     return savestate_capacity > 0 ? savestate_capacity + INPUT_STATE_SIZE + sizeof(u32) : 0;
 }
 
+static bool report_error(const char* message, const char* path = NULL)
+{
+    if (path)
+    {
+        log_cb(RETRO_LOG_ERROR, "%s: %s\n", message, path);
+        std::string text = std::string(message) + ": " + get_file_name(path, false);
+        show_message(text.c_str(), 4, RETRO_LOG_ERROR);
+    }
+    else
+    {
+        log_cb(RETRO_LOG_ERROR, "%s\n", message);
+        show_message(message, 4, RETRO_LOG_ERROR);
+    }
+
+    return false;
+}
+
+static bool state_error(const char* message)
+{
+    if (!secondary_instance && (savestate_context() == RETRO_SAVESTATE_CONTEXT_NORMAL))
+        return report_error(message);
+
+    return false;
+}
+
+static bool state_size_error(const u8* buffer, size_t size)
+{
+    const char* invalid = "The save state is incomplete or incompatible with this Geardox core.";
+    const size_t overhead = k_state_device_capacity + INPUT_STATE_SIZE + sizeof(u32);
+
+    if (size <= overhead || size == retro_serialize_size())
+        return state_error(invalid);
+
+    size_t length = read_u32_le(buffer + size - sizeof(u32));
+    GDOX_SaveState_Header_Libretro header;
+
+    if (length < sizeof(header) || length > size - INPUT_STATE_SIZE - sizeof(u32))
+        return state_error(invalid);
+
+    memcpy(&header, buffer + length - sizeof(header), sizeof(header));
+    if (header.magic != GDOX_SAVESTATE_MAGIC || header.version != GDOX_SAVESTATE_VERSION)
+        return state_error(invalid);
+
+    for (int i = 0; i < GDOX_MACHINE_RAM_SIZE_COUNT; i++)
+    {
+        int mb = k_machine_ram_sizes_mb[i];
+        if (size - overhead == (size_t)mb * 1024 * 1024)
+            return state_error(format_string("This state needs %d MB of RAM. Check Main RAM and reopen the content.",
+                mb).c_str());
+    }
+
+    return state_error(invalid);
+}
+
 bool retro_serialize(void *data, size_t size)
 {
     u8* buffer = reinterpret_cast<u8*>(data);
     size_t core_size = savestate_capacity;
 
-    if (!data || !savestate_capacity || (size < retro_serialize_size()) || !core->SaveState(buffer, core_size))
-        return false;
+    if (!savestate_capacity || !core->IsPoweredOn())
+        return state_error("Unable to save state. Start the machine first.");
+
+    if (!data || size < retro_serialize_size())
+        return state_error("The frontend provided too little space for this save state.");
+
+    if (!core->SaveState(buffer, core_size))
+        return state_error(core->GetStateError()[0] ? core->GetStateError() : "Geardox could not save the machine state.");
 
     save_input_state(buffer + core_size);
     memset(buffer + core_size + INPUT_STATE_SIZE, 0, savestate_capacity - core_size);
@@ -901,13 +961,19 @@ bool retro_unserialize(const void *data, size_t size)
 
     const u8* buffer = reinterpret_cast<const u8*>(data);
 
-    if (!data || !savestate_capacity || (size < retro_serialize_size()))
-        return false;
+    if (!savestate_capacity || !core->IsPoweredOn())
+        return state_error("Unable to load state. Start the machine first.");
+
+    if (!data || !size)
+        return state_error("The save state is empty.");
+
+    if (size < retro_serialize_size())
+        return state_size_error(buffer, size);
 
     size_t core_size = read_u32_le(buffer + savestate_capacity + INPUT_STATE_SIZE);
 
     if ((core_size < sizeof(GDOX_SaveState_Header_Libretro)) || (core_size > savestate_capacity))
-        return false;
+        return state_size_error(buffer, size);
 
     int context = savestate_context();
 
@@ -915,6 +981,7 @@ bool retro_unserialize(const void *data, size_t size)
         secondary_instance = true;
 
     GDOX_SaveState_Media media = {};
+    const char* media_error = NULL;
     bool loaded = core->LoadState(buffer, core_size, &media, secondary_instance);
 
     if (!loaded && media.valid)
@@ -924,7 +991,7 @@ bool retro_unserialize(const void *data, size_t size)
         int drive = open_drive;
         int entry = open_entry;
         memcpy(entries, drive_entry, sizeof(entries));
-        loaded = mount_state_media(media) && core->LoadState(buffer, core_size, NULL, secondary_instance);
+        loaded = mount_state_media(media, &media_error) && core->LoadState(buffer, core_size, NULL, secondary_instance);
 
         if (loaded)
             disk_sync();
@@ -962,9 +1029,23 @@ bool retro_unserialize(const void *data, size_t size)
             if (midi_output || core->GetAudio()->GetMidiSynth()->IsActive())
                 core->GetAudio()->GetMidiOut()->Sync();
         }
+
+        return true;
     }
 
-    return loaded;
+    if (media_error)
+        return state_error(media_error);
+
+    GDOX_Machine_Config machine;
+    const char* differences = core->GetStateMachine(&machine);
+    if (differences)
+    {
+        std::string message = format_string("Saved on a %s with %u MB of RAM. Match the original settings (%s) "
+            "and reopen the content.", k_machine_profiles[machine.model].name, machine.ram_size / (1024 * 1024), differences);
+        return state_error(message.c_str());
+    }
+
+    return state_error(core->GetStateError());
 }
 
 void *retro_get_memory_data(unsigned id)
@@ -1013,10 +1094,7 @@ static bool load_content(const char* path)
     enum retro_pixel_format fmt = RETRO_PIXEL_FORMAT_XRGB8888;
 
     if (!environ_cb(RETRO_ENVIRONMENT_SET_PIXEL_FORMAT, &fmt))
-    {
-        log_cb(RETRO_LOG_ERROR, "XRGB8888 is not supported.\n");
-        return false;
-    }
+        return report_error("Geardox needs XRGB8888 video. Try a different video driver.");
 
     check_variables();
 
@@ -1055,9 +1133,8 @@ static bool load_content(const char* path)
 
     if (!core->PowerOn())
     {
-        log_cb(RETRO_LOG_ERROR, "Unable to power on the machine\n");
         unload_content();
-        return false;
+        return report_error("Geardox could not start the machine.");
     }
 
     report_machine();
@@ -1501,8 +1578,8 @@ static void show_message(const char* message, unsigned priority, enum retro_log_
         msg.target = RETRO_MESSAGE_TARGET_OSD;
         msg.type = RETRO_MESSAGE_TYPE_NOTIFICATION;
         msg.progress = -1;
-        environ_cb(RETRO_ENVIRONMENT_SET_MESSAGE_EXT, &msg);
-        return;
+        if (environ_cb(RETRO_ENVIRONMENT_SET_MESSAGE_EXT, &msg))
+            return;
     }
 
     struct retro_message msg = {};
@@ -2894,8 +2971,11 @@ static void check_variables(void)
             core->GetI386()->EnableDynarec(dynarec == 1);
 
             if (dynarec == 1 && !core->GetI386()->IsDynarecEnabled())
-                log_cb(RETRO_LOG_WARN, "Dynarec unavailable, the CPU runs in the interpreter, the Pentium models at a "
-                    "fraction of their speed\n");
+            {
+                const char* message = "CPU Dynarec is unavailable. The interpreter may run Pentium games slowly.";
+                log_cb(RETRO_LOG_WARN, "%s\n", message);
+                show_message(message, 3, RETRO_LOG_WARN);
+            }
         }
     }
 #endif
@@ -2946,14 +3026,23 @@ static bool disk_load(const char* path)
         boot = disk_find_boot_floppy();
 
     if (!disk_insert(boot, disk_images[boot].cdrom ? DISK_DRIVE_CDROM : DISK_DRIVE_FLOPPY_1))
-        return false;
+        return report_error(disk_images[boot].cdrom ? "Unable to insert the CD" : "Unable to insert the floppy",
+            disk_images[boot].path.c_str());
+
+    if (!game_descriptors && (GameDisk::IsDosProgram(path) || GameDescriptor::IsDescriptor(path)) &&
+        !MediaFile::IsDirectory(path))
+    {
+        const char* message = "To start this game, enable Game Descriptors in Core Options and reopen the file.";
+        log_cb(RETRO_LOG_WARN, "%s\n", message);
+        show_message(message, 4, RETRO_LOG_WARN);
+    }
 
     for (size_t i = 0; i < disk_images.size(); i++)
     {
         if (disk_images[i].cdrom != disk_images[boot].cdrom && !disk_images[i].save_disk)
         {
             if (!disk_insert((unsigned)i, disk_images[i].cdrom ? DISK_DRIVE_CDROM : DISK_DRIVE_FLOPPY_1))
-                return false;
+                return report_error("Unable to insert the disk", disk_images[i].path.c_str());
 
             break;
         }
@@ -2969,7 +3058,7 @@ static bool disk_load(const char* path)
         if (!disk_images[i].cdrom && !disk_images[i].save_disk)
         {
             if (!disk_insert((unsigned)i, DISK_DRIVE_FLOPPY_2))
-                log_cb(RETRO_LOG_WARN, "Floppy MultiDrive: %s is not inserted in Floppy 2\n", disk_images[i].path.c_str());
+                report_error("Unable to insert the floppy in drive B", disk_images[i].path.c_str());
 
             break;
         }
@@ -2998,8 +3087,7 @@ static bool disk_add_images(const char* path, std::vector<DiskSetImage>& images)
         if (disk_add_floppy_images(path, images))
             return true;
 
-        log_cb(RETRO_LOG_ERROR, "Unable to read the floppy disk image %s\n", path);
-        return false;
+        return report_error("Unable to read the floppy image", path);
     }
 
     return disk_add_cdrom(path, images);
@@ -3012,7 +3100,7 @@ static bool disk_add_cdrom(const char* path, std::vector<DiskSetImage>& images, 
         MediaFile* file = MediaFile::OpenFile(path);
 
         if (!IsValidPointer(file))
-            return false;
+            return report_error(Media::IsCdRomName(path) ? "Unable to open the disc image" : "Unable to open the file", path);
 
         SafeDelete(file);
     }
@@ -3038,7 +3126,7 @@ static bool disk_add_playlist(const char* path, std::vector<DiskSetImage>& image
 
     if (!MediaFile::ReadFile(path, PLAYLIST_MAX_SIZE, &data) ||
         !Media::ParsePlaylist(path, reinterpret_cast<const char*>(data.data()), data.size(), entries))
-        return false;
+        return report_error("Unable to read the playlist", path);
 
     std::string save_name = safe_file_name(get_file_name(path, true), "geardox");
     int save_disks = 0;
@@ -3063,11 +3151,11 @@ static bool disk_add_playlist(const char* path, std::vector<DiskSetImage>& image
 
         size_t first = images.size();
 
-        if (ends_with_no_case(entry.path.c_str(), ".m3u") || !disk_add_images(entry.path.c_str(), images))
-        {
-            log_cb(RETRO_LOG_ERROR, "Playlist entry is missing or not a disk image: %s\n", entry.path.c_str());
+        if (ends_with_no_case(entry.path.c_str(), ".m3u"))
+            return report_error("A playlist cannot include another playlist", entry.path.c_str());
+
+        if (!disk_add_images(entry.path.c_str(), images))
             return false;
-        }
 
         for (size_t j = first; entry.has_label && j < images.size(); j++)
             images[j].label = entry.label.empty() ? "" : entry.label + images[j].label_suffix;
@@ -3124,10 +3212,7 @@ static bool disk_add_save_disk(const std::string& name, const char* label, const
         SafeDeleteArray(blank);
 
         if (!created)
-        {
-            log_cb(RETRO_LOG_ERROR, "Unable to create the save disk %s\n", path.c_str());
-            return false;
-        }
+            return report_error("Check that the save directory is writable. Unable to create the save disk", path.c_str());
 
         log_cb(RETRO_LOG_INFO, "Save disk created: %s\n", path.c_str());
     }
@@ -3291,7 +3376,7 @@ static void disk_shift_entry(int& entry, unsigned index, int delta)
     entry = (delta < 0 && entry == (int)index) ? -1 : entry + delta;
 }
 
-static bool mount_state_media(const GDOX_SaveState_Media& media)
+static bool mount_state_media(const GDOX_SaveState_Media& media, const char** error)
 {
     int entries[DISK_DRIVE_COUNT];
     bool changed = false;
@@ -3308,7 +3393,10 @@ static bool mount_state_media(const GDOX_SaveState_Media& media)
         entries[DISK_DRIVE_CDROM] = find_cdrom_entry(media.cdrom_crc);
 
         if (entries[DISK_DRIVE_CDROM] < 0)
+        {
+            *error = "This state needs a different CD. Add it in Disc Control and load the state again.";
             return false;
+        }
     }
 
     for (int i = 0; i < FDC_DRIVES; i++)
@@ -3323,15 +3411,25 @@ static bool mount_state_media(const GDOX_SaveState_Media& media)
             entries[drive] = find_floppy_entry(media.floppy_crc[i]);
 
             if (entries[drive] < 0)
+            {
+                *error = i == 0 ? "Add the floppy for drive A in Disc Control and load the state again." :
+                    "Add the floppy for drive B in Disc Control and load the state again.";
                 return false;
+            }
         }
     }
 
     for (int i = 0; i < DISK_DRIVE_COUNT; i++)
         changed = changed || entries[i] != drive_entry[i];
 
-    if (!changed || !mount_entries(entries))
+    if (!changed)
         return false;
+
+    if (!mount_entries(entries))
+    {
+        *error = "Unable to switch disks for this state. Check the images in Disc Control.";
+        return false;
+    }
 
     if (disk_ejected && disk_index < disk_images.size() && drive_entry[get_entry_drive(disk_index)] >= 0)
     {
@@ -3713,10 +3811,7 @@ static void floppy_update(void)
 static bool hard_disk_attach(const char* path)
 {
     if (content_loaded)
-    {
-        log_cb(RETRO_LOG_ERROR, "Hard disks are attached with the content and can't be swapped: %s\n", path);
-        return false;
-    }
+        return report_error("Open hard disks with Load Content instead of Disc Control", path);
 
     int id = HardDiskImage::GetImageId(path);
 
@@ -3727,16 +3822,10 @@ static bool hard_disk_attach(const char* path)
     }
 
     if (id < 0)
-    {
-        log_cb(RETRO_LOG_ERROR, "Every hard disk slot is in use: %s\n", path);
-        return false;
-    }
+        return report_error("Every hard disk slot is in use", path);
 
     if (core->GetHardDisk(id)->IsOpen())
-    {
-        log_cb(RETRO_LOG_ERROR, "Hard disk slot %d is in use: %s\n", id, path);
-        return false;
-    }
+        return report_error(format_string("Hard disk slot %d is already in use", id).c_str(), path);
 
     std::string name = get_file_name(path, false);
     size_t dot = name.find_last_of('.');
@@ -3753,8 +3842,7 @@ static bool hard_disk_attach(const char* path)
         if (core->GetHardDisk(i)->IsOpen() && (other.length() == working.length()) &&
             ends_with_no_case(other.c_str(), working.c_str()))
         {
-            log_cb(RETRO_LOG_ERROR, "The hard disk in slot %d already uses the working copy %s: %s\n", i, working.c_str(), path);
-            return false;
+            return report_error(format_string("Hard disk slot %d already uses this working copy", i).c_str(), path);
         }
     }
 
@@ -3764,18 +3852,15 @@ static bool hard_disk_attach(const char* path)
     std::string lock_path = working + ".lock";
 
     if (lock && !MediaFile::TakeLock(lock_path.c_str()))
-    {
-        log_cb(RETRO_LOG_ERROR, "Unable to lock the hard disk working copy %s\n", working.c_str());
-        return false;
-    }
+        return report_error("Unable to lock the hard disk copy. Check other sessions and save directory permissions",
+            working.c_str());
 
     if (!core->AttachHardDisk(id, path, !lock, working.c_str()))
     {
         if (lock)
             MediaFile::ReleaseLock(lock_path.c_str());
 
-        log_cb(RETRO_LOG_ERROR, "Unable to attach the hard disk image %s\n", path);
-        return false;
+        return report_error("Unable to attach the hard disk image", path);
     }
 
     hard_disk_working_path[id] = working;
@@ -3789,10 +3874,7 @@ static bool hard_disk_attach(const char* path)
 static bool hard_disk_attach_source(const char* path)
 {
     if (content_loaded)
-    {
-        log_cb(RETRO_LOG_ERROR, "Hard disks are attached with the content and can't be swapped: %s\n", path);
-        return false;
-    }
+        return report_error("Open hard disks with Load Content instead of Disc Control", path);
 
     int id = -1;
 
@@ -3806,10 +3888,7 @@ static bool hard_disk_attach_source(const char* path)
     }
 
     if (id < 0)
-    {
-        log_cb(RETRO_LOG_ERROR, "Every hard disk slot is in use: %s\n", path);
-        return false;
-    }
+        return report_error("Every hard disk slot is in use", path);
 
     std::string error;
     FolderDisk* disk = FolderDisk::OpenSource(path, get_save_folder("Disks").c_str(), temp_path.c_str(), &error);
@@ -3825,10 +3904,7 @@ static bool hard_disk_attach_source(const char* path)
         log_cb(RETRO_LOG_WARN, "%u items of %s are too deep for DOS to reach\n", disk->GetLeftOut(), path);
 
     if (!core->AttachHardDisk(id, disk))
-    {
-        log_cb(RETRO_LOG_ERROR, "Unable to attach the hard disk made from %s\n", path);
-        return false;
-    }
+        return report_error("Unable to attach the hard disk made from this folder or ZIP", path);
 
     log_cb(RETRO_LOG_INFO, "Hard disk in slot %d: %s\n", id, path);
     return true;
@@ -4044,16 +4120,10 @@ static bool game_open(const char* path, bool* game)
         log_cb(RETRO_LOG_INFO, "%u games, number %u by name runs: %s\n", (unsigned)found.size(), (unsigned)pick + 1,
             GameDisk::GetFoundName(found[pick]).c_str());
 
-    static char message[1024];
-
     if (!game_disk.Open(found[pick], get_save_folder("Games").c_str(), temp_path.c_str(), false, game_write_folder,
         game_freedos_only ? "" : msdos_zip.c_str(), ultrasnd_zip.c_str(), glide_ovl.c_str(),
         get_save_folder("Disks").c_str()))
-    {
-        snprintf(message, sizeof(message), "%s", game_disk.GetError());
-        show_message(message, 3, RETRO_LOG_ERROR);
-        return false;
-    }
+        return report_error(game_disk.GetError());
 
     if (game_freedos_only)
         game_disk.SetSystem(GDOX_GAME_SYSTEM_FREEDOS);
@@ -4073,8 +4143,7 @@ static bool game_open(const char* path, bool* game)
 
     if (!game_disk.Prepare(core->GetPendingMachineConfig()))
     {
-        snprintf(message, sizeof(message), "%s", game_disk.GetError());
-        show_message(message, 3, RETRO_LOG_ERROR);
+        report_error(game_disk.GetError());
         game_disk.Close();
         core->ClearGameSettings();
         return false;
@@ -4091,7 +4160,7 @@ static bool game_open(const char* path, bool* game)
 
     if (!attached_c)
     {
-        log_cb(RETRO_LOG_ERROR, "Unable to attach the game's disk %s\n", game_disk.GetSourcePath());
+        report_error("Unable to attach the game's C drive", game_disk.GetSourcePath());
         game_disk.Close();
         core->ClearGameSettings();
         return false;
@@ -4129,9 +4198,8 @@ static bool game_open(const char* path, bool* game)
 
         if ((index >= disk_images.size()) || (disk_images[index].cdrom != cd) || !disk_insert(index, drive))
         {
-            log_cb(RETRO_LOG_ERROR, "Unable to insert %s\n", index < disk_images.size() ?
-                disk_images[index].path.c_str() : paths[0].c_str());
-            return false;
+            return report_error(cd ? "Unable to insert the game's CD" : "Unable to insert the game's floppy",
+                index < disk_images.size() ? disk_images[index].path.c_str() : paths[0].c_str());
         }
 
         if (initial || disk_ejected)
@@ -4168,7 +4236,8 @@ static void game_attach_hard_disks(bool folders_only)
                 game_disk.GetWorkingPath(id).c_str()));
 
         if (!attached)
-            log_cb(RETRO_LOG_ERROR, "Unable to attach the game's hard disk %s\n", game_disk.GetHardDisk(id));
+            report_error(format_string("Unable to attach the game's hard disk in slot %d", id).c_str(),
+                game_disk.GetHardDisk(id));
     }
 }
 
@@ -4329,18 +4398,23 @@ static void hard_disk_attach_builtin(void)
     std::string path = get_save_folder("System");
     append_path_component(path, system == GDOX_GAME_SYSTEM_MSDOS ? k_dos_disk_msdos : k_dos_disk_freedos);
 
-    if ((!MediaFile::Exists(path.c_str()) && !hard_disk_make_builtin(path, system)) && (system == GDOX_GAME_SYSTEM_MSDOS))
+    if (system == GDOX_GAME_SYSTEM_MSDOS && !MediaFile::Exists(path.c_str()) && !hard_disk_make_builtin(path, system))
     {
-        show_message("Unable to make the built-in MS-DOS disk, FreeDOS booted instead", 3, RETRO_LOG_WARN);
+        show_message("Unable to create the MS-DOS disk. Trying FreeDOS.", 3, RETRO_LOG_WARN);
         system = GDOX_GAME_SYSTEM_FREEDOS;
         path = get_save_folder("System");
         append_path_component(path, k_dos_disk_freedos);
     }
 
-    if ((!MediaFile::Exists(path.c_str()) && !hard_disk_make_builtin(path, system)) ||
-        !core->AttachHardDisk(hard_disk_get_builtin_slot(), path.c_str(), false, ""))
+    if (!MediaFile::Exists(path.c_str()) && !hard_disk_make_builtin(path, system))
     {
-        log_cb(RETRO_LOG_ERROR, "Unable to attach the built-in disk %s\n", path.c_str());
+        report_error("Unable to create the FreeDOS disk. Check free space and save directory permissions.");
+        return;
+    }
+
+    if (!core->AttachHardDisk(hard_disk_get_builtin_slot(), path.c_str(), false, ""))
+    {
+        report_error("Unable to open the built-in DOS disk in the save directory", path.c_str());
         return;
     }
 
