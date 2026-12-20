@@ -192,6 +192,7 @@ static DebugMemoryProvider memory_provider;
 static MemEditor memory_editor[MEMORY_VIEW_COUNT];
 static int current_editor = 0;
 static int select_editor = -1;
+static bool reveal_memory = false;
 static bool reset_layout[MEMORY_VIEW_COUNT] = { };
 
 static std::vector<MemoryBookmark> memory_bookmarks;
@@ -297,6 +298,7 @@ void gui_debug_memory_destroy(void)
 
 void gui_debug_memory_reset(void)
 {
+    reveal_memory = false;
     memory_bookmarks.clear();
     memory_watches.clear();
     memory_provider.Reset();
@@ -326,6 +328,8 @@ void gui_debug_memory_reset(void)
 
 void gui_debug_memory_goto(const GDOX_Debug_Memory_Address& address)
 {
+    reveal_memory = true;
+    select_editor = current_editor;
     navigate_to(address);
 }
 
@@ -384,6 +388,12 @@ void gui_debug_window_memory(void)
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(228, 236), ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowSize(ImVec2(882, 635), ImGuiCond_FirstUseEver);
+    if (reveal_memory)
+    {
+        reveal_memory = false;
+        ImGui::SetNextWindowCollapsed(false);
+        ImGui::SetNextWindowFocus();
+    }
     ImGui::Begin("Memory Workspace", &config_debug.show_memory, ImGuiWindowFlags_MenuBar);
 
     draw_memory_menu();
