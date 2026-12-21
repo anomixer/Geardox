@@ -9,3 +9,24 @@ folder = C:\
 exe = MAIN.EXE
 args = toon -u
 setup_exe = SETUP.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = f5
+y = f1
+l1 = f6
+r1 = space
+back = escape
+start = return
+
+[pad1_labels]
+a = Interact / select
+b = Look / alternate click
+x = Save / quit
+y = Options
+l1 = Load / quit
+r1 = Skip dialogue line
+back = Skip dialogue line
+start = Start / confirm

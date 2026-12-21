@@ -11,3 +11,36 @@ ram_mb = 16
 [run]
 exe = RIVA.EXE
 setup_exe = DATA\SETUP.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = space
+y = page_up
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = left_shift
+r1 = left_alt
+l2 = home
+r2 = end
+back = page_down
+start = page_up
+
+[pad1_labels]
+a = Select / activate
+b = Return item to shelf
+x = Examine / interact
+y = Open menu
+dpad_up = Move
+dpad_down = Move
+dpad_left = Move
+dpad_right = Move
+l1 = Run
+r1 = Move sideways
+l2 = Look up
+r2 = Look down
+back = Close menu
+start = Open menu

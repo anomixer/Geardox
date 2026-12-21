@@ -7,3 +7,30 @@ folder = C:\IGOR
 
 [run]
 exe = IGOR.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = mouse_middle
+y = left_alt
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = left_alt
+back = escape
+start = space
+
+[pad1_labels]
+a = Select or act
+b = Use default verb
+x = Shift verb
+y = Move inventory items
+dpad_up = Move pointer
+dpad_down = Move pointer
+dpad_left = Move pointer
+dpad_right = Move pointer
+l1 = Move inventory items
+back = Skip maze
+start = Open options

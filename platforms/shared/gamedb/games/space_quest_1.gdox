@@ -10,3 +10,40 @@ exe = SQ.COM
 
 [machine]
 video = ega
+
+[pad1]
+mouse = off
+a = tab
+b = f3
+x = f5
+y = f7
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = f1
+r1 = f2
+back = escape
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Inventory
+b = Recall command
+x = Save
+y = Restore
+dpad_up = Walk / stop
+dpad_down = Walk / stop
+dpad_left = Walk / stop
+dpad_right = Walk / stop
+l1 = Help
+r1 = Sound controls
+back = Menu / pause
+start = Submit command
+left_stick_up = Walk / stop
+left_stick_down = Walk / stop
+left_stick_left = Walk / stop
+left_stick_right = Walk / stop

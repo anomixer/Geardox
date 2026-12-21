@@ -13,3 +13,36 @@ video = ega
 
 [autoexec]
 SOUND.COM
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = space
+y = f1
+dpad_up = kp_8
+dpad_down = kp_2
+dpad_left = left
+dpad_right = right
+l1 = f2
+r1 = mouse_right
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+back = escape
+start = return
+
+[pad1_labels]
+a = Swing
+b = Aim shot
+x = Swing
+y = Move grid
+dpad_up = Select club
+dpad_down = Select club
+dpad_left = Aim putt
+dpad_right = Aim putt
+l1 = Move grid
+r1 = Aim shot
+back = Back / quit
+start = Select

@@ -11,3 +11,53 @@ setup_exe = SETUP.EXE
 
 [sound]
 midi = gm
+
+[pad1]
+mouse = off
+a = q
+b = e
+x = f
+y = space
+dpad_up = w
+dpad_down = s
+dpad_left = a
+dpad_right = d
+l1 = left_shift
+r1 = none
+l2 = left_ctrl
+r2 = q
+l3 = kp_7
+r3 = none
+back = tab
+start = none
+left_stick_up = w
+left_stick_down = s
+left_stick_left = a
+left_stick_right = d
+right_stick_up = kp_9
+right_stick_down = kp_3
+right_stick_left = left
+right_stick_right = right
+
+[pad1_labels]
+a = Attack
+b = Use
+x = Shield
+y = Jump
+dpad_up = Forward
+dpad_down = Backward
+dpad_left = Strafe left
+dpad_right = Strafe right
+l1 = Run
+l2 = Crouch
+r2 = Attack
+l3 = Center view
+back = Map
+left_stick_up = Forward
+left_stick_down = Backward
+left_stick_left = Strafe left
+left_stick_right = Strafe right
+right_stick_up = Look up
+right_stick_down = Look down
+right_stick_left = Turn left
+right_stick_right = Turn right

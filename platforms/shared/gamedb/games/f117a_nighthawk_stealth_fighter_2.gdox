@@ -14,3 +14,51 @@ model = 386dx_33
 
 [sound]
 midi = mt32
+
+[pad1]
+mouse = off
+a = backspace
+b = return
+x = space
+y = escape
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = minus
+r1 = equals
+l2 = 1
+r2 = 2
+l3 = 3
+r3 = 4
+back = none
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Fire cannon
+b = Fire weapon
+x = Select weapon
+y = Return to ready room
+dpad_up = Pitch down
+dpad_down = Pitch up
+dpad_left = Roll left
+dpad_right = Roll right
+l1 = Decrease throttle
+r1 = Increase throttle
+l2 = Drop flare
+r2 = Drop chaff
+l3 = IR jammer
+r3 = ECM
+start = Resume
+left_stick_up = Pitch down
+left_stick_down = Pitch up
+left_stick_left = Roll left
+left_stick_right = Roll right

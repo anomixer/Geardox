@@ -8,3 +8,52 @@ folder = C:\LBA
 [run]
 exe = LBA.EXE
 setup_exe = SETUP.EXE
+
+[pad1]
+mouse = off
+a = space
+b = left_alt
+x = left_shift
+y = none
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = f3
+r1 = f2
+l2 = left_ctrl
+r2 = f5
+l3 = none
+r3 = f6
+back = escape
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = f1
+right_stick_down = f4
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Mode action
+b = Throw Magic Ball
+x = Open inventory
+dpad_up = Move forward
+dpad_down = Move backward
+dpad_left = Turn left
+dpad_right = Turn right
+l1 = Aggressive mode
+r1 = Athletic mode
+l2 = Select behaviour
+r2 = Zoom view
+r3 = Options menu
+back = Open menu
+start = Centre view
+left_stick_up = Move forward
+left_stick_down = Move backward
+left_stick_left = Turn left
+left_stick_right = Turn right
+right_stick_up = Normal mode
+right_stick_down = Discreet mode

@@ -10,3 +10,45 @@ exe = DTRACK.EXE
 
 [sound]
 midi = mt32
+
+[pad1]
+mouse = off
+a = space
+b = p
+x = w
+y = none
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = none
+r1 = none
+l2 = down
+r2 = up
+l3 = none
+r3 = none
+back = escape
+start = return
+left_stick_up = none
+left_stick_down = none
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Fire weapon
+b = Pause race
+x = Cycle weapons
+dpad_up = Accelerate
+dpad_down = Brake
+dpad_left = Steer left
+dpad_right = Steer right
+l2 = Brake
+r2 = Accelerate
+back = Exit race
+start = Select menu item
+left_stick_left = Steer left
+left_stick_right = Steer right

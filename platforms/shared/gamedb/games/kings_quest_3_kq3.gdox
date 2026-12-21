@@ -11,3 +11,40 @@ exe = KQ3.COM
 [machine]
 model = 386dx_33
 video = ega
+
+[pad1]
+mouse = off
+a = tab
+b = escape
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = home
+r1 = page_up
+l2 = end
+r2 = page_down
+back = escape
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Inventory
+b = Menu / pause
+dpad_up = Move north
+dpad_down = Move south
+dpad_left = Move west
+dpad_right = Move east
+l1 = Move northwest
+r1 = Move northeast
+l2 = Move southwest
+r2 = Move southeast
+back = Menu / pause
+start = Select
+left_stick_up = Move north
+left_stick_down = Move south
+left_stick_left = Move west
+left_stick_right = Move east

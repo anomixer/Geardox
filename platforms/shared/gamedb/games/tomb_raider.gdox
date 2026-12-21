@@ -13,3 +13,50 @@ setup_exe = TOMBRAID\SETUP.EXE
 [machine]
 model = pentium_75
 ram_mb = 16
+
+[pad1]
+mouse = off
+a = left_alt
+b = left_ctrl
+x = space
+y = end
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = left_shift
+r1 = none
+l2 = page_down
+r2 = space
+l3 = kp_0
+r3 = none
+back = escape
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Jump
+b = Action / fire
+x = Draw weapon
+y = Roll
+dpad_up = Run forward
+dpad_down = Jump back
+dpad_left = Turn left
+dpad_right = Turn right
+l1 = Walk
+l2 = Sidestep right
+r2 = Draw weapon
+l3 = Look
+back = Open menu
+start = Menu select
+left_stick_up = Run forward
+left_stick_down = Jump back
+left_stick_left = Turn left
+left_stick_right = Turn right

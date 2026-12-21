@@ -10,3 +10,31 @@ exe = PAC.EXE
 
 [dos]
 ems_kb = 256
+
+[pad1]
+mouse = off
+a = space
+b = up
+x = left_ctrl
+y = left_alt
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = left_alt
+r1 = left_ctrl
+back = none
+start = p
+
+[pad1_labels]
+a = Use selected item
+b = Jump / bounce
+x = Change item (Ctrl)
+y = Change item (Alt)
+dpad_up = Jump / bounce
+dpad_down = Move down
+dpad_left = Move left
+dpad_right = Move right
+l1 = Change item (Alt)
+r1 = Change item (Ctrl)
+start = Pause / resume

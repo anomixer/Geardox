@@ -7,3 +7,24 @@ folder = C:\
 
 [run]
 exe = START.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+dpad_up = kp_8
+dpad_down = kp_2
+dpad_left = kp_4
+dpad_right = kp_6
+l1 = kp_7
+r1 = kp_1
+start = return
+
+[pad1_labels]
+a = Select command
+dpad_up = Move or target
+dpad_down = Move or target
+dpad_left = Turn
+dpad_right = Turn
+l1 = Move menu highlight
+r1 = Move menu highlight
+start = Confirm text

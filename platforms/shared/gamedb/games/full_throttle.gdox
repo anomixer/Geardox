@@ -7,3 +7,41 @@ folder = C:\FULLT
 
 [run]
 exe = THROTTLE\THROTTLE.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = space
+y = period
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = none
+r1 = return
+l2 = tab
+r2 = return
+l3 = none
+r3 = none
+back = escape
+start = f1
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Use/action
+b = Inventory
+x = Pause/resume
+y = Next sentence
+dpad_up = Derby steer
+dpad_down = Derby steer
+dpad_left = Derby steer
+dpad_right = Derby steer
+r1 = Accelerate
+l2 = Reverse
+r2 = Accelerate
+back = Skip cut-scene
+start = Save/load

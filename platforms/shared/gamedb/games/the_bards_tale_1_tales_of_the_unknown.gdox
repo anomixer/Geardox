@@ -10,3 +10,43 @@ exe = BARD.EXE
 
 [machine]
 video = ega
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = f
+x = a
+y = d
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = k
+r1 = u
+l2 = r
+r2 = return
+l3 = t
+r3 = space
+back = none
+start = return
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Select
+b = Fight
+x = Attack
+y = Defend
+dpad_up = Move forward by arrow
+dpad_down = Move backward
+dpad_left = Turn left
+dpad_right = Turn right
+l1 = Kick door
+r1 = Use item
+l2 = Run
+r2 = Move forward
+l3 = Pause
+r3 = Advance message
+start = Select

@@ -7,3 +7,43 @@ folder = C:\
 
 [run]
 exe = MANIAC.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = space
+y = e
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = u
+r1 = j
+l2 = v
+r2 = return
+l3 = f1
+r3 = none
+back = escape
+start = return
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Select or execute
+b = Skip scene
+x = Pause or resume
+y = Walk to
+dpad_up = Move pointer
+dpad_down = Move pointer
+dpad_left = Move pointer
+dpad_right = Move pointer
+l1 = Inventory up
+r1 = Inventory down
+l2 = Use
+r2 = Select or execute
+l3 = Select Dave
+back = Skip scene
+start = Select or execute

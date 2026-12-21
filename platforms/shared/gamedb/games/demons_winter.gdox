@@ -10,3 +10,35 @@ exe = DEMON.EXE
 
 [machine]
 video = ega
+
+[pad1]
+mouse = off
+a = return
+b = left
+x = right
+y = slash
+dpad_up = return
+dpad_down = none
+dpad_left = left
+dpad_right = right
+l1 = a
+r1 = c
+l2 = u
+l3 = none
+r3 = none
+back = escape
+start = c
+
+[pad1_labels]
+a = Move forward
+b = Turn left
+x = Turn right
+y = Turn around
+dpad_up = Move forward
+dpad_left = Turn left
+dpad_right = Turn right
+l1 = Attack
+r1 = Cast spell
+l2 = Use item
+back = Back out of menu
+start = Set up camp

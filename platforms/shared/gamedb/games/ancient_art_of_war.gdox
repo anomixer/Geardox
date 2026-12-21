@@ -7,3 +7,49 @@ folder = C:\ANCIAW
 
 [run]
 exe = WARET.EXE
+
+[pad1]
+mouse = off
+a = return
+b = escape
+x = v
+y = t
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = tab
+r1 = left_ctrl
+l2 = none
+r2 = none
+l3 = space
+r3 = none
+back = escape
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Select
+b = Back
+x = View
+y = Time
+dpad_up = Move marker
+dpad_down = Move marker
+dpad_left = Move marker
+dpad_right = Move marker
+l1 = Scroll map
+r1 = Scroll map
+l3 = Change options
+back = Back
+start = Select
+left_stick_up = Move marker
+left_stick_down = Move marker
+left_stick_left = Move marker
+left_stick_right = Move marker

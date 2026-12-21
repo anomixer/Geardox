@@ -7,3 +7,48 @@ folder = C:\CYBERDOG
 
 [run]
 exe = DOGS.EXE
+
+[pad1]
+mouse = off
+a = left_ctrl
+b = return
+y = left_ctrl
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = f1
+r1 = up
+l2 = left
+r2 = return
+l3 = none
+r3 = none
+back = escape
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Fire
+b = Change weapon
+y = Fire
+dpad_up = Move
+dpad_down = Move
+dpad_left = Move
+dpad_right = Move
+l1 = Show map
+r1 = Move
+l2 = Move
+r2 = Change weapon
+back = Return to main menu
+start = Change weapon
+left_stick_up = Move
+left_stick_down = Move
+left_stick_left = Move
+left_stick_right = Move

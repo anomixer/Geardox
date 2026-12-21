@@ -13,3 +13,47 @@ model = pentium_133
 
 [network]
 card = ne2000
+
+[pad1]
+mouse = off
+a = space
+b = left_ctrl
+x = 1
+y = slash
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = period
+r1 = comma
+l2 = left_shift
+r2 = left_ctrl
+l3 = 2
+r3 = none
+back = escape
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Jump / swim up
+b = Fire
+x = Axe
+y = Next weapon
+dpad_up = Forward
+dpad_down = Back
+dpad_left = Turn left
+dpad_right = Turn right
+l1 = Strafe left
+r1 = Strafe right
+l2 = Run
+r2 = Fire
+l3 = Shotgun
+back = Menu
+start = Confirm
+left_stick_up = Forward
+left_stick_down = Back
+left_stick_left = Turn left
+left_stick_right = Turn right

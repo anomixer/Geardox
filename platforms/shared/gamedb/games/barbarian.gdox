@@ -7,3 +7,28 @@ folder = C:\BARBARIA
 
 [run]
 exe = BARB.EXE
+
+[pad1]
+mouse = off
+a = f6
+b = f8
+x = f9
+dpad_up = f4
+dpad_down = f3
+dpad_left = f1
+dpad_right = f2
+l1 = f5
+r1 = f7
+r2 = f8
+
+[pad1_labels]
+a = Jump
+b = Attack
+x = Backflip
+dpad_up = Move up
+dpad_down = Climb down
+dpad_left = Move left
+dpad_right = Move right
+l1 = Stop
+r1 = Run
+r2 = Attack

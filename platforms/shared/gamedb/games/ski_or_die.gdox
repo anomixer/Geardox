@@ -7,3 +7,24 @@ folder = C:\SKIORDIE
 
 [run]
 exe = SKI.EXE
+
+[pad1]
+mouse = off
+a = return
+b = escape
+x = space
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+start = return
+
+[pad1_labels]
+a = Confirm
+b = Retry or return to map
+x = Leave title screen
+dpad_up = Steer on map
+dpad_down = Advance downhill
+dpad_left = Steer downhill
+dpad_right = Steer downhill
+start = Confirm

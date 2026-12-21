@@ -13,3 +13,40 @@ model = 486sx_33
 
 [dos]
 ems_kb = 1024
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = f1
+y = f2
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = left_shift
+r1 = f4
+l2 = f5
+r2 = f6
+l3 = f
+r3 = g
+back = escape
+start = return
+
+[pad1_labels]
+a = Primary click
+b = Secondary click
+x = People effects
+y = Vegetation effects
+dpad_up = Scroll map
+dpad_down = Scroll map
+dpad_left = Scroll map
+dpad_right = Scroll map
+l1 = Quit
+r1 = Air effects
+l2 = Fire effects
+r2 = Water effects
+l3 = Fight
+r3 = Go to magnet
+back = Quit
+start = Confirm text

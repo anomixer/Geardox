@@ -14,3 +14,48 @@ model = 486sx_33
 
 [sound]
 midi = mt32
+
+[pad1]
+mouse = off
+a = left_shift
+b = kp_5
+x = kp_7
+y = kp_9
+dpad_up = kp_8
+dpad_down = kp_5
+dpad_left = kp_4
+dpad_right = kp_6
+l1 = left_shift
+r1 = left_shift
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+back = escape
+start = return
+left_stick_up = kp_8
+left_stick_down = kp_5
+left_stick_left = kp_4
+left_stick_right = kp_6
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Careful step / hold
+b = Move down
+x = Jump left
+y = Jump right
+dpad_up = Move up
+dpad_down = Move down
+dpad_left = Move left
+dpad_right = Move right
+l1 = Careful step / hold
+r1 = Careful step / hold
+back = Pause / resume
+start = Start / continue
+left_stick_up = Move up
+left_stick_down = Move down
+left_stick_left = Move left
+left_stick_right = Move right

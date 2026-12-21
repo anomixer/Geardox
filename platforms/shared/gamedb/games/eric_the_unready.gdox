@@ -8,3 +8,26 @@ folder = C:\ERICUN
 [run]
 exe = ERIC.EXE
 args = BLASTER 5 220
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+x = space
+y = tab
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+back = escape
+start = return
+
+[pad1_labels]
+a = Object action
+x = Alternate screen click
+y = Mouse mode
+dpad_up = Navigate menu
+dpad_down = Navigate menu
+dpad_left = Navigate menu
+dpad_right = Navigate menu
+back = Exit newspaper
+start = Execute command

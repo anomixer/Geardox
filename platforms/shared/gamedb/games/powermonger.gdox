@@ -11,3 +11,36 @@ args = /1lrM
 
 [sound]
 midi = mt32
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = space
+y = none
+dpad_up = up
+dpad_down = down
+dpad_left = none
+dpad_right = tab
+l1 = 1
+r1 = 2
+l2 = 3
+r2 = return
+l3 = none
+r3 = none
+back = escape
+start = return
+
+[pad1_labels]
+a = Select / click
+b = Right click
+x = Skip introduction
+dpad_up = Scroll chart up
+dpad_down = Scroll chart down
+dpad_right = Switch maps
+l1 = Passive posture
+r1 = Neutral posture
+l2 = Aggressive posture
+r2 = Select / click
+back = Close boxes
+start = Select / click

@@ -10,3 +10,48 @@ exe = AA2.EXE
 
 [machine]
 model = 386dx_33
+
+[pad1]
+mouse = off
+a = space
+b = n
+x = f
+y = y
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = i
+r1 = p
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+back = escape
+start = j
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Jump
+b = Cancel quit
+x = Fire
+y = Confirm quit
+dpad_up = Map up
+dpad_down = Map down
+dpad_left = Move left
+dpad_right = Move right
+l1 = Instructions
+r1 = Pause / resume
+back = Quit prompt
+start = Start journey
+left_stick_up = Map up
+left_stick_down = Map down
+left_stick_left = Move left
+left_stick_right = Move right

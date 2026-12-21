@@ -7,3 +7,24 @@ folder = C:\MACHPRIN
 
 [run]
 exe = PRINCE.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l2 = left_ctrl
+start = return
+
+[pad1_labels]
+a = Select / click
+b = Inspect
+dpad_up = Move group
+dpad_down = Move group
+dpad_left = Move group
+dpad_right = Move group
+l2 = Pan map
+start = Confirm

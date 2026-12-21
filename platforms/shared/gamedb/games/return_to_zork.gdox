@@ -11,3 +11,32 @@ args = RTZCD -O -X -L -M:DRIVERS\ADLIB -P:C:\ -F
 
 [autoexec]
 DRIVERS\SB16
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = space
+y = f1
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = f2
+r1 = f3
+l2 = f4
+l3 = none
+r3 = none
+
+[pad1_labels]
+a = Interact / select
+b = Inventory
+x = Skip introduction
+y = System menu
+dpad_up = Move pointer
+dpad_down = Move pointer
+dpad_left = Move pointer
+dpad_right = Move pointer
+l1 = Save game
+r1 = Load game
+l2 = Repeat message

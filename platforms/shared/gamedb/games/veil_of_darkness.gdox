@@ -7,3 +7,14 @@ folder = C:\VEILDARK
 
 [run]
 exe = VEIL.COM
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+r2 = mouse_left
+
+[pad1_labels]
+a = Interact
+b = Transfer item
+r2 = Move

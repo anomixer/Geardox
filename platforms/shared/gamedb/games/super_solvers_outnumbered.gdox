@@ -7,3 +7,49 @@ folder = C:\SSOUTN
 
 [run]
 exe = SSO.EXE
+
+[pad1]
+mouse = off
+a = space
+b = tab
+x = f1
+y = f3
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = left
+r1 = right
+l2 = space
+r2 = up
+l3 = f2
+r3 = none
+back = none
+start = return
+left_stick_up = up
+left_stick_down = none
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Zap
+b = Open decoder
+x = Help menu
+y = Options menu
+dpad_up = Jump / approach
+dpad_down = Select decoder room
+dpad_left = Move left
+dpad_right = Move right
+l1 = Move left
+r1 = Move right
+l2 = Zap
+r2 = Jump / approach
+l3 = File menu
+start = Confirm / submit
+left_stick_up = Jump / approach
+left_stick_left = Move left
+left_stick_right = Move right

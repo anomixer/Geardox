@@ -7,3 +7,32 @@ folder = C:\MICROMAC
 
 [run]
 exe = MICRO.COM
+
+[pad1]
+mouse = off
+a = f
+b = c
+x = z
+y = x
+dpad_up = f
+dpad_down = c
+dpad_left = z
+dpad_right = x
+l1 = c
+r1 = f
+l2 = c
+r2 = f
+
+[pad1_labels]
+a = Accelerate
+b = Brake / reverse
+x = Turn left
+y = Turn right
+dpad_up = Accelerate
+dpad_down = Brake / reverse
+dpad_left = Turn left
+dpad_right = Turn right
+l1 = Brake / reverse
+r1 = Accelerate
+l2 = Brake / reverse
+r2 = Accelerate

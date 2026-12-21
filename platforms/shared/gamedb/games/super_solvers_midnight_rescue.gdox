@@ -10,3 +10,47 @@ exe = SSR.EXE
 
 [machine]
 video = ega
+
+[pad1]
+mouse = off
+a = space
+b = return
+x = page_up
+y = page_down
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = f1
+r1 = f2
+l2 = f3
+r2 = space
+l3 = tab
+r3 = none
+back = escape
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Take photo
+b = Read / confirm
+x = Previous page
+y = Next page
+dpad_up = Jump / approach
+dpad_down = Select down
+dpad_left = Walk left
+dpad_right = Walk right
+l1 = Help menu
+r1 = File menu
+l2 = Options menu
+r2 = Take photo
+l3 = Open Notes
+back = Return to game
+start = Read / confirm
+left_stick_up = Jump / approach
+left_stick_down = Select down
+left_stick_left = Walk left
+left_stick_right = Walk right

@@ -10,3 +10,32 @@ exe = HA.EXE
 
 [sound]
 midi = mt32
+
+[pad1]
+mouse = off
+a = z
+b = f2
+x = x
+y = f3
+dpad_up = up
+dpad_left = left
+dpad_right = right
+l1 = f1
+r2 = x
+left_stick_up = up
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Jump
+b = Select item or trap
+x = Fire BB gun
+y = Place item or show trap location
+dpad_up = Change depth
+dpad_left = Move left
+dpad_right = Move right
+l1 = Pick up item
+r2 = Fire BB gun
+left_stick_up = Change depth
+left_stick_left = Move left
+left_stick_right = Move right

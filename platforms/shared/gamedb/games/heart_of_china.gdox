@@ -7,3 +7,38 @@ folder = C:\HOC
 
 [run]
 exe = HOC.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = backspace
+dpad_up = kp_8
+dpad_down = kp_2
+dpad_left = kp_4
+dpad_right = kp_6
+l1 = left_shift
+r1 = tab
+l2 = r
+r2 = a
+l3 = d
+r3 = s
+back = escape
+start = space
+
+[pad1_labels]
+a = Operate / pick up / drop
+b = Look / inventory
+x = Activate item
+dpad_up = Point / navigate
+dpad_down = Point / navigate
+dpad_left = Point / navigate
+dpad_right = Point / navigate
+l1 = Previous known object
+r1 = Next known object
+l2 = Train retreat
+r2 = Train attack
+l3 = Train duck
+r3 = Train rest
+back = VCR menu
+start = Operate / pick up / drop

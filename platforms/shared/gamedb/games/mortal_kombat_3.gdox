@@ -7,3 +7,49 @@ folder = C:\
 
 [run]
 exe = MK3\MK3.EXE
+
+[pad1]
+mouse = off
+a = kp_1
+b = kp_2
+x = kp_4
+y = kp_6
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = kp_3
+r1 = none
+l2 = kp_2
+r2 = kp_6
+l3 = none
+r3 = none
+back = escape
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Low punch
+b = Block
+x = High punch
+y = High kick
+dpad_up = Jump
+dpad_down = Duck
+dpad_left = Move left
+dpad_right = Move right
+l1 = Low kick
+l2 = Block
+r2 = High kick
+back = Skip logos
+start = Confirm
+left_stick_up = Jump
+left_stick_down = Duck
+left_stick_left = Move left
+left_stick_right = Move right

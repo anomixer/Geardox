@@ -10,3 +10,51 @@ exe = START.BAT
 
 [dos]
 ems_kb = 1024
+
+[pad1]
+mouse = off
+a = return
+b = none
+x = none
+y = kp_8
+dpad_up = kp_8
+dpad_down = kp_2
+dpad_left = kp_4
+dpad_right = kp_6
+l1 = kp_7
+r1 = kp_9
+l2 = kp_1
+r2 = kp_3
+l3 = none
+r3 = none
+back = none
+start = return
+left_stick_up = kp_8
+left_stick_down = kp_2
+left_stick_left = kp_4
+left_stick_right = kp_6
+right_stick_up = up
+right_stick_down = down
+right_stick_left = left
+right_stick_right = right
+
+[pad1_labels]
+a = Select command
+y = 3D move / turn
+dpad_up = Combat move / aim
+dpad_down = Combat move / aim
+dpad_left = Combat move / aim
+dpad_right = Combat move / aim
+l1 = Combat move / aim
+r1 = Combat move / aim
+l2 = Combat move / aim
+r2 = Combat move / aim
+start = Select command
+left_stick_up = 3D move / turn
+left_stick_down = 3D move / turn
+left_stick_left = 3D move / turn
+left_stick_right = 3D move / turn
+right_stick_up = Move menu highlight
+right_stick_down = Move menu highlight
+right_stick_left = Move menu highlight
+right_stick_right = Move menu highlight

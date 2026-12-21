@@ -11,3 +11,29 @@ args = m
 
 [machine]
 video = ega
+
+[pad1]
+mouse = off
+a = space
+b = none
+x = h
+y = home
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = end
+r2 = space
+back = escape
+
+[pad1_labels]
+a = Select ball
+x = Course map
+y = Show ball
+dpad_up = Aim and power
+dpad_down = Aim and power
+dpad_left = Aim and power
+dpad_right = Aim and power
+l1 = Show hole
+r2 = Putt
+back = Pause

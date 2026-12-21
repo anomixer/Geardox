@@ -7,3 +7,43 @@ folder = C:\MIDWINTE
 
 [run]
 exe = MIDWINTR.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = space
+y = m
+dpad_up = kp_8
+dpad_down = kp_2
+dpad_left = kp_4
+dpad_right = kp_6
+l1 = s
+r1 = p
+l2 = h
+r2 = mouse_left
+l3 = x
+r3 = none
+back = x
+start = return
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Select / left action
+b = Right action
+x = Fire / grenade
+y = Main map
+dpad_up = Move / steer
+dpad_down = Move / steer
+dpad_left = Move / steer
+dpad_right = Move / steer
+l1 = Ski / snipe
+r1 = Pause
+l2 = Help
+r2 = Select / left action
+l3 = Exit action mode
+back = Exit action mode
+start = DOS launch

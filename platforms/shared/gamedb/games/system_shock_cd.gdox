@@ -14,3 +14,46 @@ ram_mb = 32
 
 [sound]
 midi = gm
+
+[pad1]
+mouse = left_stick
+a = space
+b = mouse_left
+x = space
+y = r
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = z
+r1 = c
+l2 = left_shift
+r2 = mouse_right
+l3 = v
+back = escape
+start = return
+right_stick_up = up
+right_stick_down = down
+right_stick_left = left
+right_stick_right = right
+
+[pad1_labels]
+a = Jump
+b = Select or interact
+x = Jump
+y = Look up or down
+dpad_up = Move
+dpad_down = Move
+dpad_left = Turn
+dpad_right = Turn
+l1 = Sidestep
+r1 = Sidestep
+l2 = Run
+r2 = Fire or swing
+l3 = Look up or down
+back = Pause or options
+start = Resume
+right_stick_up = Move
+right_stick_down = Move
+right_stick_left = Turn
+right_stick_right = Turn

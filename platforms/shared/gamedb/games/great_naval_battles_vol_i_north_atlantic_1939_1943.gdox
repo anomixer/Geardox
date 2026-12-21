@@ -7,3 +7,22 @@ folder = C:\GNB1NA
 
 [run]
 exe = GNBNA.BAT
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = escape
+y = p
+l1 = left_ctrl
+r1 = left_alt
+back = escape
+
+[pad1_labels]
+a = Select
+b = Open menu
+x = Escape
+y = Pause
+l1 = Center map
+r1 = Select ship or report
+back = Escape

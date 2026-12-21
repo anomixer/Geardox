@@ -8,3 +8,56 @@ folder = C:\BIOFORGE
 [run]
 exe = BIOFORGE.EXE
 setup_exe = INSTALL.EXE
+
+[pad1]
+mouse = off
+a = space
+b = return
+x = kp_5
+y = c
+dpad_up = kp_8
+dpad_down = kp_2
+dpad_left = kp_4
+dpad_right = kp_6
+l1 = left_alt
+r1 = left_ctrl
+l2 = left_shift
+r2 = o
+l3 = i
+r3 = p
+back = escape
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = kp_1
+right_stick_down = kp_3
+right_stick_left = kp_7
+right_stick_right = kp_9
+
+[pad1_labels]
+a = Use / monitor
+b = Pick up / drop
+x = Fire weapon
+y = Combat mode
+dpad_up = Forward
+dpad_down = Backward
+dpad_left = Turn left
+dpad_right = Turn right
+l1 = Hand attack modifier
+r1 = Foot attack modifier
+l2 = Run modifier
+r2 = Options
+l3 = Inventory
+r3 = PIM
+back = Leave monitor
+start = Pick up / drop
+left_stick_up = Monitor cursor
+left_stick_down = Monitor cursor
+left_stick_left = Monitor cursor
+left_stick_right = Monitor cursor
+right_stick_up = Sidestep left
+right_stick_down = Sidestep right
+right_stick_left = Forward left
+right_stick_right = Forward right

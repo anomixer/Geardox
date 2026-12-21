@@ -21,3 +21,30 @@ ems_kb = 2048
 
 [env]
 ARENADATA = C:
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = j
+y = a
+r1 = c
+l2 = l
+r2 = mouse_right
+l3 = s
+r3 = m
+back = escape
+start = return
+
+[pad1_labels]
+a = Interact / select
+b = Attack
+x = Jump
+y = Draw / sheathe
+r1 = Cast spell
+l2 = Logbook
+r2 = Attack
+l3 = Status
+r3 = Automap
+back = Setup / pause
+start = End map note

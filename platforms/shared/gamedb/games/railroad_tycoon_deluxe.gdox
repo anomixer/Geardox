@@ -8,3 +8,44 @@ folder = C:\RRT
 [run]
 exe = RRT.EXE
 setup_exe = INSTALL.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = kp_7
+y = kp_1
+dpad_up = kp_8
+dpad_down = kp_2
+dpad_left = kp_4
+dpad_right = kp_6
+l1 = left_shift
+r1 = kp_9
+l2 = left_shift
+r2 = kp_3
+back = escape
+start = mouse_left
+right_stick_up = f1
+right_stick_down = f4
+right_stick_left = f5
+right_stick_right = f6
+
+[pad1_labels]
+a = Select
+b = Cancel menu
+x = Build track
+y = Build track
+dpad_up = Build track
+dpad_down = Build track
+dpad_left = Build track
+dpad_right = Build track
+l1 = Build track
+r1 = Build track
+l2 = Build track
+r2 = Build track
+back = Cancel menu
+start = Select
+right_stick_up = Regional display
+right_stick_down = Detail display
+right_stick_left = Income statement
+right_stick_right = Train income report

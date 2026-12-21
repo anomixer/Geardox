@@ -11,3 +11,32 @@ cwd = HELL
 
 [dos]
 memory = ems
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = none
+y = left_ctrl
+dpad_up = none
+dpad_down = none
+dpad_left = none
+dpad_right = none
+l1 = none
+r1 = none
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+back = escape
+start = none
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Interact
+b = Inspect / use
+y = Move other party member
+back = Exit interaction

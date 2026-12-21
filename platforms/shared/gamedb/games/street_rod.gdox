@@ -7,3 +7,30 @@ folder = C:\STRTRODS
 
 [run]
 exe = SR.EXE
+
+[pad1]
+mouse = off
+a = space
+x = space
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l2 = down
+r2 = up
+start = return
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Select
+x = Shift gear
+dpad_up = Accelerate
+dpad_down = Decelerate
+dpad_left = Steer left
+dpad_right = Steer right
+l2 = Decelerate
+r2 = Accelerate
+start = Confirm choice
+left_stick_left = Steer left
+left_stick_right = Steer right

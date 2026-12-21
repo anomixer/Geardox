@@ -15,3 +15,42 @@ ram_mb = 32
 
 [dos]
 ems_kb = 1024
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = g
+y = tab
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = left_alt
+r1 = w
+l2 = b
+r2 = space
+l3 = none
+r3 = none
+back = escape
+start = return
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Select / drag
+b = Context information
+x = Go to place
+y = Change colony view
+dpad_up = Move unit
+dpad_down = Move unit
+dpad_left = Move unit
+dpad_right = Move unit
+l1 = Open Game menu
+r1 = Wait for next unit
+l2 = Build / join colony
+r2 = Wait / next turn
+back = Quit game
+start = Wait / next turn

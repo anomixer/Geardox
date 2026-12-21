@@ -7,3 +7,43 @@ folder = C:\JORDANVS
 
 [run]
 exe = 1ON1.EXE
+
+[pad1]
+mouse = off
+a = kp_0
+x = space
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+r1 = right_shift
+l2 = none
+r2 = insert
+l3 = none
+r3 = none
+back = f1
+start = return
+left_stick_up = kp_8
+left_stick_down = kp_2
+left_stick_left = kp_4
+left_stick_right = kp_6
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Shoot player 1
+x = Open options
+dpad_up = Select option
+dpad_down = Select option
+dpad_left = Select option
+dpad_right = Select option
+r1 = Run player 1
+r2 = Shoot player 1
+back = Return to options
+start = Confirm option
+left_stick_up = Move player 1
+left_stick_down = Move player 1
+left_stick_left = Move player 1
+left_stick_right = Move player 1

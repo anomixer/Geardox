@@ -7,3 +7,52 @@ folder = C:\
 
 [run]
 exe = BS_AOG.EXE
+
+[pad1]
+mouse = off
+a = space
+b = left_ctrl
+x = 1
+y = 2
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = left_alt
+r1 = right_shift
+l2 = 5
+r2 = left_ctrl
+l3 = 3
+r3 = 4
+back = escape
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Use
+b = Fire
+x = Weapon 1
+y = Weapon 2
+dpad_up = Forward
+dpad_down = Backward
+dpad_left = Turn left
+dpad_right = Turn right
+l1 = Strafe modifier
+r1 = Run
+l2 = Weapon 5
+r2 = Fire
+l3 = Weapon 3
+r3 = Weapon 4
+back = Options menu
+start = Menu select
+left_stick_up = Forward
+left_stick_down = Backward
+left_stick_left = Turn left
+left_stick_right = Turn right

@@ -12,3 +12,22 @@ exe = SHANGON.EXE
 model = 386sx_20
 cpu_mhz = 16
 turbo = off
+
+[pad1]
+mouse = off
+a = up
+b = down
+x = left
+y = right
+l1 = space
+r2 = space
+start = return
+
+[pad1_labels]
+a = Accelerate
+b = Slow
+x = Steer left
+y = Steer right
+l1 = Turbo
+r2 = Turbo
+start = Confirm course

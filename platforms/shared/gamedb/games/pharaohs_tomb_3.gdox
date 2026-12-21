@@ -10,3 +10,46 @@ exe = PTOMB3.EXE
 
 [machine]
 turbo = off
+
+[pad1]
+mouse = off
+a = space
+b = e
+x = f
+y = i
+dpad_up = none
+dpad_down = none
+dpad_left = left_ctrl
+dpad_right = left_alt
+l1 = p
+r1 = r
+l2 = s
+r2 = space
+l3 = none
+r3 = none
+back = escape
+start = return
+left_stick_up = none
+left_stick_down = none
+left_stick_left = left_ctrl
+left_stick_right = left_alt
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Jump
+b = Enter pyramid
+x = Throw spear
+y = Instructions
+dpad_left = Move left
+dpad_right = Move right
+l1 = Pause / resume
+r1 = Restore
+l2 = Save
+r2 = Jump
+back = Quit
+start = Continue
+left_stick_left = Move left
+left_stick_right = Move right

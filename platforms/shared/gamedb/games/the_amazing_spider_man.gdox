@@ -7,3 +7,43 @@ folder = C:\AMZSMAN
 
 [run]
 exe = SPIDEY.EXE
+
+[pad1]
+mouse = off
+a = space
+b = none
+x = none
+y = none
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = none
+r1 = none
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+back = escape
+start = h
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Use web
+dpad_up = Move, jump, crouch
+dpad_down = Move, jump, crouch
+dpad_left = Move, jump, crouch
+dpad_right = Move, jump, crouch
+back = Quit
+start = Pause
+left_stick_up = Move, jump, crouch
+left_stick_down = Move, jump, crouch
+left_stick_left = Move, jump, crouch
+left_stick_right = Move, jump, crouch

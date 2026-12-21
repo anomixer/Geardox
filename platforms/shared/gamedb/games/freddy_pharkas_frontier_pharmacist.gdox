@@ -7,3 +7,32 @@ folder = C:\FREDDYPH
 
 [run]
 exe = SIERRA.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = tab
+y = mouse_middle
+dpad_up = kp_8
+dpad_down = kp_2
+dpad_left = kp_4
+dpad_right = kp_6
+l1 = kp_5
+r1 = kp_0
+back = escape
+start = return
+
+[pad1_labels]
+a = Select / walk
+b = Cycle cursor
+x = Inventory
+y = Walk toggle
+dpad_up = Walk
+dpad_down = Walk
+dpad_left = Walk
+dpad_right = Walk
+l1 = Cycle cursor
+r1 = Walk toggle
+back = Open icon bar
+start = Execute at cursor

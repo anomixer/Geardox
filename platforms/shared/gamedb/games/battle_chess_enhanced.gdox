@@ -10,3 +10,26 @@ exe = CDCHESS.EXE
 
 [dos]
 memory = ems
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = return
+y = f1
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+start = return
+
+[pad1_labels]
+a = Select or place piece
+b = Open menu bar
+x = Select menu option
+y = Open menu bar
+dpad_up = Navigate menus
+dpad_down = Navigate menus
+dpad_left = Navigate menus
+dpad_right = Navigate menus
+start = Select menu option

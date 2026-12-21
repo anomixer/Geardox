@@ -8,3 +8,48 @@ folder = C:\FLASHBAC
 [run]
 exe = D:\FB.EXE
 cwd = FB
+
+[pad1]
+mouse = off
+a = left_shift
+b = space
+x = tab
+y = return
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = backspace
+r1 = none
+l2 = none
+r2 = right_shift
+l3 = none
+r3 = none
+back = escape
+start = left_shift
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Action / run / jump / fire
+b = Draw / holster gun
+x = Inventory
+y = Use item
+dpad_up = Move up
+dpad_down = Move down
+dpad_left = Move left
+dpad_right = Move right
+l1 = Inventory
+r2 = Action / run / jump / fire
+back = Options menu
+start = Select menu option
+left_stick_up = Move up
+left_stick_down = Move down
+left_stick_left = Move left
+left_stick_right = Move right

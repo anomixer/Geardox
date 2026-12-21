@@ -7,3 +7,35 @@ folder = C:\BZORK
 
 [run]
 exe = BZORK.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = none
+x = f2
+y = none
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = none
+r1 = none
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+back = none
+start = return
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Map movement
+x = Inventory
+dpad_up = Menu / scroll
+dpad_down = Menu / scroll
+dpad_left = Menu / scroll
+dpad_right = Menu / scroll
+start = Submit command

@@ -11,3 +11,35 @@ model = 386dx_33
 [run]
 exe = START.EXE
 args = START.STP
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = space
+y = none
+dpad_up = kp_9
+dpad_down = kp_7
+dpad_left = none
+dpad_right = none
+l1 = none
+r1 = none
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+back = escape
+start = mouse_left
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Select / confirm
+b = Cancel / close
+x = Map
+dpad_up = Tactics
+dpad_down = Save menu
+back = Skip intro
+start = Select / confirm

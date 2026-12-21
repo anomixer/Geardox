@@ -15,3 +15,42 @@ video = ega
 
 [sound]
 midi = mt32
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = space
+y = tab
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = kp_5
+r1 = return
+l2 = f5
+r2 = f7
+l3 = none
+r3 = none
+back = escape
+start = return
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Walk to point
+b = Inspect
+x = Repeat command
+y = Inventory
+dpad_up = Move
+dpad_down = Move
+dpad_left = Move
+dpad_right = Move
+l1 = Stop
+r1 = Confirm / submit
+l2 = Save
+r2 = Restore
+back = Menu / pause
+start = Confirm / submit

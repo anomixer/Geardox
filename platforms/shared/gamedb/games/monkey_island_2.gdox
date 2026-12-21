@@ -13,3 +13,38 @@ model = 486sx_33
 
 [sound]
 midi = mt32
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = space
+y = f5
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = none
+r1 = none
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+back = escape
+start = return
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Select
+b = Apply verb
+x = Pause
+y = Save/load menu
+dpad_up = Move cursor
+dpad_down = Move cursor
+dpad_left = Move cursor
+dpad_right = Move cursor
+back = Skip scene
+start = Select

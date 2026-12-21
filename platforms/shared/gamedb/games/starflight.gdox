@@ -15,3 +15,47 @@ video = ega
 
 [autoexec]
 IF NOT EXIST C:\STARFLT\PLAY\STARA.COM COPY C:\STARFLT\START\*.* C:\STARFLT\PLAY
+
+[pad1]
+mouse = off
+a = space
+b = escape
+x = none
+y = insert
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = none
+r1 = none
+l2 = space
+r2 = space
+l3 = none
+r3 = none
+back = escape
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Confirm / fire
+b = Game options
+y = Cruise
+dpad_up = Navigate
+dpad_down = Navigate
+dpad_left = Navigate
+dpad_right = Navigate
+l2 = Confirm / fire
+r2 = Confirm / fire
+back = Game options
+start = End combat
+left_stick_up = Navigate
+left_stick_down = Navigate
+left_stick_left = Navigate
+left_stick_right = Navigate

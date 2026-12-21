@@ -10,3 +10,35 @@ exe = VETTE.EXE
 
 [machine]
 video = ega
+
+[pad1]
+mouse = off
+a = up
+b = space
+x = left
+y = right
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = k
+r1 = 1
+l2 = down
+r2 = up
+l3 = f
+r3 = none
+
+[pad1_labels]
+a = Accelerate
+b = Brake
+x = Steer left
+y = Steer right
+dpad_up = Accelerate
+dpad_down = Brake
+dpad_left = Steer left
+dpad_right = Steer right
+l1 = Center car
+r1 = Select first gear
+l2 = Brake
+r2 = Accelerate
+l3 = Full stop

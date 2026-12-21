@@ -7,3 +7,28 @@ folder = C:\RAYMAN
 
 [run]
 exe = RAYMAN\RAYMAN.EXE
+
+[pad1]
+mouse = off
+a = left_ctrl
+b = left_alt
+x = x
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = left_alt
+back = escape
+start = space
+
+[pad1_labels]
+a = Jump
+b = Fist
+x = Other actions
+dpad_up = Move up
+dpad_down = Move down
+dpad_left = Move left
+dpad_right = Move right
+l1 = Fist
+back = Back or exit
+start = Confirm

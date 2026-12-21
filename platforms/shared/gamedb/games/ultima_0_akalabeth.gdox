@@ -12,3 +12,34 @@ setup_exe = SETUP.EXE
 [machine]
 model = 386sx_20
 turbo = off
+
+[pad1]
+mouse = off
+a = a
+b = x
+x = space
+y = s
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = p
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Attack
+b = Enter or climb
+x = Pass turn
+y = Statistics
+dpad_up = Move north
+dpad_down = Move south
+dpad_left = Move west
+dpad_right = Move east
+l1 = Toggle message pause
+left_stick_up = Move north
+left_stick_down = Move south
+left_stick_left = Move west
+left_stick_right = Move east

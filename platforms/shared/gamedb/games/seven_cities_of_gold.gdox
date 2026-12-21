@@ -8,3 +8,46 @@ folder = C:\SEVENCIT
 [run]
 exe = 7CITIES.EXE
 args = -a
+
+[pad1]
+mouse = off
+a = left_ctrl
+b = escape
+x = left_alt
+y = none
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = left_alt
+r1 = none
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+back = escape
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Select / act
+b = Game options
+x = Repeat last option
+dpad_up = Navigate
+dpad_down = Navigate
+dpad_left = Navigate
+dpad_right = Navigate
+l1 = Repeat last option
+back = Game options
+start = Enter / submit name
+left_stick_up = Navigate
+left_stick_down = Navigate
+left_stick_left = Navigate
+left_stick_right = Navigate

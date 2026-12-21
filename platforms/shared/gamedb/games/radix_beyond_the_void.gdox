@@ -7,3 +7,36 @@ folder = C:\RADIXBEY
 
 [run]
 exe = RADIX.EXE
+
+[pad1]
+mouse = off
+a = up
+b = down
+x = left
+y = right
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = left_ctrl
+r1 = space
+l2 = right_shift
+r2 = left_ctrl
+l3 = left_alt
+start = return
+
+[pad1_labels]
+a = Pitch up
+b = Pitch down
+x = Bank left
+y = Bank right
+dpad_up = Pitch up
+dpad_down = Pitch down
+dpad_left = Bank left
+dpad_right = Bank right
+l1 = Fire weapon
+r1 = Plasma bomb
+l2 = Speed up
+r2 = Fire weapon
+l3 = Strafe mode
+start = Backview

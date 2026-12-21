@@ -10,3 +10,40 @@ exe = SCIV.EXE
 
 [sound]
 midi = mt32
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+x = j
+y = m
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = kp_5
+r1 = tab
+r2 = space
+back = escape
+start = return
+right_stick_up = up
+right_stick_down = down
+right_stick_left = left
+right_stick_right = right
+
+[pad1_labels]
+a = Pointer click
+x = Punch
+y = Block
+dpad_up = Move Roger
+dpad_down = Move Roger
+dpad_left = Move Roger
+dpad_right = Move Roger
+l1 = Stop walking
+r1 = Inventory
+r2 = Fire when locked
+back = Open menu
+start = Confirm
+right_stick_up = Aim crosshairs
+right_stick_down = Aim crosshairs
+right_stick_left = Aim crosshairs
+right_stick_right = Aim crosshairs

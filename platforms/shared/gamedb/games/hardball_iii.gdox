@@ -7,3 +7,39 @@ folder = C:\HARDBALL
 
 [run]
 exe = HARDBALL.EXE
+
+[pad1]
+mouse = left_stick
+a = return
+b = escape
+x = mouse_left
+y = none
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = return
+r1 = return
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+back = escape
+start = return
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Confirm
+b = Back or exit practice
+x = Menu click
+dpad_up = Navigate menus
+dpad_down = Navigate menus
+dpad_left = Navigate menus
+dpad_right = Navigate menus
+l1 = Contact swing
+r1 = Pitch
+back = Back or exit practice
+start = Confirm

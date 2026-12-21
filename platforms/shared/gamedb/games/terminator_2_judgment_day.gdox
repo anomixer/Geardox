@@ -8,3 +8,22 @@ folder = C:\TERMINAT
 [run]
 exe = TERM.EXE
 args = adlib
+
+[pad1]
+mouse = off
+a = space
+x = space
+dpad_up = kp_8
+dpad_down = kp_2
+dpad_left = kp_4
+dpad_right = kp_6
+start = return
+
+[pad1_labels]
+a = Fire
+x = Fire
+dpad_up = Move up
+dpad_down = Move down
+dpad_left = Move left
+dpad_right = Move right
+start = Start game

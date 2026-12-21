@@ -14,3 +14,48 @@ midi = gm
 
 [dos]
 ems_kb = 2048
+
+[pad1]
+mouse = off
+a = space
+b = e
+x = s
+y = d
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = page_up
+r1 = page_down
+l2 = d
+r2 = f
+l3 = none
+r3 = none
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Jump / fire
+b = Use item
+x = Draw / sheath gun
+y = Run
+dpad_up = Climb, hide, talk
+dpad_down = Crouch, pick up
+dpad_left = Walk left
+dpad_right = Walk right
+l1 = Previous item
+r1 = Next item
+l2 = Shoot backward
+r2 = Jump / fire
+start = Confirm / continue
+left_stick_up = Climb, hide, talk
+left_stick_down = Crouch, pick up
+left_stick_left = Walk left
+left_stick_right = Walk right

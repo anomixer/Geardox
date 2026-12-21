@@ -10,3 +10,44 @@ memory = none
 
 [run]
 exe = ZONE66.EXE
+
+[pad1]
+mouse = off
+a = space
+b = z
+x = c
+y = m
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = t
+r1 = b
+l2 = left_shift
+r2 = x
+l3 = p
+back = escape
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Fire guns
+b = Bomb or fly mode
+x = Change bomb
+y = Show map
+dpad_up = Accelerate
+dpad_down = Decelerate
+dpad_left = Turn left
+dpad_right = Turn right
+l1 = Target direction
+r1 = Landing direction
+l2 = Fire missile
+r2 = Fire guns
+l3 = Pause
+back = Open menu
+left_stick_up = Accelerate
+left_stick_down = Decelerate
+left_stick_left = Turn left
+left_stick_right = Turn right

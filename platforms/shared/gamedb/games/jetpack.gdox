@@ -7,3 +7,49 @@ folder = C:\JETPACK
 
 [run]
 exe = JETPACK.EXE
+
+[pad1]
+mouse = off
+a = kp_0
+b = left_ctrl
+x = space
+y = f1
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = return
+r1 = insert
+l2 = none
+r2 = left_alt
+l3 = f10
+r3 = none
+back = none
+start = s
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Jetpack
+b = Phase shift
+x = Status bar
+y = Help
+dpad_up = Move
+dpad_down = Move
+dpad_left = Move
+dpad_right = Move
+l1 = Phase shift
+r1 = Jetpack
+r2 = Jetpack
+l3 = Pause
+start = Start game
+left_stick_up = Move
+left_stick_down = Move
+left_stick_left = Move
+left_stick_right = Move

@@ -10,3 +10,44 @@ exe = F14.COM
 
 [dos]
 memory = ems
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = space
+y = a
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = minus
+r1 = equals
+l2 = b
+r2 = return
+l3 = g
+r3 = m
+back = escape
+start = return
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Selector 1
+b = Selector 2
+x = Fire missile
+y = Afterburner
+dpad_up = Flight direction
+dpad_down = Flight direction
+dpad_left = Flight direction
+dpad_right = Flight direction
+l1 = Throttle down
+r1 = Throttle up
+l2 = Speed brake
+r2 = Fire guns
+l3 = Landing gear
+r3 = Master arm
+back = Options menu
+start = Fire guns

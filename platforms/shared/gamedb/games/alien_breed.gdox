@@ -14,3 +14,37 @@ model = 386sx_20
 
 [sound]
 midi = mt32
+
+[pad1]
+mouse = off
+a = right_shift
+b = space
+x = 1
+y = m
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+r2 = right_shift
+back = escape
+start = none
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Fire
+b = Activate terminal
+x = Select P1 weapon
+y = Toggle scanner
+dpad_up = Move up
+dpad_down = Move down
+dpad_left = Move left
+dpad_right = Move right
+r2 = Fire
+back = Abort game
+left_stick_up = Move up
+left_stick_down = Move down
+left_stick_left = Move left
+left_stick_right = Move right

@@ -7,3 +7,40 @@ folder = C:\
 
 [run]
 exe = SIERRA.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = tab
+y = kp_5
+dpad_up = kp_8
+dpad_down = kp_2
+dpad_left = kp_4
+dpad_right = kp_6
+l1 = none
+r1 = escape
+l2 = kp_0
+r2 = none
+l3 = none
+r3 = none
+back = escape
+start = kp_enter
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Execute / select
+b = Cycle cursor
+x = Inventory
+y = Cycle cursor
+dpad_up = Point / walk
+dpad_down = Point / walk
+dpad_left = Point / walk
+dpad_right = Point / walk
+r1 = Open icon bar
+l2 = Toggle Walk
+back = Open icon bar
+start = Execute / select

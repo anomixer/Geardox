@@ -7,3 +7,34 @@ folder = C:\TSTDRIV
 
 [run]
 exe = TD.EXE
+
+[pad1]
+mouse = off
+a = a
+b = z
+x = d
+y = p
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = left
+r1 = right
+l2 = down
+r2 = up
+back = escape
+
+[pad1_labels]
+a = Gear up
+b = Gear down
+x = Gear display
+y = Pause
+dpad_up = Accelerate
+dpad_down = Brake
+dpad_left = Steer left
+dpad_right = Steer right
+l1 = Steer left
+r1 = Steer right
+l2 = Brake
+r2 = Accelerate
+back = Return to intro

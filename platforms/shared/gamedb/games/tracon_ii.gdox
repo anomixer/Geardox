@@ -7,3 +7,42 @@ folder = C:\TRACONII
 
 [run]
 exe = TRACON.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = insert
+y = delete
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = page_down
+r1 = end
+l2 = page_up
+r2 = none
+l3 = f1
+r3 = none
+back = escape
+start = return
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Select aircraft
+b = Append command
+x = Set speed
+y = Resume navigation
+dpad_up = Climb
+dpad_down = Descend
+dpad_left = Turn left
+dpad_right = Turn right
+l1 = Hold at fix
+r1 = Handoff
+l2 = Report heading/speed
+l3 = Help
+back = Cancel selection/menu
+start = Confirm

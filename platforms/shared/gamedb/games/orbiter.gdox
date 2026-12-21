@@ -10,3 +10,28 @@ exe = ORBITER.EXE
 
 [machine]
 video = cga
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = space
+y = tab
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+back = escape
+start = return
+
+[pad1_labels]
+a = Panel control
+b = Toggle panels/CRT
+x = Toggle panels/CRT
+y = Cycle panels
+dpad_up = Navigate menus
+dpad_down = Navigate menus
+dpad_left = Navigate menus
+dpad_right = Navigate menus
+back = Toggle panels/CRT
+start = Confirm

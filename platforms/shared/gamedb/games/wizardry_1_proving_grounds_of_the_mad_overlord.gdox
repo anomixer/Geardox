@@ -8,3 +8,46 @@ folder = C:\WIZARDRY
 [run]
 exe = WIZDOS.COM
 args = wiz1.dsk
+
+[pad1]
+mouse = off
+a = k
+b = c
+x = s
+y = o
+dpad_up = w
+dpad_down = x
+dpad_left = a
+dpad_right = d
+l1 = i
+r1 = none
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+back = none
+start = return
+left_stick_up = w
+left_stick_down = x
+left_stick_left = a
+left_stick_right = d
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Kick door
+b = Camp
+x = Show status
+y = Toggle info
+dpad_up = Forward
+dpad_down = Turn around
+dpad_left = Turn left
+dpad_right = Turn right
+l1 = Inspect area
+start = No item
+left_stick_up = Forward
+left_stick_down = Turn around
+left_stick_left = Turn left
+left_stick_right = Turn right

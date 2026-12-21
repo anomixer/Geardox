@@ -10,3 +10,38 @@ exe = MDWVGA.EXE
 
 [autoexec]
 SOUND.COM
+
+[pad1]
+mouse = off
+a = left_shift
+b = return
+x = f1
+y = f7
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = left_shift
+r1 = f2
+l2 = down
+r2 = tab
+l3 = kp_5
+back = escape
+start = return
+
+[pad1_labels]
+a = Jump
+b = Dismiss or confirm
+x = Fight mode
+y = Inventory
+dpad_up = Move or step
+dpad_down = Move or step
+dpad_left = Move or step
+dpad_right = Move or step
+l1 = Attack
+r1 = Help
+l2 = Block
+r2 = Last text
+l3 = Neutral stance
+back = Erase input line
+start = Dismiss or confirm

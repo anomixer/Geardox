@@ -7,3 +7,20 @@ folder = C:\MAGIDUCK
 
 [run]
 exe = DUCK.EXE
+
+[pad1]
+mouse = off
+a = z
+b = x
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+
+[pad1_labels]
+a = Jump
+b = Fire
+dpad_up = Move
+dpad_down = Move
+dpad_left = Move
+dpad_right = Move

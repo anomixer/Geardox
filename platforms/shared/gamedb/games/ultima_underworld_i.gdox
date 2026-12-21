@@ -22,3 +22,44 @@ D:
 SGFIND UNDEROM1
 CDWEDGE 2
 C:
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = j
+y = p
+dpad_up = a
+dpad_down = d
+dpad_left = z
+dpad_right = c
+l1 = semicolon
+r1 = period
+l2 = x
+r2 = w
+l3 = none
+r3 = none
+back = escape
+start = return
+right_stick_up = up
+right_stick_down = down
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Left click
+b = Right click
+x = Jump
+y = Bash
+dpad_up = Turn left
+dpad_down = Turn right
+dpad_left = Strafe left
+dpad_right = Strafe right
+l1 = Slash
+r1 = Thrust
+l2 = Back
+r2 = Forward
+back = Skip intro
+start = Select
+right_stick_up = Menu up
+right_stick_down = Menu down

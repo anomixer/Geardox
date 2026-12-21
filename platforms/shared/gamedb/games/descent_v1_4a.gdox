@@ -14,3 +14,56 @@ midi = gm
 
 [network]
 card = ne2000
+
+[pad1]
+mouse = off
+a = space
+b = f
+x = b
+y = z
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = q
+r1 = e
+l2 = a
+r2 = left_ctrl
+l3 = tab
+r3 = pause
+back = escape
+start = return
+left_stick_up = kp_8
+left_stick_down = kp_2
+left_stick_left = kp_4
+left_stick_right = kp_6
+right_stick_up = kp_minus
+right_stick_down = kp_plus
+right_stick_left = kp_1
+right_stick_right = kp_3
+
+[pad1_labels]
+a = Fire secondary
+b = Flare
+x = Drop bomb
+y = Reverse
+dpad_up = Pitch forward
+dpad_down = Pitch backward
+dpad_left = Turn left
+dpad_right = Turn right
+l1 = Bank left
+r1 = Bank right
+l2 = Accelerate
+r2 = Fire primary
+l3 = Automap
+r3 = Pause
+back = Return to main menu
+start = Start or confirm
+left_stick_up = Pitch forward
+left_stick_down = Pitch backward
+left_stick_left = Turn left
+left_stick_right = Turn right
+right_stick_up = Slide up
+right_stick_down = Slide down
+right_stick_left = Slide left
+right_stick_right = Slide right

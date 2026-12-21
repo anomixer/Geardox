@@ -7,3 +7,36 @@ folder = C:\LIERO
 
 [run]
 exe = LIERO.EXE
+
+[pad1]
+mouse = off
+a = left_alt
+b = left_ctrl
+x = left_shift
+dpad_up = r
+dpad_down = f
+dpad_left = d
+dpad_right = g
+l1 = left_shift
+r2 = left_alt
+back = escape
+left_stick_up = r
+left_stick_down = f
+left_stick_left = d
+left_stick_right = g
+
+[pad1_labels]
+a = Jump
+b = Fire
+x = Change weapon
+dpad_up = Aim up
+dpad_down = Aim down
+dpad_left = Move left
+dpad_right = Move right
+l1 = Change weapon
+r2 = Jump
+back = Menu/back
+left_stick_up = Aim up
+left_stick_down = Aim down
+left_stick_left = Move left
+left_stick_right = Move right

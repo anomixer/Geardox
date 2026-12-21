@@ -14,3 +14,38 @@ midi = gm
 
 [network]
 card = ne2000
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = mouse_left
+y = none
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = left_shift
+r1 = left_ctrl
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+back = none
+start = f10
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Select / order
+b = Cancel
+x = Select / order
+dpad_up = Scroll map
+dpad_down = Scroll map
+dpad_left = Scroll map
+dpad_right = Scroll map
+l1 = Add unit to group
+r1 = Group by drag
+start = Options / pause

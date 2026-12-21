@@ -11,3 +11,51 @@ turbo = off
 
 [run]
 exe = START.EXE
+
+[pad1]
+mouse = off
+a = kp_6
+b = kp_3
+x = kp_9
+y = kp_1
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = kp_4
+r1 = kp_2
+l2 = kp_7
+r2 = return
+l3 = insert
+r3 = none
+back = escape
+start = return
+left_stick_up = kp_8
+left_stick_down = kp_2
+left_stick_left = kp_4
+left_stick_right = kp_6
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Close combat
+b = Close combat
+x = Close combat
+y = Close combat
+dpad_up = Navigate menu
+dpad_down = Navigate menu
+dpad_left = Navigate menu
+dpad_right = Navigate menu
+l1 = Close combat
+r1 = Close combat
+l2 = Move
+r2 = Fire
+l3 = Open menu / pause
+back = Exit menu
+start = Confirm
+left_stick_up = Move
+left_stick_down = Move
+left_stick_left = Move
+left_stick_right = Move

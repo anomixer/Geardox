@@ -10,3 +10,28 @@ model = 486sx_33
 
 [run]
 exe = WORMS.BAT
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = space
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = f1
+l2 = space
+start = return
+
+[pad1_labels]
+a = Select weapon
+b = Open weapon icons
+x = Set power / fire
+dpad_up = Aim weapon
+dpad_down = Aim weapon
+dpad_left = Move worm
+dpad_right = Move worm
+l1 = Bazooka
+l2 = Set power / fire
+start = Jump

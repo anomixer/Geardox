@@ -7,3 +7,40 @@ folder = C:\TRIVIA
 
 [run]
 exe = TW3.EXE
+
+[pad1]
+mouse = off
+a = 1
+b = 2
+x = 3
+y = 4
+dpad_up = up
+dpad_down = down
+dpad_left = none
+dpad_right = none
+l1 = none
+r1 = none
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+back = escape
+start = return
+left_stick_up = none
+left_stick_down = none
+left_stick_left = none
+left_stick_right = none
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Answer 1
+b = Answer 2
+x = Answer 3
+y = Answer 4
+dpad_up = Menu up
+dpad_down = Menu down
+back = Leave menu
+start = Confirm / continue

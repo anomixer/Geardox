@@ -7,3 +7,32 @@ folder = C:\SIMCITY
 
 [run]
 exe = SIMCITY.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+y = space
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = left_ctrl
+r1 = f2
+l2 = left_ctrl
+back = escape
+start = return
+
+[pad1_labels]
+a = Point and select
+b = Right click
+y = Activate menu item
+dpad_up = Scroll city
+dpad_down = Scroll city
+dpad_left = Scroll city
+dpad_right = Scroll city
+l1 = Scroll city
+r1 = Open system menu
+l2 = Scroll city
+back = Cancel
+start = Confirm prompt

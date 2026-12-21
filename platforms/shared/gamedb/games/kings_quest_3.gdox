@@ -10,3 +10,20 @@ exe = SIERRA.COM
 
 [machine]
 video = ega
+
+[pad1]
+mouse = off
+a = return
+b = escape
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+
+[pad1_labels]
+a = Submit command
+b = Pause / resume
+dpad_up = Move character
+dpad_down = Move character
+dpad_left = Move character
+dpad_right = Move character

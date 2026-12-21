@@ -10,3 +10,52 @@ exe = MAIN.EXE
 
 [machine]
 video = ega
+
+[pad1]
+mouse = off
+a = space
+b = escape
+x = space
+y = kp_2
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = kp_7
+r1 = kp_9
+l2 = kp_4
+r2 = kp_6
+l3 = s
+r3 = r
+back = escape
+start = return
+left_stick_up = kp_8
+left_stick_down = kp_2
+left_stick_left = kp_4
+left_stick_right = kp_6
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Select or confirm
+b = Pause
+x = Examine area
+y = Special attack
+dpad_up = Navigate or move
+dpad_down = Navigate or move
+dpad_left = Navigate or move
+dpad_right = Navigate or move
+l1 = Block left
+r1 = Block right
+l2 = Attack left
+r2 = Attack right
+l3 = Toggle sound
+r3 = Recall clue
+back = Pause
+start = Select or confirm
+left_stick_up = Aim
+left_stick_down = Aim
+left_stick_left = Aim
+left_stick_right = Aim

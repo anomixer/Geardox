@@ -12,3 +12,50 @@ video = ega
 
 [run]
 exe = 2400AD.EXE
+
+[pad1]
+mouse = off
+a = a
+b = o
+x = u
+y = x
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = t
+r1 = g
+l2 = w
+r2 = s
+l3 = space
+r3 = none
+back = none
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Attack
+b = Open or close
+x = Use item
+y = Examine inventory
+dpad_up = Move north
+dpad_down = Move south
+dpad_left = Move west
+dpad_right = Move east
+l1 = Talk
+r1 = Get item
+l2 = Walk or run
+r2 = Search
+l3 = Wait a turn
+start = Enter character name
+left_stick_up = Move north
+left_stick_down = Move south
+left_stick_left = Move west
+left_stick_right = Move east

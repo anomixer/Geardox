@@ -7,3 +7,20 @@ folder = C:\OPFROG
 
 [run]
 exe = OPFROG.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+dpad_up = up
+dpad_down = down
+l1 = left_shift
+r1 = f1
+start = return
+
+[pad1_labels]
+a = Activate
+dpad_up = Previous menu item
+dpad_down = Next menu item
+l1 = Drag toolbox
+r1 = Help
+start = Confirm item

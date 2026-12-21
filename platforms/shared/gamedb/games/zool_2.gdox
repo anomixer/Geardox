@@ -7,3 +7,22 @@ folder = C:\ZOOL2
 
 [run]
 exe = ZOOL2.EXE
+
+[pad1]
+mouse = off
+a = kp_enter
+b = space
+dpad_up = kp_8
+dpad_down = kp_2
+dpad_left = kp_4
+dpad_right = kp_6
+start = kp_enter
+
+[pad1_labels]
+a = Fire / confirm
+b = Smart bomb
+dpad_up = Move up / jump
+dpad_down = Move down / crouch
+dpad_left = Move left
+dpad_right = Move right
+start = Fire / confirm

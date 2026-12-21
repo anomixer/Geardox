@@ -11,3 +11,24 @@ args = ENG
 
 [dos]
 memory = ems
+
+[pad1]
+mouse = left_stick
+a = space
+b = none
+x = none
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l2 = escape
+back = escape
+
+[pad1_labels]
+a = Select / confirm
+dpad_up = Move cursor
+dpad_down = Move cursor
+dpad_left = Move cursor
+dpad_right = Move cursor
+l2 = Cancel
+back = Cancel

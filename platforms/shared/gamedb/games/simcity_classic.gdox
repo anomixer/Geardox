@@ -8,3 +8,28 @@ folder = C:\SIMCITY
 [run]
 exe = SIMCITY.EXE
 setup_exe = SETTINGS.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l2 = left_ctrl
+l3 = none
+r3 = none
+back = escape
+start = return
+
+[pad1_labels]
+a = Select / build
+b = Bulldoze
+dpad_up = Move pointer
+dpad_down = Move pointer
+dpad_left = Move pointer
+dpad_right = Move pointer
+l2 = Scroll city
+back = Cancel / no
+start = Confirm / yes

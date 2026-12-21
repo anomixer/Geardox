@@ -17,3 +17,34 @@ midi = mt32
 
 [autoexec]
 INTRO.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = none
+y = m
+dpad_up = none
+dpad_down = none
+dpad_left = none
+dpad_right = none
+l1 = none
+r1 = none
+l2 = none
+r2 = mouse_right
+l3 = none
+r3 = none
+back = escape
+start = return
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Move troop
+b = Fire
+y = Map
+r2 = Fire
+back = Repeat level
+start = Pause

@@ -15,3 +15,48 @@ memory = ems
 TFCRACK
 PLAY /M /J /K /X MPS_LOGO.SCR /S4 /A220 PSOUND.LOG
 PLAY /M /J /K /X TF1942.SCR /S4 /A220 PSOUND.TF
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = space
+y = f5
+dpad_up = f1
+dpad_down = f2
+dpad_left = f3
+dpad_right = f4
+l1 = comma
+r1 = period
+l2 = 2
+r2 = 1
+l3 = f6
+r3 = f7
+back = escape
+start = return
+right_stick_up = up
+right_stick_down = down
+right_stick_left = left
+right_stick_right = right
+
+[pad1_labels]
+a = Select
+b = Close/back
+x = Director targeting
+y = Torpedo director
+dpad_up = Bridge
+dpad_down = Charts
+dpad_left = Gun director
+dpad_right = Observer view
+l1 = Turn port
+r1 = Turn starboard
+l2 = Decrease speed
+r2 = Increase speed
+l3 = Damage control
+r3 = Binoculars
+back = Close/back
+start = Select
+right_stick_up = Range longer
+right_stick_down = Range shorter
+right_stick_left = Traverse left
+right_stick_right = Traverse right

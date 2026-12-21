@@ -7,3 +7,43 @@ folder = C:\STRYKER
 
 [run]
 exe = STRYKER.EXE
+
+[pad1]
+mouse = off
+a = left_alt
+b = space
+x = p
+y = f1
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = left_alt
+r1 = none
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+back = escape
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Fire
+b = Zap bomb
+x = Pause
+y = Help
+dpad_up = Move
+dpad_down = Move
+dpad_left = Move
+dpad_right = Move
+l1 = Fire
+back = Back
+start = Confirm
+left_stick_up = Move
+left_stick_down = Move
+left_stick_left = Move
+left_stick_right = Move

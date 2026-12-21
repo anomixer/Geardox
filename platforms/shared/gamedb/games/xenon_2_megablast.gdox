@@ -7,3 +7,20 @@ folder = C:\XENON2ME
 
 [run]
 exe = XENON2.EXE
+
+[pad1]
+mouse = off
+a = space
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+start = return
+
+[pad1_labels]
+a = Fire
+dpad_up = Move ship
+dpad_down = Move ship
+dpad_left = Move ship
+dpad_right = Move ship
+start = Start game

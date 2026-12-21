@@ -11,3 +11,42 @@ exe = KEEN2.EXE
 [machine]
 model = 486sx_33
 video = ega
+
+[pad1]
+mouse = off
+a = left_ctrl
+b = left_alt
+x = left_ctrl
+y = left_alt
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = f1
+r1 = space
+l2 = left_ctrl
+r2 = left_alt
+back = escape
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Jump
+b = Pogo and use
+x = Jump
+y = Pogo and use
+dpad_up = Move up
+dpad_down = Move down
+dpad_left = Move left
+dpad_right = Move right
+l1 = Help
+r1 = Status screen
+l2 = Jump
+r2 = Pogo and use
+back = Quit
+left_stick_up = Move up
+left_stick_down = Move down
+left_stick_left = Move left
+left_stick_right = Move right

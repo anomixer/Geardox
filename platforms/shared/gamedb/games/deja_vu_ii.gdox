@@ -10,3 +10,33 @@ exe = DEJAVUII.EXE
 
 [machine]
 model = 386sx_20
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = none
+x = f1
+y = f5
+dpad_up = f2
+dpad_down = f3
+dpad_left = f4
+dpad_right = f6
+l1 = f7
+r1 = f8
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+back = none
+start = none
+
+[pad1_labels]
+a = Select or click
+x = Examine
+y = Operate
+dpad_up = Open
+dpad_down = Close
+dpad_left = Speak
+dpad_right = Go
+l1 = Hit
+r1 = Consume

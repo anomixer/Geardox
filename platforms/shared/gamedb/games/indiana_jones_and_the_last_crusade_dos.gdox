@@ -7,3 +7,48 @@ folder = C:\
 
 [run]
 exe = INDY3\INDY3.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = e
+y = r
+dpad_up = kp_8
+dpad_down = kp_2
+dpad_left = kp_4
+dpad_right = kp_6
+l1 = kp_5
+r1 = kp_5
+l2 = kp_4
+r2 = kp_6
+l3 = kp_9
+r3 = kp_7
+back = c
+start = t
+right_stick_up = kp_8
+right_stick_down = kp_2
+right_stick_left = kp_7
+right_stick_right = kp_9
+
+[pad1_labels]
+a = Select
+b = Bypass scene
+x = Walk to
+y = Use
+dpad_up = Fight keypad 8
+dpad_down = Fight keypad 2
+dpad_left = Fight keypad 4
+dpad_right = Fight keypad 6
+l1 = Fly straight
+r1 = Fight keypad 5
+l2 = Fly left
+r2 = Fly right
+l3 = Fight keypad 9
+r3 = Fight keypad 7
+back = What is
+start = Talk
+right_stick_up = Fly up
+right_stick_down = Fly down
+right_stick_left = Fly upper left
+right_stick_right = Fly upper right

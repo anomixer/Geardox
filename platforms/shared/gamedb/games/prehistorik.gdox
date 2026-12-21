@@ -7,3 +7,42 @@ folder = C:\PREHISTO
 
 [run]
 exe = HISTORIK.EXE
+
+[pad1]
+mouse = off
+a = up
+b = none
+x = space
+y = none
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = none
+r1 = none
+l2 = space
+r2 = none
+l3 = none
+r3 = none
+back = none
+start = f10
+left_stick_up = none
+left_stick_down = none
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Jump / climb up
+x = Swing club
+dpad_up = Jump / climb up
+dpad_down = Climb down / enter
+dpad_left = Walk left
+dpad_right = Walk right
+l2 = Swing club
+start = Pause
+left_stick_left = Walk left
+left_stick_right = Walk right

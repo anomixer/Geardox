@@ -18,3 +18,45 @@ IF NOT EXIST KEEPER.CFG ECHO INSTALL_PATH=C:\>KEEPER.TMP
 IF NOT EXIST KEEPER.CFG ECHO INSTALL_TYPE=MAX>>KEEPER.TMP
 IF NOT EXIST KEEPER.CFG ECHO LANGUAGE=ENG>>KEEPER.TMP
 IF EXIST KEEPER.TMP REN KEEPER.TMP KEEPER.CFG
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = space
+y = none
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = right_ctrl
+r1 = m
+l2 = left_shift
+r2 = mouse_left
+l3 = none
+r3 = none
+back = escape
+start = p
+right_stick_up = up
+right_stick_down = down
+right_stick_left = left
+right_stick_right = right
+
+[pad1_labels]
+a = Tag digging
+b = Cancel or exit
+x = Advance level
+dpad_up = Scroll map
+dpad_down = Scroll map
+dpad_left = Scroll map
+dpad_right = Scroll map
+l1 = Rotate or zoom
+r1 = Open map
+l2 = Fast scroll
+r2 = Fire weapon
+back = Options menu
+start = Pause
+right_stick_up = Scroll map
+right_stick_down = Scroll map
+right_stick_left = Scroll map
+right_stick_right = Scroll map

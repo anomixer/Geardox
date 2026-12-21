@@ -10,3 +10,32 @@ exe = REALM.EXE
 
 [machine]
 model = 386dx_33
+
+[pad1]
+mouse = off
+a = space
+b = a
+x = d
+y = s
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Fire
+b = Use potion
+x = Pause
+y = Toggle sound
+dpad_up = Move and aim
+dpad_down = Move and aim
+dpad_left = Move and aim
+dpad_right = Move and aim
+left_stick_up = Move and aim
+left_stick_down = Move and aim
+left_stick_left = Move and aim
+left_stick_right = Move and aim

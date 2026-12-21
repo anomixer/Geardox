@@ -15,3 +15,38 @@ video = ega
 
 [sound]
 midi = mt32
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = tab
+y = none
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = f3
+r1 = f5
+l2 = f7
+r2 = return
+l3 = kp_5
+r3 = none
+back = escape
+start = return
+
+[pad1_labels]
+a = Move Larry
+b = Look at object
+x = Inventory
+dpad_up = Move Larry
+dpad_down = Move Larry
+dpad_left = Move Larry
+dpad_right = Move Larry
+l1 = Repeat command
+r1 = Save game
+l2 = Restore game
+r2 = Enter parser command
+l3 = Stop walking
+back = Open menu
+start = Enter parser command

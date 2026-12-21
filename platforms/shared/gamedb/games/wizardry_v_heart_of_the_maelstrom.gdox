@@ -11,3 +11,50 @@ args = wiz5.dsk
 
 [machine]
 video = cga
+
+[pad1]
+mouse = off
+a = f
+b = u
+x = c
+y = s
+dpad_up = w
+dpad_down = x
+dpad_left = a
+dpad_right = d
+l1 = p
+r1 = t
+l2 = k
+r2 = a
+l3 = none
+r3 = none
+back = r
+start = return
+left_stick_up = w
+left_stick_down = x
+left_stick_left = a
+left_stick_right = d
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Fight
+b = Use item
+x = Camp
+y = Cast spell
+dpad_up = Move forward
+dpad_down = Turn around
+dpad_left = Turn left
+dpad_right = Turn right
+l1 = Parry
+r1 = Talk
+l2 = Kick door
+r2 = Ambush
+back = Run away
+start = Confirm
+left_stick_up = Move forward
+left_stick_down = Turn around
+left_stick_left = Turn left
+left_stick_right = Turn right

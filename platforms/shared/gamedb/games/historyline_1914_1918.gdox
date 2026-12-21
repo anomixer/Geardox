@@ -7,3 +7,44 @@ folder = C:\HIST1914
 
 [run]
 exe = HL\HL14-18.EXE
+
+[pad1]
+mouse = off
+a = space
+b = escape
+x = left
+y = up
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = space
+r1 = f1
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+back = escape
+start = f1
+left_stick_up = none
+left_stick_down = none
+left_stick_left = none
+left_stick_right = none
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Fire / command
+b = Back
+x = Move cursor
+y = Move cursor
+dpad_up = Move cursor
+dpad_down = Move cursor
+dpad_left = Move cursor
+dpad_right = Move cursor
+l1 = Fire / command
+r1 = Confirm mode change
+back = Back
+start = Confirm mode change

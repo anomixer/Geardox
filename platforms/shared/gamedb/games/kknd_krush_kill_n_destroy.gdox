@@ -10,3 +10,40 @@ exe = KKND\KKND.EXE
 
 [machine]
 ram_mb = 16
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = 1
+y = 2
+dpad_up = tab
+dpad_down = none
+dpad_left = left_shift
+dpad_right = none
+l1 = left_alt
+r1 = left_ctrl
+l2 = mouse_right
+r2 = mouse_left
+l3 = none
+r3 = none
+back = escape
+start = return
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Select / status
+b = Deselect / cancel info
+x = Recall group
+y = Recall group
+dpad_up = Next option
+dpad_left = Back
+l1 = Force attack
+r1 = Assign group
+l2 = Fast scroll
+r2 = Move / attack
+back = Pause / options
+start = Confirm

@@ -7,3 +7,20 @@ folder = C:\ISHAR
 
 [run]
 exe = START.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = f1
+y = f6
+r1 = kp_9
+l2 = kp_7
+
+[pad1_labels]
+a = Select / interact
+b = Cancel / close
+x = Action icon 1
+y = Combat icon 1
+r1 = Tactical panel
+l2 = Save menu

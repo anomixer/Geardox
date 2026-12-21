@@ -20,3 +20,45 @@ ems_kb = 1024
 
 [input]
 joystick = none
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = j
+y = none
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = z
+r1 = c
+l2 = left_shift
+r2 = s
+l3 = none
+r3 = none
+back = escape
+start = return
+right_stick_up = w
+right_stick_down = x
+right_stick_left = a
+right_stick_right = d
+
+[pad1_labels]
+a = Select/use
+b = Interact
+x = Jump
+dpad_up = Navigate menu
+dpad_down = Navigate menu
+dpad_left = Navigate menu
+dpad_right = Navigate menu
+l1 = Strafe left
+r1 = Strafe right
+l2 = Long-jump modifier
+r2 = Walk forward
+back = Skip introduction
+start = Confirm
+right_stick_up = Run forward
+right_stick_down = Move backward
+right_stick_left = Turn left
+right_stick_right = Turn right

@@ -17,3 +17,47 @@ midi = mt32
 
 [dos]
 ems_kb = 1024
+
+[pad1]
+mouse = left_stick
+a = space
+b = mouse_right
+x = t
+y = l
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = w
+r1 = a
+l2 = tab
+r2 = space
+l3 = n
+r3 = none
+back = escape
+start = return
+right_stick_up = up
+right_stick_down = down
+right_stick_left = left
+right_stick_right = right
+
+[pad1_labels]
+a = Fire guns
+b = Change speed
+x = Target
+y = Lock target
+dpad_up = Fly and steer
+dpad_down = Fly and steer
+dpad_left = Fly and steer
+dpad_right = Fly and steer
+l1 = Select weapon
+r1 = Autopilot
+l2 = Afterburners
+r2 = Fire guns
+l3 = Navigation
+back = Cancel
+start = Fire selected weapon
+right_stick_up = Fly and steer
+right_stick_down = Fly and steer
+right_stick_left = Fly and steer
+right_stick_right = Fly and steer

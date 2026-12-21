@@ -7,3 +7,33 @@ folder = C:\WHEELF
 
 [run]
 exe = MENU.EXE
+
+[pad1]
+mouse = off
+a = f1
+b = f3
+x = f5
+y = space
+dpad_up = up
+dpad_down = down
+dpad_left = none
+dpad_right = none
+l1 = f9
+r1 = end
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+back = none
+start = return
+
+[pad1_labels]
+a = Spin wheel
+b = Buy vowel
+x = Solve puzzle
+y = View champions
+dpad_up = Bonus choice up
+dpad_down = Bonus choice down
+l1 = Toggle sound
+r1 = Interrupt spin
+start = Confirm

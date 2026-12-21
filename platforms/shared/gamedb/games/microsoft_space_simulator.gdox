@@ -11,3 +11,34 @@ setup_exe = SETUP.EXE
 
 [dos]
 memory = ems
+
+[pad1]
+mouse = off
+a = up
+b = down
+x = left
+y = right
+dpad_up = f9
+dpad_down = f10
+l1 = f6
+r1 = f7
+l2 = kp_minus
+r2 = kp_plus
+l3 = z
+back = m
+start = s
+
+[pad1_labels]
+a = Pitch down
+b = Pitch up
+x = Yaw left
+y = Yaw right
+dpad_up = Roll left
+dpad_down = Roll right
+l1 = Decrease thrust
+r1 = Increase thrust
+l2 = Decrease thrust
+r2 = Increase thrust
+l3 = Autopilot
+back = Map view
+start = Cycle views

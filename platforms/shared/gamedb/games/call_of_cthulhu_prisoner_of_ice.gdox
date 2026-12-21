@@ -14,3 +14,40 @@ model = pentium_75
 
 [sound]
 midi = gm
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = f2
+y = f3
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = left_shift
+r1 = f4
+l2 = p
+r2 = none
+l3 = none
+r3 = none
+back = escape
+start = none
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Point and select
+b = Point and select
+x = Save menu
+y = Load menu
+dpad_up = Move cursor
+dpad_down = Move cursor
+dpad_left = Move cursor
+dpad_right = Move cursor
+l1 = Walk
+r1 = Options
+l2 = Pause
+back = Main menu

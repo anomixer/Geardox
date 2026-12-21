@@ -14,3 +14,54 @@ midi = gm
 
 [network]
 card = ne2000
+
+[pad1]
+mouse = off
+a = left_ctrl
+b = f
+x = space
+y = return
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = left_bracket
+r1 = right_bracket
+l2 = right_shift
+r2 = left_ctrl
+l3 = a
+r3 = d
+back = escape
+start = return
+left_stick_up = w
+left_stick_down = s
+left_stick_left = a
+left_stick_right = d
+right_stick_up = none
+right_stick_down = none
+right_stick_left = q
+right_stick_right = e
+
+[pad1_labels]
+a = Fire
+b = Use
+x = Jump
+y = Use artifact
+dpad_up = Menu up
+dpad_down = Menu down
+dpad_left = Menu left
+dpad_right = Menu right
+l1 = Previous item
+r1 = Next item
+l2 = Run
+r2 = Fire
+l3 = Strafe left
+r3 = Strafe right
+back = Menu
+start = Confirm
+left_stick_up = Forward
+left_stick_down = Back
+left_stick_left = Strafe left
+left_stick_right = Strafe right
+right_stick_left = Turn left
+right_stick_right = Turn right

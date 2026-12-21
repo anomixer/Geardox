@@ -10,3 +10,54 @@ exe = DGEN.EXE
 
 [machine]
 model = 486sx_33
+
+[pad1]
+mouse = off
+a = space
+b = t
+x = u
+y = s
+dpad_up = kp_8
+dpad_down = kp_2
+dpad_left = kp_4
+dpad_right = kp_6
+l1 = kp_7
+r1 = kp_9
+l2 = kp_1
+r2 = kp_3
+l3 = none
+r3 = none
+back = escape
+start = return
+left_stick_up = kp_8
+left_stick_down = kp_2
+left_stick_left = kp_4
+left_stick_right = kp_6
+right_stick_up = up
+right_stick_down = down
+right_stick_left = left
+right_stick_right = right
+
+[pad1_labels]
+a = Fire
+b = Grenade
+x = Weapon list
+y = Show status
+dpad_up = Move
+dpad_down = Move
+dpad_left = Move
+dpad_right = Move
+l1 = Move
+r1 = Move
+l2 = Move
+r2 = Move
+back = Pause / resume
+start = Talk
+left_stick_up = Move
+left_stick_down = Move
+left_stick_left = Move
+left_stick_right = Move
+right_stick_up = Select dialogue
+right_stick_down = Select dialogue
+right_stick_left = Select dialogue
+right_stick_right = Select dialogue

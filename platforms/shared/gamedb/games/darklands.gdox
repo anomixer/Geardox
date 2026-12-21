@@ -17,3 +17,40 @@ midi = mt32
 
 [dos]
 ems_kb = 176
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = space
+y = return
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = left_alt
+r1 = f6
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+back = escape
+start = return
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Select
+b = Menu
+x = Orders pause
+y = Confirm
+dpad_up = Navigate up
+dpad_down = Navigate down
+dpad_left = Navigate left
+dpad_right = Navigate right
+l1 = Alt modifier
+r1 = Party information
+back = Back
+start = Confirm

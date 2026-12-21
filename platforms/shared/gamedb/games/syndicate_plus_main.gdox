@@ -7,3 +7,26 @@ folder = C:\SYNDICAT
 
 [run]
 exe = MAIN.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = space
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+back = escape
+start = p
+
+[pad1_labels]
+a = Select / command
+b = Fire / context
+x = Mission debrief
+dpad_up = Pan mission view
+dpad_down = Pan mission view
+dpad_left = Pan mission view
+dpad_right = Pan mission view
+back = Main menu
+start = Pause

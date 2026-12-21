@@ -8,3 +8,26 @@ folder = C:\ZAKENH
 [run]
 exe = ZAK.EXE
 args = prefs
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = space
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+back = escape
+start = f5
+
+[pad1_labels]
+a = Select
+b = Skip scene
+x = Pause
+dpad_up = Cursor move
+dpad_down = Cursor move
+dpad_left = Cursor move
+dpad_right = Cursor move
+back = Skip scene
+start = Save/load

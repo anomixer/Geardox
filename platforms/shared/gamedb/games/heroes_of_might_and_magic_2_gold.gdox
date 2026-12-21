@@ -11,3 +11,44 @@ setup_exe = INSTALL.EXE
 
 [sound]
 midi = gm
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = space
+y = c
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = tab
+r1 = e
+l2 = left_ctrl
+r2 = m
+l3 = f
+r3 = o
+back = escape
+start = return
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Left click / select
+b = Right click / info
+x = Skip creature
+y = Cast spell
+dpad_up = Move hero
+dpad_down = Move hero
+dpad_left = Move hero
+dpad_right = Move hero
+l1 = Next hero
+r1 = End turn
+l2 = Scroll map
+r2 = Continue move
+l3 = File options
+r3 = System options
+back = Cancel
+start = Confirm

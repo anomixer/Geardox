@@ -9,3 +9,41 @@ folder = C:\JSW
 exe = JSW.EXE
 setup_exe = JSW.EXE
 setup_args = -fs
+
+[pad1]
+mouse = off
+a = space
+b = none
+x = q
+y = w
+dpad_up = none
+dpad_down = none
+dpad_left = q
+dpad_right = w
+l1 = none
+r1 = none
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+back = escape
+start = return
+left_stick_up = none
+left_stick_down = none
+left_stick_left = q
+left_stick_right = w
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Jump
+x = Move left
+y = Move right
+dpad_left = Move left
+dpad_right = Move right
+back = Return to title
+start = Start game
+left_stick_left = Move left
+left_stick_right = Move right

@@ -11,3 +11,16 @@ exe = RR.EXE
 [machine]
 model = 486sx_33
 video = ega
+
+[pad1]
+mouse = off
+a = down
+dpad_down = down
+dpad_left = left
+dpad_right = right
+
+[pad1_labels]
+a = Hand screws down
+dpad_down = Hand screws down
+dpad_left = Move left
+dpad_right = Move right

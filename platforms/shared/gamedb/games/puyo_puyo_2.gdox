@@ -11,3 +11,36 @@ args = /AT /TF /JF
 
 [dos]
 memory = ems
+
+[pad1]
+mouse = off
+a = v
+b = z
+x = f
+y = h
+dpad_up = x
+dpad_down = b
+dpad_left = f
+dpad_right = h
+l1 = escape
+r1 = x
+l2 = f
+r2 = h
+back = escape
+start = space
+
+[pad1_labels]
+a = P1 fast drop
+b = P1 rotate left
+x = P1 left
+y = P1 right
+dpad_up = P1 rotate right
+dpad_down = P1 fast drop
+dpad_left = P1 left
+dpad_right = P1 right
+l1 = P1 pause
+r1 = P1 rotate right
+l2 = P1 left
+r2 = P1 right
+back = P1 pause
+start = P1 select/start

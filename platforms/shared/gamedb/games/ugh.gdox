@@ -7,3 +7,87 @@ folder = C:\UGH
 
 [run]
 exe = UGH.EXE
+
+[pad1]
+mouse = off
+a = up
+b = left_ctrl
+x = p
+y = none
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = f2
+r1 = none
+l2 = f3
+r2 = f4
+l3 = none
+r3 = none
+back = escape
+start = f1
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad2]
+mouse = off
+a = kp_8
+b = kp_0
+x = none
+y = none
+dpad_up = kp_8
+dpad_down = kp_2
+dpad_left = kp_4
+dpad_right = kp_6
+l1 = none
+r1 = none
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+back = none
+start = none
+left_stick_up = kp_8
+left_stick_down = kp_2
+left_stick_left = kp_4
+left_stick_right = kp_6
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Rise
+b = Throw stone
+x = Pause/resume
+dpad_up = Rise
+dpad_down = Fall
+dpad_left = Fly left
+dpad_right = Fly right
+l1 = Password entry
+l2 = Difficulty
+r2 = Player mode
+back = Return to menu
+start = Start game
+left_stick_up = Rise
+left_stick_down = Fall
+left_stick_left = Fly left
+left_stick_right = Fly right
+
+[pad2_labels]
+a = P2 rise
+b = P2 stone
+dpad_up = P2 rise
+dpad_down = P2 fall
+dpad_left = P2 left
+dpad_right = P2 right
+left_stick_up = P2 rise
+left_stick_down = P2 fall
+left_stick_left = P2 left
+left_stick_right = P2 right

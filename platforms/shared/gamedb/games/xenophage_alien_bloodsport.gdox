@@ -11,3 +11,44 @@ setup_exe = SETUP.BAT
 
 [sound]
 midi = gm
+
+[pad1]
+mouse = off
+a = left_shift
+b = z
+x = left_ctrl
+y = left_alt
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = home
+r1 = page_up
+l2 = end
+r2 = page_down
+back = escape
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Strong punch
+b = Strong kick
+x = Weak punch
+y = Weak kick
+dpad_up = Up
+dpad_down = Down
+dpad_left = Left
+dpad_right = Right
+l1 = Up-left
+r1 = Up-right
+l2 = Down-left
+r2 = Down-right
+back = Back or pause menu
+start = Confirm
+left_stick_up = Up
+left_stick_down = Down
+left_stick_left = Left
+left_stick_right = Right

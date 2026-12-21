@@ -13,3 +13,47 @@ model = 386sx_20
 cpu_mhz = 16
 turbo = off
 video = cga
+
+[pad1]
+mouse = off
+a = z
+b = x
+x = a
+y = return
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = none
+r1 = none
+l2 = none
+r2 = none
+l3 = s
+r3 = none
+back = escape
+start = p
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Dig left
+b = Dig right
+x = Abort trapped player
+y = Resume or confirm
+dpad_up = Move up
+dpad_down = Move down
+dpad_left = Move left
+dpad_right = Move right
+l3 = Toggle sound
+back = Pause or resume
+start = Start game
+left_stick_up = Move up
+left_stick_down = Move down
+left_stick_left = Move left
+left_stick_right = Move right

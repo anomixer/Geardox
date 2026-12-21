@@ -10,3 +10,34 @@ exe = CARMEN.EXE
 
 [machine]
 video = cga
+
+[pad1]
+mouse = off
+a = return
+b = escape
+x = space
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+back = escape
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Select or advance
+b = Back or cancel
+x = Start after intro
+dpad_up = Move selection
+dpad_down = Move selection
+dpad_left = Move selection
+dpad_right = Move selection
+back = Back or cancel
+start = Select or advance
+left_stick_up = Move selection
+left_stick_down = Move selection
+left_stick_left = Move selection
+left_stick_right = Move selection

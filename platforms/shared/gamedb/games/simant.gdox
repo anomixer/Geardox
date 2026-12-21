@@ -8,3 +8,14 @@ folder = C:\SIMANT
 [run]
 exe = SIMANT.EXE
 setup_exe = INSTALL.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+x = 0
+r1 = left_shift
+
+[pad1_labels]
+a = Select / click
+x = Alarm mode
+r1 = Map modifier

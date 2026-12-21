@@ -10,3 +10,56 @@ exe = SOLO.COM
 
 [machine]
 video = cga
+
+[pad1]
+mouse = off
+a = return
+b = l
+x = 1
+y = 2
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = 5
+r1 = 7
+l2 = 0
+r2 = 9
+l3 = f
+r3 = b
+back = p
+start = escape
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = w
+right_stick_down = z
+right_stick_left = a
+right_stick_right = s
+
+[pad1_labels]
+a = Slip
+b = Landing gear
+x = Option
+y = Select
+dpad_up = Fly
+dpad_down = Fly
+dpad_left = Fly
+dpad_right = Fly
+l1 = Throttle 5
+r1 = Throttle 7
+l2 = Throttle 0
+r2 = Throttle 9
+l3 = Flaps
+r3 = Brakes
+back = Pause
+start = Start / restart
+left_stick_up = Fly
+left_stick_down = Fly
+left_stick_left = Fly
+left_stick_right = Fly
+right_stick_up = Forward view
+right_stick_down = Rear view
+right_stick_left = Left view
+right_stick_right = Right view

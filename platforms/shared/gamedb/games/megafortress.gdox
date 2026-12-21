@@ -7,3 +7,28 @@ folder = C:\MEGAFORT
 
 [run]
 exe = MEGA.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+start = return
+right_stick_up = up
+right_stick_down = down
+right_stick_left = left
+right_stick_right = right
+
+[pad1_labels]
+a = Select
+dpad_up = Pitch down
+dpad_down = Pitch up
+dpad_left = Turn left
+dpad_right = Turn right
+start = Enter pilot name
+right_stick_up = Pitch down
+right_stick_down = Pitch up
+right_stick_left = Turn left
+right_stick_right = Turn right

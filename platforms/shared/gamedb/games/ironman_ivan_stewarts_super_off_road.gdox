@@ -9,3 +9,25 @@ folder = C:\OFFROAD
 exe = GAME.EXE
 args = /vga
 setup_exe = SETUP.EXE
+
+[pad1]
+mouse = off
+a = a
+x = z
+y = c
+dpad_left = x
+dpad_right = v
+r2 = q
+back = none
+left_stick_left = z
+left_stick_right = c
+
+[pad1_labels]
+a = Nitro
+x = Steer left
+y = Steer right
+dpad_left = Steer left
+dpad_right = Steer right
+r2 = Accelerate
+left_stick_left = Steer left
+left_stick_right = Steer right

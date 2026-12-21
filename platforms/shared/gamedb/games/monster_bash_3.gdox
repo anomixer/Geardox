@@ -10,3 +10,32 @@ exe = BASH3.EXE
 
 [dos]
 ems_kb = 128
+
+[pad1]
+mouse = off
+a = left_ctrl
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = page_up
+r1 = page_down
+r2 = left_alt
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Jump
+dpad_up = Move
+dpad_down = Move
+dpad_left = Move
+dpad_right = Move
+l1 = Look up
+r1 = Look down
+r2 = Fire
+left_stick_up = Move
+left_stick_down = Move
+left_stick_left = Move
+left_stick_right = Move

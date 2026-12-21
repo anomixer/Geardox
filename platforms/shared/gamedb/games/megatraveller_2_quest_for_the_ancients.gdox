@@ -7,3 +7,28 @@ folder = C:\MEGATRA2
 
 [run]
 exe = MT2.COM
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+y = return
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = tab
+back = escape
+start = return
+
+[pad1_labels]
+a = Select
+b = Back / stop
+y = Select
+dpad_up = Navigate
+dpad_down = Navigate
+dpad_left = Navigate
+dpad_right = Navigate
+l1 = Cycle target
+back = Back / stop
+start = Select

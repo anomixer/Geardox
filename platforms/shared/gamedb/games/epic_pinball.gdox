@@ -8,3 +8,32 @@ folder = C:\
 [run]
 exe = PINBALL.EXE
 setup_exe = SETUP.EXE
+
+[pad1]
+mouse = off
+a = left_shift
+b = right_shift
+x = z
+y = slash
+dpad_up = up
+dpad_down = down
+l1 = left_shift
+r1 = right_shift
+l2 = space
+r2 = space
+l3 = p
+back = escape
+
+[pad1_labels]
+a = Left flipper
+b = Right flipper
+x = Nudge left
+y = Nudge right
+dpad_up = Scroll up
+dpad_down = Scroll down
+l1 = Left flipper
+r1 = Right flipper
+l2 = Launch
+r2 = Launch
+l3 = Pause
+back = Exit

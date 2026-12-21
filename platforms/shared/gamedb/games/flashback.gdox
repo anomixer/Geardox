@@ -8,3 +8,49 @@ folder = C:\FLASHBAC
 [run]
 exe = PLAY.BAT
 setup_exe = SETUP.EXE
+
+[pad1]
+mouse = off
+a = left_shift
+b = return
+x = space
+y = tab
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = right_shift
+r1 = f1
+l2 = none
+r2 = space
+l3 = none
+r3 = none
+back = escape
+start = backspace
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Action
+b = Use item
+x = Draw or holster gun
+y = Inventory
+dpad_up = Move and navigate
+dpad_down = Move and navigate
+dpad_left = Move and navigate
+dpad_right = Move and navigate
+l1 = Action
+r1 = Continue
+r2 = Draw or holster gun
+back = In-game menu
+start = Inventory
+left_stick_up = Move and navigate
+left_stick_down = Move and navigate
+left_stick_left = Move and navigate
+left_stick_right = Move and navigate

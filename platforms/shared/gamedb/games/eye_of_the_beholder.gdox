@@ -7,3 +7,24 @@ folder = C:\
 
 [run]
 exe = START.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = u
+y = c
+l2 = m
+r2 = u
+back = escape
+start = return
+
+[pad1_labels]
+a = Take item
+b = Use item
+x = Use item
+y = Camp
+l2 = Manipulate feature
+r2 = Use item
+back = Skip intro
+start = Select

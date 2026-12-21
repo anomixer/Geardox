@@ -10,3 +10,44 @@ exe = GAUNTLET.EXE
 
 [machine]
 video = ega
+
+[pad1]
+mouse = off
+a = return
+b = space
+x = none
+y = none
+dpad_up = kp_8
+dpad_down = kp_2
+dpad_left = kp_4
+dpad_right = kp_6
+l1 = kp_5
+r1 = kp_7
+l2 = kp_1
+r2 = kp_9
+l3 = kp_3
+r3 = none
+back = none
+start = return
+left_stick_up = none
+left_stick_down = none
+left_stick_left = none
+left_stick_right = none
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Fire
+b = Potion
+dpad_up = Move
+dpad_down = Move
+dpad_left = Move
+dpad_right = Move
+l1 = Fire
+r1 = Move
+l2 = Move
+r2 = Move
+l3 = Move
+start = Fire

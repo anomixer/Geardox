@@ -7,3 +7,50 @@ folder = C:\SPACROGU
 
 [run]
 exe = SR.EXE
+
+[pad1]
+mouse = off
+a = space
+b = t
+x = r
+y = n
+dpad_up = w
+dpad_down = x
+dpad_left = a
+dpad_right = d
+l1 = z
+r1 = c
+l2 = minus
+r2 = equals
+l3 = s
+back = escape
+start = return
+left_stick_up = x
+left_stick_down = w
+left_stick_left = a
+left_stick_right = d
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Fire weapon
+b = Target
+x = Ready weapon
+y = Navigation
+dpad_up = Nose down
+dpad_down = Nose up
+dpad_left = Turn left
+dpad_right = Turn right
+l1 = Roll counterclockwise
+r1 = Roll clockwise
+l2 = Decelerate
+r2 = Accelerate
+l3 = Stop rotation
+back = Pause
+start = Select
+left_stick_up = Nose up
+left_stick_down = Nose down
+left_stick_left = Turn left
+left_stick_right = Turn right

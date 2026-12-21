@@ -11,3 +11,40 @@ setup_exe = SETUP.EXE
 
 [network]
 card = ne2000
+
+[pad1]
+mouse = off
+a = a
+b = return
+x = left_ctrl
+y = space
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = left_alt
+r1 = left_alt
+l2 = left_shift
+r2 = left_ctrl
+back = escape
+start = return
+right_stick_up = page_up
+right_stick_down = page_down
+
+[pad1_labels]
+a = Jump
+b = Confirm reply / use item
+x = Fire
+y = Talk / activate
+dpad_up = Forward
+dpad_down = Back
+dpad_left = Turn left
+dpad_right = Turn right
+l1 = Strafe modifier
+r1 = Strafe modifier
+l2 = Run
+r2 = Fire
+back = Menu / cancel
+start = Confirm
+right_stick_up = Look up
+right_stick_down = Look down

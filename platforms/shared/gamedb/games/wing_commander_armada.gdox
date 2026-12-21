@@ -10,3 +10,32 @@ memory = ems
 
 [run]
 exe = ARMADA\ARMADA.EXE
+
+[pad1]
+mouse = left_stick
+x = kp_minus
+y = kp_plus
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l2 = tab
+r2 = space
+l3 = none
+r3 = none
+start = return
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+x = Decrease speed
+y = Increase speed
+dpad_up = Steer up
+dpad_down = Steer down
+dpad_left = Steer left
+dpad_right = Steer right
+l2 = Afterburner
+r2 = Fire guns
+start = Fire weapons

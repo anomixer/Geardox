@@ -7,3 +7,26 @@ folder = C:\
 
 [run]
 exe = INDY256.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+x = space
+y = f5
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+back = escape
+start = return
+
+[pad1_labels]
+a = Select
+x = Pause
+y = Save/load
+dpad_up = Navigate up
+dpad_down = Navigate down
+dpad_left = Navigate left
+dpad_right = Navigate right
+back = Skip scene
+start = Select

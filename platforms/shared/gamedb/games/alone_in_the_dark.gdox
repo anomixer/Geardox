@@ -12,3 +12,50 @@ model = 386dx_33
 [run]
 exe = INDARK\INDARK.EXE
 setup_exe = INDARK\INSTALL.EXE
+
+[pad1]
+mouse = off
+a = space
+b = escape
+x = i
+y = p
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = s
+r1 = m
+l2 = space
+r2 = return
+l3 = none
+r3 = none
+back = escape
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Act
+b = Cancel
+x = Inventory
+y = Pause
+dpad_up = Forward
+dpad_down = Back
+dpad_left = Turn left
+dpad_right = Turn right
+l1 = Sound effects
+r1 = Music
+l2 = Act
+r2 = Confirm
+back = Save/load/quit menu
+start = Confirm
+left_stick_up = Forward
+left_stick_down = Back
+left_stick_left = Turn left
+left_stick_right = Turn right

@@ -8,3 +8,25 @@ folder = C:\JAMESPON
 [run]
 exe = ROBOCOD.EXE
 args = +S
+
+[pad1]
+mouse = off
+a = space
+x = space
+y = none
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l2 = pause
+back = escape
+
+[pad1_labels]
+a = Extend / fire
+x = Extend / fire
+dpad_up = Jump / move up
+dpad_down = Crush / move down
+dpad_left = Move left
+dpad_right = Move right
+l2 = Pause
+back = Return to intro

@@ -12,3 +12,40 @@ exe = SSERVICE.EXE
 model = 386sx_20
 turbo = off
 video = vga
+
+[pad1]
+mouse = off
+a = d
+b = s
+x = t
+y = p
+dpad_up = f1
+dpad_down = f2
+dpad_left = left
+dpad_right = right
+l1 = return
+r1 = w
+l2 = 1
+r2 = 4
+l3 = f3
+r3 = f4
+back = space
+start = return
+
+[pad1_labels]
+a = Dive
+b = Surface
+x = Fire Torpedo
+y = Operate Periscope
+dpad_up = Map
+dpad_down = Bridge
+dpad_left = Left Rudder
+dpad_right = Right Rudder
+l1 = Cancel Maneuver
+r1 = Pause
+l2 = Throttle
+r2 = Throttle
+l3 = Periscope Station
+r3 = Gauges
+back = Conning Tower
+start = Cancel Maneuver

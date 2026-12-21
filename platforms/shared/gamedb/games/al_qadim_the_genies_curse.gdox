@@ -10,3 +10,36 @@ exe = GENIER.EXE
 
 [sound]
 midi = mt32
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = space
+y = left_ctrl
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = none
+l2 = none
+l3 = none
+r3 = none
+back = escape
+start = return
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Action
+b = Mouse move
+x = Fire
+y = Action
+dpad_up = Move
+dpad_down = Move
+dpad_left = Move
+dpad_right = Move
+back = Menu / pause
+start = Confirm / text

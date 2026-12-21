@@ -7,3 +7,28 @@ folder = C:\RAMPART
 
 [run]
 exe = RAMPART.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = pause
+dpad_up = none
+dpad_down = none
+dpad_left = none
+dpad_right = none
+l1 = f2
+r1 = f3
+l2 = mouse_right
+r2 = mouse_left
+start = f1
+
+[pad1_labels]
+a = Select / fire
+b = Rotate piece
+x = Pause
+l1 = Game options
+r1 = Configuration
+l2 = Fast aim
+r2 = Select / fire
+start = Declare War

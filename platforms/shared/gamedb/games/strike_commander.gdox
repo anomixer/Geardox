@@ -13,3 +13,43 @@ joystick = none
 
 [dos]
 memory = ems
+
+[pad1]
+mouse = off
+a = space
+b = w
+x = t
+y = l
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = f
+r1 = b
+l2 = 1
+r2 = 0
+l3 = a
+r3 = none
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Fire selected weapon
+b = Select weapon
+x = Select target
+y = Landing gear
+dpad_up = Pitch and roll
+dpad_down = Pitch and roll
+dpad_left = Pitch and roll
+dpad_right = Pitch and roll
+l1 = Flaps
+r1 = Brakes
+l2 = Set throttle
+r2 = Set throttle
+l3 = Auto takeoff or landing
+left_stick_up = Move menu cursor
+left_stick_down = Move menu cursor
+left_stick_left = Move menu cursor
+left_stick_right = Move menu cursor

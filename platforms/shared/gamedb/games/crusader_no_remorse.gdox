@@ -11,3 +11,53 @@ ram_mb = 32
 [run]
 exe = CRUSADER.EXE
 setup_exe = INSTALL.EXE
+
+[pad1]
+mouse = off
+a = space
+b = s
+x = w
+y = u
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = left_alt
+r1 = left_ctrl
+l2 = space
+r2 = space
+l3 = z
+r3 = none
+back = escape
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = o
+right_stick_right = i
+
+[pad1_labels]
+a = Fire
+b = Search
+x = Cycle weapons
+y = Use item
+dpad_up = Walk forward
+dpad_down = Retreat
+dpad_left = Turn left
+dpad_right = Turn right
+l1 = Alt modifier
+r1 = Ctrl modifier
+l2 = Fire
+r2 = Fire
+l3 = Center view
+back = Toggle main menu
+start = Manipulate/talk
+left_stick_up = Walk forward
+left_stick_down = Retreat
+left_stick_left = Turn left
+left_stick_right = Turn right
+right_stick_left = Cycle items
+right_stick_right = Cycle items

@@ -10,3 +10,28 @@ exe = TIM.EXE
 
 [input]
 mouse = serial
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = space
+y = tab
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+back = escape
+start = return
+
+[pad1_labels]
+a = Select / place
+b = Return to panel
+x = Start / select
+y = Cycle hotspots
+dpad_up = Move cursor
+dpad_down = Move cursor
+dpad_left = Move cursor
+dpad_right = Move cursor
+back = Control Panel
+start = Select / place

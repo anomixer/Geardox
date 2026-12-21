@@ -10,3 +10,33 @@ exe = OUTRUN.EXE
 
 [machine]
 video = ega
+
+[pad1]
+mouse = off
+a = space
+x = p
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = left_ctrl
+l2 = down
+r2 = up
+back = none
+start = space
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Shift gear
+x = Pause / resume
+dpad_up = Accelerate
+dpad_down = Brake
+dpad_left = Steer left
+dpad_right = Steer right
+l1 = Pause / resume
+l2 = Brake
+r2 = Accelerate
+start = Start game
+left_stick_left = Steer left
+left_stick_right = Steer right

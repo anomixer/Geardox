@@ -7,3 +7,34 @@ folder = C:\MEGATRA1
 
 [run]
 exe = TRAV.COM
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = f
+y = t
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = r
+l2 = tab
+r2 = o
+back = escape
+start = return
+
+[pad1_labels]
+a = Select / confirm
+b = Cancel / exit screen
+x = Fire / target
+y = Throw grenade
+dpad_up = Navigate / move
+dpad_down = Navigate / move
+dpad_left = Navigate / move
+dpad_right = Navigate / move
+l1 = Reload weapon
+l2 = Target NPC
+r2 = Party orders
+back = Cancel / exit screen
+start = Select / confirm

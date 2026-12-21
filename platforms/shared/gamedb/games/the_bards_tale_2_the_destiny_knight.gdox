@@ -7,3 +7,44 @@ folder = C:\BARDTAL2
 
 [run]
 exe = DK.EXE
+
+[pad1]
+mouse = left_stick
+a = a
+b = d
+x = u
+y = c
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = b
+r1 = h
+l2 = mouse_left
+r2 = a
+l3 = space
+r3 = f
+back = t
+start = return
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Attack
+b = Defend
+x = Use item
+y = Cast spell
+dpad_up = Move forward
+dpad_down = Next entry
+dpad_left = Turn left
+dpad_right = Turn right
+l1 = Bard song
+r1 = Hide
+l2 = Select option
+r2 = Advance
+l3 = Advance message
+r3 = Fight
+back = Pause
+start = Select option

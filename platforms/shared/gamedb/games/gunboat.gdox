@@ -7,3 +7,44 @@ folder = C:\GUNBOAT
 
 [run]
 exe = GB.EXE
+
+[pad1]
+mouse = off
+a = return
+b = return
+x = f1
+y = f2
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = f3
+r1 = f4
+l2 = f5
+r2 = f6
+l3 = f7
+r3 = f8
+back = f9
+start = f10
+left_stick_up = none
+left_stick_down = none
+left_stick_left = none
+left_stick_right = none
+
+[pad1_labels]
+a = Fire
+b = Slow down
+x = Gun power
+y = Gun safety
+dpad_up = Forward throttle
+dpad_down = Reverse throttle
+dpad_left = Steer left
+dpad_right = Steer right
+l1 = Spotlight
+r1 = Reverse course
+l2 = Left branch
+r2 = Right branch
+l3 = Reduce speed
+r3 = Increase speed
+back = Target ID
+start = Fire order

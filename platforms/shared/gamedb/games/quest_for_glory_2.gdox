@@ -15,3 +15,45 @@ video = ega
 
 [sound]
 midi = mt32
+
+[pad1]
+mouse = right_stick
+a = mouse_left
+b = mouse_right
+x = kp_7
+y = kp_8
+dpad_up = tab
+dpad_down = kp_2
+dpad_left = kp_1
+dpad_right = kp_3
+l1 = kp_9
+r1 = kp_4
+l2 = kp_5
+r2 = kp_6
+l3 = none
+back = escape
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Move
+b = Look at
+x = High swing
+y = Thrust
+dpad_up = Inventory
+dpad_down = Dodge back
+dpad_left = Dodge left
+dpad_right = Dodge right
+l1 = Low swing
+r1 = High parry
+l2 = Middle parry
+r2 = Low parry
+back = Menu
+start = Menu
+left_stick_up = Move
+left_stick_down = Move
+left_stick_left = Move
+left_stick_right = Move

@@ -7,3 +7,46 @@ folder = C:\INDIANAP
 
 [run]
 exe = INDY.EXE
+
+[pad1]
+mouse = off
+a = b
+b = kp_2
+x = c
+y = escape
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = 1
+r1 = 9
+l2 = kp_5
+r2 = kp_8
+l3 = none
+r3 = none
+back = escape
+start = return
+left_stick_up = none
+left_stick_down = none
+left_stick_left = none
+left_stick_right = none
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Brake
+b = Reverse
+x = Cruise control
+y = Return to menu
+dpad_up = Accelerate
+dpad_down = Reverse
+dpad_left = Steer left
+dpad_right = Steer right
+l1 = Set boost
+r1 = Set boost
+l2 = Brake
+r2 = Accelerate
+back = Return to menu
+start = Select item

@@ -10,3 +10,26 @@ exe = WROOT.EXE
 
 [machine]
 video = ega
+
+[pad1]
+mouse = left_stick
+a = return
+b = mouse_right
+x = space
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = mouse_left
+start = return
+
+[pad1_labels]
+a = Confirm
+b = Right click
+x = Enter menu
+dpad_up = Explore
+dpad_down = Explore
+dpad_left = Explore
+dpad_right = Explore
+l1 = Left click
+start = Confirm

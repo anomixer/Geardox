@@ -12,3 +12,37 @@ setup_exe = SOUND.EXE
 [machine]
 model = pentium_75
 ram_mb = 32
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = space
+y = c
+dpad_up = p
+dpad_down = s
+dpad_left = tab
+dpad_right = none
+l1 = left_shift
+r1 = return
+l2 = escape
+r2 = i
+l3 = none
+r3 = none
+back = escape
+start = return
+
+[pad1_labels]
+a = Point and select
+b = Change cursor mode
+x = End turn
+y = Character screen
+dpad_up = PIPBoy
+dpad_down = Skilldex
+dpad_left = Automap
+l1 = Run
+r1 = End combat / done
+l2 = Options
+r2 = Inventory
+back = Options
+start = End combat / done

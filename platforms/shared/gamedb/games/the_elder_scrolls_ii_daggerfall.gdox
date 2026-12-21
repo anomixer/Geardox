@@ -16,3 +16,48 @@ ram_mb = 64
 
 [sound]
 midi = gm
+
+[pad1]
+mouse = right_stick
+a = space
+b = j
+x = backspace
+y = a
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = mouse_left
+r1 = left_alt
+l2 = p
+r2 = mouse_right
+l3 = q
+r3 = e
+back = escape
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Interact
+b = Jump
+x = Open spellbook
+y = Ready weapon
+dpad_up = Move
+dpad_down = Move
+dpad_left = Move
+dpad_right = Move
+l1 = Left click
+r1 = Look / sneak
+l2 = Run
+r2 = Swing weapon
+l3 = Recast spell
+r3 = Cancel spell
+back = Options
+start = Show cursor
+left_stick_up = Move
+left_stick_down = Move
+left_stick_left = Move
+left_stick_right = Move

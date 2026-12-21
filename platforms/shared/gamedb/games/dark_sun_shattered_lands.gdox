@@ -17,3 +17,41 @@ midi = mt32
 
 [dos]
 ems_kb = 1024
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = 1
+y = 2
+dpad_up = kp_8
+dpad_down = kp_2
+dpad_left = kp_4
+dpad_right = kp_6
+l1 = 3
+r1 = 4
+l2 = tab
+r2 = 5
+l3 = none
+r3 = none
+back = none
+start = return
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Act
+b = Change mode
+x = Dialogue option
+y = Dialogue option
+dpad_up = Move party
+dpad_down = Move party
+dpad_left = Move party
+dpad_right = Move party
+l1 = Dialogue option
+r1 = Dialogue option
+l2 = Open menu
+r2 = Dialogue option
+start = Confirm

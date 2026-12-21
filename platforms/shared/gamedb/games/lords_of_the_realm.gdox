@@ -7,3 +7,27 @@ folder = C:\LORDS1
 
 [run]
 exe = LORDS.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = none
+y = none
+dpad_up = none
+dpad_down = none
+dpad_left = none
+dpad_right = none
+l1 = none
+r1 = none
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+back = none
+start = mouse_right
+
+[pad1_labels]
+a = Select
+b = Dismiss
+start = Start game

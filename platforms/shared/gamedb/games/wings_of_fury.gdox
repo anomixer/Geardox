@@ -7,3 +7,32 @@ folder = C:\WINGSOFF
 
 [run]
 exe = WOFE.EXE
+
+[pad1]
+mouse = off
+a = return
+x = space
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+r2 = space
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Deploy weapon
+x = Machine guns
+dpad_up = Fly
+dpad_down = Fly
+dpad_left = Fly
+dpad_right = Fly
+r2 = Machine guns
+start = Deploy weapon
+left_stick_up = Fly
+left_stick_down = Fly
+left_stick_left = Fly
+left_stick_right = Fly

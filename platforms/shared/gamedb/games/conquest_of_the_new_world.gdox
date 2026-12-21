@@ -10,3 +10,33 @@ ram_mb = 16
 
 [run]
 exe = CNWMAIN.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = x
+y = none
+dpad_up = f1
+dpad_down = f2
+dpad_left = f3
+dpad_right = f4
+l1 = none
+r1 = left_ctrl
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+back = escape
+start = none
+
+[pad1_labels]
+a = Move unit
+b = Attack target
+x = Explore
+dpad_up = Next colony
+dpad_down = Next leader
+dpad_left = Next ship
+dpad_right = Next explorer
+r1 = Redirect movement
+back = Close window

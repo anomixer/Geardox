@@ -10,3 +10,34 @@ midi = mt32
 
 [run]
 exe = TD3.EXE
+
+[pad1]
+mouse = off
+a = space
+x = space
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l2 = z
+r2 = a
+back = escape
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Brake
+x = Brake
+dpad_up = Accelerate
+dpad_down = Decelerate
+dpad_left = Steer left
+dpad_right = Steer right
+l2 = Gear down
+r2 = Gear up
+back = Back or exit
+left_stick_up = Accelerate
+left_stick_down = Decelerate
+left_stick_left = Steer left
+left_stick_right = Steer right

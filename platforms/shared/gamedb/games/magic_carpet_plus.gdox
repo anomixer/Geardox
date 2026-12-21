@@ -7,3 +7,43 @@ folder = C:\MAGCARP
 
 [run]
 exe = CARPET.EXE
+
+[pad1]
+mouse = right_stick
+a = mouse_left
+b = mouse_right
+x = return
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = mouse_left
+r1 = mouse_right
+l2 = p
+r2 = none
+l3 = none
+r3 = none
+back = escape
+start = space
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Cast left spell
+b = Cast right spell
+x = Open spells
+dpad_up = Forward
+dpad_down = Reverse
+dpad_left = Strafe left
+dpad_right = Strafe right
+l1 = Cast left spell
+r1 = Cast right spell
+l2 = Pause or resume
+back = Quit to main menu
+start = Advance intro
+left_stick_up = Forward
+left_stick_down = Reverse
+left_stick_left = Strafe left
+left_stick_right = Strafe right
