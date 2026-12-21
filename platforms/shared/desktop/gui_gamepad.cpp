@@ -504,20 +504,20 @@ static void draw_control(ImDrawList* draw, ImVec2 pos, ImVec2 radius, float scal
         float size = MIN(15 * scale, ImGui::GetFontSize() * 1.8f * radius.x / ImGui::CalcTextSize(text).x);
         ImFontBaked* baked = font->GetFontBaked(size);
         float advance = 0;
-        ImVec2 min(size, size);
-        ImVec2 max(0, 0);
+        ImVec2 text_min(size, size);
+        ImVec2 text_max(0, 0);
 
         for (const char* c = text; *c; c++)
         {
             const ImFontGlyph* glyph = baked->FindGlyph((ImWchar)*c);
-            min.x = MIN(min.x, advance + glyph->X0);
-            min.y = MIN(min.y, glyph->Y0);
-            max.x = MAX(max.x, advance + glyph->X1);
-            max.y = MAX(max.y, glyph->Y1);
+            text_min.x = MIN(text_min.x, advance + glyph->X0);
+            text_min.y = MIN(text_min.y, glyph->Y0);
+            text_max.x = MAX(text_max.x, advance + glyph->X1);
+            text_max.y = MAX(text_max.y, glyph->Y1);
             advance += glyph->AdvanceX;
         }
 
-        ImVec2 start = pos - (min + max) * (0.5f * size / baked->Size);
+        ImVec2 start = pos - (text_min + text_max) * (0.5f * size / baked->Size);
         draw->AddText(font, size, ImVec2(roundf(start.x), roundf(start.y)), ink, text);
     }
 }
