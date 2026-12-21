@@ -58,7 +58,7 @@ struct hotkey_Definition
 
 extern const hotkey_Definition hotkey_definitions[config_HotkeyIndex_COUNT];
 
-EXTERN bool hotkeys_process_event(const SDL_Event* event);
+EXTERN bool hotkeys_process_event(const SDL_Event* event, bool keyboard_captured);
 EXTERN void hotkeys_set_held(config_HotkeyIndex hotkey, int controller, bool pressed);
 EXTERN void hotkeys_release_held(void);
 EXTERN void hotkeys_reset_defaults(bool debug);

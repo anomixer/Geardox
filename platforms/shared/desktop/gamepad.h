@@ -32,6 +32,15 @@
 #define GAMEPAD_VBTN_AXIS_BASE 1000
 #define GAMEPAD_VBTN_AXIS_THRESHOLD 3000
 
+struct Gamepad_Binding
+{
+    std::string action;
+    std::string keys;
+    int source;
+    int shortcut;
+    bool mouse;
+};
+
 struct Gamepad_Detected_Info
 {
     SDL_JoystickID id;
@@ -62,7 +71,12 @@ EXTERN void gamepad_set_mouse(int pad, int mouse);
 EXTERN int gamepad_get_target(int pad, int input);
 EXTERN void gamepad_set_target(int pad, int input, int target);
 EXTERN void gamepad_reset_targets(int pad);
+EXTERN void gamepad_release_keys(void);
+EXTERN int gamepad_get_shortcut(int pad, int input);
 EXTERN void gamepad_update_keys(void);
+EXTERN void gamepad_get_state(int pad, GDOX_Gamepad_State* state);
+EXTERN void gamepad_get_binding(int pad, int input, Gamepad_Binding* binding);
+EXTERN const char* gamepad_get_input_name(int pad, int input);
 
 #undef GAMEPAD_IMPORT
 #undef EXTERN

@@ -52,6 +52,7 @@
 #include "libretro_net.h"
 
 #define RETRO_DEVICE_PC_JOYSTICK      RETRO_DEVICE_SUBCLASS(RETRO_DEVICE_JOYPAD, 0)
+#define RETRO_DEVICE_AUTO_GAMEPAD     RETRO_DEVICE_SUBCLASS(RETRO_DEVICE_JOYPAD, 1)
 #define RETRO_DEVICE_GAMEPAD_KEYS     RETRO_DEVICE_SUBCLASS(RETRO_DEVICE_KEYBOARD, 0)
 
 #define JOYSTICK_DEAD_ZONE 0.15f
@@ -350,6 +351,19 @@ static const unsigned k_retropad_inputs[GDOX_GAMEPAD_INPUT_LEFT_STICK_UP] =
     RETRO_DEVICE_ID_JOYPAD_L3, RETRO_DEVICE_ID_JOYPAD_R3, RETRO_DEVICE_ID_JOYPAD_SELECT, RETRO_DEVICE_ID_JOYPAD_START
 };
 
+static const struct
+{
+    unsigned index;
+    unsigned id;
+    int negative;
+} k_retropad_axes[GDOX_GAMEPAD_AXIS_COUNT] =
+{
+    { RETRO_DEVICE_INDEX_ANALOG_LEFT, RETRO_DEVICE_ID_ANALOG_X, GDOX_GAMEPAD_INPUT_LEFT_STICK_LEFT },
+    { RETRO_DEVICE_INDEX_ANALOG_LEFT, RETRO_DEVICE_ID_ANALOG_Y, GDOX_GAMEPAD_INPUT_LEFT_STICK_UP },
+    { RETRO_DEVICE_INDEX_ANALOG_RIGHT, RETRO_DEVICE_ID_ANALOG_X, GDOX_GAMEPAD_INPUT_RIGHT_STICK_LEFT },
+    { RETRO_DEVICE_INDEX_ANALOG_RIGHT, RETRO_DEVICE_ID_ANALOG_Y, GDOX_GAMEPAD_INPUT_RIGHT_STICK_UP }
+};
+
 static const char* const k_gamepad_mouse_button_ids[] = { "b_a", "y_x", "l_r", "l2_r2", "off" };
 
 static const int k_gamepad_mouse_button_inputs[][2] =
@@ -371,7 +385,8 @@ static bool IsJoystickDevice(unsigned port)
 static bool IsGamepadKeysDevice(unsigned port)
 {
     return (port < GDOX_MAX_GAMEPADS) &&
-        ((input_devices[port] == RETRO_DEVICE_JOYPAD) || (input_devices[port] == RETRO_DEVICE_GAMEPAD_KEYS));
+        ((input_devices[port] == RETRO_DEVICE_JOYPAD) || (input_devices[port] == RETRO_DEVICE_GAMEPAD_KEYS) ||
+        (input_devices[port] == RETRO_DEVICE_AUTO_GAMEPAD));
 }
 
 static std::string get_file_name(const char* path, bool strip_extension)
@@ -581,6 +596,7 @@ void retro_reset(void)
 
     report_machine();
     clear_input_state();
+    set_input_descriptors();
 }
 
 void retro_set_controller_port_device(unsigned port, unsigned device)
@@ -593,16 +609,26 @@ void retro_set_controller_port_device(unsigned port, unsigned device)
         return;
     }
 
-    if (core && port == 0 && input_devices[port] != device)
+    if (core && (input_devices[port] != device))
     {
-        core->GetVirtualKeyboard()->Close();
-        keyboard_button_down = false;
+        if (port == 0)
+        {
+            core->GetVirtualKeyboard()->Close();
+            keyboard_button_down = false;
+        }
+        core->GetGamepadKeys()->Release((int)port);
+        if (IsJoystickDevice(port))
+        {
+            GDOX_Joystick_State state = { };
+            core->GetInput()->SetJoystickState(state);
+        }
     }
 
     input_devices[port] = device;
 
     if (log_cb)
         log_cb(RETRO_LOG_INFO, "Controller %u: %s\n", port, IsJoystickDevice(port) ? "PC Joystick" :
+            device == RETRO_DEVICE_AUTO_GAMEPAD ? "Automatic Gamepad" :
             IsGamepadKeysDevice(port) ? "Keyboard and Mouse" : "Unplugged");
 
     set_input_descriptors();
@@ -721,7 +747,10 @@ void retro_run(void)
     bool core_options_updated = false;
 
     if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE, &core_options_updated) && core_options_updated)
+    {
         check_variables();
+        set_input_descriptors();
+    }
 
     if (frameskip_changed)
         update_frameskip();
@@ -1140,6 +1169,7 @@ static bool load_content(const char* path)
     report_machine();
     key_map_load();
     content_loaded = true;
+    set_input_descriptors();
     midi_notified = false;
     midi_restores = 0;
 
@@ -1250,6 +1280,7 @@ static void unload_content(void)
     retained_hidden = false;
 
     content_loaded = false;
+    set_input_descriptors();
     retro_game_path[0] = 0;
     savestate_capacity = 0;
     current_fps = 60.0f;
@@ -1750,23 +1781,123 @@ static void set_controller_info(void)
     static const struct retro_controller_description port_1[] = {
         { "Keyboard and Mouse", RETRO_DEVICE_GAMEPAD_KEYS },
         { "PC Joystick", RETRO_DEVICE_PC_JOYSTICK },
+        { "Automatic Gamepad", RETRO_DEVICE_AUTO_GAMEPAD },
         { "None", RETRO_DEVICE_NONE }
     };
 
     static const struct retro_controller_description port_2[] = {
         { "Keyboard and Mouse", RETRO_DEVICE_GAMEPAD_KEYS },
+        { "Automatic Gamepad", RETRO_DEVICE_AUTO_GAMEPAD },
         { "None", RETRO_DEVICE_NONE }
     };
 
     static const struct retro_controller_info ports[] = {
-        { port_1, 3 },
-        { port_2, 2 },
+        { port_1, sizeof(port_1) / sizeof(port_1[0]) },
+        { port_2, sizeof(port_2) / sizeof(port_2[0]) },
         { NULL, 0 }
     };
 
     environ_cb(RETRO_ENVIRONMENT_SET_CONTROLLER_INFO, (void*)ports);
 
     set_input_descriptors();
+}
+
+static void get_automatic_mapping(unsigned port, GDOX_Gamepad_Mapping& mapping)
+{
+    GamepadKeys::GetDefaultMapping(&mapping);
+
+    if (!game_active)
+        return;
+
+    const GDOX_Gamepad_Game& pad = game_disk.GetDescriptor().GetInfo().gamepads[port];
+    if (pad.mouse >= 0)
+        mapping.mouse = pad.mouse;
+
+    for (int i = 0; i < GDOX_GAMEPAD_INPUT_COUNT; i++)
+    {
+        if (pad.targets[i] >= 0)
+            mapping.targets[i] = pad.targets[i];
+    }
+}
+
+static std::string gamepad_action(unsigned port, int input, const GDOX_Gamepad_Mapping& mapping)
+{
+    if ((mapping.mouse == GDOX_GAMEPAD_MOUSE_DPAD) && GamepadKeys::MovesMouse(mapping.mouse, input))
+    {
+        static const char* const directions[] = { "Mouse Up", "Mouse Down", "Mouse Left", "Mouse Right" };
+        return directions[input - GDOX_GAMEPAD_INPUT_DPAD_UP];
+    }
+
+    int target = mapping.targets[input];
+    if (content_loaded && (target > GDOX_KEY_NONE) && (target < GDOX_KEY_COUNT))
+    {
+        GDOX_Key_Map_Entry entry = core->GetKeyMap()->GetPadEntry((GDOX_Keys)target);
+        if (entry.count > 1)
+        {
+            std::string chord = GamepadKeys::GetTargetLabel(entry.keys[0]);
+            for (int i = 1; i < entry.count; i++)
+            {
+                chord += " + ";
+                chord += GamepadKeys::GetTargetLabel(entry.keys[i]);
+            }
+            return chord;
+        }
+
+        target = entry.count ? entry.keys[0] : (int)GDOX_GAMEPAD_TARGET_NONE;
+    }
+
+    if (target == GDOX_GAMEPAD_TARGET_NONE)
+        return "None";
+
+    if (game_active)
+    {
+        std::string action = game_disk.GetDescriptor().GetGamepadLabel(port, input, target);
+        if (!action.empty())
+            return action;
+    }
+
+    return GamepadKeys::GetTargetLabel(target);
+}
+
+static const int k_pad_descriptors = GDOX_GAMEPAD_INPUT_LEFT_STICK_UP + GDOX_GAMEPAD_AXIS_COUNT;
+
+static int add_automatic_descriptors(struct retro_input_descriptor* descriptors, int count, unsigned port)
+{
+    static char labels[GDOX_MAX_GAMEPADS][k_pad_descriptors][256];
+
+    GDOX_Gamepad_Mapping mapping;
+    get_automatic_mapping(port, mapping);
+
+    for (int i = 0; i < GDOX_GAMEPAD_INPUT_LEFT_STICK_UP; i++)
+    {
+        std::string action = (port == 0 && i == keyboard_button) ? "Virtual Keyboard" : gamepad_action(port, i, mapping);
+        snprintf(labels[port][i], sizeof(labels[port][i]), "%s", action.c_str());
+        descriptors[count++] = { port, RETRO_DEVICE_JOYPAD, 0, k_retropad_inputs[i], labels[port][i] };
+    }
+
+    for (int axis = 0; axis < GDOX_GAMEPAD_AXIS_COUNT; axis++)
+    {
+        int input = k_retropad_axes[axis].negative;
+        int i = GDOX_GAMEPAD_INPUT_LEFT_STICK_UP + axis;
+        unsigned index = k_retropad_axes[axis].index;
+        unsigned id = k_retropad_axes[axis].id;
+        std::string action;
+
+        if (GamepadKeys::MovesMouse(mapping.mouse, input))
+            action = id == RETRO_DEVICE_ID_ANALOG_X ? "Mouse X" : "Mouse Y";
+        else
+        {
+            action = gamepad_action(port, input, mapping);
+            std::string positive = gamepad_action(port, input + 1, mapping);
+            if (action != positive)
+                action += " / " + positive;
+        }
+
+        snprintf(labels[port][i], sizeof(labels[port][i]), "%s", action.c_str());
+        descriptors[count++] = { port, RETRO_DEVICE_ANALOG, index, id, labels[port][i] };
+    }
+
+    return count;
 }
 
 static void set_input_descriptors(void)
@@ -1797,9 +1928,20 @@ static void set_input_descriptors(void)
     if (input_devices[0] == RETRO_DEVICE_NONE)
         keyboard_button = GDOX_GAMEPAD_INPUT_COUNT;
     else if (keyboard_button < 0)
+    {
         keyboard_button = GDOX_GAMEPAD_INPUT_L3;
+        if (input_devices[0] == RETRO_DEVICE_AUTO_GAMEPAD)
+        {
+            GDOX_Gamepad_Mapping mapping;
+            get_automatic_mapping(0, mapping);
+            if (mapping.targets[keyboard_button] != GDOX_GAMEPAD_TARGET_NONE)
+                keyboard_button = mapping.targets[GDOX_GAMEPAD_INPUT_R3] == GDOX_GAMEPAD_TARGET_NONE ?
+                    GDOX_GAMEPAD_INPUT_R3 : GDOX_GAMEPAD_INPUT_COUNT;
+        }
+    }
 
-    struct retro_input_descriptor descriptors[32];
+    const int mouse_count = sizeof(k_mouse) / sizeof(k_mouse[0]);
+    struct retro_input_descriptor descriptors[GDOX_MAX_GAMEPADS * k_pad_descriptors + mouse_count + 1];
     int count = 0;
 
     if (IsJoystickDevice(0))
@@ -1809,6 +1951,12 @@ static void set_input_descriptors(void)
     {
         if (!IsGamepadKeysDevice(port))
             continue;
+
+        if (input_devices[port] == RETRO_DEVICE_AUTO_GAMEPAD)
+        {
+            count = add_automatic_descriptors(descriptors, count, port);
+            continue;
+        }
 
         int mouse = gamepad_mouse[port];
 
@@ -1834,14 +1982,14 @@ static void set_input_descriptors(void)
         }
     }
 
-    if (keyboard_button < GDOX_GAMEPAD_INPUT_COUNT)
+    if (keyboard_button < GDOX_GAMEPAD_INPUT_COUNT && input_devices[0] != RETRO_DEVICE_AUTO_GAMEPAD)
     {
         struct retro_input_descriptor toggle = { 0, RETRO_DEVICE_JOYPAD, 0, k_retropad_inputs[keyboard_button],
             "Virtual Keyboard" };
         descriptors[count++] = toggle;
     }
 
-    count = add_input_descriptors(descriptors, count, 0, k_mouse, (int)(sizeof(k_mouse) / sizeof(k_mouse[0])));
+    count = add_input_descriptors(descriptors, count, 0, k_mouse, mouse_count);
 
     memset(&descriptors[count], 0, sizeof(descriptors[count]));
     environ_cb(RETRO_ENVIRONMENT_SET_INPUT_DESCRIPTORS, descriptors);
@@ -1934,11 +2082,7 @@ static GDOX_Gamepad_State read_gamepad(unsigned port)
     }
 
     for (int a = 0; a < GDOX_GAMEPAD_AXIS_COUNT; a++)
-    {
-        unsigned index = a < 2 ? RETRO_DEVICE_INDEX_ANALOG_LEFT : RETRO_DEVICE_INDEX_ANALOG_RIGHT;
-        unsigned id = (a & 1) == 0 ? RETRO_DEVICE_ID_ANALOG_X : RETRO_DEVICE_ID_ANALOG_Y;
-        state.axes[a] = input_state_cb(port, RETRO_DEVICE_ANALOG, index, id);
-    }
+        state.axes[a] = input_state_cb(port, RETRO_DEVICE_ANALOG, k_retropad_axes[a].index, k_retropad_axes[a].id);
 
     return state;
 }
@@ -2040,20 +2184,25 @@ static void apply_gamepad_keys(void)
         GDOX_Gamepad_Mapping mapping;
         bool keys = IsGamepadKeysDevice(port) && !core->GetKeyMapper()->IsOpen() &&
             !core->GetVirtualKeyboard()->IsPadCaptured((int)port);
-        mapping.mouse = keys ? gamepad_mouse[port] : (int)GDOX_GAMEPAD_MOUSE_OFF;
+        if (keys && (input_devices[port] == RETRO_DEVICE_AUTO_GAMEPAD))
+            get_automatic_mapping(port, mapping);
+        else
+        {
+            mapping.mouse = keys ? gamepad_mouse[port] : (int)GDOX_GAMEPAD_MOUSE_OFF;
+            for (int i = 0; i < GDOX_GAMEPAD_INPUT_COUNT; i++)
+                mapping.targets[i] = GDOX_GAMEPAD_TARGET_NONE;
+
+            if (keys && (gamepad_mouse_buttons[port] < k_gamepad_mouse_button_pairs))
+            {
+                const int* inputs = k_gamepad_mouse_button_inputs[gamepad_mouse_buttons[port]];
+                mapping.targets[inputs[0]] = GDOX_GAMEPAD_TARGET_MOUSE_LEFT;
+                mapping.targets[inputs[1]] = GDOX_GAMEPAD_TARGET_MOUSE_RIGHT;
+            }
+        }
+
         const GDOX_Gamepad_Game& pad = game_disk.GetDescriptor().GetInfo().gamepads[port];
         mapping.mouse_speed = game_active && pad.mouse_speed >= 0 ? pad.mouse_speed : gamepad_mouse_speed;
         mapping.dead_zone = game_active && pad.mouse_dead_zone >= 0 ? pad.mouse_dead_zone : (int)(JOYSTICK_DEAD_ZONE * 100.0f);
-
-        for (int i = 0; i < GDOX_GAMEPAD_INPUT_COUNT; i++)
-            mapping.targets[i] = GDOX_GAMEPAD_TARGET_NONE;
-
-        if (keys && (gamepad_mouse_buttons[port] < k_gamepad_mouse_button_pairs))
-        {
-            const int* inputs = k_gamepad_mouse_button_inputs[gamepad_mouse_buttons[port]];
-            mapping.targets[inputs[0]] = GDOX_GAMEPAD_TARGET_MOUSE_LEFT;
-            mapping.targets[inputs[1]] = GDOX_GAMEPAD_TARGET_MOUSE_RIGHT;
-        }
 
         if (keys)
         {
@@ -2246,6 +2395,9 @@ static void key_map_update(void)
 
     if (enabled != key_mapping_was_enabled)
         show_message(enabled ? "Key mapping on" : "Key mapping off", 1, RETRO_LOG_INFO);
+
+    if ((!open && key_mapper_was_open) || (enabled != key_mapping_was_enabled))
+        set_input_descriptors();
 
     key_mapper_was_open = open;
     key_mapping_was_enabled = enabled;
@@ -2574,8 +2726,6 @@ static void check_variables(void)
 
     if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
         gamepad_mouse_speed = CLAMP(atoi(var.value), 1, 15);
-
-    set_input_descriptors();
 
     var.key = "geardox_joystick";
     var.value = NULL;

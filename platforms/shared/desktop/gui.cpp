@@ -35,6 +35,7 @@
 #define GUI_IMPORT
 #include "gui.h"
 #include "gui_menus.h"
+#include "gui_gamepad.h"
 #include "gui_shader.h"
 #include "gui_game.h"
 #include "emu_game.h"
@@ -226,6 +227,7 @@ void gui_render(void)
 
     gui_debug_windows();
     gui_shader_parameters_window();
+    gui_gamepad_layout();
 
     if (config_emulator.show_info)
         gui_show_info();
@@ -344,6 +346,9 @@ void gui_hotkey(config_HotkeyIndex hotkey, bool pressed)
         break;
     case config_HotkeyIndex_KeyboardMapper:
         emu_key_mapper_toggle();
+        break;
+    case config_HotkeyIndex_GamepadLayout:
+        gui_toggle_gamepad_layout();
         break;
     case config_HotkeyIndex_KeyMapping:
         gui_action_toggle_key_mapping();

@@ -163,12 +163,14 @@ static const Descriptor_Key k_descriptor_keys[] =
 
 static const char* const k_descriptor_hard_disks[GDOX_MAX_HARD_DISKS] = { NULL, "hdd_primary_slave", NULL, "hdd_secondary_slave" };
 static const char* const k_descriptor_gamepads[GDOX_MAX_GAMEPADS] = { "pad1", "pad2" };
+static const char* const k_gamepad_labels[GDOX_MAX_GAMEPADS] = { "pad1_labels", "pad2_labels" };
+static const Descriptor_Key k_descriptor_gamepad_label = { NULL, NULL, DESCRIPTOR_TEXT, NULL, 0, 0 };
 static const Descriptor_Key k_descriptor_gamepad_target = { NULL, NULL, DESCRIPTOR_GAMEPAD_TARGET, NULL, 0, 0 };
 
 static const char* const k_descriptor_sections[] =
 {
-    "geardox", "game", "machine", "video", "sound", "network", "input", "keys", "pad1", "pad2", "dos", "env", "drives", "run",
-    "config_sys", "autoexec"
+    "geardox", "game", "machine", "video", "sound", "network", "input", "keys", "pad1", "pad2", "pad1_labels",
+    "pad2_labels", "dos", "env", "drives", "run", "config_sys", "autoexec"
 };
 
 static const int k_descriptor_key_count = (int)(sizeof(k_descriptor_keys) / sizeof(k_descriptor_keys[0]));
@@ -272,6 +274,11 @@ static bool is_gamepad_section(const std::string& section)
     return false;
 }
 
+static bool is_gamepad_labels(const std::string& section)
+{
+    return (section == k_gamepad_labels[0]) || (section == k_gamepad_labels[1]);
+}
+
 static const Descriptor_Key* find_key(const std::string& section, const std::string& key)
 {
     for (int i = 0; i < k_descriptor_key_count; i++)
@@ -282,6 +289,9 @@ static const Descriptor_Key* find_key(const std::string& section, const std::str
 
     if (is_gamepad_section(section) && (GamepadKeys::FindInput(key.c_str()) >= 0))
         return &k_descriptor_gamepad_target;
+
+    if (is_gamepad_labels(section) && (GamepadKeys::FindInput(key.c_str()) >= 0))
+        return &k_descriptor_gamepad_label;
 
     return NULL;
 }
@@ -604,6 +614,17 @@ bool GameDescriptor::ParseLine(const std::string& section, const std::string& li
 
 void GameDescriptor::Merge(const GameDescriptor& overrides)
 {
+    for (int pad = 0; pad < GDOX_MAX_GAMEPADS; pad++)
+    {
+        for (int i = 0; i < GDOX_GAMEPAD_INPUT_COUNT; i++)
+        {
+            int target = overrides.m_info.gamepads[pad].targets[i];
+
+            if ((target >= 0) && (target != m_info.gamepads[pad].targets[i]))
+                m_values.erase(std::string(k_gamepad_labels[pad]) + "." + k_gamepad_inputs[i].id);
+        }
+    }
+
     for (std::map<std::string, std::string>::const_iterator it = overrides.m_values.begin();
         it != overrides.m_values.end(); ++it)
     {
@@ -641,6 +662,9 @@ bool GameDescriptor::Set(const char* section, const char* key, const char* value
 
     if (!IsValidPointer(found) || !check_value(*found, value, &normalized))
         return false;
+
+    if ((found->type == DESCRIPTOR_GAMEPAD_TARGET) && (Get(section, key) != normalized))
+        m_values.erase(std::string(section) + "_labels." + key);
 
     m_values[std::string(section) + "." + key] = normalized;
     Build();
@@ -681,12 +705,18 @@ void GameDescriptor::SetKeys(const std::string& text)
 
 void GameDescriptor::Unset(const char* section, const char* key)
 {
+    if (is_gamepad_section(section))
+        m_values.erase(std::string(section) + "_labels." + key);
+
     m_values.erase(std::string(section) + "." + key);
     Build();
 }
 
 void GameDescriptor::RemoveSection(const char* section)
 {
+    if (is_gamepad_section(section))
+        RemoveSection((std::string(section) + "_labels").c_str());
+
     std::string prefix = std::string(section) + ".";
     std::map<std::string, std::string>::iterator it = m_values.lower_bound(prefix);
 
@@ -781,7 +811,7 @@ std::string GameDescriptor::Write() const
             }
         }
 
-        for (int i = 0; is_gamepad_section(section) && (i < GDOX_GAMEPAD_INPUT_COUNT); i++)
+        for (int i = 0; (is_gamepad_section(section) || is_gamepad_labels(section)) && (i < GDOX_GAMEPAD_INPUT_COUNT); i++)
         {
             std::map<std::string, std::string>::const_iterator it = m_values.find(section + "." + k_gamepad_inputs[i].id);
 
@@ -934,6 +964,33 @@ bool GameDescriptor::IsDescriptor(const char* path)
 const char* GameDescriptor::GetHardDiskKey(int id)
 {
     return (id >= 0) && (id < GDOX_MAX_HARD_DISKS) ? k_descriptor_hard_disks[id] : NULL;
+}
+
+std::string GameDescriptor::GetGamepadLabel(int pad, int input, int target) const
+{
+    if ((pad < 0) || (pad >= GDOX_MAX_GAMEPADS) || (target <= GDOX_GAMEPAD_TARGET_NONE))
+        return "";
+
+    const GDOX_Gamepad_Game& game = m_info.gamepads[pad];
+    std::string label;
+
+    if ((input >= 0) && (input < GDOX_GAMEPAD_INPUT_COUNT) && (target == game.targets[input]))
+        return Get(k_gamepad_labels[pad], k_gamepad_inputs[input].id);
+
+    for (int i = 0; i < GDOX_GAMEPAD_INPUT_COUNT; i++)
+    {
+        if (game.targets[i] != target)
+            continue;
+
+        std::string action = Get(k_gamepad_labels[pad], k_gamepad_inputs[i].id);
+
+        if (action.empty() || (!label.empty() && (action != label)))
+            return "";
+
+        label = action;
+    }
+
+    return label;
 }
 
 const char* GameDescriptor::GetGamepadSection(int pad)

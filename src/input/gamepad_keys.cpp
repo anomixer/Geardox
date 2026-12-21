@@ -87,19 +87,7 @@ void GamepadKeys::Update(int pad, const GDOX_Gamepad_State& state, const GDOX_Ga
 
     for (int i = 0; i < GDOX_GAMEPAD_INPUT_COUNT; i++)
     {
-        bool down = false;
-
-        if (i < GDOX_GAMEPAD_INPUT_LEFT_STICK_UP)
-            down = (state.buttons & (1u << i)) != 0;
-        else
-        {
-            int stick = i - GDOX_GAMEPAD_INPUT_LEFT_STICK_UP;
-            int direction = stick & 3;
-            int value = state.axes[((stick >> 2) * 2) + (direction < 2 ? 1 : 0)];
-            down = (direction & 1) == 0 ? (value < -k_gamepad_keys_stick_threshold) :
-                (value > k_gamepad_keys_stick_threshold);
-        }
-
+        bool down = IsPressed(state, i);
         int target = mapping.targets[i];
 
         if (!down || MovesMouse(mapping.mouse, i) || !is_valid_target(target))
@@ -167,6 +155,17 @@ void GamepadKeys::ClearGame(GDOX_Gamepad_Game* game)
 
     for (int i = 0; i < GDOX_GAMEPAD_INPUT_COUNT; i++)
         game->targets[i] = -1;
+}
+
+bool GamepadKeys::IsPressed(const GDOX_Gamepad_State& state, int input)
+{
+    if (input < GDOX_GAMEPAD_INPUT_LEFT_STICK_UP)
+        return (state.buttons & (1u << input)) != 0;
+
+    int stick = input - GDOX_GAMEPAD_INPUT_LEFT_STICK_UP;
+    int direction = stick & 3;
+    int value = state.axes[((stick >> 2) * 2) + (direction < 2 ? 1 : 0)];
+    return (direction & 1) == 0 ? (value < -k_gamepad_keys_stick_threshold) : (value > k_gamepad_keys_stick_threshold);
 }
 
 bool GamepadKeys::MovesMouse(int mouse, int input)

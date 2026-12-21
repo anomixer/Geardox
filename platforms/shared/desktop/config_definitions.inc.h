@@ -435,6 +435,8 @@ static inline void process(config_Operation operation)
     CONFIG_STRING("Input", "KeyboardLayout", config_input.keyboard_layout, "us");
     CONFIG_INT_RANGE("Input", "VirtualKeyboardPosition", config_input.virtual_keyboard_position, 0, 0, 1);
     CONFIG_INT_RANGE("Input", "VirtualKeyboardOpacity", config_input.virtual_keyboard_opacity, 2, 0, 3);
+    CONFIG_INT_RANGE("Input", "AutomaticGamepadMapping", config_input.automatic_gamepad_mapping,
+        config_GamepadMapping_Notify, config_GamepadMapping_Off, config_GamepadMapping_Notify);
 
     // Gamepad
     CONFIG_BOOL("InputGamepad1", "GamepadInvertX", config_input_gamepad.gamepad_invert_x_axis, false);
@@ -517,8 +519,24 @@ static void before_read(int file_version)
 
 static void after_read(int file_version)
 {
-    UNUSED(file_version);
+    if (file_version < 2)
+    {
+        GDOX_Gamepad_Mapping defaults;
+        GamepadKeys::GetDefaultMapping(&defaults);
+
+        for (int pad = 0; pad < GDOX_MAX_GAMEPADS; pad++)
+        {
+            const config_Input_Gamepad_Keys& keys = config_input_gamepad_keys[pad];
+
+            if ((keys.use != GDOX_GAMEPAD_USE_KEYS) || (keys.mouse != defaults.mouse) ||
+                (memcmp(keys.targets, defaults.targets, sizeof(keys.targets)) != 0))
+                config_input.automatic_gamepad_mapping = config_GamepadMapping_Off;
+        }
+    }
+
     hotkeys_validate();
+    if (!config_ini_data["Hotkeys"].has("GamepadLayoutScancode"))
+        hotkeys_check_default(config_HotkeyIndex_GamepadLayout);
     if (!config_ini_data["Hotkeys"].has("VirtualKeyboardScancode"))
         hotkeys_check_default(config_HotkeyIndex_VirtualKeyboard);
     sync_shader_preset_parameter_defaults();

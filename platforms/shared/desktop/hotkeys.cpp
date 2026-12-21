@@ -22,6 +22,7 @@
 #include "events.h"
 #include "game_focus.h"
 #include "gui.h"
+#include "gui_gamepad.h"
 
 #define HOTKEYS_IMPORT
 #include "hotkeys.h"
@@ -37,6 +38,7 @@ const hotkey_Definition hotkey_definitions[] =
     { "MouseCapture", "Capture Mouse", HOTKEY_FLAG_GAMEPAD, SDL_SCANCODE_F11, mod_primary },
     { "KeyboardMapper", "Keyboard Mapper", flags_focus, SDL_SCANCODE_F1, mod_primary },
     { "KeyMapping", "Key Mapping", HOTKEY_FLAG_GAME_FOCUS, SDL_SCANCODE_F2, mod_primary },
+    { "GamepadLayout", "Gamepad Layout", flags_focus, SDL_SCANCODE_F3, mod_primary },
     { "VirtualKeyboard", "Virtual Keyboard", flags_focus, SDL_SCANCODE_F4, mod_primary },
     { "PasteKeystrokes", "Paste as Keystrokes", 0, SDL_SCANCODE_V, mod_primary | mod_shift },
     { "Fullscreen", "Fullscreen", flags_focus, SDL_SCANCODE_RETURN, SDL_KMOD_ALT },
@@ -81,7 +83,7 @@ static bool is_available(int hotkey);
 static bool matches(const SDL_Event* event, const config_Hotkey& hotkey, bool allow_repeat);
 static SDL_Keymod normalize_mod(int mod);
 
-bool hotkeys_process_event(const SDL_Event* event)
+bool hotkeys_process_event(const SDL_Event* event, bool keyboard_captured)
 {
     if (event->type == SDL_EVENT_KEY_UP)
     {
@@ -100,8 +102,14 @@ bool hotkeys_process_event(const SDL_Event* event)
     if (event->type != SDL_EVENT_KEY_DOWN)
         return false;
 
+    if (keyboard_captured && !gui_gamepad_layout_focused())
+        return false;
+
     for (int i = 0; i < config_HotkeyIndex_COUNT; i++)
     {
+        if (keyboard_captured && (i != config_HotkeyIndex_GamepadLayout))
+            continue;
+
         const hotkey_Definition& definition = hotkey_definitions[i];
 
         if (!matches(event, config_hotkeys[i], (definition.flags & HOTKEY_FLAG_REPEAT) != 0) || !is_available(i))

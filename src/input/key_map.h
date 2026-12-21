@@ -51,6 +51,7 @@ public:
     void Init(GDOX_Key_Event_Fn callback, void* context);
     void HostKeyPressed(u16 usage);
     void HostKeyReleased(u16 usage);
+    GDOX_Key_Map_Entry GetPadEntry(GDOX_Keys key, GDOX_Key_Map_Layer* layer = NULL) const;
     void SetVirtualKey(GDOX_Keys key, bool pressed);
     void PadKeyPressed(GDOX_Keys key);
     void PadKeyReleased(GDOX_Keys key);
@@ -97,7 +98,7 @@ public:
 
 private:
     const GDOX_Key_Map_Entry& GetEntryUpTo(int top, u16 usage, GDOX_Key_Map_Layer* layer) const;
-    const GDOX_Key_Map_Entry& GetActiveEntry(u16 usage) const;
+    const GDOX_Key_Map_Entry& GetActiveEntry(u16 usage, GDOX_Key_Map_Layer* layer = NULL) const;
     const GDOX_Key_Map_Entry& GetBaseEntry(GDOX_Key_Map_Layer layer, u16 usage) const;
     void SetEditEntry(u16 usage, const GDOX_Key_Map_Entry& entry);
     void PressHostTargets(u16 usage);

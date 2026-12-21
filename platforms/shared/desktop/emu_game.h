@@ -83,7 +83,7 @@ EXTERN void emu_game_set_level(int level, int volume, int mute, bool save);
 EXTERN void emu_game_set_joystick(int joystick);
 EXTERN const GDOX_Gamepad_Game* emu_game_get_gamepad(int pad);
 EXTERN const GDOX_Gamepad_Game* emu_game_get_base_gamepad(int pad);
-EXTERN void emu_game_set_gamepad(int pad, const GDOX_Gamepad_Game& gamepad);
+EXTERN void emu_game_set_gamepad(int pad, const char* key, const char* value);
 EXTERN bool emu_game_has_overrides(void);
 EXTERN bool emu_game_reset_settings(void);
 EXTERN bool emu_game_save_descriptor(const char* path, const char* program);

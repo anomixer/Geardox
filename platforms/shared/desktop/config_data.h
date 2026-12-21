@@ -24,7 +24,7 @@
 #include <string>
 #include "geardox.h"
 
-static const int config_version = 1;
+static const int config_version = 2;
 static const int config_minimum_version = 1;
 static const int config_max_recent_roms = 10;
 static const int config_max_recent_floppies = 10;
@@ -238,9 +238,17 @@ struct config_Rewind
     float speed;
 };
 
+enum config_GamepadMapping
+{
+    config_GamepadMapping_Off,
+    config_GamepadMapping_On,
+    config_GamepadMapping_Notify
+};
+
 struct config_Input
 {
     int joystick_type;
+    int automatic_gamepad_mapping;
     int virtual_keyboard_position;
     int virtual_keyboard_opacity;
     std::string keyboard_layout;
@@ -272,6 +280,7 @@ enum config_HotkeyIndex
     config_HotkeyIndex_MouseCapture,
     config_HotkeyIndex_KeyboardMapper,
     config_HotkeyIndex_KeyMapping,
+    config_HotkeyIndex_GamepadLayout,
     config_HotkeyIndex_VirtualKeyboard,
     config_HotkeyIndex_PasteKeystrokes,
     config_HotkeyIndex_Fullscreen,
