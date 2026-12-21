@@ -123,6 +123,7 @@ Don't hesitate to report bugs or ask for new features by [opening an issue](http
 - Keyboard with DOS layouts, PS/2 and serial mice, game port joysticks (standard, Gravis GamePad, CH FlightStick Pro), and up to two gamepads as keyboard and mouse or joystick.
 - [Automatic gamepad mappings](https://github.com/drhelius/Geardox/wiki/Gamepads-Joysticks-and-Mouse#automatic-gamepad-mapping) for hundreds of DOS games, with a visual editor for per-game controls.
 - Per-game [keyboard mapper](https://github.com/drhelius/Geardox/wiki/Keyboard-Mapper), mouse capture, [Game Focus](https://github.com/drhelius/Geardox/wiki/Keyboard#game-focus) and clipboard paste as keystrokes.
+- [Virtual keyboard](https://github.com/drhelius/Geardox/wiki/Keyboard#virtual-keyboard) with gamepad, mouse and touchscreen support, adjustable position and transparency.
 - [Save states](https://github.com/drhelius/Geardox/wiki/Save-States-Rewind-and-Run-Ahead), rewind and run-ahead.
 - AVI [video recording](https://github.com/drhelius/Geardox/wiki/Screenshots-and-Recording), screenshots and VGM recording (OPL2, OPL3).
 - Standalone: Windows, Linux, BSD and macOS.
