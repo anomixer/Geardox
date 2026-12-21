@@ -230,7 +230,9 @@ bool MediaZip::ExtractAll(const char* folder)
         if (!WriteNewFile(i, file, temporary, path.c_str()))
             return false;
 
+#if !defined(MINIZ_NO_TIME)
         MediaFile::SetModified(path.c_str(), (s64)stat.m_time);
+#endif
     }
 
     return true;
@@ -253,9 +255,14 @@ bool MediaZip::AddEntry(const char* name, const void* data, size_t size, int lev
     if (!m_writing)
         return false;
 
+#if defined(MINIZ_NO_TIME)
+    UNUSED(modified);
+    return mz_zip_writer_add_mem(&m_zip, name, data, size, (mz_uint)level) != 0;
+#else
     MZ_TIME_T time = IsValidPointer(modified) ? (MZ_TIME_T)*modified : 0;
     return mz_zip_writer_add_mem_ex_v2(&m_zip, name, data, size, NULL, 0, (mz_uint)level, 0, 0,
         IsValidPointer(modified) ? &time : NULL, NULL, 0, NULL, 0) != 0;
+#endif
 }
 
 bool MediaZip::FinishArchive()
