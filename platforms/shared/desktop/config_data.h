@@ -238,17 +238,10 @@ struct config_Rewind
     float speed;
 };
 
-enum config_GamepadMapping
-{
-    config_GamepadMapping_Off,
-    config_GamepadMapping_On,
-    config_GamepadMapping_Notify
-};
-
 struct config_Input
 {
     int joystick_type;
-    int automatic_gamepad_mapping;
+    bool automatic_gamepad_mapping;
     int virtual_keyboard_position;
     int virtual_keyboard_opacity;
     std::string keyboard_layout;

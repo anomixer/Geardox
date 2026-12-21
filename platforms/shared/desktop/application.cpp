@@ -671,7 +671,9 @@ static void handle_mouse_cursor(void)
 {
     game_focus_update();
 
-    if (emu_virtual_keyboard_is_open())
+    if (gui_notifications_hovered())
+        ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+    else if (emu_virtual_keyboard_is_open())
         ImGui::SetMouseCursor(ImGuiMouseCursor_Arrow);
     else if (game_focus_pointer_captured() ||
         (gui_main_window_hovered && (emu_key_mapper_is_open() || (!config_debug.debug && !gui_has_open_window()))))
@@ -791,6 +793,10 @@ static void sdl_events(void)
         if (running)
         {
             sdl_events_app(&event);
+
+            if (!file_dialog_active && event.type == SDL_EVENT_MOUSE_BUTTON_DOWN &&
+                gui_notifications_mouse_down(event.button))
+                continue;
 
             if (!file_dialog_active && !game_focus_is_captured_mouse_event(&event))
                 ImGui_ImplSDL3_ProcessEvent(&event);

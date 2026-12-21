@@ -515,7 +515,8 @@ gui_GameRestartResult gui_game_restart_if_needed(void)
 
 void gui_game_loaded(void)
 {
-    bool started = emu_game_start(auto_state);
+    std::string summary;
+    bool started = emu_game_start(auto_state, summary);
     auto_state = false;
     if (!started)
     {
@@ -530,7 +531,8 @@ void gui_game_loaded(void)
     if (emu_load_pending_state(true))
         return;
 
-    gui_notify(gui_NotificationInfo, ICON_MD_VIDEOGAME_ASSET, emu_game_get_name(), NULL, "power");
+    gui_notify(gui_NotificationInfo, ICON_MD_VIDEOGAME_ASSET, emu_game_get_name(), summary.c_str(), "power",
+        gui_NotificationDurationLong);
 
     if (emu_get_start_paused() && !config_debug.debug)
         emu_pause();

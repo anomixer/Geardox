@@ -73,6 +73,7 @@ EXTERN void gamepad_set_target(int pad, int input, int target);
 EXTERN void gamepad_reset_targets(int pad);
 EXTERN void gamepad_release_keys(void);
 EXTERN int gamepad_get_shortcut(int pad, int input);
+EXTERN bool gamepad_has_automatic_mapping(int pad);
 EXTERN void gamepad_update_keys(void);
 EXTERN void gamepad_get_state(int pad, GDOX_Gamepad_State* state);
 EXTERN void gamepad_get_binding(int pad, int input, Gamepad_Binding* binding);

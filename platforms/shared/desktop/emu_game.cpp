@@ -110,7 +110,7 @@ static void merge_write_backs(FolderDisk_Result* merged, std::vector<std::string
 static void notify_write_back(const FolderDisk_Result& result);
 static void keep_report(const FolderDisk_Result& result, const std::vector<std::string>& waiting);
 static const Save_Report* find_report(void);
-static void notify_message(const GameDisk_Message& message);
+static void notify_message(const GameDisk_Message& message, std::string& recognition);
 
 bool emu_game_find(const char* path, std::vector<GameDisk_Found>* found)
 {
@@ -193,7 +193,7 @@ void emu_game_prepare_thread(void)
     cdrom_loaded = emu_get_core()->LoadMedia(cds[0].c_str(), disk.GetCdRomLabel());
 }
 
-bool emu_game_start(bool auto_state)
+bool emu_game_start(bool auto_state, std::string& summary)
 {
     preparing = false;
     auto_state_session = auto_state;
@@ -315,8 +315,9 @@ bool emu_game_start(bool auto_state)
     std::vector<GameDisk_Message> messages;
     disk.GetMessages(&messages);
 
+    std::string recognition;
     for (size_t i = 0; i < messages.size(); i++)
-        notify_message(messages[i]);
+        notify_message(messages[i], recognition);
 
     notify_shadowed();
     emu_set_native_resolution(config_video.native_resolution);
@@ -327,7 +328,32 @@ bool emu_game_start(bool auto_state)
 
     emu_synth_update_game();
     Log("Game: %s, %s", disk.GetName(), disk.GetFolder());
-    return emu_power_on();
+    if (!emu_power_on(true))
+        return false;
+
+    const GDOX_Machine_Config& machine = core->GetMachineConfig();
+    summary = format_string(ICON_MD_MEMORY "  %s, %u MB RAM", k_machine_profiles[machine.model].name,
+        (unsigned)(machine.ram_size / (1024 * 1024)));
+    if (!recognition.empty())
+        summary += "\n" ICON_MD_CHECK "  " + recognition;
+
+    bool mapped = false;
+    bool connected = false;
+    for (int pad = 0; pad < GDOX_MAX_GAMEPADS; pad++)
+    {
+        if (gamepad_has_automatic_mapping(pad))
+        {
+            mapped = true;
+            if (IsValidPointer(gamepad_controller[pad]))
+                connected = true;
+        }
+    }
+
+    if (mapped)
+        summary += connected ? "\n" ICON_MD_GAMEPAD "  Automatic gamepad mapping active" :
+            "\n" ICON_MD_GAMEPAD "  Automatic gamepad mapping available";
+
+    return true;
 }
 
 bool emu_game_close(bool force)
@@ -526,7 +552,7 @@ const config_Machine* emu_game_get_base_machine(void)
 
 static bool ignore_database_gamepads(void)
 {
-    return disk.IsFromDatabase() && config_input.automatic_gamepad_mapping == config_GamepadMapping_Off;
+    return disk.IsFromDatabase() && !config_input.automatic_gamepad_mapping;
 }
 
 int emu_game_get_source(const char* section, const char* key)
@@ -1259,7 +1285,7 @@ void emu_game_list_programs(const char* folder, std::vector<std::string>* progra
     std::sort(programs->begin(), programs->end());
 }
 
-static void notify_message(const GameDisk_Message& message)
+static void notify_message(const GameDisk_Message& message, std::string& recognition)
 {
     switch (message.kind)
     {
@@ -1272,7 +1298,9 @@ static void notify_message(const GameDisk_Message& message)
                 gui_NotificationDurationLong);
             break;
         case GAME_DISK_MESSAGE_RECOGNISED:
-            gui_notify(gui_NotificationInfo, ICON_MD_VIDEOGAME_ASSET, message.title.c_str(), message.detail.c_str());
+            recognition = message.title;
+            if (message.detail.compare(0, strlen(disk.GetName()), disk.GetName()) == 0)
+                recognition += message.detail.substr(strlen(disk.GetName()));
             break;
         case GAME_DISK_MESSAGE_REFUSED:
             gui_notify(gui_NotificationError, ICON_MD_SAVE, message.title.c_str(), message.detail.c_str());

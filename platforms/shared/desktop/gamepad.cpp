@@ -33,7 +33,6 @@
 #define GAMEPAD_IMPORT
 #include "gamepad.h"
 
-static u32 notified_pads = 0;
 static bool gamepad_shortcut_prev[GDOX_MAX_GAMEPADS][config_HotkeyIndex_COUNT] = { };
 
 static const int k_gamepad_key_buttons[GDOX_GAMEPAD_INPUT_LEFT_STICK_UP] =
@@ -432,8 +431,6 @@ void gamepad_release_keys(void)
 {
     for (int pad = 0; pad < GDOX_MAX_GAMEPADS; pad++)
         release_keys(pad);
-
-    notified_pads = 0;
 }
 
 static void disconnect_gamepad(int pad)
@@ -442,7 +439,6 @@ static void disconnect_gamepad(int pad)
         emu_get_core()->GetVirtualKeyboard()->Close();
 
     release_keys(pad);
-    notified_pads &= ~(1u << pad);
 
     for (int i = 0; i < config_HotkeyIndex_COUNT; i++)
     {
@@ -682,19 +678,33 @@ void gamepad_get_binding(int pad, int input, Gamepad_Binding* binding)
     }
 }
 
+bool gamepad_has_automatic_mapping(int pad)
+{
+    const GDOX_Gamepad_Game* base = emu_game_get_base_gamepad(pad);
+    if (!IsValidPointer(base) || !emu_game_is_from_database() || gamepad_get_use(pad) != GDOX_GAMEPAD_USE_KEYS)
+        return false;
+
+    const GDOX_Gamepad_Game& changes = emu_game_get_disk()->GetOverrides().GetInfo().gamepads[pad];
+    int mouse = gamepad_get_mouse(pad);
+    for (int i = 0; i < GDOX_GAMEPAD_INPUT_COUNT; i++)
+    {
+        if (automatic_input(*base, changes, mouse, i) && find_shortcut(pad, i) < 0)
+            return true;
+    }
+
+    return false;
+}
+
 void gamepad_update_keys(void)
 {
     bool active = !gui_in_use && !gui_dialog_in_use && !emu_key_mapper_is_open() && !emu_is_empty();
-    bool notify = config_input.automatic_gamepad_mapping == config_GamepadMapping_Notify;
     VirtualKeyboard* keyboard = emu_get_core()->GetVirtualKeyboard();
-    u32 mapped_pads = 0;
 
     for (int pad = 0; pad < GDOX_MAX_GAMEPADS; pad++)
     {
         if (!keyboard->IsPadCaptured(pad))
             continue;
 
-        mapped_pads |= notified_pads & (1u << pad);
         if (pad == keyboard->GetPad() && (!active || !SDL_GetKeyboardFocus()))
             keyboard->ReleaseAll();
         else
@@ -730,30 +740,13 @@ void gamepad_update_keys(void)
         {
             mapping.targets[i] = game && game->targets[i] >= 0 ? game->targets[i] : user.targets[i];
 
-            bool pressed = (state.buttons & (1u << i)) != 0;
-            bool check_mapping = notify && !(mapped_pads & (1u << pad));
-
-            if (base && (pressed || check_mapping) && automatic_input(*base, changes, mapping.mouse, i))
-            {
-                if (find_shortcut(pad, i) >= 0)
-                    state.buttons &= ~(1u << i);
-                else
-                    mapped_pads |= 1u << pad;
-            }
+            if (base && (state.buttons & (1u << i)) && automatic_input(*base, changes, mapping.mouse, i) &&
+                find_shortcut(pad, i) >= 0)
+                state.buttons &= ~(1u << i);
         }
 
         emu_gamepad_update(pad, state, mapping);
     }
-
-    if (active && notify && mapped_pads && !notified_pads)
-    {
-        gui_notify(gui_NotificationInfo, ICON_MD_GAMEPAD, "Gamepad mapping loaded",
-            format_string("%s (Keyboard and Mouse)\nSome commands may need the keyboard.", emu_game_get_name()).c_str(),
-            "gamepad_mapping");
-    }
-
-    if (active)
-        notified_pads = notify ? mapped_pads : 0;
 }
 
 static bool is_shortcut_handled_by_lower_port(int controller, int shortcut)
@@ -775,9 +768,11 @@ static bool is_shortcut_handled_by_lower_port(int controller, int shortcut)
 static void notify_gamepad(int player, SDL_Gamepad* controller, bool connected)
 {
     const char* name = SDL_GetGamepadName(controller);
-    char detail[256];
-    snprintf(detail, sizeof(detail), "Host Gamepad %d: %s", player + 1, IsValidPointer(name) ? name : "Unknown");
-    gui_notify(gui_NotificationInfo, ICON_MD_GAMEPAD, connected ? "Gamepad connected" : "Gamepad disconnected", detail);
+    bool mapped = connected && emu_is_powered_on() && gamepad_has_automatic_mapping(player);
+    std::string title = format_string("%s %s", name ? name : "Gamepad", connected ? "connected" : "disconnected");
+    std::string detail = format_string("Player %d%s", player + 1, mapped ? " · Automatic mapping active" : "");
+    gui_notify(gui_NotificationInfo, ICON_MD_GAMEPAD, title.c_str(), detail.c_str(),
+        player == 0 ? "gamepad1" : "gamepad2");
 }
 
 void gamepad_get_state(int pad, GDOX_Gamepad_State* state)

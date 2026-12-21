@@ -834,6 +834,9 @@ static void menu_emulator(void)
                 ImGui::EndMenu();
             }
 
+            if (ImGui::MenuItem("History..."))
+                gui_notifications_open_history();
+
             ImGui::Separator();
 
             if (ImGui::BeginMenu("Drive Activity"))
@@ -2828,24 +2831,16 @@ static void menu_input(void)
         if (ImGui::MenuItem("Gamepad Layout...", config_hotkeys[config_HotkeyIndex_GamepadLayout].str))
             gui_toggle_gamepad_layout();
 
-        if (ImGui::BeginMenu("Automatic Gamepad Mapping"))
+        if (ImGui::MenuItem("Automatic Gamepad Mapping", NULL, &config_input.automatic_gamepad_mapping))
+            gamepad_release_keys();
+
+        if (ImGui::IsItemHovered())
         {
-            const char* modes = "Off\0On\0On with Notification\0";
-            ImGui::PushItemWidth(get_combo_items_width(modes));
-            if (ImGui::Combo("##automatic_gamepad_mapping", &config_input.automatic_gamepad_mapping, modes))
-                gamepad_release_keys();
-            ImGui::PopItemWidth();
-
-            if (ImGui::IsItemHovered())
-            {
-                ImGui::BeginTooltip();
-                ImGui::Text("Use recommended keyboard and mouse controls from the game database.");
-                ImGui::Text("Your per-game changes and gamepad shortcuts take priority.");
-                ImGui::Text("Off keeps mappings from your own descriptors.");
-                ImGui::EndTooltip();
-            }
-
-            ImGui::EndMenu();
+            ImGui::BeginTooltip();
+            ImGui::Text("Use recommended keyboard and mouse controls from the game database.");
+            ImGui::Text("Your per-game changes and gamepad shortcuts take priority.");
+            ImGui::Text("Off keeps mappings from your own descriptors.");
+            ImGui::EndTooltip();
         }
 
         ImGui::EndMenu();

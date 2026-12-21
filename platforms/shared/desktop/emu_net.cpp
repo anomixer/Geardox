@@ -266,12 +266,12 @@ static void notify_events(void)
         {
             case NET_SESSION_EVENT_JOINED:
                 emu_get_core()->GetNetworkPort()->DeliverSerialResync();
-                gui_notify(gui_NotificationInfo, ICON_MD_LAN, event.text, NULL, "network");
+                gui_notify(gui_NotificationInfo, ICON_MD_LAN, event.text, NULL, "network_peer");
                 break;
             case NET_SESSION_EVENT_LEFT:
                 emu_get_core()->GetNetworkPort()->DeliverSerialDisconnect(event.machine);
                 emu_get_core()->GetNetworkPort()->DeliverSerialResync();
-                gui_notify(gui_NotificationInfo, ICON_MD_LAN, event.text, NULL, "network");
+                gui_notify(gui_NotificationInfo, ICON_MD_LAN, event.text, NULL, "network_peer");
                 break;
             case NET_SESSION_EVENT_CONNECTED:
             {
@@ -291,11 +291,11 @@ static void notify_events(void)
                 break;
             case NET_SESSION_EVENT_DUPLICATE:
                 gui_notify(gui_NotificationWarning, ICON_MD_LAN, "Two machines share one network address", event.text,
-                    "network", gui_NotificationDurationLong);
+                    "network_address", gui_NotificationDurationLong);
                 break;
             case NET_SESSION_EVENT_SERIAL:
-                gui_notify(gui_NotificationWarning, ICON_MD_CABLE, "The serial link is unconnected", event.text, "network",
-                    gui_NotificationDurationLong);
+                gui_notify(gui_NotificationWarning, ICON_MD_CABLE, "The serial link is unconnected", event.text,
+                    "network_serial", gui_NotificationDurationLong);
                 break;
         }
     }
