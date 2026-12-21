@@ -182,9 +182,17 @@ NetSession* emu_net_get_session(void)
     return session;
 }
 
-void emu_net_state_loaded(void)
+void emu_net_clear_queues(void)
 {
     emu_get_core()->GetNetworkPort()->Clear();
+
+    if (IsValidPointer(session))
+        session->ClearSerial();
+}
+
+void emu_net_state_loaded(void)
+{
+    emu_net_clear_queues();
 
     if (!emu_net_is_connected() || state_notice)
         return;

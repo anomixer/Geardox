@@ -21,8 +21,8 @@
 
 #include "emu.h"
 #include "emu_hard_disk.h"
+#include "emu_net.h"
 #include "config.h"
-#include "events.h"
 #include "geardox.h"
 #include "common/memory_stream.h"
 #include "audio/audio.h"
@@ -87,6 +87,7 @@ static int count = 0;
 static int frame_accum = 0;
 static int required_memory_mb = 0;
 static bool active = false;
+static bool network_reset_pending = false;
 static int seek_age = -1;
 static int work_age = -1;
 static u64 pop_target = 0;
@@ -155,6 +156,7 @@ void rewind_destroy(void)
     release_storage();
     frame_accum = 0;
     active = false;
+    network_reset_pending = false;
     seek_age = -1;
 }
 
@@ -375,12 +377,23 @@ bool rewind_pop(double seconds)
 
     bool ok = load_snapshot(newest, 0);
     drop_newest();
+
+    Video* video = emu_get_core()->GetVideo();
+    if (ok && (count > 0) && video->HasVoodoo())
+        memset(video->GetVoodoo()->GetTrex()->GetDirtyPages(), 1, VOODOO_TREX_PAGES);
+
     update_keyframe_debt();
     return ok;
 }
 
 void rewind_commit_seek(void)
 {
+    if (network_reset_pending)
+    {
+        emu_net_clear_queues();
+        network_reset_pending = false;
+    }
+
     if (seek_age > 0)
     {
         if (work_age == seek_age)
@@ -986,6 +999,8 @@ static bool load_snapshot(const u8* blob, int age)
 
         emu_debug_state_restored();
         emu_hard_disk_state_loaded(true);
+        emu_net_state_loaded();
+        network_reset_pending = true;
         emu_get_core()->GetI386()->SetDisassemblerCallStack(call_stacks[index]);
         emu_get_core()->GetVideo()->SetFrameSize(snapshot->screen_width, snapshot->screen_height,
             snapshot->display_width, snapshot->display_height);
@@ -993,7 +1008,7 @@ static bool load_snapshot(const u8* blob, int age)
 #if defined(REWIND_CHECK)
         check_picture(age);
 #endif
-        events_sync_input();
+        emu_input_state_restored();
     }
 
     return ok;

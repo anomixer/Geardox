@@ -45,6 +45,8 @@ EXTERN void emu_game_prepare_thread(void);
 EXTERN bool emu_game_start(bool auto_state);
 EXTERN bool emu_game_close(bool force = false);
 EXTERN bool emu_game_is_open(void);
+EXTERN const GDOX_Game_Info& emu_game_get_info(void);
+EXTERN int emu_game_get_aspect_ratio(void);
 EXTERN const char* emu_game_get_name(void);
 EXTERN const char* emu_game_get_error(void);
 EXTERN void emu_game_set_target(int target);

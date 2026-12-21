@@ -2435,6 +2435,8 @@ enum retro_mod
  */
 #define RETRO_ENVIRONMENT_GET_SAVESTATE_CONTEXT (72 | RETRO_ENVIRONMENT_EXPERIMENTAL)
 
+#define RETRO_ENVIRONMENT_GET_EXECUTION_PHASE (106 | RETRO_ENVIRONMENT_EXPERIMENTAL)
+
 /**
  * Before calling \c SET_HW_RENDER_CONTEXT_NEGOTIATION_INTERFACE, will query which interface is supported.
  *
@@ -6772,6 +6774,14 @@ enum retro_savestate_context
     * Do not use.
     */
    RETRO_SAVESTATE_CONTEXT_UNKNOWN                = INT_MAX
+};
+
+enum retro_execution_phase
+{
+   RETRO_EXECUTION_PHASE_RETAINED    = 0,
+   RETRO_EXECUTION_PHASE_REPLAY      = 1,
+   RETRO_EXECUTION_PHASE_SPECULATIVE = 2,
+   RETRO_EXECUTION_PHASE_UNKNOWN     = INT_MAX
 };
 
 /** @} */

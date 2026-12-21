@@ -51,6 +51,7 @@ public:
     void Init(GDOX_Key_Event_Fn callback, void* context);
     void HostKeyPressed(u16 usage);
     void HostKeyReleased(u16 usage);
+    void SetVirtualKey(GDOX_Keys key, bool pressed);
     void PadKeyPressed(GDOX_Keys key);
     void PadKeyReleased(GDOX_Keys key);
     void IgnoreHostKey(u16 usage);

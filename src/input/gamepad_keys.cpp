@@ -162,6 +162,8 @@ void GamepadKeys::ClearGame(GDOX_Gamepad_Game* game)
 {
     game->use = -1;
     game->mouse = -1;
+    game->mouse_speed = -1;
+    game->mouse_dead_zone = -1;
 
     for (int i = 0; i < GDOX_GAMEPAD_INPUT_COUNT; i++)
         game->targets[i] = -1;

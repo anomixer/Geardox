@@ -95,6 +95,9 @@ static char retro_game_path[4096];
 static bool content_loaded = false;
 static bool secondary_instance = false;
 static bool primary_instance = false;
+static bool execution_phase_supported = false;
+static bool legacy_run_ahead = false;
+static bool retained_hidden = false;
 static std::string temp_path;
 static int shutdown_retry = 0;
 
@@ -116,9 +119,16 @@ static int current_screen_height = 0;
 static float current_aspect_ratio = 0.0f;
 static float current_fps = 60.0f;
 static u8* network_frame = NULL;
+static u32* keyboard_frame = NULL;
+static int keyboard_button_option = -1;
+static int keyboard_button = -1;
+static bool keyboard_button_down = false;
+static bool keyboard_mouse_blocked = false;
+static bool keyboard_option_top = false;
 static int serial_link_option = 0;
 static int serial_link_visible = -1;
 static float aspect_ratio = 0.0f;
+static bool native_resolution = true;
 static int frameskip_type = 0;
 static unsigned frameskip_threshold = 33;
 static unsigned frameskip_counter = 0;
@@ -244,7 +254,8 @@ static void clear_keyboard_state(void);
 static void save_input_state(u8* data);
 static void load_input_state(const u8* data);
 static void poll_input(void);
-static void apply_input(void);
+static void apply_input(bool speculative);
+static void present_frame(const u8* frame, const retro_game_geometry& geometry);
 static void apply_joystick(void);
 static void apply_gamepad_keys(void);
 static void apply_dead_zone(int x, int y, s16& out_x, s16& out_y);
@@ -281,7 +292,7 @@ static void disk_close_open_drive(int drive);
 static void disk_sync(void);
 static void disk_clear(void);
 static void disk_shift_entry(int& entry, unsigned index, int delta);
-static bool mount_state_media(const GDOX_SaveState_Media& media);
+static bool mount_state_media(const GDOX_SaveState_Media& media, const char** error);
 static bool mount_entries(const int* entries);
 static int find_floppy_entry(u32 crc);
 static int find_cdrom_entry(u32 crc);
@@ -480,6 +491,8 @@ void retro_init(void)
     uint64_t quirks = RETRO_SERIALIZATION_QUIRK_ENDIAN_DEPENDENT;
     environ_cb(RETRO_ENVIRONMENT_SET_SERIALIZATION_QUIRKS, &quirks);
 
+    execution_phase_supported = true;
+
     memset(&midi_interface, 0, sizeof(midi_interface));
     midi_supported = environ_cb(RETRO_ENVIRONMENT_GET_MIDI_INTERFACE, &midi_interface) &&
         IsValidPointer(midi_interface.output_enabled) && IsValidPointer(midi_interface.write);
@@ -495,6 +508,9 @@ void retro_deinit(void)
     libretro_net_deinit();
     SafeDeleteArray(frame_buffer);
     SafeDeleteArray(network_frame);
+    SafeDeleteArray(keyboard_frame);
+    keyboard_button_option = -1;
+    keyboard_button = -1;
     SafeDelete(core);
     MediaFile::SetVfsInterface(NULL);
 
@@ -510,6 +526,7 @@ void retro_deinit(void)
     current_screen_width = 0;
     current_screen_height = 0;
     current_aspect_ratio = 0.0f;
+    native_resolution = true;
     current_fps = 60.0f;
     aspect_ratio = 0.0f;
     frameskip_type = 0;
@@ -549,6 +566,8 @@ void retro_reset(void)
 
     log_cb(RETRO_LOG_DEBUG, "Resetting...\n");
 
+    legacy_run_ahead = false;
+    retained_hidden = false;
     check_variables();
     // Model, CPU, RAM, video card and the Voodoo are hardware: the core only
     // reads them when it powers the machine on. check_variables() alone leaves
@@ -586,6 +605,12 @@ void retro_set_controller_port_device(unsigned port, unsigned device)
             log_cb(RETRO_LOG_DEBUG, "retro_set_controller_port_device invalid port number: %u\n", port);
 
         return;
+    }
+
+    if (core && port == 0 && input_devices[port] != device)
+    {
+        core->GetVirtualKeyboard()->Close();
+        keyboard_button_down = false;
     }
 
     input_devices[port] = device;
@@ -631,18 +656,45 @@ static void request_shutdown(void)
     environ_cb(RETRO_ENVIRONMENT_SHUTDOWN, NULL);
 }
 
-static bool speculative_frame(int av_enable)
+static int savestate_context(void)
 {
-    if (av_enable & RETRO_AV_ENABLE_HARD_DISABLE_AUDIO)
-        return true;
-
-    if (av_enable & RETRO_AV_ENABLE_AUDIO)
-        return false;
-
     int context = RETRO_SAVESTATE_CONTEXT_NORMAL;
-    return environ_cb(RETRO_ENVIRONMENT_GET_SAVESTATE_CONTEXT, &context) &&
-        ((context == RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_INSTANCE) ||
-        (context == RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_BINARY));
+    if (environ_cb(RETRO_ENVIRONMENT_GET_SAVESTATE_CONTEXT, &context))
+        return context;
+
+    int av_enable = 0;
+    if (environ_cb(RETRO_ENVIRONMENT_GET_AUDIO_VIDEO_ENABLE, &av_enable) && (av_enable & RETRO_AV_ENABLE_FAST_SAVESTATES))
+        return RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_INSTANCE;
+
+    return RETRO_SAVESTATE_CONTEXT_NORMAL;
+}
+
+static retro_execution_phase execution_phase(int av_enable)
+{
+    if (execution_phase_supported)
+    {
+        retro_execution_phase phase = RETRO_EXECUTION_PHASE_UNKNOWN;
+        if (environ_cb(RETRO_ENVIRONMENT_GET_EXECUTION_PHASE, &phase) && (phase != RETRO_EXECUTION_PHASE_UNKNOWN))
+            return phase;
+
+        execution_phase_supported = false;
+    }
+
+    if (legacy_run_ahead)
+    {
+        if (av_enable & (RETRO_AV_ENABLE_AUDIO | RETRO_AV_ENABLE_VIDEO))
+            legacy_run_ahead = false;
+
+        return RETRO_EXECUTION_PHASE_SPECULATIVE;
+    }
+
+    if (av_enable & RETRO_AV_ENABLE_HARD_DISABLE_AUDIO)
+        return RETRO_EXECUTION_PHASE_SPECULATIVE;
+
+    if (!(av_enable & RETRO_AV_ENABLE_AUDIO) && (savestate_context() != RETRO_SAVESTATE_CONTEXT_NORMAL))
+        return RETRO_EXECUTION_PHASE_REPLAY;
+
+    return RETRO_EXECUTION_PHASE_RETAINED;
 }
 
 void retro_run(void)
@@ -652,14 +704,24 @@ void retro_run(void)
     if (!environ_cb(RETRO_ENVIRONMENT_GET_AUDIO_VIDEO_ENABLE, &av_enable))
         av_enable = RETRO_AV_ENABLE_VIDEO | RETRO_AV_ENABLE_AUDIO;
 
-    bool speculative = speculative_frame(av_enable);
+    if (!primary_instance && !secondary_instance)
+    {
+        secondary_instance = (av_enable & RETRO_AV_ENABLE_HARD_DISABLE_AUDIO) != 0;
+        primary_instance = !secondary_instance;
+    }
+
+    retro_execution_phase phase = execution_phase(av_enable);
+    bool repeated = secondary_instance || (phase != RETRO_EXECUTION_PHASE_RETAINED);
+
+    if (!repeated)
+        retained_hidden = (av_enable & (RETRO_AV_ENABLE_AUDIO | RETRO_AV_ENABLE_VIDEO)) == 0;
 
     if (shutdown_retry > 0)
     {
         input_poll_cb();
         video_cb(frame_buffer, runtime_info.screen_width, runtime_info.screen_height, runtime_info.screen_width * sizeof(u32));
 
-        if (speculative)
+        if (repeated)
             return;
 
         if (shutdown_retry == 1)
@@ -679,13 +741,7 @@ void retro_run(void)
         update_frameskip();
 
     poll_input();
-    apply_input();
-
-    if (!primary_instance && !secondary_instance)
-    {
-        secondary_instance = (av_enable & RETRO_AV_ENABLE_HARD_DISABLE_AUDIO) != 0;
-        primary_instance = !secondary_instance;
-    }
+    apply_input(repeated && !secondary_instance);
 
     bool render = (av_enable & RETRO_AV_ENABLE_VIDEO) != 0;
 
@@ -702,7 +758,6 @@ void retro_run(void)
             frameskip_counter = 0;
     }
 
-    audio_sample_count = 0;
     bool powered = core->IsPoweredOn();
     int boost = network_boost();
     bool frame_ended = true;
@@ -711,36 +766,35 @@ void retro_run(void)
     if (!environ_cb(RETRO_ENVIRONMENT_GET_FASTFORWARDING, &fast))
         fast = false;
 
-    bool hidden = (av_enable & (RETRO_AV_ENABLE_AUDIO | RETRO_AV_ENABLE_VIDEO)) == 0;
-    bool restored = (midi_restores & 1) != 0;
-    bool discard_midi = speculative || (hidden && !fast && !restored);
+    bool keep_audio = retained_hidden && (phase == RETRO_EXECUTION_PHASE_SPECULATIVE);
+    int midi_enable = retained_hidden && !fast ? av_enable | RETRO_AV_ENABLE_AUDIO : av_enable;
     MidiOut* midi = core->GetAudio()->GetMidiOut();
     MidiOut::MidiOut_Capture capture = midi->GetCapture();
 
-    if (discard_midi)
+    if (repeated)
         midi->SetCapture(MidiOut::MIDI_OUT_CAPTURE_OFF);
     else
-        midi_begin_frame(av_enable, fast);
+        midi_begin_frame(midi_enable, fast);
 
-    libretro_net_begin_run(av_enable);
+    libretro_net_begin_run(repeated);
 
     if (libretro_net_is_active())
     {
         u32 frame_clocks = (u32)((double)GDOX_MACHINE_CLOCK_RATE * runtime_info.frame_time / 1000.0);
         core->RunToFrameSlice(frame_buffer, audio_buf, &audio_sample_count, render, frame_clocks / (u32)boost, &frame_ended);
     }
+    else if (keep_audio)
+        core->RunToFrame(frame_buffer, NULL, NULL, render);
     else
         core->RunToFrame(frame_buffer, audio_buf, &audio_sample_count, render);
 
     libretro_net_end_run();
 
-    if (discard_midi)
+    if (repeated)
         midi->SetCapture(capture);
     else
-        midi_end_frame(av_enable, audio_sample_count / 2);
-
-    if (!secondary_instance && !speculative)
     {
+        midi_end_frame(midi_enable, audio_sample_count / 2);
         key_map_update();
         floppy_update();
         hard_disk_update();
@@ -753,14 +807,14 @@ void retro_run(void)
     retro_system_av_info info;
     get_system_av_info(&info);
     bool fps_changed = fabsf((float)info.timing.fps - current_fps) > 0.1f;
-    bool geometry_changed = (runtime_info.screen_width != current_screen_width) ||
-                            (runtime_info.screen_height != current_screen_height) ||
+    bool geometry_changed = ((int)info.geometry.base_width != current_screen_width) ||
+                            ((int)info.geometry.base_height != current_screen_height) ||
                             (info.geometry.aspect_ratio != current_aspect_ratio);
 
     if (fps_changed || geometry_changed)
     {
-        current_screen_width = runtime_info.screen_width;
-        current_screen_height = runtime_info.screen_height;
+        current_screen_width = info.geometry.base_width;
+        current_screen_height = info.geometry.base_height;
         current_aspect_ratio = info.geometry.aspect_ratio;
         current_fps = (float)info.timing.fps;
 
@@ -780,11 +834,10 @@ void retro_run(void)
 
     if (!frame_ended && !libretro_supports_dupe)
     {
-        video_cb(IsValidPointer(network_frame) ? network_frame : frame_buffer, runtime_info.screen_width,
-            runtime_info.screen_height, runtime_info.screen_width * sizeof(u32));
+        present_frame(IsValidPointer(network_frame) ? network_frame : frame_buffer, info.geometry);
     }
     else if (!frame_ended)
-        video_cb(NULL, runtime_info.screen_width, runtime_info.screen_height, runtime_info.screen_width * sizeof(u32));
+        present_frame(NULL, info.geometry);
     else
     {
         if (libretro_net_is_active() && !libretro_supports_dupe && render)
@@ -795,8 +848,7 @@ void retro_run(void)
             memcpy(network_frame, frame_buffer, (size_t)runtime_info.screen_width * runtime_info.screen_height * sizeof(u32));
         }
 
-        video_cb((render || !libretro_supports_dupe) ? frame_buffer : NULL, runtime_info.screen_width,
-            runtime_info.screen_height, runtime_info.screen_width * sizeof(u32));
+        present_frame((render || !libretro_supports_dupe) ? frame_buffer : NULL, info.geometry);
     }
 
     if (core->GetKeyMapper()->IsOpen())
@@ -806,7 +858,7 @@ void retro_run(void)
         audio_sample_count = frames * 2;
     }
 
-    if (audio_sample_count > 0)
+    if ((av_enable & RETRO_AV_ENABLE_AUDIO) && (audio_sample_count > 0))
         audio_batch_cb(audio_buf, audio_sample_count / 2);
 }
 
@@ -838,39 +890,112 @@ size_t retro_serialize_size(void)
     return savestate_capacity > 0 ? savestate_capacity + INPUT_STATE_SIZE + sizeof(u32) : 0;
 }
 
+static bool report_error(const char* message, const char* path = NULL)
+{
+    if (path)
+    {
+        log_cb(RETRO_LOG_ERROR, "%s: %s\n", message, path);
+        std::string text = std::string(message) + ": " + get_file_name(path, false);
+        show_message(text.c_str(), 4, RETRO_LOG_ERROR);
+    }
+    else
+    {
+        log_cb(RETRO_LOG_ERROR, "%s\n", message);
+        show_message(message, 4, RETRO_LOG_ERROR);
+    }
+
+    return false;
+}
+
+static bool state_error(const char* message)
+{
+    if (!secondary_instance && (savestate_context() == RETRO_SAVESTATE_CONTEXT_NORMAL))
+        return report_error(message);
+
+    return false;
+}
+
+static bool state_size_error(const u8* buffer, size_t size)
+{
+    const char* invalid = "The save state is incomplete or incompatible with this Geardox core.";
+    const size_t overhead = k_state_device_capacity + INPUT_STATE_SIZE + sizeof(u32);
+
+    if (size <= overhead || size == retro_serialize_size())
+        return state_error(invalid);
+
+    size_t length = read_u32_le(buffer + size - sizeof(u32));
+    GDOX_SaveState_Header_Libretro header;
+
+    if (length < sizeof(header) || length > size - INPUT_STATE_SIZE - sizeof(u32))
+        return state_error(invalid);
+
+    memcpy(&header, buffer + length - sizeof(header), sizeof(header));
+    if (header.magic != GDOX_SAVESTATE_MAGIC || header.version != GDOX_SAVESTATE_VERSION)
+        return state_error(invalid);
+
+    for (int i = 0; i < GDOX_MACHINE_RAM_SIZE_COUNT; i++)
+    {
+        int mb = k_machine_ram_sizes_mb[i];
+        if (size - overhead == (size_t)mb * 1024 * 1024)
+            return state_error(format_string("This state needs %d MB of RAM. Check Main RAM and reopen the content.",
+                mb).c_str());
+    }
+
+    return state_error(invalid);
+}
+
 bool retro_serialize(void *data, size_t size)
 {
     u8* buffer = reinterpret_cast<u8*>(data);
     size_t core_size = savestate_capacity;
 
-    if (!data || !savestate_capacity || (size < retro_serialize_size()) || !core->SaveState(buffer, core_size))
-        return false;
+    if (!savestate_capacity || !core->IsPoweredOn())
+        return state_error("Unable to save state. Start the machine first.");
+
+    if (!data || size < retro_serialize_size())
+        return state_error("The frontend provided too little space for this save state.");
+
+    if (!core->SaveState(buffer, core_size))
+        return state_error(core->GetStateError()[0] ? core->GetStateError() : "Geardox could not save the machine state.");
 
     save_input_state(buffer + core_size);
     memset(buffer + core_size + INPUT_STATE_SIZE, 0, savestate_capacity - core_size);
     write_u32_le(buffer + savestate_capacity + INPUT_STATE_SIZE, (u32)core_size);
+
+    if (!execution_phase_supported && retained_hidden)
+        legacy_run_ahead = savestate_context() == RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_INSTANCE;
+
     return true;
 }
 
 bool retro_unserialize(const void *data, size_t size)
 {
+    legacy_run_ahead = false;
+    retained_hidden = false;
+
     const u8* buffer = reinterpret_cast<const u8*>(data);
 
-    if (!data || !savestate_capacity || (size < retro_serialize_size()))
-        return false;
+    if (!savestate_capacity || !core->IsPoweredOn())
+        return state_error("Unable to load state. Start the machine first.");
+
+    if (!data || !size)
+        return state_error("The save state is empty.");
+
+    if (size < retro_serialize_size())
+        return state_size_error(buffer, size);
 
     size_t core_size = read_u32_le(buffer + savestate_capacity + INPUT_STATE_SIZE);
 
     if ((core_size < sizeof(GDOX_SaveState_Header_Libretro)) || (core_size > savestate_capacity))
-        return false;
+        return state_size_error(buffer, size);
 
-    int context = RETRO_SAVESTATE_CONTEXT_NORMAL;
-    bool known = environ_cb(RETRO_ENVIRONMENT_GET_SAVESTATE_CONTEXT, &context);
+    int context = savestate_context();
 
     if (!primary_instance && (context == RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_BINARY))
         secondary_instance = true;
 
     GDOX_SaveState_Media media = {};
+    const char* media_error = NULL;
     bool loaded = core->LoadState(buffer, core_size, &media, secondary_instance);
 
     if (!loaded && media.valid)
@@ -880,7 +1005,7 @@ bool retro_unserialize(const void *data, size_t size)
         int drive = open_drive;
         int entry = open_entry;
         memcpy(entries, drive_entry, sizeof(entries));
-        loaded = mount_state_media(media) && core->LoadState(buffer, core_size, NULL, secondary_instance);
+        loaded = mount_state_media(media, &media_error) && core->LoadState(buffer, core_size, NULL, secondary_instance);
 
         if (loaded)
             disk_sync();
@@ -910,13 +1035,6 @@ bool retro_unserialize(const void *data, size_t size)
         }
 
         hard_disk_state_warned = changed;
-        int av_enable = 0;
-
-        bool fast_states = environ_cb(RETRO_ENVIRONMENT_GET_AUDIO_VIDEO_ENABLE, &av_enable) &&
-            ((av_enable & RETRO_AV_ENABLE_FAST_SAVESTATES) != 0);
-
-        if (!known && fast_states)
-            context = RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_INSTANCE;
 
         if (context == RETRO_SAVESTATE_CONTEXT_NORMAL)
         {
@@ -925,9 +1043,23 @@ bool retro_unserialize(const void *data, size_t size)
             if (midi_output || core->GetAudio()->GetMidiSynth()->IsActive())
                 core->GetAudio()->GetMidiOut()->Sync();
         }
+
+        return true;
     }
 
-    return loaded;
+    if (media_error)
+        return state_error(media_error);
+
+    GDOX_Machine_Config machine;
+    const char* differences = core->GetStateMachine(&machine);
+    if (differences)
+    {
+        std::string message = format_string("Saved on a %s with %u MB of RAM. Match the original settings (%s) "
+            "and reopen the content.", k_machine_profiles[machine.model].name, machine.ram_size / (1024 * 1024), differences);
+        return state_error(message.c_str());
+    }
+
+    return state_error(core->GetStateError());
 }
 
 void *retro_get_memory_data(unsigned id)
@@ -976,10 +1108,7 @@ static bool load_content(const char* path)
     enum retro_pixel_format fmt = RETRO_PIXEL_FORMAT_XRGB8888;
 
     if (!environ_cb(RETRO_ENVIRONMENT_SET_PIXEL_FORMAT, &fmt))
-    {
-        log_cb(RETRO_LOG_ERROR, "XRGB8888 is not supported.\n");
-        return false;
-    }
+        return report_error("Geardox needs XRGB8888 video. Try a different video driver.");
 
     check_variables();
 
@@ -1018,9 +1147,8 @@ static bool load_content(const char* path)
 
     if (!core->PowerOn())
     {
-        log_cb(RETRO_LOG_ERROR, "Unable to power on the machine\n");
         unload_content();
-        return false;
+        return report_error("Geardox could not start the machine.");
     }
 
     report_machine();
@@ -1097,6 +1225,7 @@ static void unload_content(void)
 
     cmos_shared_active = false;
     core->GetKeyMapper()->Close();
+    core->GetVirtualKeyboard()->Close();
 
     if (!secondary_instance)
         key_map_save();
@@ -1131,6 +1260,8 @@ static void unload_content(void)
     temp_path.clear();
     secondary_instance = false;
     primary_instance = false;
+    legacy_run_ahead = false;
+    retained_hidden = false;
 
     content_loaded = false;
     retro_game_path[0] = 0;
@@ -1194,8 +1325,6 @@ static void report_machine(void)
     show_message(message, 2, report.warning_count > 0 ? RETRO_LOG_WARN : RETRO_LOG_INFO);
 }
 
-// The frames RetroArch throws away for runahead have their audio off, and their MIDI goes with it. RetroArch rewinds
-// with ordinary loads, so loads before two frames in a row are a rewind and play no notes
 static void midi_begin_frame(int av_enable, bool fast)
 {
     MidiOut* midi = core->GetAudio()->GetMidiOut();
@@ -1463,8 +1592,8 @@ static void show_message(const char* message, unsigned priority, enum retro_log_
         msg.target = RETRO_MESSAGE_TARGET_OSD;
         msg.type = RETRO_MESSAGE_TYPE_NOTIFICATION;
         msg.progress = -1;
-        environ_cb(RETRO_ENVIRONMENT_SET_MESSAGE_EXT, &msg);
-        return;
+        if (environ_cb(RETRO_ENVIRONMENT_SET_MESSAGE_EXT, &msg))
+            return;
     }
 
     struct retro_message msg = {};
@@ -1511,7 +1640,7 @@ static void network_event(int event, int machine)
                     break;
                 }
 
-                show_message("Network session: restart the content to connect the network devices", 4, RETRO_LOG_WARN);
+                show_message("Choose Quick Menu > Restart to connect the network devices.", 4, RETRO_LOG_WARN);
                 break;
             }
 
@@ -1537,16 +1666,69 @@ static void network_event(int event, int machine)
     }
 }
 
+static void present_frame(const u8* frame, const retro_game_geometry& geometry)
+{
+    int width = (int)geometry.base_width;
+    int height = (int)geometry.base_height;
+    VirtualKeyboard* keyboard = core->GetVirtualKeyboard();
+
+    if (frame && keyboard->IsOpen() && width > 0 && height > 0)
+    {
+        if (!IsValidPointer(keyboard_frame))
+            keyboard_frame = new u32[GDOX_MAX_FRAME_BUFFER_WIDTH * GDOX_MAX_FRAME_BUFFER_HEIGHT];
+
+        int scale_x = width / runtime_info.screen_width;
+        int scale_y = height / runtime_info.screen_height;
+        const u32* source = (const u32*)frame;
+
+        for (int y = 0; y < runtime_info.screen_height; y++, source += runtime_info.screen_width)
+        {
+            u32* row = keyboard_frame + y * scale_y * width;
+            if (scale_x == 1)
+                memcpy(row, source, width * sizeof(u32));
+            else
+            {
+                for (int x = 0; x < runtime_info.screen_width; x++)
+                {
+                    for (int i = 0; i < scale_x; i++)
+                        row[x * scale_x + i] = source[x];
+                }
+            }
+
+            for (int i = 1; i < scale_y; i++)
+                memcpy(row + i * width, row, width * sizeof(u32));
+        }
+
+        int panel = (height * VirtualKeyboard::Height + VirtualKeyboard::ScreenHeight / 2) / VirtualKeyboard::ScreenHeight;
+        int top = keyboard->IsTop() ? 0 : height - panel;
+        keyboard->Render();
+        keyboard->GetCanvas().Blend(keyboard_frame + top * width, width, panel);
+        frame = (const u8*)keyboard_frame;
+    }
+
+    video_cb(frame, width, height, width * sizeof(u32));
+}
+
 static void get_system_av_info(struct retro_system_av_info* info)
 {
     core->GetRuntimeInfo(runtime_info);
 
     info->geometry.base_width   = runtime_info.screen_width;
     info->geometry.base_height  = runtime_info.screen_height;
+    if (core->GetVirtualKeyboard()->IsOpen() && runtime_info.screen_width > 0 && runtime_info.screen_height > 0)
+    {
+        int width = runtime_info.screen_width;
+        int height = runtime_info.screen_height;
+        info->geometry.base_width *= (VirtualKeyboard::Width + width - 1) / width;
+        info->geometry.base_height *= (VirtualKeyboard::ScreenHeight + height - 1) / height;
+    }
     info->geometry.max_width    = GDOX_MAX_FRAME_BUFFER_WIDTH;
     info->geometry.max_height   = GDOX_MAX_FRAME_BUFFER_HEIGHT;
-    info->geometry.aspect_ratio = aspect_ratio == 0.0f ?
-        (float)runtime_info.display_width / (float)runtime_info.display_height : aspect_ratio;
+    static const float k_ratios[] = { 0.0f, 4.0f / 3.0f, 16.0f / 9.0f, 16.0f / 10.0f };
+    int selected = game_active ? game_disk.GetDescriptor().GetInfo().aspect_ratio : -1;
+    float ratio = selected >= 0 ? k_ratios[selected] : aspect_ratio;
+    info->geometry.aspect_ratio = ratio == 0.0f ?
+        (float)runtime_info.display_width / (float)runtime_info.display_height : ratio;
     info->timing.fps            = 1000.0f / runtime_info.frame_time * (libretro_net_is_active() ? 4.0f : 1.0f);
     info->timing.sample_rate    = GDOX_AUDIO_SAMPLE_RATE;
 }
@@ -1625,6 +1807,12 @@ static void set_input_descriptors(void)
 
     static const char* const k_mouse_stick[GDOX_GAMEPAD_MOUSE_COUNT] =
         { NULL, "Mouse (Left Stick)", "Mouse (Right Stick)", NULL };
+    keyboard_button = keyboard_button_option;
+    if (input_devices[0] == RETRO_DEVICE_NONE)
+        keyboard_button = GDOX_GAMEPAD_INPUT_COUNT;
+    else if (keyboard_button < 0)
+        keyboard_button = GDOX_GAMEPAD_INPUT_L3;
+
     struct retro_input_descriptor descriptors[32];
     int count = 0;
 
@@ -1660,6 +1848,13 @@ static void set_input_descriptors(void)
         }
     }
 
+    if (keyboard_button < GDOX_GAMEPAD_INPUT_COUNT)
+    {
+        struct retro_input_descriptor toggle = { 0, RETRO_DEVICE_JOYPAD, 0, k_retropad_inputs[keyboard_button],
+            "Virtual Keyboard" };
+        descriptors[count++] = toggle;
+    }
+
     count = add_input_descriptors(descriptors, count, 0, k_mouse, (int)(sizeof(k_mouse) / sizeof(k_mouse[0])));
 
     memset(&descriptors[count], 0, sizeof(descriptors[count]));
@@ -1681,6 +1876,8 @@ static int add_input_descriptors(struct retro_input_descriptor* descriptors, int
 
 static void clear_input_state(void)
 {
+    keyboard_button_down = false;
+    keyboard_mouse_blocked = false;
     clear_keyboard_state();
     mouse_remainder_x = 0.0f;
     mouse_remainder_y = 0.0f;
@@ -1731,18 +1928,76 @@ static void poll_input(void)
     }
 }
 
-static void apply_input(void)
+static GDOX_Gamepad_State read_gamepad(unsigned port)
 {
+    GDOX_Gamepad_State state = { };
+    int bits = 0;
+
+    if (libretro_supports_bitmasks)
+        bits = input_state_cb(port, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_MASK);
+    else
+    {
+        for (int i = 0; i <= RETRO_DEVICE_ID_JOYPAD_R3; i++)
+            bits |= input_state_cb(port, RETRO_DEVICE_JOYPAD, 0, i) ? (1 << i) : 0;
+    }
+
+    for (int i = 0; i < GDOX_GAMEPAD_INPUT_LEFT_STICK_UP; i++)
+    {
+        if (bits & (1 << k_retropad_inputs[i]))
+            state.buttons |= 1u << i;
+    }
+
+    for (int a = 0; a < GDOX_GAMEPAD_AXIS_COUNT; a++)
+    {
+        unsigned index = a < 2 ? RETRO_DEVICE_INDEX_ANALOG_LEFT : RETRO_DEVICE_INDEX_ANALOG_RIGHT;
+        unsigned id = (a & 1) == 0 ? RETRO_DEVICE_ID_ANALOG_X : RETRO_DEVICE_ID_ANALOG_Y;
+        state.axes[a] = input_state_cb(port, RETRO_DEVICE_ANALOG, index, id);
+    }
+
+    return state;
+}
+
+static void apply_input(bool speculative)
+{
+    VirtualKeyboard* keyboard = core->GetVirtualKeyboard();
+    bool was_top = keyboard->IsTop();
+
+    if (!speculative)
+    {
+        bool toggle = keyboard_button >= 0 && keyboard_button < GDOX_GAMEPAD_INPUT_COUNT &&
+            input_state_cb(0, RETRO_DEVICE_JOYPAD, 0, k_retropad_inputs[keyboard_button]);
+
+        if (toggle && !keyboard_button_down)
+            keyboard->Toggle(0);
+
+        keyboard_button_down = toggle;
+
+        if (keyboard->IsPadCaptured(0))
+        {
+            float elapsed = runtime_info.frame_time / (libretro_net_is_active() ? 4.0f : 1.0f);
+            keyboard->UpdateGamepad(0, read_gamepad(0), elapsed);
+        }
+    }
+
     apply_joystick();
     apply_gamepad_keys();
-    apply_mouse();
+
+    if (!keyboard->IsOpen() || !speculative)
+        apply_mouse();
+
+    if (!speculative && !secondary_instance && was_top != keyboard->IsTop())
+    {
+        struct retro_variable position = { "geardox_virtual_keyboard_position", keyboard->IsTop() ? "top" : "bottom" };
+        if (environ_cb(RETRO_ENVIRONMENT_SET_VARIABLE, &position))
+            keyboard_option_top = keyboard->IsTop();
+    }
 }
 
 static void apply_joystick(void)
 {
     GDOX_Joystick_State state = { };
 
-    if (IsJoystickDevice(0))
+    if (IsJoystickDevice(0) && !core->GetVirtualKeyboard()->IsPadCaptured(0))
     {
         int bits = 0;
 
@@ -1797,10 +2052,12 @@ static void apply_gamepad_keys(void)
     {
         GDOX_Gamepad_State state = { };
         GDOX_Gamepad_Mapping mapping;
-        bool keys = IsGamepadKeysDevice(port) && !core->GetKeyMapper()->IsOpen();
+        bool keys = IsGamepadKeysDevice(port) && !core->GetKeyMapper()->IsOpen() &&
+            !core->GetVirtualKeyboard()->IsPadCaptured((int)port);
         mapping.mouse = keys ? gamepad_mouse[port] : (int)GDOX_GAMEPAD_MOUSE_OFF;
-        mapping.mouse_speed = gamepad_mouse_speed;
-        mapping.dead_zone = (int)(JOYSTICK_DEAD_ZONE * 100.0f);
+        const GDOX_Gamepad_Game& pad = game_disk.GetDescriptor().GetInfo().gamepads[port];
+        mapping.mouse_speed = game_active && pad.mouse_speed >= 0 ? pad.mouse_speed : gamepad_mouse_speed;
+        mapping.dead_zone = game_active && pad.mouse_dead_zone >= 0 ? pad.mouse_dead_zone : (int)(JOYSTICK_DEAD_ZONE * 100.0f);
 
         for (int i = 0; i < GDOX_GAMEPAD_INPUT_COUNT; i++)
             mapping.targets[i] = GDOX_GAMEPAD_TARGET_NONE;
@@ -1814,28 +2071,9 @@ static void apply_gamepad_keys(void)
 
         if (keys)
         {
-            int bits = 0;
-
-            if (libretro_supports_bitmasks)
-                bits = input_state_cb(port, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_MASK);
-            else
-            {
-                for (int i = 0; i <= RETRO_DEVICE_ID_JOYPAD_R3; i++)
-                    bits |= input_state_cb(port, RETRO_DEVICE_JOYPAD, 0, i) ? (1 << i) : 0;
-            }
-
-            for (int i = 0; i < GDOX_GAMEPAD_INPUT_LEFT_STICK_UP; i++)
-            {
-                if (bits & (1 << k_retropad_inputs[i]))
-                    state.buttons |= 1u << i;
-            }
-
-            for (int a = 0; a < GDOX_GAMEPAD_AXIS_COUNT; a++)
-            {
-                unsigned index = a < 2 ? RETRO_DEVICE_INDEX_ANALOG_LEFT : RETRO_DEVICE_INDEX_ANALOG_RIGHT;
-                unsigned id = (a & 1) == 0 ? RETRO_DEVICE_ID_ANALOG_X : RETRO_DEVICE_ID_ANALOG_Y;
-                state.axes[a] = input_state_cb(port, RETRO_DEVICE_ANALOG, index, id);
-            }
+            state = read_gamepad(port);
+            if (port == 0 && keyboard_button >= 0 && keyboard_button < GDOX_GAMEPAD_INPUT_COUNT)
+                state.buttons &= ~(1U << keyboard_button);
         }
 
         core->GetGamepadKeys()->Update((int)port, state, mapping, move_mouse);
@@ -1861,13 +2099,41 @@ static void apply_dead_zone(int x, int y, s16& out_x, s16& out_y)
 
 static void apply_mouse(void)
 {
+    VirtualKeyboard* keyboard = core->GetVirtualKeyboard();
+    if (keyboard->IsOpen() || keyboard_mouse_blocked)
+    {
+        int dx = input_state_cb(0, RETRO_DEVICE_MOUSE, 0, RETRO_DEVICE_ID_MOUSE_X);
+        int dy = input_state_cb(0, RETRO_DEVICE_MOUSE, 0, RETRO_DEVICE_ID_MOUSE_Y);
+        bool left = input_state_cb(0, RETRO_DEVICE_MOUSE, 0, RETRO_DEVICE_ID_MOUSE_LEFT) != 0;
+        bool right = input_state_cb(0, RETRO_DEVICE_MOUSE, 0, RETRO_DEVICE_ID_MOUSE_RIGHT) != 0;
+        bool touch = input_state_cb(0, RETRO_DEVICE_POINTER, 0, RETRO_DEVICE_ID_POINTER_PRESSED) != 0;
+        keyboard_mouse_blocked = left || right || touch;
+        core->GetInput()->SetMouseButtons(0);
+
+        if (touch)
+        {
+            int x = input_state_cb(0, RETRO_DEVICE_POINTER, 0, RETRO_DEVICE_ID_POINTER_X);
+            int y = input_state_cb(0, RETRO_DEVICE_POINTER, 0, RETRO_DEVICE_ID_POINTER_Y);
+            x = ((x + 32767) * VirtualKeyboard::Width) / 65535;
+            y = ((y + 32767) * VirtualKeyboard::ScreenHeight) / 65535;
+            if (!keyboard->IsTop())
+                y -= VirtualKeyboard::ScreenHeight - VirtualKeyboard::Height;
+            keyboard->SetPointer(x, y, true, right, false);
+        }
+        else
+            keyboard->MovePointer(dx, dy, left, right);
+
+        return;
+    }
+
     if (core->GetKeyMapper()->IsOpen())
     {
         apply_key_mapper_pointer();
         return;
     }
 
-    float scale = powf(2.0f, (float)(mouse_sensitivity - 7) / 4.0f);
+    int sensitivity = game_active ? game_disk.GetDescriptor().GetInfo().mouse_sensitivity : -1;
+    float scale = powf(2.0f, (float)((sensitivity >= 0 ? sensitivity : mouse_sensitivity) - 7) / 4.0f);
     mouse_remainder_x += (float)input_state_cb(0, RETRO_DEVICE_MOUSE, 0, RETRO_DEVICE_ID_MOUSE_X) * scale;
     mouse_remainder_y += (float)input_state_cb(0, RETRO_DEVICE_MOUSE, 0, RETRO_DEVICE_ID_MOUSE_Y) * scale;
 
@@ -2151,6 +2417,8 @@ static bool update_game_options_display(void)
         { "geardox_gus", "sound", "gus" },
         { "geardox_mouse", "input", "mouse" }, { "geardox_joystick", "input", "joystick" },
         { "geardox_cdrom_drive", "drives", "cdrom" },
+        { "geardox_aspect_ratio", "video", "aspect_ratio" }, { "geardox_native_resolution", "video", "native_resolution" },
+        { "geardox_mouse_sensitivity", "input", "mouse_sensitivity" }, { "geardox_write_back", "game", "write_back" },
         { "geardox_cdrom_speed", "machine", "cdrom_speed" }, { "geardox_drive_timing", "machine", "drive_timing" } };
     bool hide = game_active && game_descriptors;
 
@@ -2217,7 +2485,10 @@ static void check_variables(void)
 
     if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
     {
-        core->GetVideo()->EnableNativeResolution(strcmp(var.value, "Enabled") == 0);
+        native_resolution = strcmp(var.value, "Enabled") == 0;
+
+        if (!game_active || !game_disk.GetDescriptor().Has("video", "native_resolution"))
+            core->GetVideo()->EnableNativeResolution(native_resolution);
     }
 
     var.key = "geardox_cga_output";
@@ -2255,6 +2526,30 @@ static void check_variables(void)
     {
         frameskip_threshold = (unsigned)CLAMP(atoi(var.value), 15, 60);
     }
+
+    var.key = "geardox_virtual_keyboard";
+    var.value = NULL;
+    if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
+    {
+        keyboard_button_option = strcmp(var.value, "l3") == 0 ? GDOX_GAMEPAD_INPUT_L3 :
+            strcmp(var.value, "r3") == 0 ? GDOX_GAMEPAD_INPUT_R3 :
+            strcmp(var.value, "off") == 0 ? GDOX_GAMEPAD_INPUT_COUNT : -1;
+    }
+
+    var.key = "geardox_virtual_keyboard_position";
+    var.value = NULL;
+    if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
+    {
+        bool top = strcmp(var.value, "top") == 0;
+        if (!content_loaded || top != keyboard_option_top)
+            core->GetVirtualKeyboard()->SetTop(top);
+        keyboard_option_top = top;
+    }
+
+    var.key = "geardox_virtual_keyboard_opacity";
+    var.value = NULL;
+    if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
+        core->GetVirtualKeyboard()->SetOpacity(atoi(var.value));
 
     var.key = "geardox_mouse_sensitivity";
     var.value = NULL;
@@ -2690,8 +2985,11 @@ static void check_variables(void)
             core->GetI386()->EnableDynarec(dynarec == 1);
 
             if (dynarec == 1 && !core->GetI386()->IsDynarecEnabled())
-                log_cb(RETRO_LOG_WARN, "Dynarec unavailable, the CPU runs in the interpreter, the Pentium models at a "
-                    "fraction of their speed\n");
+            {
+                const char* message = "CPU Dynarec is unavailable. The interpreter may run Pentium games slowly.";
+                log_cb(RETRO_LOG_WARN, "%s\n", message);
+                show_message(message, 3, RETRO_LOG_WARN);
+            }
         }
     }
 #endif
@@ -2742,14 +3040,23 @@ static bool disk_load(const char* path)
         boot = disk_find_boot_floppy();
 
     if (!disk_insert(boot, disk_images[boot].cdrom ? DISK_DRIVE_CDROM : DISK_DRIVE_FLOPPY_1))
-        return false;
+        return report_error(disk_images[boot].cdrom ? "Unable to insert the CD" : "Unable to insert the floppy",
+            disk_images[boot].path.c_str());
+
+    if (!game_descriptors && (GameDisk::IsDosProgram(path) || GameDescriptor::IsDescriptor(path)) &&
+        !MediaFile::IsDirectory(path))
+    {
+        const char* message = "To start this game, enable Game Descriptors in Core Options and reopen the file.";
+        log_cb(RETRO_LOG_WARN, "%s\n", message);
+        show_message(message, 4, RETRO_LOG_WARN);
+    }
 
     for (size_t i = 0; i < disk_images.size(); i++)
     {
         if (disk_images[i].cdrom != disk_images[boot].cdrom && !disk_images[i].save_disk)
         {
             if (!disk_insert((unsigned)i, disk_images[i].cdrom ? DISK_DRIVE_CDROM : DISK_DRIVE_FLOPPY_1))
-                return false;
+                return report_error("Unable to insert the disk", disk_images[i].path.c_str());
 
             break;
         }
@@ -2765,7 +3072,7 @@ static bool disk_load(const char* path)
         if (!disk_images[i].cdrom && !disk_images[i].save_disk)
         {
             if (!disk_insert((unsigned)i, DISK_DRIVE_FLOPPY_2))
-                log_cb(RETRO_LOG_WARN, "Floppy MultiDrive: %s is not inserted in Floppy 2\n", disk_images[i].path.c_str());
+                report_error("Unable to insert the floppy in drive B", disk_images[i].path.c_str());
 
             break;
         }
@@ -2794,8 +3101,7 @@ static bool disk_add_images(const char* path, std::vector<DiskSetImage>& images)
         if (disk_add_floppy_images(path, images))
             return true;
 
-        log_cb(RETRO_LOG_ERROR, "Unable to read the floppy disk image %s\n", path);
-        return false;
+        return report_error("Unable to read the floppy image", path);
     }
 
     return disk_add_cdrom(path, images);
@@ -2808,7 +3114,7 @@ static bool disk_add_cdrom(const char* path, std::vector<DiskSetImage>& images, 
         MediaFile* file = MediaFile::OpenFile(path);
 
         if (!IsValidPointer(file))
-            return false;
+            return report_error(Media::IsCdRomName(path) ? "Unable to open the disc image" : "Unable to open the file", path);
 
         SafeDelete(file);
     }
@@ -2834,7 +3140,7 @@ static bool disk_add_playlist(const char* path, std::vector<DiskSetImage>& image
 
     if (!MediaFile::ReadFile(path, PLAYLIST_MAX_SIZE, &data) ||
         !Media::ParsePlaylist(path, reinterpret_cast<const char*>(data.data()), data.size(), entries))
-        return false;
+        return report_error("Unable to read the playlist", path);
 
     std::string save_name = safe_file_name(get_file_name(path, true), "geardox");
     int save_disks = 0;
@@ -2859,11 +3165,11 @@ static bool disk_add_playlist(const char* path, std::vector<DiskSetImage>& image
 
         size_t first = images.size();
 
-        if (ends_with_no_case(entry.path.c_str(), ".m3u") || !disk_add_images(entry.path.c_str(), images))
-        {
-            log_cb(RETRO_LOG_ERROR, "Playlist entry is missing or not a disk image: %s\n", entry.path.c_str());
+        if (ends_with_no_case(entry.path.c_str(), ".m3u"))
+            return report_error("A playlist cannot include another playlist", entry.path.c_str());
+
+        if (!disk_add_images(entry.path.c_str(), images))
             return false;
-        }
 
         for (size_t j = first; entry.has_label && j < images.size(); j++)
             images[j].label = entry.label.empty() ? "" : entry.label + images[j].label_suffix;
@@ -2920,10 +3226,7 @@ static bool disk_add_save_disk(const std::string& name, const char* label, const
         SafeDeleteArray(blank);
 
         if (!created)
-        {
-            log_cb(RETRO_LOG_ERROR, "Unable to create the save disk %s\n", path.c_str());
-            return false;
-        }
+            return report_error("Check that the save directory is writable. Unable to create the save disk", path.c_str());
 
         log_cb(RETRO_LOG_INFO, "Save disk created: %s\n", path.c_str());
     }
@@ -3087,7 +3390,7 @@ static void disk_shift_entry(int& entry, unsigned index, int delta)
     entry = (delta < 0 && entry == (int)index) ? -1 : entry + delta;
 }
 
-static bool mount_state_media(const GDOX_SaveState_Media& media)
+static bool mount_state_media(const GDOX_SaveState_Media& media, const char** error)
 {
     int entries[DISK_DRIVE_COUNT];
     bool changed = false;
@@ -3104,7 +3407,10 @@ static bool mount_state_media(const GDOX_SaveState_Media& media)
         entries[DISK_DRIVE_CDROM] = find_cdrom_entry(media.cdrom_crc);
 
         if (entries[DISK_DRIVE_CDROM] < 0)
+        {
+            *error = "This state needs a different CD. Add it in Disc Control and load the state again.";
             return false;
+        }
     }
 
     for (int i = 0; i < FDC_DRIVES; i++)
@@ -3119,15 +3425,25 @@ static bool mount_state_media(const GDOX_SaveState_Media& media)
             entries[drive] = find_floppy_entry(media.floppy_crc[i]);
 
             if (entries[drive] < 0)
+            {
+                *error = i == 0 ? "Add the floppy for drive A in Disc Control and load the state again." :
+                    "Add the floppy for drive B in Disc Control and load the state again.";
                 return false;
+            }
         }
     }
 
     for (int i = 0; i < DISK_DRIVE_COUNT; i++)
         changed = changed || entries[i] != drive_entry[i];
 
-    if (!changed || !mount_entries(entries))
+    if (!changed)
         return false;
+
+    if (!mount_entries(entries))
+    {
+        *error = "Unable to switch disks for this state. Check the images in Disc Control.";
+        return false;
+    }
 
     if (disk_ejected && disk_index < disk_images.size() && drive_entry[get_entry_drive(disk_index)] >= 0)
     {
@@ -3509,10 +3825,7 @@ static void floppy_update(void)
 static bool hard_disk_attach(const char* path)
 {
     if (content_loaded)
-    {
-        log_cb(RETRO_LOG_ERROR, "Hard disks are attached with the content and can't be swapped: %s\n", path);
-        return false;
-    }
+        return report_error("Open hard disks with Load Content instead of Disc Control", path);
 
     int id = HardDiskImage::GetImageId(path);
 
@@ -3523,16 +3836,10 @@ static bool hard_disk_attach(const char* path)
     }
 
     if (id < 0)
-    {
-        log_cb(RETRO_LOG_ERROR, "Every hard disk slot is in use: %s\n", path);
-        return false;
-    }
+        return report_error("Every hard disk slot is in use", path);
 
     if (core->GetHardDisk(id)->IsOpen())
-    {
-        log_cb(RETRO_LOG_ERROR, "Hard disk slot %d is in use: %s\n", id, path);
-        return false;
-    }
+        return report_error(format_string("Hard disk slot %d is already in use", id).c_str(), path);
 
     std::string name = get_file_name(path, false);
     size_t dot = name.find_last_of('.');
@@ -3549,8 +3856,7 @@ static bool hard_disk_attach(const char* path)
         if (core->GetHardDisk(i)->IsOpen() && (other.length() == working.length()) &&
             ends_with_no_case(other.c_str(), working.c_str()))
         {
-            log_cb(RETRO_LOG_ERROR, "The hard disk in slot %d already uses the working copy %s: %s\n", i, working.c_str(), path);
-            return false;
+            return report_error(format_string("Hard disk slot %d already uses this working copy", i).c_str(), path);
         }
     }
 
@@ -3560,18 +3866,15 @@ static bool hard_disk_attach(const char* path)
     std::string lock_path = working + ".lock";
 
     if (lock && !MediaFile::TakeLock(lock_path.c_str()))
-    {
-        log_cb(RETRO_LOG_ERROR, "Unable to lock the hard disk working copy %s\n", working.c_str());
-        return false;
-    }
+        return report_error("Unable to lock the hard disk copy. Check other sessions and save directory permissions",
+            working.c_str());
 
     if (!core->AttachHardDisk(id, path, !lock, working.c_str()))
     {
         if (lock)
             MediaFile::ReleaseLock(lock_path.c_str());
 
-        log_cb(RETRO_LOG_ERROR, "Unable to attach the hard disk image %s\n", path);
-        return false;
+        return report_error("Unable to attach the hard disk image", path);
     }
 
     hard_disk_working_path[id] = working;
@@ -3585,10 +3888,7 @@ static bool hard_disk_attach(const char* path)
 static bool hard_disk_attach_source(const char* path)
 {
     if (content_loaded)
-    {
-        log_cb(RETRO_LOG_ERROR, "Hard disks are attached with the content and can't be swapped: %s\n", path);
-        return false;
-    }
+        return report_error("Open hard disks with Load Content instead of Disc Control", path);
 
     int id = -1;
 
@@ -3602,10 +3902,7 @@ static bool hard_disk_attach_source(const char* path)
     }
 
     if (id < 0)
-    {
-        log_cb(RETRO_LOG_ERROR, "Every hard disk slot is in use: %s\n", path);
-        return false;
-    }
+        return report_error("Every hard disk slot is in use", path);
 
     std::string error;
     FolderDisk* disk = FolderDisk::OpenSource(path, get_save_folder("Disks").c_str(), temp_path.c_str(), &error);
@@ -3621,10 +3918,7 @@ static bool hard_disk_attach_source(const char* path)
         log_cb(RETRO_LOG_WARN, "%u items of %s are too deep for DOS to reach\n", disk->GetLeftOut(), path);
 
     if (!core->AttachHardDisk(id, disk))
-    {
-        log_cb(RETRO_LOG_ERROR, "Unable to attach the hard disk made from %s\n", path);
-        return false;
-    }
+        return report_error("Unable to attach the hard disk made from this folder or ZIP", path);
 
     log_cb(RETRO_LOG_INFO, "Hard disk in slot %d: %s\n", id, path);
     return true;
@@ -3808,6 +4102,7 @@ static void game_message(const GameDisk_Message& message)
             log_cb(RETRO_LOG_ERROR, "%s: %s\n", message.title.c_str(), message.detail.c_str());
             show_message(message.title.c_str(), 3, RETRO_LOG_ERROR);
             break;
+        case GAME_DISK_MESSAGE_RESOURCE:
         case GAME_DISK_MESSAGE_VOODOO:
             snprintf(text, sizeof(text), "%s: %s", message.title.c_str(), message.detail.c_str());
             show_message(text, 3, RETRO_LOG_WARN);
@@ -3839,16 +4134,10 @@ static bool game_open(const char* path, bool* game)
         log_cb(RETRO_LOG_INFO, "%u games, number %u by name runs: %s\n", (unsigned)found.size(), (unsigned)pick + 1,
             GameDisk::GetFoundName(found[pick]).c_str());
 
-    static char message[1024];
-
     if (!game_disk.Open(found[pick], get_save_folder("Games").c_str(), temp_path.c_str(), false, game_write_folder,
         game_freedos_only ? "" : msdos_zip.c_str(), ultrasnd_zip.c_str(), glide_ovl.c_str(),
         get_save_folder("Disks").c_str()))
-    {
-        snprintf(message, sizeof(message), "%s", game_disk.GetError());
-        show_message(message, 3, RETRO_LOG_ERROR);
-        return false;
-    }
+        return report_error(game_disk.GetError());
 
     if (game_freedos_only)
         game_disk.SetSystem(GDOX_GAME_SYSTEM_FREEDOS);
@@ -3868,8 +4157,7 @@ static bool game_open(const char* path, bool* game)
 
     if (!game_disk.Prepare(core->GetPendingMachineConfig()))
     {
-        snprintf(message, sizeof(message), "%s", game_disk.GetError());
-        show_message(message, 3, RETRO_LOG_ERROR);
+        report_error(game_disk.GetError());
         game_disk.Close();
         core->ClearGameSettings();
         return false;
@@ -3886,7 +4174,7 @@ static bool game_open(const char* path, bool* game)
 
     if (!attached_c)
     {
-        log_cb(RETRO_LOG_ERROR, "Unable to attach the game's disk %s\n", game_disk.GetSourcePath());
+        report_error("Unable to attach the game's C drive", game_disk.GetSourcePath());
         game_disk.Close();
         core->ClearGameSettings();
         return false;
@@ -3924,9 +4212,8 @@ static bool game_open(const char* path, bool* game)
 
         if ((index >= disk_images.size()) || (disk_images[index].cdrom != cd) || !disk_insert(index, drive))
         {
-            log_cb(RETRO_LOG_ERROR, "Unable to insert %s\n", index < disk_images.size() ?
-                disk_images[index].path.c_str() : paths[0].c_str());
-            return false;
+            return report_error(cd ? "Unable to insert the game's CD" : "Unable to insert the game's floppy",
+                index < disk_images.size() ? disk_images[index].path.c_str() : paths[0].c_str());
         }
 
         if (initial || disk_ejected)
@@ -3940,6 +4227,9 @@ static bool game_open(const char* path, bool* game)
 
     if (info.joystick >= 0)
         core->GetInput()->SetJoystickType((GDOX_Joystick_Type)info.joystick);
+
+    if (info.native_resolution >= 0)
+        core->GetVideo()->EnableNativeResolution(info.native_resolution != 0);
 
     if (info.cga_output >= 0)
         core->GetVideo()->SetCGAOutput(info.cga_output);
@@ -3960,7 +4250,8 @@ static void game_attach_hard_disks(bool folders_only)
                 game_disk.GetWorkingPath(id).c_str()));
 
         if (!attached)
-            log_cb(RETRO_LOG_ERROR, "Unable to attach the game's hard disk %s\n", game_disk.GetHardDisk(id));
+            report_error(format_string("Unable to attach the game's hard disk in slot %d", id).c_str(),
+                game_disk.GetHardDisk(id));
     }
 }
 
@@ -4039,6 +4330,7 @@ static bool game_end(void)
     core->ClearGameSettings();
     core->SetGameTarget(-1);
     core->GetVideo()->SetCGAOutput(cga_output);
+    core->GetVideo()->EnableNativeResolution(native_resolution);
     update_core_options_display();
     return true;
 }
@@ -4120,18 +4412,23 @@ static void hard_disk_attach_builtin(void)
     std::string path = get_save_folder("System");
     append_path_component(path, system == GDOX_GAME_SYSTEM_MSDOS ? k_dos_disk_msdos : k_dos_disk_freedos);
 
-    if ((!MediaFile::Exists(path.c_str()) && !hard_disk_make_builtin(path, system)) && (system == GDOX_GAME_SYSTEM_MSDOS))
+    if (system == GDOX_GAME_SYSTEM_MSDOS && !MediaFile::Exists(path.c_str()) && !hard_disk_make_builtin(path, system))
     {
-        show_message("Unable to make the built-in MS-DOS disk, FreeDOS booted instead", 3, RETRO_LOG_WARN);
+        show_message("Unable to create the MS-DOS disk. Trying FreeDOS.", 3, RETRO_LOG_WARN);
         system = GDOX_GAME_SYSTEM_FREEDOS;
         path = get_save_folder("System");
         append_path_component(path, k_dos_disk_freedos);
     }
 
-    if ((!MediaFile::Exists(path.c_str()) && !hard_disk_make_builtin(path, system)) ||
-        !core->AttachHardDisk(hard_disk_get_builtin_slot(), path.c_str(), false, ""))
+    if (!MediaFile::Exists(path.c_str()) && !hard_disk_make_builtin(path, system))
     {
-        log_cb(RETRO_LOG_ERROR, "Unable to attach the built-in disk %s\n", path.c_str());
+        report_error("Unable to create the FreeDOS disk. Check free space and save directory permissions.");
+        return;
+    }
+
+    if (!core->AttachHardDisk(hard_disk_get_builtin_slot(), path.c_str(), false, ""))
+    {
+        report_error("Unable to open the built-in DOS disk in the save directory", path.c_str());
         return;
     }
 

@@ -1989,7 +1989,7 @@ json DebugAdapter::GetProgramStatus()
         {"output_bytes", emu_dev_get_output_count()}
     };
 
-    if (info.runs == 0)
+    if (info.state == DEV_PORT_PROGRAM_NONE)
         return result;
 
     result["path"] = info.dos_path;
@@ -4786,14 +4786,21 @@ json DebugAdapter::InsertFloppy(int drive, const std::string& file_path, const j
     if (!has_floppy_drive(m_core, drive))
         return {{"error", no_floppy_drive_text(drive)}};
 
+    if (write_protected.is_boolean() && !write_protected.get<bool>() &&
+        (config_emulator.floppy_changes == config_FloppyChanges_Off))
+        return {{"error", "Cannot insert a writable floppy while Remember Changes is off."}};
+
     if (!emu_floppy_insert(drive, file_path.c_str(), false, false))
         return {{"error", "Failed to insert the floppy image"}};
 
     if (write_protected.is_boolean())
     {
-        int drive_setting = config_emulator.floppy_write_protected[drive];
-        emu_floppy_set_write_protected(drive, write_protected.get<bool>());
+        bool drive_setting = config_emulator.floppy_write_protected[drive];
+        bool changed = emu_floppy_set_write_protected(drive, write_protected.get<bool>());
         config_emulator.floppy_write_protected[drive] = drive_setting;
+
+        if (!changed)
+            return {{"error", "Unable to change the write protection of the inserted floppy."}};
     }
 
     return {{"success", true}, {"drive", drive}, {"file_path", file_path},
@@ -5067,7 +5074,7 @@ json DebugAdapter::SetFloppyWriteProtect(int drive, bool write_protected)
         return {{"error", error}};
 
     if (!emu_floppy_set_write_protected(drive, write_protected))
-        return {{"error", "This disk comes from a save state and stays write protected"}};
+        return {{"error", "This floppy has no save destination. Use Save As before clearing write protection."}};
 
     return {{"success", true}, {"drive", drive}, {"write_protected", disk->IsWriteProtected()}};
 }
@@ -5697,20 +5704,16 @@ json DebugAdapter::StopVideoRecording()
 {
     json result;
 
-    if (!emu_is_video_recording())
+    if (!gui_action_stop_video_recording())
     {
-        result["error"] = "Video recording is not active";
+        const char* error = video_recorder_get_error();
+        result["error"] = error ? error : "Video recording is not active";
         return result;
     }
 
-    std::string file_path = video_recorder_get_file_path();
-    u32 frames = video_recorder_get_frame_count();
-
-    gui_action_stop_video_recording();
-
     result["success"] = true;
-    result["file_path"] = file_path;
-    result["frames"] = frames;
+    result["file_path"] = video_recorder_get_file_path();
+    result["frames"] = video_recorder_get_frame_count();
 
     return result;
 }
@@ -6257,20 +6260,7 @@ json DebugAdapter::LoadState()
         return result;
     }
 
-    if (!emu_load_state_slot(slot))
-    {
-        result["error"] = m_core->GetStateError()[0] != 0 ? std::string("Failed to load state: ") +
-            m_core->GetStateError() : "Failed to load state";
-        Log("[MCP] LoadState failed: Slot %d", slot);
-        return result;
-    }
-
-    result["success"] = true;
-    result["slot"] = slot;
-    result["frame_restored"] = !emu_frame_stale;
-    AddMediaStateChanges(result);
-
-    return result;
+    return StateLoadResult({{"slot", slot}}, emu_load_state_slot(slot));
 }
 
 json DebugAdapter::SaveStateFile(const std::string& file_path)
@@ -6334,16 +6324,25 @@ json DebugAdapter::LoadStateFile(const std::string& file_path)
         return result;
     }
 
-    if (!emu_load_state_file(file_path.c_str()))
+    return StateLoadResult({{"file_path", file_path}}, emu_load_state_file(file_path.c_str()));
+}
+
+json DebugAdapter::StateLoadResult(json result, bool loaded)
+{
+    if (!loaded)
     {
-        result["error"] = m_core->GetStateError()[0] != 0 ? std::string("Failed to load state file: ") +
-            m_core->GetStateError() : "Failed to load state file";
-        Log("[MCP] LoadStateFile failed: %s", file_path.c_str());
-        return result;
+        std::string error = result.contains("file_path") ? "Failed to load state file" : "Failed to load state";
+        if (m_core->GetStateError()[0] != 0)
+            error += std::string(": ") + m_core->GetStateError();
+
+        Log("[MCP] %s", error.c_str());
+        return {{"error", error}};
     }
 
+    if (emu_is_state_pending())
+        return result;
+
     result["success"] = true;
-    result["file_path"] = file_path;
     result["frame_restored"] = !emu_frame_stale;
     AddMediaStateChanges(result);
 
@@ -7534,6 +7533,7 @@ json DebugAdapter::HostKey(const std::string& key, const std::string& action)
         return {{"error", "Unknown host key '" + key + "'"}};
 
     bool delayed_release = false;
+    bool mapper_open = m_core->GetKeyMapper()->IsOpen();
 
     if (action == "press")
         emu_host_key_pressed(usage);
@@ -7542,14 +7542,17 @@ json DebugAdapter::HostKey(const std::string& key, const std::string& action)
     else if (action == "press_and_release")
     {
         emu_host_key_pressed(usage);
-        delayed_release = true;
+        if (mapper_open)
+            emu_host_key_released(usage);
+        else
+            delayed_release = true;
     }
     else
         return {{"error", "Invalid action"}};
 
     json result = {{"success", true}, {"key", KeyMap::GetHostKeyName((u16)usage)}, {"action", action}};
 
-    if (m_core->GetKeyMapper()->IsOpen())
+    if (mapper_open)
         result["to_mapper"] = true;
     else
         result["drives"] = KeyMap::FormatTargets(m_core->GetKeyMap()->GetEntry((u16)usage));

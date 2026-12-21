@@ -118,13 +118,14 @@ static void reset_buffers(void);
 static void set_debug_start_state(void);
 static void leave_breakpoint(void);
 static void reset_run_state(void);
+static void on_machine_changed(void);
 static void gdb_program_event(void* context, u8 type);
 static const char* get_savestates_dir(void);
 static void get_video_recording_size(const GDOX_Runtime_Info& runtime, int* width, int* height);
 static void reset_rewind_timing(void);
 static double get_rewind_pop_seconds(void);
 static bool unload_media(void);
-static bool get_state_path(int index, char* path, size_t path_size);
+static std::string get_state_path(int index);
 static bool is_physical_cdrom(void);
 static std::string get_content_path(void);
 static void restore_state_frame(const char* path, int index);
@@ -271,6 +272,7 @@ void emu_destroy(void)
 
     if (IsValidPointer(geardox))
     {
+        geardox->GetVirtualKeyboard()->Close();
         geardox->GetKeyMapper()->Close();
         save_key_map();
     }
@@ -328,6 +330,7 @@ void emu_update(void)
 
     if (emu_is_empty())
     {
+        geardox->GetVirtualKeyboard()->Close();
         geardox->GetKeyMapper()->Close();
         update_key_map();
         emu_midi_idle();
@@ -393,6 +396,7 @@ void emu_update(void)
             emu_midi_begin_frame();
             rewind_commit_seek();
 
+            GdbTarget::BreakpointScope breakpoints(gdb_target);
             GDOX_Run_Result result = geardox->RunToFrame(emu_frame_buffer, audio_buffer, &sample_count, &debug_run);
             frame_executed = result != GDOX_RUN_NOT_READY;
             frame_completed = result == GDOX_RUN_FRAME_READY && !debug_run.stopped;
@@ -728,6 +732,31 @@ bool emu_has_pointer(void)
     return IsValidPointer(geardox) && !emu_is_empty() && (geardox->GetMachineConfig().mouse != GDOX_MOUSE_NONE);
 }
 
+bool emu_virtual_keyboard_is_open(void)
+{
+    return IsValidPointer(geardox) && geardox->GetVirtualKeyboard()->IsOpen();
+}
+
+void emu_virtual_keyboard_toggle(int pad)
+{
+    if (emu_is_empty() || emu_key_mapper_is_open())
+        return;
+
+    VirtualKeyboard* keyboard = geardox->GetVirtualKeyboard();
+    keyboard->Toggle(pad);
+
+    if (keyboard->IsOpen())
+    {
+        events_release_mouse();
+        geardox->GetGamepadKeys()->Release(pad);
+        if (pad == 0)
+        {
+            GDOX_Joystick_State state = { };
+            emu_set_joystick_state(state);
+        }
+    }
+}
+
 bool emu_key_mapper_is_open(void)
 {
     return IsValidPointer(geardox) && geardox->GetKeyMapper()->IsOpen();
@@ -751,6 +780,7 @@ void emu_key_mapper_toggle(void)
         return;
 
     update_key_map();
+    geardox->GetVirtualKeyboard()->Close();
     mapper->SetHotkeyNames(config_hotkeys[config_HotkeyIndex_KeyboardMapper].str,
         config_hotkeys[config_HotkeyIndex_KeyMapping].str);
     mapper->Open();
@@ -1071,7 +1101,10 @@ bool emu_is_dynarec_enabled(void)
 void emu_set_native_resolution(bool enabled)
 {
     if (IsValidPointer(geardox))
-        geardox->GetVideo()->EnableNativeResolution(enabled);
+    {
+        int native = emu_game_get_info().native_resolution;
+        geardox->GetVideo()->EnableNativeResolution(native < 0 ? enabled : native != 0);
+    }
 }
 
 void emu_apply_machine_settings(void)
@@ -1161,11 +1194,14 @@ bool emu_save_state_slot(int index)
     if (emu_is_empty())
         return false;
 
-    const char* dir = get_savestates_dir();
-    char path[GDOX_MAX_PATH];
-    bool has_path = get_state_path(index, path, sizeof(path));
-    MediaFile::MakeDirectories(has_path ? path_directory(path).c_str() : dir);
-    bool saved = has_path ? geardox->SaveState(path, -1, true) : geardox->SaveState(dir, index, true);
+    std::string path = get_state_path(index);
+    std::string directory = path.empty() ? get_savestates_dir() : path_directory(path);
+
+    if (!MediaFile::MakeDirectories(directory.c_str()))
+        return geardox->FailState("Unable to create the save state directory %s", directory.c_str());
+
+    bool saved = path.empty() ? geardox->SaveState(directory.c_str(), index, true) :
+        geardox->SaveState(path.c_str(), -1, true);
 
     if (index > 0)
         update_savestates_data();
@@ -1190,14 +1226,11 @@ bool emu_load_state_slot(int index)
         return false;
 
     bool restart = index != 0;
-    const char* dir = get_savestates_dir();
-    char path[GDOX_MAX_PATH];
+    std::string path = get_state_path(index);
+    const char* dir = path.empty() ? get_savestates_dir() : path.c_str();
 
-    if (get_state_path(index, path, sizeof(path)))
-    {
-        dir = path;
+    if (!path.empty())
         index = -1;
-    }
 
     if (!restart)
     {
@@ -1289,15 +1322,18 @@ bool emu_load_pending_state(bool started)
         if (!started)
         {
             const char* error = emu_game_get_error();
-            return geardox->FailState("%s", error[0] ? error : "Unable to restart the game to load the state");
+            geardox->FailState("%s", error[0] ? error : "Unable to restart the game to load the state");
         }
-
-        gui_notify(gui_NotificationError, NULL, "Unable to load the state", geardox->GetStateError());
-        return false;
+        else
+            gui_notify(gui_NotificationError, NULL, "Unable to load the state", geardox->GetStateError());
     }
+    else
+        gui_notify(gui_NotificationInfo, ICON_MD_RESTORE, "Machine set as in the state", state_machine_differences.c_str());
 
-    gui_notify(gui_NotificationInfo, ICON_MD_RESTORE, "Machine set as in the state", state_machine_differences.c_str());
-    return true;
+    if (IsValidPointer(mcp_manager))
+        mcp_manager->FinishStateLoad(loaded);
+
+    return loaded;
 }
 
 bool emu_is_state_pending(void)
@@ -1337,13 +1373,14 @@ static bool restart_for_state(const char* path, int index)
 void emu_debug_state_restored(void)
 {
     reset_mcp_audio();
-
-    emu_dev_reset_output();
     geardox->GetI386()->ResetDebuggerExecutionState();
-    emu_debug_command = Debug_Command_None;
-    emu_debug_step_frames_pending = 0;
-    emu_debug_pc_changed = true;
-    emu_machine_generation++;
+    on_machine_changed();
+}
+
+void emu_input_state_restored(void)
+{
+    events_sync_input();
+    geardox->ReleaseAllKeys();
 }
 
 void update_savestates_data(void)
@@ -1365,15 +1402,9 @@ void update_savestates_data(void)
 
     for (int i = 0; i < 5; i++)
     {
-        const char* dir = get_savestates_dir();
-        char path[GDOX_MAX_PATH];
-        int index = i + 1;
-
-        if (get_state_path(index, path, sizeof(path)))
-        {
-            dir = path;
-            index = -1;
-        }
+        std::string path = get_state_path(i + 1);
+        const char* dir = path.empty() ? get_savestates_dir() : path.c_str();
+        int index = path.empty() ? i + 1 : -1;
 
         if (!geardox->GetSaveStateHeader(index, dir, &emu_savestates[i]))
             continue;
@@ -1578,7 +1609,10 @@ bool emu_get_start_paused(void)
 static void leave_breakpoint(void)
 {
     if (IsValidPointer(geardox) && config_debug.debug && (emu_debug_command == Debug_Command_None))
+    {
+        GdbTarget::BreakpointScope breakpoints(gdb_target);
         geardox->GetI386()->SkipBreakpointAtPC();
+    }
 }
 
 static void set_debug_start_state(void)
@@ -2143,8 +2177,8 @@ bool emu_start_video_recording(const char* file_path)
     if (emu_is_empty())
         return false;
 
-    if (video_recorder_is_recording())
-        emu_stop_video_recording();
+    if (video_recorder_is_recording() && !emu_stop_video_recording())
+        return false;
 
     GDOX_Runtime_Info runtime;
     emu_get_runtime(runtime);
@@ -2170,13 +2204,17 @@ bool emu_start_video_recording(const char* file_path)
     return true;
 }
 
-void emu_stop_video_recording(void)
+bool emu_stop_video_recording(void)
 {
-    if (video_recorder_is_recording())
-    {
-        video_recorder_stop();
-        Log("Video recording stopped");
-    }
+    if (!video_recorder_is_recording())
+        return false;
+
+    ogl_renderer_flush_recording();
+    if (!video_recorder_stop())
+        return false;
+
+    Log("Video recording stopped");
+    return true;
 }
 
 bool emu_is_video_recording(void)
@@ -2186,7 +2224,7 @@ bool emu_is_video_recording(void)
 
 static void get_video_recording_size(const GDOX_Runtime_Info& runtime, int* width, int* height)
 {
-    int selected_ratio = config_debug.debug ? config_debug.ratio : config_video.ratio;
+    int selected_ratio = emu_game_get_aspect_ratio();
     float ratio = 0.0f;
 
     if (config_video.recording_ratio > 0)
@@ -2390,13 +2428,26 @@ const u8* emu_get_rgba_frame(int width, int height)
     return rgba_frame_buffer;
 }
 
+static void on_machine_changed(void)
+{
+    emu_dev_sync_state();
+    if (IsValidPointer(gdb_target))
+        gdb_target->OnStateRestored();
+
+    emu_debug_command = Debug_Command_None;
+    emu_debug_step_frames_pending = 0;
+    emu_debug_pc_changed = true;
+    emu_machine_generation++;
+    input_macro_stop();
+
+    if (IsValidPointer(mcp_manager))
+        mcp_manager->ReleasePendingButtons();
+}
+
 static void reset_run_state(void)
 {
-    emu_dev_reset_output();
-    emu_debug_command = Debug_Command_None;
-    emu_debug_pc_changed = true;
+    on_machine_changed();
     emu_frame_counter = 0;
-    emu_machine_generation++;
     reset_buffers();
     emu_audio_reset();
     rewind_reset();
@@ -2410,11 +2461,7 @@ static const char* get_savestates_dir(void)
         case Directory_Location_Default:
             return config_default_save_states_path;
         case Directory_Location_ROM:
-#if defined(GDOX_ENABLE_PHYSICAL_CDROM)
-            if (geardox->GetMedia()->IsPhysicalCdRom())
-                return config_default_save_states_path;
-#endif
-            return NULL;
+            return !emu_game_is_open() && is_physical_cdrom() ? config_default_save_states_path : NULL;
         case Directory_Location_Custom:
             return config_emulator.savestates_path.c_str();
     }
@@ -2447,7 +2494,7 @@ static void after_state_loaded(const char* path, int index)
     emu_floppy_reconcile();
     emu_hard_disk_state_loaded(false);
     emu_debug_state_restored();
-    events_sync_input();
+    emu_input_state_restored();
     rewind_reset();
     emu_midi_state_loaded();
     emu_net_state_loaded();
@@ -2472,23 +2519,24 @@ static void restore_state_frame(const char* path, int index)
     SafeDeleteArray(screenshot.data);
 }
 
-static bool get_state_path(int index, char* path, size_t path_size)
+static std::string get_state_path(int index)
 {
     if (!emu_game_is_open() && is_physical_cdrom())
-        return false;
+        return "";
 
-    std::string folder = emu_get_content_folder();
+    std::string directory = emu_game_get_disk()->GetOutputDirectory("save_states_dir");
+
+    if (directory.empty())
+    {
+        const char* configured = get_savestates_dir();
+        directory = IsValidPointer(configured) ? configured : emu_get_content_folder();
+
+        if (directory.empty())
+            directory = config_default_save_states_path;
+    }
+
     std::string name = emu_get_content_name(true);
-    const char* directory = config_default_save_states_path;
-
-    if ((Directory_Location)config_emulator.savestates_dir_option == Directory_Location_ROM)
-        directory = folder.empty() ? config_default_save_states_path : folder.c_str();
-    else if ((Directory_Location)config_emulator.savestates_dir_option == Directory_Location_Custom)
-        directory = config_emulator.savestates_path.c_str();
-
-    char file_name[GDOX_MAX_PATH];
-    snprintf(file_name, sizeof(file_name), "%s.state%d", name.empty() ? "PC" : name.c_str(), index);
-    return join_path(directory, file_name, path, path_size);
+    return path_join(directory, (name.empty() ? "PC" : name) + ".state" + int_to_string(index));
 }
 
 static bool is_physical_cdrom(void)

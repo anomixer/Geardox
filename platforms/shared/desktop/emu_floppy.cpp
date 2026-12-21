@@ -55,6 +55,7 @@ struct Floppy_Host
     std::string working_path;
     u32 base_crc;
     bool state_owned;
+    bool game_owned;
     std::vector<Floppy_Entry> entries;
     int entry;
     IdleFlush idle_flush;
@@ -174,6 +175,20 @@ bool emu_floppy_insert(int drive, const char* path, bool discard_changes, bool k
         prepared[drive] = Floppy_Prepared();
 
     return inserted;
+}
+
+bool emu_floppy_insert_game(int drive, const char* path, bool keep_image)
+{
+    if (!emu_floppy_insert(drive, path, false, keep_image))
+        return false;
+
+    hosts[drive].game_owned = true;
+    return true;
+}
+
+bool emu_floppy_is_game_disk(int drive)
+{
+    return valid_drive(drive) && hosts[drive].game_owned;
 }
 
 bool emu_floppy_open(const char* path, bool discard_changes, bool* second)
@@ -362,6 +377,10 @@ bool emu_floppy_save_as(int drive, const char* path)
     host.entries.clear();
     host.entries.push_back(entry);
     host.entry = 0;
+
+    if (host.source_path != path)
+        host.game_owned = false;
+
     host.source_path = path;
     host.working_path = path;
     host.state_owned = false;
@@ -380,7 +399,6 @@ bool emu_floppy_discard(int drive)
     return mount(drive, hosts[drive].entry, true);
 }
 
-// A disk restored from a save state has no file to save into, so it stays protected until saved as one
 bool emu_floppy_set_write_protected(int drive, bool write_protected)
 {
     if (!valid_drive(drive))
@@ -388,7 +406,7 @@ bool emu_floppy_set_write_protected(int drive, bool write_protected)
 
     FloppyDisk* disk = emu_get_core()->GetFloppy(drive);
 
-    if (!disk->IsInserted() || (hosts[drive].state_owned && !write_protected))
+    if (!disk->IsInserted() || (!write_protected && hosts[drive].working_path.empty()))
         return false;
 
     disk->SetWriteProtected(write_protected);
@@ -513,14 +531,18 @@ void emu_floppy_reconcile(void)
             continue;
         }
 
-        if (!hosts[i].source_path.empty() && hosts[i].base_crc == disk->GetBaseCRC())
-            continue;
+        if (hosts[i].source_path.empty() || (hosts[i].base_crc != disk->GetBaseCRC()))
+        {
+            clear_host(i);
+            hosts[i].state_owned = true;
+            hosts[i].base_crc = disk->GetBaseCRC();
+        }
 
-        clear_host(i);
-        hosts[i].state_owned = true;
-        hosts[i].base_crc = disk->GetBaseCRC();
-        disk->SetWriteProtected(true);
-        disk->ClearDirty();
+        if (hosts[i].working_path.empty())
+        {
+            disk->SetWriteProtected(true);
+            disk->ClearDirty();
+        }
     }
 }
 
@@ -548,6 +570,7 @@ static void clear_host(int drive)
     host.working_path.clear();
     host.base_crc = 0;
     host.state_owned = false;
+    host.game_owned = false;
     host.entries.clear();
     host.entry = 0;
     host.idle_flush.Reset();
@@ -720,6 +743,8 @@ static bool insert_entries(int drive, const std::vector<Floppy_Entry>& entries, 
         hosts[drive].entry = previous_entry;
         return false;
     }
+
+    hosts[drive].game_owned = false;
 
     if (!emu_game_is_open() && !emu_get_core()->GetMedia()->IsReady())
         gui_debug_sync_session();

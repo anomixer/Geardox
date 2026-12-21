@@ -22,6 +22,7 @@
 #include "application.h"
 #include "config.h"
 #include "emu.h"
+#include "emu_game.h"
 #include "gamepad.h"
 #include "gui.h"
 #include "game_focus.h"
@@ -35,7 +36,7 @@ static float mouse_remainder_x = 0.0f;
 static float mouse_remainder_y = 0.0f;
 static bool keyboard_scancode_down[SDL_SCANCODE_COUNT] = { };
 
-static void input_update(bool check_shortcuts);
+static void input_update(void);
 static GDOX_Joystick_State input_build_joystick(void);
 static void keyboard_send_key(SDL_Scancode scancode, bool pressed);
 static bool keyboard_captures_event(const SDL_Event* event);
@@ -60,10 +61,16 @@ void events_emu(const SDL_Event* event, bool shortcut_consumed)
     {
         case SDL_EVENT_MOUSE_MOTION:
         {
-            if ((!game_focus_pointer_captured() && !gui_main_window_hovered) || emu_key_mapper_is_open())
+            if ((!game_focus_pointer_captured() && !gui_main_window_hovered) || emu_key_mapper_is_open() ||
+                emu_virtual_keyboard_is_open())
                 break;
 
-            float scale = powf(2.0f, (float)(CLAMP(config_emulator.mouse_sensitivity, 1, 15) - 7) / 4.0f);
+            int sensitivity = emu_game_get_info().mouse_sensitivity;
+
+            if (sensitivity < 0)
+                sensitivity = config_emulator.mouse_sensitivity;
+
+            float scale = powf(2.0f, (float)(CLAMP(sensitivity, 1, 15) - 7) / 4.0f);
             mouse_remainder_x += event->motion.xrel * scale;
             mouse_remainder_y += event->motion.yrel * scale;
             int x = (int)mouse_remainder_x;
@@ -90,10 +97,10 @@ void events_emu(const SDL_Event* event, bool shortcut_consumed)
             if (event->type == SDL_EVENT_MOUSE_BUTTON_UP)
                 mouse_buttons &= (u8)~button;
             else if ((game_focus_pointer_captured() || (gui_main_window_hovered && (gui_main_window_focused || !config_debug.debug))) &&
-                !emu_key_mapper_is_open())
+                !emu_key_mapper_is_open() && !emu_virtual_keyboard_is_open())
                 mouse_buttons |= button;
 
-            input_update(true);
+            input_update();
             input_updated = true;
             break;
         }
@@ -104,7 +111,7 @@ void events_emu(const SDL_Event* event, bool shortcut_consumed)
         case SDL_EVENT_GAMEPAD_BUTTON_UP:
         case SDL_EVENT_GAMEPAD_AXIS_MOTION:
         {
-            input_update(true);
+            input_update();
             input_updated = true;
             break;
         }
@@ -120,7 +127,7 @@ void events_emu(void)
         return;
 
     SDL_PumpEvents();
-    input_update(true);
+    input_update();
     input_updated = true;
 }
 
@@ -129,7 +136,7 @@ void events_sync_input(void)
     events_release_keyboard();
     events_release_mouse();
     SDL_PumpEvents();
-    input_update(false);
+    input_update();
 }
 
 void events_release_keyboard(void)
@@ -167,16 +174,10 @@ bool events_input_updated(void)
     return input_updated;
 }
 
-static void input_update(bool check_shortcuts)
+static void input_update(void)
 {
     emu_set_joystick_state(input_build_joystick());
     emu_set_mouse_buttons(mouse_buttons);
-
-    if (check_shortcuts)
-    {
-        for (int i = 0; i < GDOX_MAX_GAMEPADS; i++)
-            gamepad_check_shortcuts(i);
-    }
 }
 
 // The left stick and the D-pad move stick A, the right stick's throttle is stick B's Y
@@ -187,7 +188,7 @@ static GDOX_Joystick_State input_build_joystick(void)
     memset(&state, 0, sizeof(state));
     SDL_Gamepad* gamepad = gamepad_controller[0];
 
-    if (!IsValidPointer(gamepad) || (gamepad_get_use(0) != GDOX_GAMEPAD_USE_JOYSTICK))
+    if (!IsValidPointer(gamepad) || gamepad_keyboard_captured(0) || (gamepad_get_use(0) != GDOX_GAMEPAD_USE_JOYSTICK))
         return state;
 
     const config_Input_Gamepad& mapping = config_input_gamepad;

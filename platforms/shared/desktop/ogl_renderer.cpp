@@ -47,12 +47,15 @@ static u32 savestates_texture_generation = 0;
 static u8* recording_buffer = NULL;
 static int recording_buffer_size = 0;
 static bool shader_output_valid = false;
+static bool game_shader = false;
 static int shader_output_width = 0;
 static int shader_output_height = 0;
 static int shader_source_width = 0;
 static int shader_source_height = 0;
 static u64 shader_video_frame_counter = 0;
 
+static uint32_t keyboard_texture = 0;
+static u32* keyboard_pixels = NULL;
 static uint32_t quad_shader_program = 0;
 static uint32_t quad_vao = 0;
 static uint32_t quad_vbo = 0;
@@ -153,6 +156,11 @@ bool ogl_renderer_init(void)
 
 void ogl_renderer_destroy(void)
 {
+    ogl_renderer_flush_recording();
+
+    glDeleteTextures(1, &keyboard_texture);
+    keyboard_texture = 0;
+    SafeDeleteArray(keyboard_pixels);
     glDeleteTextures(1, &ogl_renderer_emu_texture);
     glDeleteTextures(1, &ogl_renderer_emu_savestates);
     glDeleteTextures(1, &ogl_renderer_emu_debug_framebuffer);
@@ -200,12 +208,8 @@ void ogl_renderer_begin_render(void)
     ImGui_ImplOpenGL3_NewFrame();
 }
 
-void ogl_renderer_render(bool new_frame)
+static void render_frame(bool new_frame)
 {
-    emu_get_runtime(current_runtime);
-    update_savestates_texture();
-    update_debug_texture();
-
     update_color_controls();
 
     bool use_internal_shader_chain = should_use_internal_shader_chain();
@@ -226,6 +230,24 @@ void ogl_renderer_render(bool new_frame)
     }
 
     record_video_frame(shader_rendered, color_rendered);
+}
+
+void ogl_renderer_flush_recording(void)
+{
+    if (!emu_video_recording_frame_pending)
+        return;
+
+    emu_get_runtime(current_runtime);
+    render_frame(true);
+}
+
+void ogl_renderer_render(bool new_frame)
+{
+    emu_get_runtime(current_runtime);
+    update_savestates_texture();
+    update_debug_texture();
+
+    render_frame(new_frame);
 
     ImVec4 clear_color = ImVec4(config_video.background_color[config_emulator.theme][0], config_video.background_color[config_emulator.theme][1], config_video.background_color[config_emulator.theme][2], 1.00f);
 
@@ -264,6 +286,28 @@ void ogl_renderer_set_screen_geometry(const OglRendererScreenGeometry* geometry)
         return;
 
     screen_geometry = *geometry;
+}
+
+uint32_t ogl_renderer_get_keyboard_texture(void)
+{
+    VirtualKeyboard* keyboard = emu_get_core()->GetVirtualKeyboard();
+
+    if (keyboard->Render() || !keyboard_texture)
+    {
+        if (!keyboard_texture)
+        {
+            keyboard_pixels = new u32[VirtualKeyboard::Width * VirtualKeyboard::Height];
+            create_texture_2d(&keyboard_texture, VirtualKeyboard::Width, VirtualKeyboard::Height, GL_RGBA8,
+                GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, NULL, false);
+        }
+
+        keyboard->GetCanvas().Present((u8*)keyboard_pixels);
+        glBindTexture(GL_TEXTURE_2D, keyboard_texture);
+        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, VirtualKeyboard::Width, VirtualKeyboard::Height, GL_BGRA,
+            GL_UNSIGNED_INT_8_8_8_8_REV, keyboard_pixels);
+    }
+
+    return keyboard_texture;
 }
 
 uint32_t ogl_renderer_get_screen_texture(void)
@@ -305,6 +349,48 @@ bool ogl_renderer_get_output_size(int* width, int* height)
     *width = screen_geometry.physical_width;
     *height = screen_geometry.physical_height;
     return true;
+}
+
+bool ogl_renderer_set_game_shader(const char* shader)
+{
+    if (!ogl_shader_chain_is_initialized())
+        return true;
+
+    if (strings_equal_ignore_case(shader, "off"))
+        ogl_shader_chain_unload_preset();
+    else
+    {
+        char path[SHADER_PRESET_MAX_PATH];
+
+        if (!shader_preset_resolve_config_path(shader, path, sizeof(path)) || !ogl_shader_chain_load_preset(path))
+            return false;
+
+        apply_shader_parameter_config();
+    }
+
+    shader_output_valid = false;
+    game_shader = true;
+    return true;
+}
+
+void ogl_renderer_clear_game_shader(void)
+{
+    if (!game_shader)
+        return;
+
+    game_shader = false;
+
+    if (!ogl_shader_chain_is_initialized())
+        return;
+
+    ogl_shader_chain_unload_preset();
+    shader_output_valid = false;
+    load_configured_shader_preset();
+}
+
+bool ogl_renderer_has_game_shader(void)
+{
+    return game_shader;
 }
 
 bool ogl_renderer_load_shader_preset(const char* path)
@@ -398,7 +484,6 @@ static void render_gui(void)
 static bool should_use_internal_shader_chain(void)
 {
     return ogl_shader_chain_is_initialized() &&
-            config_video.shader_mode == config_ShaderMode_External &&
             ogl_shader_chain_has_preset() &&
             !config_debug.debug &&
             screen_geometry.physical_width > 0 &&

@@ -25,21 +25,40 @@
 #include "../emu.h"
 #include "../emu_dev.h"
 #include "../debug/gui_debug_memory.h"
+#include "../debug/gui_debug_i386_tables.h"
 
-static const int k_gdb_register_count = 32;
+struct Gdb_Register
+{
+    const char* name;
+    const char* type;
+    int size;
+};
+
+static const Gdb_Register k_gdb_registers[] =
+{
+    { "eax", "int32", 4 }, { "ecx", "int32", 4 }, { "edx", "int32", 4 }, { "ebx", "int32", 4 },
+    { "esp", "data_ptr", 4 }, { "ebp", "data_ptr", 4 }, { "esi", "int32", 4 }, { "edi", "int32", 4 },
+    { "eip", "code_ptr", 4 }, { "eflags", "i386_eflags", 4 },
+    { "cs", "int32", 4 }, { "ss", "int32", 4 }, { "ds", "int32", 4 },
+    { "es", "int32", 4 }, { "fs", "int32", 4 }, { "gs", "int32", 4 },
+    { "st0", "i387_ext", 10 }, { "st1", "i387_ext", 10 }, { "st2", "i387_ext", 10 }, { "st3", "i387_ext", 10 },
+    { "st4", "i387_ext", 10 }, { "st5", "i387_ext", 10 }, { "st6", "i387_ext", 10 }, { "st7", "i387_ext", 10 },
+    { "fctrl", "int", 4 }, { "fstat", "int", 4 }, { "ftag", "int", 4 }, { "fiseg", "int", 4 },
+    { "fioff", "int", 4 }, { "foseg", "int", 4 }, { "fooff", "int", 4 }, { "fop", "int", 4 }
+};
+
+static const int k_gdb_register_count = sizeof(k_gdb_registers) / sizeof(k_gdb_registers[0]);
 static const int k_gdb_burst_ms = 4;
 static const u64 k_gdb_hold_ms = 120000;
 static const u32 k_gdb_max_read = 0x1000;
 static const int k_gdb_segments[6] = { I386_SEGMENT_CS, I386_SEGMENT_SS, I386_SEGMENT_DS, I386_SEGMENT_ES,
     I386_SEGMENT_FS, I386_SEGMENT_GS };
-static const char* const k_gdb_general_names[8] = { "EAX", "ECX", "EDX", "EBX", "ESP", "EBP", "ESI", "EDI" };
-static const char* const k_gdb_segment_names[6] = { "CS", "SS", "DS", "ES", "FS", "GS" };
 
 static std::string hex_u32(u32 value);
 static std::string hex_text(const std::string& text);
 static std::string hex_number(u32 value);
 static bool parse_hex(const std::string& text, u32& value);
-static u32 read_le(const std::vector<u8>& data, size_t offset, size_t size);
+static bool set_fpu_registers(X87& fpu, const u8* const* fields);
 
 GdbTarget::GdbTarget()
 {
@@ -57,7 +76,7 @@ GdbTarget::GdbTarget()
     m_mode = GDB_ADDRESS_AUTO;
     m_base_override = false;
     m_base = 0;
-    m_armed_base = 0;
+    m_breakpoint_base = 0;
     m_exited = false;
     m_exit_code = 0;
     m_interrupted = false;
@@ -117,7 +136,7 @@ void GdbTarget::OnProgramEvent(u8 type)
     if (!m_attached)
         return;
 
-    RearmBreakpoints();
+    m_breakpoint_base = GetBase();
 
     if ((type == DEV_PORT_EVENT_EXITED) && m_running)
     {
@@ -128,9 +147,21 @@ void GdbTarget::OnProgramEvent(u8 type)
     }
 }
 
+void GdbTarget::OnStateRestored()
+{
+    if (!m_attached)
+        return;
+
+    m_exited = false;
+    m_interrupted = false;
+    m_output_mark = emu_dev_get_output_count();
+    m_target_xml.clear();
+    m_breakpoint_base = GetBase();
+}
+
 void GdbTarget::Connect()
 {
-    ClearBreakpoints();
+    m_breakpoints.clear();
     m_attached = true;
     m_resume_on_detach = m_wait_program && !emu_is_paused();
     m_running = false;
@@ -138,7 +169,7 @@ void GdbTarget::Connect()
     m_interrupted = false;
     m_target_xml.clear();
     m_output_mark = emu_dev_get_output_count();
-    m_armed_base = GetBase();
+    m_breakpoint_base = GetBase();
     m_holding = m_wait_program;
     m_hold_start = SDL_GetTicks();
 }
@@ -148,7 +179,7 @@ void GdbTarget::Detach()
     if (!m_attached)
         return;
 
-    ClearBreakpoints();
+    m_breakpoints.clear();
     m_attached = false;
     m_running = false;
     m_holding = false;
@@ -171,7 +202,7 @@ bool GdbTarget::IsHolding()
     if (stopped || (program.state == DEV_PORT_PROGRAM_EXITED) || (SDL_GetTicks() - m_hold_start > k_gdb_hold_ms))
     {
         m_holding = false;
-        m_armed_base = GetBase();
+        m_breakpoint_base = GetBase();
         m_output_mark = emu_dev_get_output_count();
     }
 
@@ -207,21 +238,8 @@ void GdbTarget::Handle(const std::string& packet)
             Reply(ReadRegisters());
             break;
         case 'G':
-        {
-            std::vector<u8> data;
-
-            if (!parse_hex_bytes(args, &data) || (data.size() < 64))
-            {
-                Reply("E01");
-                break;
-            }
-
-            for (int i = 0; i < 10; i++)
-                WriteRegister(i, args.substr(i * 8, 8));
-
-            Reply("OK");
+            Reply(WriteRegisters(0, k_gdb_register_count, args) ? "OK" : "E01");
             break;
-        }
         case 'p':
         {
             u32 index = 0;
@@ -233,7 +251,7 @@ void GdbTarget::Handle(const std::string& packet)
             size_t equals = args.find('=');
             u32 index = 0;
             bool valid = (equals != std::string::npos) && parse_hex(args.substr(0, equals), index) &&
-                WriteRegister((int)index, args.substr(equals + 1));
+                index < (u32)k_gdb_register_count && WriteRegisters((int)index, 1, args.substr(equals + 1));
             Reply(valid ? "OK" : "E01");
             break;
         }
@@ -411,7 +429,8 @@ std::string GdbTarget::StopReply()
 
             for (size_t i = 0; i < m_breakpoints.size(); i++)
             {
-                if (m_breakpoints[i].armed && (m_breakpoints[i].type == 1) && (m_breakpoints[i].linear == hit.address))
+                if (hit.space == I386_BREAKPOINT_LINEAR && m_breakpoints[i].type == 1 &&
+                    m_breakpoint_base + m_breakpoints[i].address == hit.address)
                     reason = "hwbreak:;";
             }
         }
@@ -442,28 +461,15 @@ std::string GdbTarget::TargetXml()
     xml += "<field name=\"VIF\" start=\"19\" end=\"19\"/><field name=\"VIP\" start=\"20\" end=\"20\"/>\n";
     xml += "<field name=\"ID\" start=\"21\" end=\"21\"/>\n</flags>\n";
 
-    static const char* const k_general[8] = { "eax", "ecx", "edx", "ebx", "esp", "ebp", "esi", "edi" };
-    static const char* const k_general_types[8] = { "int32", "int32", "int32", "int32", "data_ptr", "data_ptr", "int32",
-        "int32" };
-
-    for (int i = 0; i < 8; i++)
-        xml += std::string("<reg name=\"") + k_general[i] + "\" bitsize=\"32\" type=\"" + k_general_types[i] + "\"/>\n";
-
-    xml += "<reg name=\"eip\" bitsize=\"32\" type=\"code_ptr\"/>\n";
-    xml += "<reg name=\"eflags\" bitsize=\"32\" type=\"i386_eflags\"/>\n";
-
-    static const char* const k_segments[6] = { "cs", "ss", "ds", "es", "fs", "gs" };
-
-    for (int i = 0; i < 6; i++)
-        xml += std::string("<reg name=\"") + k_segments[i] + "\" bitsize=\"32\" type=\"int32\"/>\n";
-
-    for (int i = 0; i < 8; i++)
-        xml += "<reg name=\"st" + std::to_string(i) + "\" bitsize=\"80\" type=\"i387_ext\"/>\n";
-
-    static const char* const k_fpu[8] = { "fctrl", "fstat", "ftag", "fiseg", "fioff", "foseg", "fooff", "fop" };
-
-    for (int i = 0; i < 8; i++)
-        xml += std::string("<reg name=\"") + k_fpu[i] + "\" bitsize=\"32\" type=\"int\" group=\"float\"/>\n";
+    for (int i = 0; i < k_gdb_register_count; i++)
+    {
+        const Gdb_Register& reg = k_gdb_registers[i];
+        xml += std::string("<reg name=\"") + reg.name + "\" bitsize=\"" + std::to_string(reg.size * 8) +
+            "\" type=\"" + reg.type + "\"";
+        if (i >= 24)
+            xml += " group=\"float\"";
+        xml += "/>\n";
+    }
 
     xml += "</feature>\n</target>\n";
     return xml;
@@ -496,18 +502,15 @@ std::string GdbTarget::ReadRegister(int index)
     if (index < 16)
         return hex_u32(cpu->segments[k_gdb_segments[index - 10]].selector);
 
-    if (index < 24)
+    if (k_gdb_registers[index].size == 10)
     {
         int top = (m_core->GetX87()->GetStatusWord() >> 11) & 7;
         const X87::X87_Register& reg = fpu->registers[(top + index - 16) & 7];
         u8 bytes[10];
 
-        for (int i = 0; i < 8; i++)
-            bytes[i] = (u8)(reg.significand >> (i * 8));
-
-        bytes[8] = (u8)reg.sign_exponent;
-        bytes[9] = (u8)(reg.sign_exponent >> 8);
-        return hex_string(bytes, 10, false);
+        write_u64_le(bytes, reg.significand);
+        write_u16_le(bytes + 8, reg.sign_exponent);
+        return hex_string(bytes, sizeof(bytes), false);
     }
 
     switch (index)
@@ -523,59 +526,199 @@ std::string GdbTarget::ReadRegister(int index)
     }
 }
 
-bool GdbTarget::WriteRegister(int index, const std::string& hex)
+bool GdbTarget::WriteRegisters(int first, int count, const std::string& hex)
 {
-    std::vector<u8> data;
+    size_t size = 0;
+    for (int i = first; i < first + count; i++)
+        size += k_gdb_registers[i].size;
 
-    if (!parse_hex_bytes(hex, &data) || (index < 0) || (index >= k_gdb_register_count))
+    std::vector<u8> data;
+    if (hex.size() != size * 2 || !parse_hex_bytes(hex, &data))
         return false;
 
-    if ((index >= 16) && (index < 24))
+    const u8* fields[k_gdb_register_count] = {};
+    size_t offset = 0;
+    for (int i = first; i < first + count; i++)
     {
-        if (data.size() < 10)
+        fields[i] = &data[offset];
+        offset += k_gdb_registers[i].size;
+    }
+
+    X87 fpu = *m_core->GetX87();
+    if (first + count > 16 && !set_fpu_registers(fpu, fields))
+        return false;
+
+    if (first < 16 && !WriteCpuRegisters(fields))
+        return false;
+
+    if (first + count > 16)
+        *m_core->GetX87()->GetState() = *fpu.GetState();
+
+    return true;
+}
+
+bool GdbTarget::WriteCpuRegisters(const u8* const* fields)
+{
+    I386* cpu = m_core->GetI386();
+    I386_State state;
+    cpu->CopyState(state);
+    bool changed = false;
+    bool pc_changed = false;
+
+    for (int i = 0; i < 8; i++)
+    {
+        if (!fields[i])
+            continue;
+
+        u32 value = read_u32_le(fields[i]);
+        if (value != state.registers[i].value)
+        {
+            state.registers[i].value = value;
+            changed = true;
+        }
+    }
+
+    if (fields[9])
+    {
+        u32 flags = read_u32_le(fields[9]);
+        u32 mask = 0x00037FD5U | (cpu->IsI486() ? I386_FLAG_AC : 0);
+        if (k_machine_cpus[m_core->GetMachineConfig().cpu].cpuid)
+            mask |= I386_FLAG_ID;
+
+        if (((flags ^ state.eflags) & ~mask) != 0)
             return false;
 
-        X87::X87_State* fpu = m_core->GetX87()->GetState();
-        int top = (m_core->GetX87()->GetStatusWord() >> 11) & 7;
-        X87::X87_Register& reg = fpu->registers[(top + index - 16) & 7];
-        reg.significand = read_u64_le(&data[0]);
-        reg.sign_exponent = read_u16_le(&data[8]);
-        return true;
+        if (((flags ^ state.eflags) & I386_FLAG_VM) != 0)
+        {
+            if ((state.cr0 & 1) == 0)
+                return false;
+
+            state.execution_mode = (flags & I386_FLAG_VM) ? I386_MODE_VM86 : I386_MODE_PROTECTED;
+        }
+
+        pc_changed = flags != state.eflags;
+        state.eflags = flags;
     }
 
-    if (data.size() < 4)
+    for (int i = 0; i < 6; i++)
+    {
+        if (!fields[10 + i])
+            continue;
+
+        int segment = k_gdb_segments[i];
+        u32 selector = read_u32_le(fields[10 + i]);
+        if (selector == state.segments[segment].selector)
+            continue;
+
+        char reason[GDOX_DEBUG_MEMORY_REASON_SIZE];
+        if (!gui_debug_i386_load_segment(state, segment, selector, state.segments[segment], reason, sizeof(reason)))
+            return false;
+
+        if (state.execution_mode == I386_MODE_PROTECTED && (selector & 0xFFFC) != 0)
+        {
+            u16 required = segment == I386_SEGMENT_CS ? I386_SEGMENT_EXECUTABLE :
+                segment == I386_SEGMENT_SS ? I386_SEGMENT_WRITABLE : I386_SEGMENT_READABLE;
+            if ((state.segments[segment].attributes & required) == 0)
+                return false;
+        }
+
+        changed = true;
+        if (segment == I386_SEGMENT_CS)
+            pc_changed = true;
+    }
+
+    if (fields[8])
+    {
+        u32 eip = read_u32_le(fields[8]) + GetBase() - state.segments[I386_SEGMENT_CS].base;
+        if (eip != state.eip)
+        {
+            state.eip = eip;
+            state.halted = false;
+            pc_changed = true;
+        }
+    }
+
+    if (!changed && !pc_changed)
+        return true;
+
+    state.repeat.active = false;
+    if (!cpu->SetState(state))
         return false;
 
-    u32 value = read_le(data, 0, 4);
+    if (pc_changed)
+        emu_debug_pc_changed = true;
 
-    if (index < 8)
-        return !m_adapter->WriteI386Register(k_gdb_general_names[index], value).contains("error");
+    return true;
+}
 
-    if (index == 8)
+static bool set_fpu_registers(X87& fpu, const u8* const* fields)
+{
+    X87::X87_State* state = fpu.GetState();
+    u16 old_status = state->status;
+
+    for (int i = 24; i < k_gdb_register_count; i++)
     {
-        I386_State* cpu = m_core->GetI386()->GetState();
-        return !m_adapter->WriteI386Register("EIP", value + GetBase() - cpu->segments[I386_SEGMENT_CS].base).contains("error");
+        if (!fields[i])
+            continue;
+
+        u32 value = read_u32_le(fields[i]);
+        if (i != 28 && i != 30 && value > 0xFFFF)
+            return false;
+
+        switch (i)
+        {
+            case 24:
+                if ((value & 0xE0C0) != 0x0040)
+                    return false;
+                state->control = (u16)value;
+                break;
+            case 25: state->status = (u16)value; break;
+            case 26: state->tag = (u16)value; break;
+            case 27: state->instruction_selector = (u16)value; break;
+            case 28: state->instruction_offset = value; break;
+            case 29: state->operand_selector = (u16)value; break;
+            case 30: state->operand_offset = value; break;
+            case 31:
+                if (value > 0x07FF)
+                    return false;
+                state->opcode = (u16)value;
+                break;
+        }
     }
 
-    if (index == 9)
-        return !m_adapter->WriteI386Register("EFLAGS", value).contains("error");
-
-    if (index < 16)
+    int top = (state->status >> 11) & 7;
+    for (int i = 0; i < X87_REGISTER_COUNT; i++)
     {
-        I386_State* cpu = m_core->GetI386()->GetState();
+        if (!fields[16 + i])
+            continue;
 
-        if (cpu->segments[k_gdb_segments[index - 10]].selector == (u16)value)
-            return true;
-
-        return !m_adapter->WriteI386Register(k_gdb_segment_names[index - 10], value & 0xFFFF).contains("error");
+        X87::X87_Register& reg = state->registers[(top + i) & 7];
+        reg.significand = read_u64_le(fields[16 + i]);
+        reg.sign_exponent = read_u16_le(fields[16 + i] + 8);
     }
 
-    X87::X87_State* fpu = m_core->GetX87()->GetState();
+    if (fields[26])
+    {
+        if (state->tag != fpu.GetTagWord())
+            return false;
 
-    if (index == 24)
-        fpu->control = (u16)value;
-    else if (index == 25)
-        fpu->status = (u16)value;
+        for (int i = 0; i < X87_REGISTER_COUNT; i++)
+        {
+            u16 mask = (u16)(3 << (i * 2));
+            if ((state->tag & mask) != mask)
+                state->tag &= ~mask;
+        }
+    }
+
+    if (fields[24] || fields[25])
+    {
+        const u16 summary_mask = 0x8080;
+        u16 summary = (state->status & ~state->control & 0x003F) != 0 ? summary_mask : 0;
+        if (((state->status ^ old_status) & summary_mask) != 0 && (state->status & summary_mask) != summary)
+            return false;
+
+        state->status = (state->status & ~summary_mask) | summary;
+    }
 
     return true;
 }
@@ -624,16 +767,13 @@ std::string GdbTarget::Breakpoint(bool insert, const std::string& args)
 
     for (size_t i = 0; i < m_breakpoints.size(); i++)
     {
-        Gdb_Breakpoint& existing = m_breakpoints[i];
+        const Gdb_Breakpoint& existing = m_breakpoints[i];
 
         if ((existing.type != (int)type) || (existing.address != address) || (existing.length != length))
             continue;
 
         if (!insert)
-        {
-            DisarmBreakpoint(existing);
             m_breakpoints.erase(m_breakpoints.begin() + (long)i);
-        }
 
         return "OK";
     }
@@ -641,79 +781,44 @@ std::string GdbTarget::Breakpoint(bool insert, const std::string& args)
     if (!insert)
         return "OK";
 
-    Gdb_Breakpoint breakpoint;
-    breakpoint.type = (int)type;
-    breakpoint.address = address;
-    breakpoint.length = length;
-    breakpoint.linear = 0;
-    breakpoint.armed = false;
-    ArmBreakpoint(breakpoint);
-
-    if (!breakpoint.armed)
+    u32 linear = m_breakpoint_base + address;
+    if ((u64)linear + length > 0x100000000ULL)
         return "E01";
 
+    Gdb_Breakpoint breakpoint = { (int)type, address, length };
     m_breakpoints.push_back(breakpoint);
     return "OK";
 }
 
-void GdbTarget::ArmBreakpoint(Gdb_Breakpoint& breakpoint)
+GdbTarget::BreakpointScope::BreakpointScope(GdbTarget* target)
 {
     static const u8 k_types[5] = { I386_BREAKPOINT_EXECUTE, I386_BREAKPOINT_EXECUTE, I386_BREAKPOINT_WRITE,
         I386_BREAKPOINT_READ, I386_BREAKPOINT_READ | I386_BREAKPOINT_WRITE };
 
-    breakpoint.linear = GetBase() + breakpoint.address;
-    breakpoint.armed = m_core->GetI386()->AddBreakpoint(breakpoint.linear, breakpoint.linear + breakpoint.length - 1,
-        k_types[breakpoint.type], I386_BREAKPOINT_LINEAR);
-}
-
-void GdbTarget::DisarmBreakpoint(Gdb_Breakpoint& breakpoint)
-{
-    static const u8 k_types[5] = { I386_BREAKPOINT_EXECUTE, I386_BREAKPOINT_EXECUTE, I386_BREAKPOINT_WRITE,
-        I386_BREAKPOINT_READ, I386_BREAKPOINT_READ | I386_BREAKPOINT_WRITE };
-
-    if (!breakpoint.armed)
+    InitPointer(m_breakpoints);
+    if (!IsValidPointer(target) || target->m_breakpoints.empty())
         return;
 
-    bool shared = false;
+    m_breakpoints = target->m_core->GetI386()->GetBreakpoints();
+    m_count = m_breakpoints->size();
 
-    for (size_t i = 0; i < m_breakpoints.size(); i++)
+    for (size_t i = 0; i < target->m_breakpoints.size(); i++)
     {
-        const Gdb_Breakpoint& other = m_breakpoints[i];
+        const Gdb_Breakpoint& entry = target->m_breakpoints[i];
+        u32 start = target->m_breakpoint_base + entry.address;
+        u32 end = start + entry.length - 1;
+        if (end < start)
+            continue;
 
-        if ((&other != &breakpoint) && other.armed && (other.linear == breakpoint.linear) &&
-            (other.length == breakpoint.length) && (k_types[other.type] == k_types[breakpoint.type]))
-            shared = true;
+        I386_Breakpoint breakpoint = { true, start, end, entry.length > 1, k_types[entry.type], I386_BREAKPOINT_LINEAR };
+        m_breakpoints->push_back(breakpoint);
     }
-
-    if (!shared)
-        m_core->GetI386()->RemoveBreakpoint(breakpoint.linear, breakpoint.linear + breakpoint.length - 1,
-            k_types[breakpoint.type], I386_BREAKPOINT_LINEAR);
-
-    breakpoint.armed = false;
 }
 
-void GdbTarget::RearmBreakpoints()
+GdbTarget::BreakpointScope::~BreakpointScope()
 {
-    u32 base = GetBase();
-
-    if (base == m_armed_base)
-        return;
-
-    for (size_t i = 0; i < m_breakpoints.size(); i++)
-        DisarmBreakpoint(m_breakpoints[i]);
-
-    for (size_t i = 0; i < m_breakpoints.size(); i++)
-        ArmBreakpoint(m_breakpoints[i]);
-
-    m_armed_base = base;
-}
-
-void GdbTarget::ClearBreakpoints()
-{
-    for (size_t i = 0; i < m_breakpoints.size(); i++)
-        DisarmBreakpoint(m_breakpoints[i]);
-
-    m_breakpoints.clear();
+    if (IsValidPointer(m_breakpoints))
+        m_breakpoints->resize(m_count);
 }
 
 std::string GdbTarget::Monitor(const std::string& command)
@@ -757,7 +862,7 @@ std::string GdbTarget::Monitor(const std::string& command)
         else
             return hex_text("mode linear, program or auto\n");
 
-        RearmBreakpoints();
+        m_breakpoint_base = GetBase();
         snprintf(line, sizeof(line), "mode %s, base %08X\n", argument.c_str(), GetBase());
         text = line;
     }
@@ -775,7 +880,7 @@ std::string GdbTarget::Monitor(const std::string& command)
         else
             return hex_text("base ADDRESS (hex) or auto\n");
 
-        RearmBreakpoints();
+        m_breakpoint_base = GetBase();
         snprintf(line, sizeof(line), "base %08X\n", GetBase());
         text = line;
     }
@@ -961,14 +1066,4 @@ static std::string hex_number(u32 value)
 static bool parse_hex(const std::string& text, u32& value)
 {
     return parse_hex_string(text.c_str(), text.size(), &value);
-}
-
-static u32 read_le(const std::vector<u8>& data, size_t offset, size_t size)
-{
-    u32 value = 0;
-
-    for (size_t i = 0; (i < size) && (offset + i < data.size()); i++)
-        value |= (u32)data[offset + i] << (i * 8);
-
-    return value;
 }

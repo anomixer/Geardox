@@ -38,6 +38,7 @@ enum Descriptor_Key_Type
     DESCRIPTOR_RAM,
     DESCRIPTOR_SOUND,
     DESCRIPTOR_VIDEO,
+    DESCRIPTOR_SCALE,
     DESCRIPTOR_MOUSE,
     DESCRIPTOR_JOYSTICK,
     DESCRIPTOR_CD_SPEED,
@@ -65,6 +66,12 @@ static const Descriptor_Key k_descriptor_keys[] =
     { "game", "source", DESCRIPTOR_PATH, NULL, 0, 0 },
     { "game", "folder", DESCRIPTOR_DOS_DIR, NULL, 0, 0 },
     { "game", "free_mb", DESCRIPTOR_NUMBER, NULL, 16, 1024 },
+    { "game", "save_states_dir", DESCRIPTOR_PATH, NULL, 0, 0 },
+    { "game", "screenshots_dir", DESCRIPTOR_PATH, NULL, 0, 0 },
+    { "game", "video_recording_dir", DESCRIPTOR_PATH, NULL, 0, 0 },
+    { "game", "auto_save_state", DESCRIPTOR_CHOICE, "off,on", 0, 0 },
+    { "game", "auto_load_state", DESCRIPTOR_CHOICE, "off,on", 0, 0 },
+    { "game", "write_back", DESCRIPTOR_CHOICE, "folder,saves", 0, 0 },
     { "machine", "model", DESCRIPTOR_MODEL, NULL, 0, 0 },
     { "machine", "cpu_mhz", DESCRIPTOR_CPU, NULL, 0, 0 },
     { "machine", "turbo", DESCRIPTOR_CHOICE, "on,off", 0, 0 },
@@ -77,11 +84,17 @@ static const Descriptor_Key k_descriptor_keys[] =
     { "machine", "video", DESCRIPTOR_VIDEO, NULL, 0, 0 },
     { "machine", "cga_output", DESCRIPTOR_CHOICE, "auto,rgb,composite", 0, 0 },
     { "machine", "voodoo", DESCRIPTOR_CHOICE, "on,off", 0, 0 },
+    { "machine", "glide_driver_file", DESCRIPTOR_PATH, NULL, 0, 0 },
+    { "video", "scale", DESCRIPTOR_SCALE, NULL, 1, 20 },
+    { "video", "shader", DESCRIPTOR_PATH, NULL, 0, 0 },
+    { "video", "aspect_ratio", DESCRIPTOR_CHOICE, "1:1,4:3,16:9,16:10", 0, 0 },
+    { "video", "native_resolution", DESCRIPTOR_CHOICE, "off,on", 0, 0 },
     { "sound", "card", DESCRIPTOR_SOUND, NULL, 0, 0 },
     { "sound", "irq", DESCRIPTOR_CHOICE, "5,7", 0, 0 },
     { "sound", "dma", DESCRIPTOR_CHOICE, "1,3", 0, 0 },
     { "sound", "mpu", DESCRIPTOR_CHOICE, "on,uart,off", 0, 0 },
     { "sound", "gus", DESCRIPTOR_CHOICE, "on,off", 0, 0 },
+    { "sound", "gus_software_file", DESCRIPTOR_PATH, NULL, 0, 0 },
     { "sound", "midi", DESCRIPTOR_CHOICE, "gm,mt32", 0, 0 },
     { "sound", "midi_out", DESCRIPTOR_CHOICE, "builtin,external", 0, 0 },
     { "sound", "midi_port", DESCRIPTOR_TEXT, NULL, 0, 0 },
@@ -109,10 +122,15 @@ static const Descriptor_Key k_descriptor_keys[] =
     { "network", "com1", DESCRIPTOR_CHOICE, "none,null_modem,modem", 0, 0 },
     { "network", "com2", DESCRIPTOR_CHOICE, "none,null_modem,modem", 0, 0 },
     { "input", "mouse", DESCRIPTOR_MOUSE, NULL, 0, 0 },
+    { "input", "mouse_sensitivity", DESCRIPTOR_NUMBER, NULL, 1, 15 },
     { "input", "joystick", DESCRIPTOR_JOYSTICK, NULL, 0, 0 },
     { "pad1", "use", DESCRIPTOR_CHOICE, "keys,joystick", 0, 0 },
+    { "pad1", "mouse_speed", DESCRIPTOR_NUMBER, NULL, 1, 15 },
+    { "pad1", "mouse_dead_zone", DESCRIPTOR_NUMBER, NULL, 0, 50 },
     { "pad1", "mouse", DESCRIPTOR_CHOICE, "off,left_stick,right_stick,dpad", 0, 0 },
     { "pad2", "use", DESCRIPTOR_CHOICE, "keys,off", 0, 0 },
+    { "pad2", "mouse_speed", DESCRIPTOR_NUMBER, NULL, 1, 15 },
+    { "pad2", "mouse_dead_zone", DESCRIPTOR_NUMBER, NULL, 0, 50 },
     { "pad2", "mouse", DESCRIPTOR_CHOICE, "off,left_stick,right_stick,dpad", 0, 0 },
     { "dos", "memory", DESCRIPTOR_CHOICE, "none,xms,umb,ems", 0, 0 },
     { "dos", "ems_kb", DESCRIPTOR_NUMBER, NULL, 16, 32768 },
@@ -149,8 +167,8 @@ static const Descriptor_Key k_descriptor_gamepad_target = { NULL, NULL, DESCRIPT
 
 static const char* const k_descriptor_sections[] =
 {
-    "geardox", "game", "machine", "sound", "network", "input", "keys", "pad1", "pad2", "dos", "env", "drives", "run", "config_sys",
-    "autoexec"
+    "geardox", "game", "machine", "video", "sound", "network", "input", "keys", "pad1", "pad2", "dos", "env", "drives", "run",
+    "config_sys", "autoexec"
 };
 
 static const int k_descriptor_key_count = (int)(sizeof(k_descriptor_keys) / sizeof(k_descriptor_keys[0]));
@@ -294,6 +312,11 @@ static bool check_value(const Descriptor_Key& key, const std::string& value, std
             return (key.type == DESCRIPTOR_TEXT) || !value.empty();
         case DESCRIPTOR_CHOICE:
             return in_choices(key.choices, text);
+        case DESCRIPTOR_SCALE:
+            if (in_choices("auto,height,stretch", text))
+                return true;
+
+            return parse_number(text, &number) && (number >= key.min) && (number <= key.max);
         case DESCRIPTOR_NUMBER:
             if (!parse_number(text, &number) || (number < key.min) || (number > key.max))
                 return false;
@@ -995,6 +1018,15 @@ void GameDescriptor::Build()
     info.source = Get("game", "source");
     std::string folder = Get("game", "folder");
     info.folder = folder.size() > 3 ? folder.substr(3) : std::string();
+    info.write_back = choice_index("folder,saves", Get("game", "write_back"));
+    info.auto_save_state = choice_index("off,on", Get("game", "auto_save_state"));
+    info.auto_load_state = choice_index("off,on", Get("game", "auto_load_state"));
+    std::string scale = Get("video", "scale");
+    info.scale_manual = parse_number(scale, &number) ? number : 1;
+    info.scale = scale.empty() ? -1 : scale == "auto" ? 0 : scale == "height" ? 2 : scale == "stretch" ? 3 : 1;
+    info.aspect_ratio = choice_index("1:1,4:3,16:9,16:10", Get("video", "aspect_ratio"));
+    info.native_resolution = choice_index("off,on", Get("video", "native_resolution"));
+    info.mouse_sensitivity = parse_number(Get("input", "mouse_sensitivity"), &number) ? number : -1;
     info.free_mb = parse_number(Get("game", "free_mb"), &number) ? number : 64;
 
     for (int i = 0; i < GDOX_MAX_HARD_DISKS; i++)
@@ -1058,6 +1090,9 @@ void GameDescriptor::Build()
         GDOX_Gamepad_Game& gamepad = info.gamepads[p];
         const char* section = k_descriptor_gamepads[p];
         GamepadKeys::ClearGame(&gamepad);
+
+        gamepad.mouse_speed = parse_number(Get(section, "mouse_speed"), &number) ? number : -1;
+        gamepad.mouse_dead_zone = parse_number(Get(section, "mouse_dead_zone"), &number) ? number : -1;
 
         if (Has(section, "use"))
             gamepad.use = GamepadKeys::FindUse(Get(section, "use").c_str());

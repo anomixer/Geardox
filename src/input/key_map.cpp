@@ -87,6 +87,20 @@ void KeyMap::HostKeyReleased(u16 usage)
     targets = k_key_map_empty;
 }
 
+void KeyMap::SetVirtualKey(GDOX_Keys key, bool pressed)
+{
+    if (key <= GDOX_KEY_NONE || key >= GDOX_KEY_COUNT)
+        return;
+
+    if (pressed)
+    {
+        FlushDeferredHostKeys();
+        PressKey((u8)key);
+    }
+    else
+        ReleaseKey((u8)key);
+}
+
 void KeyMap::PadKeyPressed(GDOX_Keys key)
 {
     if ((key <= GDOX_KEY_NONE) || (key >= GDOX_KEY_COUNT) || m_pad_targets[key].set)

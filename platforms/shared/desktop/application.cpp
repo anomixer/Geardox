@@ -25,6 +25,7 @@
 #include "gui.h"
 #include "gui_filedialogs.h"
 #include "gui_floppy.h"
+#include "gui_notifications.h"
 #include "debug/gui_debug.h"
 #include "ogl_renderer.h"
 #include "emu.h"
@@ -77,6 +78,7 @@ static bool window_resizable = true;
 static Uint64 mouse_last_motion_time = 0;
 static const Uint64 mouse_hide_timeout_ms = 1500;
 static SDL_DisplayID current_display_id = 0;
+static bool pending_gl_context_recreate = false;
 static char title_name[GDOX_MAX_PATH + 128] = "";
 
 bool g_mcp_stdio_mode = false;
@@ -183,7 +185,11 @@ int application_init(const ApplicationParams& params)
     emu_dev_start_session(params.dev);
 
     if (params.dev.gdb)
-        emu_gdb_start(params.dev.gdb_port > 0 ? params.dev.gdb_port : config_debug.gdb_port, params.dev.gdb_wait);
+    {
+        int port = params.dev.gdb_port > 0 ? params.dev.gdb_port : config_debug.gdb_port;
+        if (!emu_gdb_start(port, params.dev.gdb_wait))
+            gui_notify(gui_NotificationError, ICON_MD_BUG_REPORT, "Unable to start the GDB server", NULL, "gdb");
+    }
 
     application_load_media(params);
 
@@ -260,6 +266,18 @@ void application_mainloop(void)
     {
         display_begin_frame();
         sdl_events();
+
+        if (pending_gl_context_recreate && config_video.sync_mode != config_VideoSync_Disabled && !display_is_vsync_forced_off())
+        {
+            pending_gl_context_recreate = false;
+            if (!display_recreate_gl_context())
+            {
+                Error("Unable to restore the OpenGL renderer");
+                init_stage = Init_GUI;
+                break;
+            }
+        }
+
         handle_mouse_cursor();
         handle_menu();
         handle_window_resizable();
@@ -653,7 +671,9 @@ static void handle_mouse_cursor(void)
 {
     game_focus_update();
 
-    if (game_focus_pointer_captured() ||
+    if (emu_virtual_keyboard_is_open())
+        ImGui::SetMouseCursor(ImGuiMouseCursor_Arrow);
+    else if (game_focus_pointer_captured() ||
         (gui_main_window_hovered && (emu_key_mapper_is_open() || (!config_debug.debug && !gui_has_open_window()))))
         ImGui::SetMouseCursor(ImGuiMouseCursor_None);
     else if (!config_debug.debug && config_emulator.fullscreen && !config_emulator.always_show_menu)
@@ -778,13 +798,16 @@ static void sdl_events(void)
             bool keyboard_captured = file_dialog_active || (ImGui::GetIO().WantCaptureKeyboard && !gui_main_window_active);
             bool hotkey_consumed = false;
 
-            if (!keyboard_captured)
+            if (!keyboard_captured || (event.type == SDL_EVENT_KEY_UP))
                 hotkey_consumed = hotkeys_process_event(&event);
 
             if (!file_dialog_active)
                 events_emu(&event, hotkey_consumed || keyboard_captured);
         }
     }
+
+    for (int i = 0; i < GDOX_MAX_GAMEPADS; i++)
+        gamepad_check_shortcuts(i);
 }
 
 static void sdl_events_quit(const SDL_Event* event)
@@ -846,6 +869,7 @@ static void sdl_events_app(const SDL_Event* event)
 
         case SDL_EVENT_WINDOW_FOCUS_LOST:
         {
+            hotkeys_release_held();
             display_disable_vsync();
             game_focus_set(false);
             events_release_keyboard();
@@ -877,14 +901,10 @@ static void sdl_events_app(const SDL_Event* event)
             {
                 current_display_id = new_display;
                 display_check_mixed_refresh_rates();
+                pending_gl_context_recreate = true;
 
-                if (config_video.sync_mode != config_VideoSync_Disabled && !display_is_vsync_forced_off())
-                    display_recreate_gl_context();
-                else
-                {
-                    display_request_gl_context_recreate();
+                if (config_video.sync_mode == config_VideoSync_Disabled || display_is_vsync_forced_off())
                     display_update_frame_pacing();
-                }
             }
 
             break;
@@ -933,7 +953,10 @@ static void run_emulator(void)
     emu_update();
 
     while (display_should_run_catch_up_frame())
+    {
+        ogl_renderer_flush_recording();
         emu_update();
+    }
 
     events_reset_input();
 

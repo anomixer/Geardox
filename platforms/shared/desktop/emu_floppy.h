@@ -49,6 +49,8 @@ EXTERN void emu_floppy_prepare(int drive, const char* path);
 EXTERN void emu_floppy_prepare_disk(int drive, int index);
 EXTERN void emu_floppy_clear_prepared(void);
 EXTERN bool emu_floppy_insert(int drive, const char* path, bool discard_changes, bool keep_image);
+EXTERN bool emu_floppy_insert_game(int drive, const char* path, bool keep_image);
+EXTERN bool emu_floppy_is_game_disk(int drive);
 EXTERN bool emu_floppy_open(const char* path, bool discard_changes, bool* second);
 EXTERN bool emu_floppy_select_disk(int drive, int index, bool discard_changes);
 EXTERN bool emu_floppy_create_blank(int drive, const char* path, int type, bool formatted, bool discard_changes);

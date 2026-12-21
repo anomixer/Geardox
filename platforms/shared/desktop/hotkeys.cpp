@@ -37,6 +37,7 @@ const hotkey_Definition hotkey_definitions[] =
     { "MouseCapture", "Capture Mouse", HOTKEY_FLAG_GAMEPAD, SDL_SCANCODE_F11, mod_primary },
     { "KeyboardMapper", "Keyboard Mapper", flags_focus, SDL_SCANCODE_F1, mod_primary },
     { "KeyMapping", "Key Mapping", HOTKEY_FLAG_GAME_FOCUS, SDL_SCANCODE_F2, mod_primary },
+    { "VirtualKeyboard", "Virtual Keyboard", flags_focus, SDL_SCANCODE_F4, mod_primary },
     { "PasteKeystrokes", "Paste as Keystrokes", 0, SDL_SCANCODE_V, mod_primary | mod_shift },
     { "Fullscreen", "Fullscreen", flags_focus, SDL_SCANCODE_RETURN, SDL_KMOD_ALT },
     { "ShowMainMenu", "Show Main Menu", HOTKEY_FLAG_GAMEPAD, SDL_SCANCODE_M, mod_primary | mod_shift },
@@ -74,7 +75,7 @@ const hotkey_Definition hotkey_definitions[] =
     { "DebugGoBack", "Go Back", flags_debug, SDL_SCANCODE_BACKSPACE, SDL_KMOD_CTRL }
 };
 
-static bool hotkey_held[config_HotkeyIndex_COUNT] = { };
+static unsigned hotkey_held[config_HotkeyIndex_COUNT] = { };
 
 static bool is_available(int hotkey);
 static bool matches(const SDL_Event* event, const config_Hotkey& hotkey, bool allow_repeat);
@@ -86,10 +87,9 @@ bool hotkeys_process_event(const SDL_Event* event)
     {
         for (int i = 0; i < config_HotkeyIndex_COUNT; i++)
         {
-            if (hotkey_held[i] && (event->key.scancode == config_hotkeys[i].key))
+            if ((hotkey_held[i] & 1) && (event->key.scancode == config_hotkeys[i].key))
             {
-                hotkey_held[i] = false;
-                gui_hotkey((config_HotkeyIndex)i, false);
+                hotkeys_set_held((config_HotkeyIndex)i, -1, false);
                 return true;
             }
         }
@@ -107,15 +107,27 @@ bool hotkeys_process_event(const SDL_Event* event)
         if (!matches(event, config_hotkeys[i], (definition.flags & HOTKEY_FLAG_REPEAT) != 0) || !is_available(i))
             continue;
 
-        if ((definition.flags & HOTKEY_FLAG_HOLD) != 0)
-            hotkey_held[i] = true;
-
         emu_host_hotkey_used();
-        gui_hotkey((config_HotkeyIndex)i, true);
+
+        if (definition.flags & HOTKEY_FLAG_HOLD)
+            hotkeys_set_held((config_HotkeyIndex)i, -1, true);
+        else
+            gui_hotkey((config_HotkeyIndex)i, true);
+
         return true;
     }
 
     return false;
+}
+
+void hotkeys_set_held(config_HotkeyIndex hotkey, int controller, bool pressed)
+{
+    unsigned source = 1u << (controller + 1);
+    unsigned previous = hotkey_held[hotkey];
+    hotkey_held[hotkey] = pressed ? previous | source : previous & ~source;
+
+    if ((previous == 0) != (hotkey_held[hotkey] == 0))
+        gui_hotkey(hotkey, pressed);
 }
 
 void hotkeys_release_held(void)
@@ -125,7 +137,7 @@ void hotkeys_release_held(void)
         if (!hotkey_held[i])
             continue;
 
-        hotkey_held[i] = false;
+        hotkey_held[i] = 0;
         gui_hotkey((config_HotkeyIndex)i, false);
     }
 }
@@ -175,6 +187,25 @@ void hotkeys_validate(void)
         hotkey.key = hotkey_definitions[i].key;
         hotkey.mod = hotkeys_default_mod(i);
         config_update_hotkey_string(&hotkey);
+    }
+}
+
+void hotkeys_check_default(config_HotkeyIndex index)
+{
+    config_Hotkey& hotkey = config_hotkeys[index];
+
+    for (int i = 0; i < config_HotkeyIndex_COUNT; i++)
+    {
+        const config_Hotkey& other = config_hotkeys[i];
+
+        if ((i != index) && (other.key == hotkey.key) &&
+            (normalize_mod(other.mod) == normalize_mod(hotkey.mod)))
+        {
+            hotkey.key = SDL_SCANCODE_UNKNOWN;
+            hotkey.mod = SDL_KMOD_NONE;
+            config_update_hotkey_string(&hotkey);
+            break;
+        }
     }
 }
 

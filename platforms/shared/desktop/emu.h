@@ -141,6 +141,8 @@ EXTERN void emu_host_hotkey_used(void);
 EXTERN int emu_get_built_in_key(int usage);
 EXTERN void emu_gamepad_update(int pad, const GDOX_Gamepad_State& state, const GDOX_Gamepad_Mapping& mapping);
 EXTERN bool emu_has_pointer(void);
+EXTERN bool emu_virtual_keyboard_is_open(void);
+EXTERN void emu_virtual_keyboard_toggle(int pad = 0);
 EXTERN bool emu_key_mapper_is_open(void);
 EXTERN void emu_key_mapper_toggle(void);
 EXTERN void emu_key_mapper_set_pointer(int x, int y);
@@ -215,6 +217,7 @@ EXTERN void emu_debug_override_start(bool paused);
 EXTERN void emu_debug_clear_start_override(void);
 EXTERN bool emu_get_start_paused(void);
 EXTERN void emu_debug_state_restored(void);
+EXTERN void emu_input_state_restored(void);
 EXTERN void emu_debug_update(void);
 EXTERN void emu_debug_decode_buffer(int buffer, int pitch, int format, int start, u8* output, Emu_Debug_Buffer_Info& info);
 EXTERN int emu_get_debug_buffer_png(int buffer, int pitch, int format, int start, unsigned char** out_buffer,
@@ -230,7 +233,7 @@ EXTERN bool emu_start_vgm_recording(const char* file_path);
 EXTERN void emu_stop_vgm_recording(void);
 EXTERN bool emu_is_vgm_recording(void);
 EXTERN bool emu_start_video_recording(const char* file_path);
-EXTERN void emu_stop_video_recording(void);
+EXTERN bool emu_stop_video_recording(void);
 EXTERN bool emu_is_video_recording(void);
 
 EXTERN void emu_mcp_set_transport(int mode, int tcp_port, const char* tcp_address);

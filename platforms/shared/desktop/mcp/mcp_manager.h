@@ -31,6 +31,9 @@
 
 extern bool g_mcp_stdio_mode;
 
+static const char* const k_mcp_key_mapper_error = "Guest frames cannot advance while the key mapper is open. "
+    "Use close_key_mapper first.";
+
 enum McpTransportMode
 {
     MCP_TRANSPORT_STDIO,
@@ -100,6 +103,7 @@ struct McpStepFramesState
     bool active;
     json request_id;
     int frames;
+    bool restore_pause;
     u64 start_frame;
     u64 breakpoint_stops;
     u32 generation;
@@ -201,6 +205,7 @@ public:
         m_transport_mode = MCP_TRANSPORT_STDIO;
         m_tcp_port = 7777;
         m_tcp_address = "127.0.0.1";
+        m_pending_state_load = NULL;
         m_pending_media_load = false;
         m_pending_media_load_request_id = json();
         m_pending_media_load_stop = json();
@@ -241,6 +246,7 @@ public:
 
         m_command_queue.Clear();
         m_response_queue.Reset();
+        SafeDelete(m_pending_state_load);
         m_delayed_releases.clear();
         m_pending_media_load = false;
         m_pending_media_load_file_path.clear();
@@ -275,20 +281,8 @@ public:
     {
         SafeDelete(m_server);
         m_command_queue.Clear();
-
-        for (size_t i = 0; i < m_delayed_releases.size(); i++)
-        {
-            if (m_delayed_releases[i].host_key >= 0)
-                emu_host_key_released(m_delayed_releases[i].host_key);
-            else if (!IsValidPointer(m_debug_adapter))
-                continue;
-            else if (m_delayed_releases[i].key != GDOX_KEY_NONE)
-                m_debug_adapter->ReleaseKey(m_delayed_releases[i].key);
-            else
-                m_debug_adapter->ReleaseJoystick(m_delayed_releases[i].joystick_buttons, m_delayed_releases[i].joystick_hat);
-        }
-
-        m_delayed_releases.clear();
+        SafeDelete(m_pending_state_load);
+        ReleasePendingButtons();
         m_pending_media_load = false;
         m_pending_media_load_file_path.clear();
         m_pending_media_load_stop = json();
@@ -305,6 +299,14 @@ public:
             m_debug_adapter->ClearInjectedInput();
             m_debug_adapter->ClearLoadMedia();
         }
+    }
+
+    void ReleasePendingButtons()
+    {
+        for (size_t i = 0; i < m_delayed_releases.size(); i++)
+            release_button(m_delayed_releases[i]);
+
+        m_delayed_releases.clear();
     }
 
     bool IsRunning() const
@@ -332,24 +334,53 @@ public:
         return m_tcp_port;
     }
 
+    void FinishStateLoad(bool loaded)
+    {
+        if (!IsValidPointer(m_pending_state_load))
+            return;
+
+        DebugResponse* response = m_pending_state_load;
+        m_pending_state_load = NULL;
+        response->result = m_debug_adapter->StateLoadResult(response->result, loaded);
+        UpdateResponseError(response);
+        m_response_queue.Push(response);
+    }
+
     void PumpCommands()
     {
+        if (IsValidPointer(m_pending_state_load))
+            return;
+
         for (size_t i = 0; i < m_delayed_releases.size();)
         {
             if (emu_frame_counter >= m_delayed_releases[i].release_at_frame)
             {
-                if (m_delayed_releases[i].host_key >= 0)
-                    emu_host_key_released(m_delayed_releases[i].host_key);
-                else if (m_delayed_releases[i].key != GDOX_KEY_NONE)
-                    m_debug_adapter->ReleaseKey(m_delayed_releases[i].key);
-                else
-                    m_debug_adapter->ReleaseJoystick(m_delayed_releases[i].joystick_buttons,
-                        m_delayed_releases[i].joystick_hat);
-
+                release_button(m_delayed_releases[i]);
                 m_delayed_releases.erase(m_delayed_releases.begin() + i);
             }
             else
                 i++;
+        }
+
+        if (emu_key_mapper_is_open() && (m_input_macro.active || m_controller_macro.active || m_mouse_macro.active ||
+            (m_step_frames.active && !emu_is_debug_idle())))
+        {
+            if (emu_debug_command == Debug_Command_StepFrame)
+                emu_debug_break();
+
+            if (m_input_macro.active)
+                finish_input_macro_error(k_mcp_key_mapper_error);
+            else if (m_controller_macro.active)
+                finish_controller_macro_error(k_mcp_key_mapper_error);
+            else if (m_mouse_macro.active)
+                finish_mouse_macro_error(k_mcp_key_mapper_error);
+            else
+            {
+                DebugResponse* response = macro_error_response(m_step_frames.request_id, k_mcp_key_mapper_error);
+                push_macro_response(response, m_step_frames.restore_pause);
+                reset_step_frames();
+            }
+            return;
         }
 
         if (m_input_macro.active)
@@ -458,6 +489,18 @@ public:
                 break;
             }
 
+            if (emu_key_mapper_is_open() && (tool == "debug_step_frame" || tool == "keyboard_type" ||
+                tool == "controller_macro" || tool == "mouse_move" || tool == "mouse_click"))
+            {
+                DebugResponse* response = new DebugResponse();
+                response->requestId = command->requestId;
+                response->result = {{"error", k_mcp_key_mapper_error}};
+                UpdateResponseError(response);
+                m_response_queue.Push(response);
+                SafeDelete(command);
+                continue;
+            }
+
             if (tool == "keyboard_type")
             {
                 DebugResponse* response = new DebugResponse();
@@ -545,6 +588,13 @@ public:
             response->requestId = command->requestId;
             response->result = m_server->ExecuteCommand(command->toolName, command->arguments);
 
+            if (tool == "load_state" && emu_is_state_pending() && !response->result.contains("error"))
+            {
+                m_pending_state_load = response;
+                SafeDelete(command);
+                break;
+            }
+
             if (tool == "get_input_state")
                 AppendInputRuntimeState(response->result);
 
@@ -586,6 +636,16 @@ private:
 
         response->isToolError = true;
         response->errorMessage = response->result["error"];
+    }
+
+    void release_button(const DelayedButtonRelease& release)
+    {
+        if (release.host_key >= 0)
+            emu_host_key_released(release.host_key);
+        else if (release.key != GDOX_KEY_NONE)
+            m_debug_adapter->ReleaseKey(release.key);
+        else
+            m_debug_adapter->ReleaseJoystick(release.joystick_buttons, release.joystick_hat);
     }
 
     void AppendInputRuntimeState(json& result) const
@@ -763,7 +823,7 @@ private:
         m_input_macro.request_id = request_id;
         m_input_macro.command_count = input_macro_type_text(text.c_str(), frames, Input_Macro_Owner_MCP);
         m_input_macro.frames_waited = m_input_macro.command_count * frames * 2;
-        m_input_macro.restore_pause = emu_is_paused() && !emu_is_debug_idle();
+        m_input_macro.restore_pause = emu_is_paused();
         m_input_macro.breakpoint_stops = emu_debug_breakpoint_stops;
         m_input_macro.active = true;
 
@@ -775,8 +835,10 @@ private:
 
     void pump_input_macro()
     {
-        if (input_macro_get_owner() != Input_Macro_Owner_MCP)
-            finish_input_macro_error("Input macro stopped");
+        if (!emu_is_powered_on())
+            finish_input_macro_error("Emulator is powered off");
+        else if (input_macro_get_owner() != Input_Macro_Owner_MCP)
+            finish_input_macro_error("Input macro interrupted by a reset, state load or rewind");
         else if (input_macro_update(Input_Macro_Owner_MCP))
             continue_input_macro_wait();
         else
@@ -1049,7 +1111,7 @@ private:
         McpControllerMacroState& macro = m_controller_macro;
         macro.request_id = request_id;
         macro.command_count = (int)commands.size();
-        macro.restore_pause = emu_is_paused() && !emu_is_debug_idle();
+        macro.restore_pause = emu_is_paused();
         macro.breakpoint_stops = emu_debug_breakpoint_stops;
         macro.generation = emu_machine_generation;
         macro.active = true;
@@ -1353,7 +1415,7 @@ private:
         macro.release_frames = arguments.value("release_frames", k_mcp_mouse_button_frames);
         macro.frame = emu_frame_counter;
         macro.start_frame = emu_frame_counter;
-        macro.restore_pause = emu_is_paused() && !emu_is_debug_idle();
+        macro.restore_pause = emu_is_paused();
         macro.breakpoint_stops = emu_debug_breakpoint_stops;
         macro.generation = emu_machine_generation;
         macro.active = true;
@@ -1824,7 +1886,7 @@ private:
         McpMouseMacroState& macro = m_mouse_macro;
         bool restore_pause = macro.restore_pause;
 
-        if (macro.click && (macro.button_steps > 1) && (macro.button_step > 0))
+        if (macro.click && macro.button_press_first && (macro.button_step & 1))
             m_debug_adapter->SetMouseButton(macro.button_mask, false);
 
         m_debug_adapter->ForgetMousePointer();
@@ -1838,6 +1900,7 @@ private:
         m_step_frames.active = false;
         m_step_frames.request_id = json();
         m_step_frames.frames = 0;
+        m_step_frames.restore_pause = false;
         m_step_frames.start_frame = 0;
         m_step_frames.breakpoint_stops = 0;
         m_step_frames.generation = 0;
@@ -1867,6 +1930,7 @@ private:
         reset_step_frames();
         m_step_frames.request_id = request_id;
         m_step_frames.frames = frames;
+        m_step_frames.restore_pause = emu_is_paused();
         m_step_frames.start_frame = emu_frame_counter;
         m_step_frames.breakpoint_stops = emu_debug_breakpoint_stops;
         m_step_frames.generation = emu_machine_generation;
@@ -1922,6 +1986,7 @@ private:
     McpTransportMode m_transport_mode;
     int m_tcp_port;
     std::string m_tcp_address;
+    DebugResponse* m_pending_state_load;
     bool m_pending_media_load;
     json m_pending_media_load_request_id;
     std::string m_pending_media_load_file_path;

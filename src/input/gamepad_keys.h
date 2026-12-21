@@ -106,6 +106,8 @@ struct GDOX_Gamepad_Game
 {
     int use;
     int mouse;
+    int mouse_speed;
+    int mouse_dead_zone;
     int targets[GDOX_GAMEPAD_INPUT_COUNT];
 };
 

@@ -23,7 +23,7 @@
 #include <string>
 #include "../common/common.h"
 #include "../input/key_map.h"
-#include "osd_canvas.h"
+#include "osd_keyboard.h"
 
 #define KEY_MAPPER_CHIPS 16
 #define KEY_MAPPER_BUTTON_LEFT 0x01
@@ -64,13 +64,8 @@ private:
     void RightClick(int x, int y);
     void ClearKey(GDOX_Keys key);
     void BindHostKey(u16 usage);
-    int FindLayoutKey(int x, int y) const;
-    void GetKeyRect(int index, int* x, int* y, int* width, int* height) const;
-    int GetKeyboardBottom() const;
     void UpdateKeyFlags();
     void DrawTitle();
-    void DrawKeyboard();
-    void DrawKeyLabel(int x, int y, int width, const char* label, u8 color, bool small, int advance);
     void DrawLegend();
     void DrawInfo();
     void DrawChips(int y);
@@ -89,6 +84,7 @@ private:
 private:
     KeyMap* m_key_map;
     OsdCanvas m_canvas;
+    OsdKeyboard m_keyboard;
     bool m_open;
     std::string m_title;
     std::string m_mapper_hotkey;

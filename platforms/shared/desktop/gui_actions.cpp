@@ -26,6 +26,7 @@
 #include "config.h"
 #include "display.h"
 #include "emu.h"
+#include "emu_game.h"
 #include "ogl_renderer.h"
 #include "events.h"
 #include "gui.h"
@@ -39,7 +40,7 @@
 #include "video_recorder.h"
 
 static std::string reserve_auto_file_path(int dir_option, const std::string& custom_path, const char* default_path,
-    const char* extension);
+    const char* key, const char* extension);
 
 void gui_action_load_defaults(void)
 {
@@ -67,7 +68,8 @@ void gui_action_load_defaults(void)
     gui_debug_trace_logger_init();
     update_savestates_data();
     events_sync_input();
-    ogl_renderer_unload_shader_preset();
+    if (!ogl_renderer_has_game_shader())
+        ogl_renderer_unload_shader_preset();
     application_apply_settings();
 
     config_write();
@@ -106,7 +108,6 @@ void gui_action_reset(void)
         return;
 
     gui_notify(gui_NotificationInfo, ICON_MD_REFRESH, "Reset");
-    gui_debug_trace_logger_clear();
     emu_resume();
     emu_reset();
 
@@ -217,7 +218,7 @@ void gui_action_save_screenshot(const char* path)
     }
     else
         file_path = reserve_auto_file_path(config_emulator.screenshots_dir_option, config_emulator.screenshots_path,
-            config_default_screenshots_path, ".png");
+            config_default_screenshots_path, "screenshots_dir", ".png");
 
     if (file_path.empty())
         return;
@@ -244,7 +245,7 @@ bool gui_action_start_video_recording(const char* path)
         file_path = path;
     else
         file_path = reserve_auto_file_path(config_emulator.video_recordings_dir_option, config_emulator.video_recordings_path,
-            config_default_video_recordings_path, ".avi");
+            config_default_video_recordings_path, "video_recording_dir", ".avi");
 
     if (file_path.empty())
         return false;
@@ -262,14 +263,13 @@ bool gui_action_start_video_recording(const char* path)
     return true;
 }
 
-void gui_action_stop_video_recording(void)
+bool gui_action_stop_video_recording(void)
 {
-    if (!emu_is_video_recording())
-        return;
+    if (!emu_stop_video_recording())
+        return false;
 
-    std::string file_path = video_recorder_get_file_path();
-    emu_stop_video_recording();
-    gui_notify(gui_NotificationSuccess, ICON_MD_VIDEOCAM, "Video saved", file_path.c_str(), "video");
+    gui_notify(gui_NotificationSuccess, ICON_MD_VIDEOCAM, "Video saved", video_recorder_get_file_path(), "video");
+    return true;
 }
 
 void gui_action_toggle_video_recording(void)
@@ -425,7 +425,7 @@ void gui_action_associate_files(void)
 #endif
 
 static std::string reserve_auto_file_path(int dir_option, const std::string& custom_path, const char* default_path,
-    const char* extension)
+    const char* key, const char* extension)
 {
     char date_time[32];
     get_file_date_time_string(time(NULL), date_time, sizeof(date_time));
@@ -441,7 +441,11 @@ static std::string reserve_auto_file_path(int dir_option, const std::string& cus
         if (!name.empty())
             media_name = name;
 
-        if ((dir_option == Directory_Location_ROM) && !folder.empty())
+        std::string output = emu_game_get_disk()->GetOutputDirectory(key);
+
+        if (!output.empty())
+            base_path = output;
+        else if ((dir_option == Directory_Location_ROM) && !folder.empty())
             base_path = folder;
         else if (dir_option == Directory_Location_Custom)
             base_path = custom_path;

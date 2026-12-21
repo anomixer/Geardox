@@ -24,6 +24,7 @@
 #include "emu.h"
 #include "emu_game.h"
 #include "gui.h"
+#include "gui_filedialogs.h"
 #include "gui_notifications.h"
 #include "hotkeys.h"
 #include "utils.h"
@@ -43,8 +44,8 @@ static const SDL_GamepadButton k_gamepad_key_buttons[GDOX_GAMEPAD_INPUT_LEFT_STI
 };
 
 static bool is_shortcut_handled_by_lower_port(int controller, int shortcut);
-static bool is_shortcut_held_by_other_port(int controller, int shortcut);
 static void notify_gamepad(int player, SDL_Gamepad* controller, bool connected);
+static void disconnect_gamepad(int pad);
 static void read_gamepad_state(SDL_Gamepad* controller, GDOX_Gamepad_State* state);
 static GDOX_Gamepad_Game get_game_gamepad(int pad, bool* open);
 static int get_pad_use(int pad, int use);
@@ -160,8 +161,7 @@ void gamepad_add(void)
 
             if (!IsValidPointer(js) || !SDL_JoystickConnected(js))
             {
-                SDL_CloseGamepad(gamepad_controller[i]);
-                gamepad_controller[i] = NULL;
+                disconnect_gamepad(i);
                 Debug("Game controller %d closed when adding a new gamepad", i);
             }
         }
@@ -265,8 +265,7 @@ void gamepad_remove(SDL_JoystickID instance_id)
             if (current_id == instance_id)
             {
                 notify_gamepad(i, gamepad_controller[i], false);
-                SDL_CloseGamepad(gamepad_controller[i]);
-                gamepad_controller[i] = NULL;
+                disconnect_gamepad(i);
                 Debug("Game controller %d disconnected from slot %d", instance_id, i);
             }
         }
@@ -282,8 +281,7 @@ void gamepad_assign(int slot, SDL_JoystickID instance_id)
     {
         if (IsValidPointer(gamepad_controller[slot]))
         {
-            SDL_CloseGamepad(gamepad_controller[slot]);
-            gamepad_controller[slot] = NULL;
+            disconnect_gamepad(slot);
             Debug("Player %d controller set to None", slot + 1);
         }
         return;
@@ -298,8 +296,7 @@ void gamepad_assign(int slot, SDL_JoystickID instance_id)
 
     if (IsValidPointer(gamepad_controller[slot]))
     {
-        SDL_CloseGamepad(gamepad_controller[slot]);
-        gamepad_controller[slot] = NULL;
+        disconnect_gamepad(slot);
     }
 
     SDL_Gamepad* controller = SDL_OpenGamepad(instance_id);
@@ -337,39 +334,66 @@ int gamepad_get_detected(Gamepad_Detected_Info* out_list, int max_count)
     return result;
 }
 
+bool gamepad_keyboard_captured(int pad)
+{
+    GeardoxCore* core = emu_get_core();
+    if (!IsValidPointer(core))
+        return false;
+
+    VirtualKeyboard* keyboard = core->GetVirtualKeyboard();
+    for (int i = 0; i < GDOX_MAX_GAMEPADS; i++)
+    {
+        if (keyboard->IsPadCaptured(i) && (i == pad ||
+            (gamepad_controller[i] && gamepad_controller[i] == gamepad_controller[pad])))
+            return true;
+    }
+
+    return false;
+}
+
+static bool is_keyboard_control(int mapping)
+{
+    for (int i = GDOX_GAMEPAD_INPUT_A; i <= GDOX_GAMEPAD_INPUT_R1; i++)
+    {
+        if (mapping == k_gamepad_key_buttons[i])
+            return true;
+    }
+
+    return mapping == SDL_GAMEPAD_BUTTON_BACK || mapping == SDL_GAMEPAD_BUTTON_START;
+}
+
 void gamepad_check_shortcuts(int controller)
 {
     SDL_Gamepad* sdl_controller = gamepad_controller[controller];
 
     for (int i = 0; i < config_HotkeyIndex_COUNT; i++)
     {
-        int button_mapping = config_input_gamepad_shortcuts[controller].gamepad_shortcuts[i];
-        if (button_mapping == SDL_GAMEPAD_BUTTON_INVALID)
+        int mapping = config_input_gamepad_shortcuts[controller].gamepad_shortcuts[i];
+        bool pressed = (mapping != SDL_GAMEPAD_BUTTON_INVALID) && gamepad_get_button(sdl_controller, mapping);
+        bool& previous = gamepad_shortcut_prev[controller][i];
+
+        if (pressed == previous)
             continue;
 
-        bool button_pressed = gamepad_get_button(sdl_controller, button_mapping);
+        previous = pressed;
 
-        if (is_shortcut_handled_by_lower_port(controller, i))
-        {
-            gamepad_shortcut_prev[controller][i] = button_pressed;
-            continue;
-        }
-
-        bool was_pressed = gamepad_shortcut_prev[controller][i];
-        gamepad_shortcut_prev[controller][i] = button_pressed;
-
-        if (button_pressed == was_pressed)
+        if (pressed && (gui_in_use || gui_file_dialog_is_active() || !SDL_GetKeyboardFocus() ||
+            (ImGui::GetIO().WantCaptureKeyboard && !gui_main_window_active)))
             continue;
 
-        bool hold = (hotkey_definitions[i].flags & HOTKEY_FLAG_HOLD) != 0;
-
-        if (hold && is_shortcut_held_by_other_port(controller, i))
+        if (pressed && gamepad_keyboard_captured(controller) &&
+            (i != config_HotkeyIndex_VirtualKeyboard || is_keyboard_control(mapping)))
             continue;
 
-        if (button_pressed)
+        if (pressed && is_shortcut_handled_by_lower_port(controller, i))
+            continue;
+
+        if (i == config_HotkeyIndex_VirtualKeyboard && pressed)
+            emu_virtual_keyboard_toggle(controller);
+        else if (hotkey_definitions[i].flags & HOTKEY_FLAG_HOLD)
+            hotkeys_set_held((config_HotkeyIndex)i, controller, pressed);
+        else if (pressed)
             gui_hotkey((config_HotkeyIndex)i, true);
-        else if (hold)
-            gui_hotkey((config_HotkeyIndex)i, false);
     }
 }
 
@@ -503,6 +527,25 @@ void gamepad_reset_targets(int pad)
 void gamepad_update_keys(void)
 {
     bool active = !gui_in_use && !gui_dialog_in_use && !emu_key_mapper_is_open() && !emu_is_empty();
+    VirtualKeyboard* keyboard = emu_get_core()->GetVirtualKeyboard();
+
+    for (int pad = 0; pad < GDOX_MAX_GAMEPADS; pad++)
+    {
+        if (!keyboard->IsPadCaptured(pad))
+            continue;
+
+        if (pad == keyboard->GetPad() && (!active || !SDL_GetKeyboardFocus()))
+            keyboard->ReleaseAll();
+        else
+        {
+            GDOX_Gamepad_State state = { };
+            GDOX_Runtime_Info info;
+            if (IsValidPointer(gamepad_controller[pad]))
+                read_gamepad_state(gamepad_controller[pad], &state);
+            emu_get_runtime(info);
+            keyboard->UpdateGamepad(pad, state, info.frame_time);
+        }
+    }
 
     for (int pad = 0; pad < GDOX_MAX_GAMEPADS; pad++)
     {
@@ -511,13 +554,14 @@ void gamepad_update_keys(void)
         SDL_Gamepad* controller = gamepad_controller[pad];
         bool keys = gamepad_get_use(pad) == GDOX_GAMEPAD_USE_KEYS;
 
-        if (active && keys && IsValidPointer(controller))
+        if (active && keys && IsValidPointer(controller) && !gamepad_keyboard_captured(pad))
             read_gamepad_state(controller, &state);
 
         GDOX_Gamepad_Mapping mapping;
         mapping.mouse = keys ? gamepad_get_mouse(pad) : (int)GDOX_GAMEPAD_MOUSE_OFF;
-        mapping.mouse_speed = config_input_gamepad_keys[pad].mouse_speed;
-        mapping.dead_zone = config_input_gamepad_keys[pad].dead_zone;
+        const GDOX_Gamepad_Game& game = emu_game_get_info().gamepads[pad];
+        mapping.mouse_speed = game.mouse_speed >= 0 ? game.mouse_speed : config_input_gamepad_keys[pad].mouse_speed;
+        mapping.dead_zone = game.mouse_dead_zone >= 0 ? game.mouse_dead_zone : config_input_gamepad_keys[pad].dead_zone;
 
         for (int i = 0; i < GDOX_GAMEPAD_INPUT_COUNT; i++)
             mapping.targets[i] = gamepad_get_target(pad, i);
@@ -542,23 +586,21 @@ static bool is_shortcut_handled_by_lower_port(int controller, int shortcut)
     return false;
 }
 
-static bool is_shortcut_held_by_other_port(int controller, int shortcut)
-{
-    for (int i = 0; i < GDOX_MAX_GAMEPADS; i++)
-    {
-        if ((i != controller) && gamepad_shortcut_prev[i][shortcut] && !is_shortcut_handled_by_lower_port(i, shortcut))
-            return true;
-    }
-
-    return false;
-}
-
 static void notify_gamepad(int player, SDL_Gamepad* controller, bool connected)
 {
     const char* name = SDL_GetGamepadName(controller);
     char detail[256];
     snprintf(detail, sizeof(detail), "Host Gamepad %d: %s", player + 1, IsValidPointer(name) ? name : "Unknown");
     gui_notify(gui_NotificationInfo, ICON_MD_GAMEPAD, connected ? "Gamepad connected" : "Gamepad disconnected", detail);
+}
+
+static void disconnect_gamepad(int pad)
+{
+    if (emu_virtual_keyboard_is_open() && emu_get_core()->GetVirtualKeyboard()->GetPad() == pad)
+        emu_get_core()->GetVirtualKeyboard()->Close();
+
+    SDL_CloseGamepad(gamepad_controller[pad]);
+    gamepad_controller[pad] = NULL;
 }
 
 static void read_gamepad_state(SDL_Gamepad* controller, GDOX_Gamepad_State* state)

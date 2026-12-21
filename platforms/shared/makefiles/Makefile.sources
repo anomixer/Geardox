@@ -284,4 +284,6 @@ SOURCES_CXX := \
     $(SRC_DIR)/video/video_cga.cpp \
     $(SRC_DIR)/video/mc6845.cpp \
     $(SRC_DIR)/osd/osd_canvas.cpp \
+    $(SRC_DIR)/osd/osd_keyboard.cpp \
+    $(SRC_DIR)/osd/virtual_keyboard.cpp \
     $(SRC_DIR)/osd/key_mapper.cpp

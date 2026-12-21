@@ -120,7 +120,7 @@ static void draw_menu(const Dev_Program_Info& program)
 
         gui_debug_tooltip("A map or symbol file of the running program, moved to where DOS loaded it.");
 
-        if (ImGui::MenuItem("Go to Entry", NULL, false, program.runs > 0))
+        if (ImGui::MenuItem("Go to Entry", NULL, false, program.state != DEV_PORT_PROGRAM_NONE))
             gui_debug_goto_address(((u32)program.entry_cs << 4) + program.entry_ip);
 
         ImGui::Separator();
@@ -160,7 +160,7 @@ static void draw_program(const Dev_Program_Info& program)
 
     ImGui::TextColored(cyan, "PROGRAM"); ImGui::Separator();
 
-    if (program.runs == 0)
+    if (program.state == DEV_PORT_PROGRAM_NONE)
     {
         ImGui::TextColored(gray, "NO PROGRAM");
         ImGui::TextColored(gray, "Run one through GDXDBG: Program > Run Again,");
@@ -183,8 +183,11 @@ static void draw_program(const Dev_Program_Info& program)
     else
         ImGui::TextColored(amber, "EXITED");
 
-    ImGui::SameLine();
-    ImGui::TextColored(gray, "RUN %u", program.runs);
+    if (program.runs > 0)
+    {
+        ImGui::SameLine();
+        ImGui::TextColored(gray, "RUN %u", program.runs);
+    }
 
     gui_debug_row_label("PATH");
     ImGui::TextColored(white, "%s", program.dos_path.c_str());

@@ -97,6 +97,11 @@ INLINE KeyMapper* GeardoxCore::GetKeyMapper()
     return m_key_mapper;
 }
 
+INLINE VirtualKeyboard* GeardoxCore::GetVirtualKeyboard()
+{
+    return m_virtual_keyboard;
+}
+
 INLINE GamepadKeys* GeardoxCore::GetGamepadKeys()
 {
     return m_gamepad_keys;

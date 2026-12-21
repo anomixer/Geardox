@@ -27,6 +27,7 @@
 #include "config.h"
 #include "utils.h"
 #include "emu_dos.h"
+#include "ogl_renderer.h"
 #include "emu_floppy.h"
 #include "emu_hard_disk.h"
 #include "emu_dev.h"
@@ -77,7 +78,6 @@ static std::string saves_path;
 static std::map<std::string, Save_Report> save_reports;
 static std::string last_report;
 static const FolderDisk_Result k_no_result = FolderDisk_Result();
-static bool game_floppies[2] = { false, false };
 static bool game_cdrom = false;
 static std::string floppy_lists[2];
 static std::string cdrom_list;
@@ -106,7 +106,7 @@ static std::string write_list(const std::vector<std::string>& paths, const char*
 static std::string absolute_path(const std::string& path);
 static std::string relative_path(const std::string& path, const std::string& folder);
 static std::string descriptor_media_path(const std::string& path, const std::string& folder);
-static void save_synth_paths(GameDescriptor& out, const std::string& folder, bool image);
+static void save_descriptor_paths(GameDescriptor& out, const std::string& folder, bool image);
 static void merge_write_backs(FolderDisk_Result* merged, std::vector<std::string>* waiting);
 static void notify_write_back(const FolderDisk_Result& result);
 static void keep_report(const FolderDisk_Result& result, const std::vector<std::string>& waiting);
@@ -131,9 +131,11 @@ bool emu_game_open(const GameDisk_Found& found, int game_target, int program)
 
     if (!disk.Open(found, emu_get_save_folder(Save_Folder_Games, NULL).c_str(), config_temp_path, true,
         config_game.write_back == 0, emu_dos_get_msdos_path().c_str(), emu_dos_get_ultrasnd_path().c_str(),
-        emu_dos_get_glide_path().c_str(), emu_get_save_folder(Save_Folder_Disks, NULL).c_str()))
+        emu_dos_get_glide_path().c_str(), emu_get_save_folder(Save_Folder_Disks, NULL).c_str(),
+        emu_dev_get_session().no_write_back))
     {
         error_text = disk.GetError();
+        disk.Close();
         return false;
     }
 
@@ -145,7 +147,6 @@ bool emu_game_open(const GameDisk_Found& found, int game_target, int program)
     saved_boot_device = emu_get_core()->GetBootDevice();
     update_machines();
     apply_game_settings();
-    emu_audio_update_levels();
     prepare_config = emu_get_core()->GetPendingMachineConfig();
     preparing = true;
     prepared = false;
@@ -268,9 +269,7 @@ bool emu_game_start(bool auto_state)
         if (floppy_lists[drive].empty())
             continue;
 
-        game_floppies[drive] = emu_floppy_insert(drive, floppy_lists[drive].c_str(), false, disk.IsWritingToSaves());
-
-        if (!game_floppies[drive])
+        if (!emu_floppy_insert_game(drive, floppy_lists[drive].c_str(), disk.IsWritingToSaves()))
             gui_notify(gui_NotificationWarning, ICON_MD_SAVE, "Unable to insert the game's floppy",
                 floppy_lists[drive].c_str());
     }
@@ -308,6 +307,7 @@ bool emu_game_start(bool auto_state)
     core->SetBootDevice(disk.GetDescriptor().GetInfo().boot_floppy ? GDOX_BOOT_DEVICE_FLOPPY_0 : GDOX_BOOT_DEVICE_HARD_DISK);
     emu_update_joystick_type();
     emu_update_cga_output();
+    emu_audio_update_levels();
     config_push_recent_game(disk.GetDescriptorPath());
 
     if (disk.GetRecovery().done || disk.GetRecovery().refused)
@@ -320,6 +320,12 @@ bool emu_game_start(bool auto_state)
         notify_message(messages[i]);
 
     notify_shadowed();
+    emu_set_native_resolution(config_video.native_resolution);
+    std::string shader = disk.GetDescriptor().Get("video", "shader");
+
+    if (!shader.empty() && !ogl_renderer_set_game_shader(shader.c_str()))
+        gui_notify(gui_NotificationWarning, ICON_MD_TUNE, "Unable to load the game's shader", shader.c_str());
+
     emu_synth_update_game();
     Log("Game: %s, %s", disk.GetName(), disk.GetFolder());
     return emu_power_on();
@@ -346,7 +352,7 @@ bool emu_game_close(bool force)
 
     for (int drive = 0; !force && (drive < config_floppy_drives); drive++)
     {
-        if (game_floppies[drive] && core->GetFloppy(drive)->IsDirty() && !emu_floppy_save(drive))
+        if (emu_floppy_is_game_disk(drive) && core->GetFloppy(drive)->IsDirty() && !emu_floppy_save(drive))
         {
             error_text = format_string("Unable to save changes in floppy drive %d. The game is still open.", drive + 1);
 
@@ -361,7 +367,9 @@ bool emu_game_close(bool force)
 
     if (emu_is_powered_on())
     {
-        if (auto_state_session && config_game.auto_save_state && target == GDOX_GAME_TARGET_GAME &&
+        int setting = emu_game_get_info().auto_save_state;
+        bool save = setting < 0 ? config_game.auto_save_state : setting != 0;
+        if (auto_state_session && save && target == GDOX_GAME_TARGET_GAME &&
             emu_frame_counter > 0 && !emu_is_state_pending() && !emu_save_state_slot(0))
             SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, GDOX_TITLE, "Unable to save auto state", NULL);
 
@@ -384,12 +392,7 @@ bool emu_game_close(bool force)
 
     for (int drive = 0; drive < config_floppy_drives; drive++)
     {
-        if (!game_floppies[drive])
-            continue;
-
-        if (emu_floppy_eject(drive, false))
-            game_floppies[drive] = false;
-        else if (!force)
+        if (emu_floppy_is_game_disk(drive) && !emu_floppy_eject(drive, false) && !force)
             return false;
     }
 
@@ -406,6 +409,8 @@ bool emu_game_close(bool force)
     merge_write_backs(&merged, &waiting);
     notify_write_back(merged);
     disk.Close();
+    emu_set_native_resolution(config_video.native_resolution);
+    ogl_renderer_clear_game_shader();
 
     core->ClearGameSettings();
     core->SetGameTarget(-1);
@@ -437,6 +442,17 @@ bool emu_game_close(bool force)
 bool emu_game_is_open(void)
 {
     return disk.IsOpen();
+}
+
+const GDOX_Game_Info& emu_game_get_info(void)
+{
+    return disk.GetDescriptor().GetInfo();
+}
+
+int emu_game_get_aspect_ratio(void)
+{
+    int ratio = emu_game_get_info().aspect_ratio;
+    return config_debug.debug ? config_debug.ratio : ratio < 0 ? config_video.ratio : ratio;
 }
 
 const char* emu_game_get_name(void)
@@ -888,7 +904,7 @@ bool emu_game_save_descriptor(const char* path, const char* program)
         out.Set("game", "source", source.c_str());
     }
 
-    save_synth_paths(out, folder, false);
+    save_descriptor_paths(out, folder, false);
 
     static const char* const k_lists[3] = { "floppy_a", "floppy_b", "cdrom" };
 
@@ -938,7 +954,7 @@ bool emu_game_save_image_descriptor(const char* image, std::string* path, std::s
 
     GameDescriptor out = disk.GetDescriptor();
     std::string folder = path_directory(image);
-    save_synth_paths(out, folder, true);
+    save_descriptor_paths(out, folder, true);
 
     if (disk.UsesVoodooExe())
     {
@@ -1567,23 +1583,36 @@ static std::string descriptor_media_path(const std::string& path, const std::str
     return relative == "." ? full : relative;
 }
 
-static void save_synth_paths(GameDescriptor& out, const std::string& folder, bool image)
+static void save_descriptor_paths(GameDescriptor& out, const std::string& folder, bool image)
 {
-    static const char* const k_keys[] = { "mt32_rom_dir", "gm_soundfont_file" };
+    static const char* const k_directories[] = { "save_states_dir", "screenshots_dir", "video_recording_dir" };
+    static const char* const k_resources[][2] = {
+        { "sound", "mt32_rom_dir" }, { "sound", "gm_soundfont_file" },
+        { "sound", "gus_software_file" }, { "machine", "glide_driver_file" } };
 
-    for (int i = 0; i < 2; i++)
+    for (size_t i = 0; i < sizeof(k_directories) / sizeof(k_directories[0]); i++)
     {
-        std::string path = disk.GetMediaPath(out.Get("sound", k_keys[i]));
+        std::string path = disk.GetOutputDirectory(k_directories[i]);
+
+        if (!path.empty())
+            out.Set("game", k_directories[i], relative_path(absolute_path(path), folder).c_str());
+    }
+
+    for (size_t i = 0; i < sizeof(k_resources) / sizeof(k_resources[0]); i++)
+    {
+        const char* section = k_resources[i][0];
+        const char* key = k_resources[i][1];
+        std::string path = disk.GetMediaPath(out.Get(section, key));
 
         if (path.empty())
             continue;
 
         if (image && (relative_path(path, config_temp_path) != path))
-            out.Unset("sound", k_keys[i]);
+            out.Unset(section, key);
         else if (image)
-            out.Set("sound", k_keys[i], relative_path(path, folder).c_str());
+            out.Set(section, key, relative_path(path, folder).c_str());
         else
-            out.Set("sound", k_keys[i], descriptor_media_path(path, folder).c_str());
+            out.Set(section, key, descriptor_media_path(path, folder).c_str());
     }
 }
 

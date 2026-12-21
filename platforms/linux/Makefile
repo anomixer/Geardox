@@ -8,7 +8,9 @@ SOURCES_CXX += $(DESKTOP_SRC_DIR)/net/net_socket_posix.cpp
 
 CPPFLAGS += -DGDOX_ENABLE_PHYSICAL_CDROM
 CPPFLAGS += -DGDOX_ENABLE_MIDI_PORT
-CPPFLAGS += `pkg-config --cflags alsa`
-LDFLAGS += `pkg-config --libs alsa`
+ALSA_CFLAGS := $(shell pkg-config --cflags alsa)
+ALSA_LIBS := $(shell pkg-config --libs alsa)
+CPPFLAGS += $(ALSA_CFLAGS)
+LDFLAGS += $(ALSA_LIBS)
 
 include ../shared/makefiles/Makefile.common

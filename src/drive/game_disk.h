@@ -48,7 +48,8 @@ enum GameDisk_Message_Kind
     GAME_DISK_MESSAGE_STARTUP,
     GAME_DISK_MESSAGE_VOODOO,
     GAME_DISK_MESSAGE_VOODOO_DRIVER,
-    GAME_DISK_MESSAGE_MACHINE
+    GAME_DISK_MESSAGE_MACHINE,
+    GAME_DISK_MESSAGE_RESOURCE
 };
 
 struct GameDisk_Message
@@ -71,7 +72,7 @@ public:
     static std::string GetDosFolderName(const std::string& name);
     bool Open(const GameDisk_Found& found, const char* save_directory, const char* temp_directory, bool settings,
         bool write_to_folder, const char* msdos_path, const char* ultrasnd_path, const char* glide_path = NULL,
-        const char* disks_directory = NULL);
+        const char* disks_directory = NULL, bool no_write_back = false);
     void Close();
     bool IsOpen() const;
     bool IsImage() const;
@@ -98,6 +99,7 @@ public:
     const char* GetDescriptorPath() const;
     const char* GetSourcePath() const;
     const char* GetRootPath() const;
+    std::string GetOutputDirectory(const char* key) const;
     std::string GetMediaPath(const std::string& value) const;
     std::string GetSourceSetting() const;
     const char* GetFolder() const;
@@ -182,6 +184,8 @@ private:
     bool m_withheld_settings;
     std::string m_msdos_path;
     std::string m_ultrasnd_path;
+    std::string m_invalid_ultrasnd;
+    std::string m_invalid_glide;
     std::string m_keyboard;
     DosImport_System m_msdos;
     bool m_msdos_loaded;

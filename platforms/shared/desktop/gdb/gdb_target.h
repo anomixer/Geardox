@@ -37,16 +37,19 @@ enum Gdb_Address_Mode
 class GdbTarget
 {
 public:
-    struct Gdb_Breakpoint
+    class BreakpointScope
     {
-        int type;
-        u32 address;
-        u32 length;
-        u32 linear;
-        bool armed;
+    public:
+        explicit BreakpointScope(GdbTarget* target);
+        ~BreakpointScope();
+        BreakpointScope(const BreakpointScope&) = delete;
+        BreakpointScope& operator=(const BreakpointScope&) = delete;
+
+    private:
+        std::vector<I386_Breakpoint>* m_breakpoints;
+        size_t m_count;
     };
 
-public:
     GdbTarget();
     ~GdbTarget();
     void Init(GeardoxCore* core, GdbServer* server);
@@ -54,6 +57,7 @@ public:
     void Pump();
     void Detach();
     void OnProgramEvent(u8 type);
+    void OnStateRestored();
 
 private:
     void Connect();
@@ -66,14 +70,11 @@ private:
     std::string TargetXml();
     std::string ReadRegisters();
     std::string ReadRegister(int index);
-    bool WriteRegister(int index, const std::string& hex);
+    bool WriteRegisters(int first, int count, const std::string& hex);
+    bool WriteCpuRegisters(const u8* const* fields);
     std::string ReadMemory(u32 address, u32 length);
     bool WriteMemory(u32 address, const std::vector<u8>& data);
     std::string Breakpoint(bool insert, const std::string& args);
-    void ArmBreakpoint(Gdb_Breakpoint& breakpoint);
-    void DisarmBreakpoint(Gdb_Breakpoint& breakpoint);
-    void RearmBreakpoints();
-    void ClearBreakpoints();
     std::string Monitor(const std::string& command);
     std::string Query(const std::string& packet);
     bool Break();
@@ -82,6 +83,13 @@ private:
     bool IsCode32();
 
 private:
+    struct Gdb_Breakpoint
+    {
+        int type;
+        u32 address;
+        u32 length;
+    };
+
     GeardoxCore* m_core;
     GdbServer* m_server;
     DebugAdapter* m_adapter;
@@ -96,7 +104,7 @@ private:
     Gdb_Address_Mode m_mode;
     bool m_base_override;
     u32 m_base;
-    u32 m_armed_base;
+    u32 m_breakpoint_base;
     bool m_exited;
     int m_exit_code;
     bool m_interrupted;

@@ -118,6 +118,14 @@ struct GDOX_Game_Info
     std::string source;
     std::string folder;
     int free_mb;
+    int write_back;
+    int auto_save_state;
+    int auto_load_state;
+    int scale;
+    int scale_manual;
+    int aspect_ratio;
+    int native_resolution;
+    int mouse_sensitivity;
     std::string hard_disks[GDOX_MAX_HARD_DISKS];
     std::vector<std::string> floppies[2];
     std::vector<std::string> cds;
