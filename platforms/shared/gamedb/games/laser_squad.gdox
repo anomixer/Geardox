@@ -10,3 +10,27 @@ exe = LASER.EXE
 
 [sound]
 midi = mt32
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = space
+y = none
+dpad_up = home
+dpad_down = end
+dpad_left = delete
+dpad_right = page_down
+l1 = left_alt
+start = return
+
+[pad1_labels]
+a = Select / left click
+b = Right click / face cursor
+x = Select / left click
+dpad_up = Scroll map up
+dpad_down = Scroll map down
+dpad_left = Scroll map left
+dpad_right = Scroll map right
+l1 = Right click / face cursor
+start = Start program

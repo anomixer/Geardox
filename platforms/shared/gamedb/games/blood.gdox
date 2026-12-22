@@ -22,3 +22,52 @@ card = ne2000
 
 [env]
 BUILD_GAMMA = 1.0
+
+[pad1]
+mouse = off
+a = space
+b = e
+x = x
+y = z
+dpad_up = w
+dpad_down = s
+dpad_left = left
+dpad_right = right
+l1 = a
+r1 = d
+l2 = left_shift
+r2 = left_ctrl
+l3 = page_up
+r3 = page_down
+back = tab
+start = return
+left_stick_up = w
+left_stick_down = s
+left_stick_left = a
+left_stick_right = d
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Jump
+b = Open or use
+x = Alternate fire
+y = Crouch
+dpad_up = Move forward
+dpad_down = Move backward
+dpad_left = Turn left
+dpad_right = Turn right
+l1 = Strafe left
+r1 = Strafe right
+l2 = Run
+r2 = Primary fire
+l3 = Look up
+r3 = Look down
+back = Toggle map
+start = Use inventory
+left_stick_up = Move forward
+left_stick_down = Move backward
+left_stick_left = Strafe left
+left_stick_right = Strafe right

@@ -10,3 +10,46 @@ exe = START.EXE
 
 [machine]
 video = ega
+
+[pad1]
+mouse = off
+a = return
+b = escape
+x = kp_8
+y = home
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = kp_4
+r1 = kp_6
+l2 = kp_7
+r2 = kp_9
+l3 = kp_1
+r3 = kp_3
+start = end
+left_stick_up = kp_8
+left_stick_down = kp_2
+left_stick_left = kp_4
+left_stick_right = kp_6
+
+[pad1_labels]
+a = Confirm selection
+b = Undo combat move
+x = Move in field
+y = Browse vertical menu
+dpad_up = Move or turn
+dpad_down = Move or turn
+dpad_left = Move or turn
+dpad_right = Move or turn
+l1 = Move in field
+r1 = Move in field
+l2 = Move in field
+r2 = Move in field
+l3 = Move in field
+r3 = Move in field
+start = Browse vertical menu
+left_stick_up = Move in field
+left_stick_down = Move in field
+left_stick_left = Move in field
+left_stick_right = Move in field

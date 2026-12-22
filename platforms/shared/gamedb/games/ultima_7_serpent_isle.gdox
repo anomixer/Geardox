@@ -17,3 +17,42 @@ midi = mt32
 
 [dos]
 system = msdos
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = space
+y = left_ctrl
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = c
+r1 = i
+l2 = s
+r2 = mouse_left
+l3 = none
+r3 = none
+back = escape
+start = return
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Look
+b = Step / walk
+x = Hand cursor
+y = Move items
+dpad_up = Walk up
+dpad_down = Walk down
+dpad_left = Walk left
+dpad_right = Walk right
+l1 = Combat mode
+r1 = Inventory
+l2 = Save / load
+r2 = Look
+back = Close / return to menu
+start = Confirm / select

@@ -11,3 +11,26 @@ args = 2
 
 [machine]
 video = ega
+
+[pad1]
+mouse = off
+a = return
+b = space
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = return
+r1 = space
+start = return
+
+[pad1_labels]
+a = Base action
+b = Post action
+dpad_up = Jump
+dpad_down = Move
+dpad_left = Move
+dpad_right = Move
+l1 = Base action
+r1 = Post action
+start = Confirm

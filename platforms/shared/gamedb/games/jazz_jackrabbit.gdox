@@ -7,3 +7,49 @@ folder = C:\JAZZJACK
 
 [run]
 exe = JAZZ.EXE
+
+[pad1]
+mouse = off
+a = left_alt
+b = left_ctrl
+x = space
+y = none
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = p
+r1 = f1
+l2 = t
+r2 = space
+l3 = none
+r3 = none
+back = escape
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Jump
+b = Cycle weapon
+x = Fire / bonus roll
+dpad_up = Look up / bonus forward
+dpad_down = Duck
+dpad_left = Run left / bonus turn left
+dpad_right = Run right / bonus turn right
+l1 = Pause
+r1 = Bonus detail
+l2 = Slow motion
+r2 = Fire / bonus roll
+back = Open options
+start = Navigate and confirm menu
+left_stick_up = Look up / bonus forward
+left_stick_down = Duck
+left_stick_left = Run left / bonus turn left
+left_stick_right = Run right / bonus turn right

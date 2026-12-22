@@ -7,3 +7,89 @@ folder = C:\BUDOKANT
 
 [run]
 exe = BUDO.COM
+
+[pad1]
+mouse = off
+a = left_shift
+b = b
+x = left_shift
+y = return
+dpad_up = w
+dpad_down = x
+dpad_left = a
+dpad_right = d
+l1 = q
+r1 = e
+l2 = z
+r2 = c
+l3 = none
+r3 = none
+back = escape
+start = space
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad2]
+mouse = off
+a = right_shift
+b = none
+x = right_shift
+y = none
+dpad_up = kp_8
+dpad_down = kp_2
+dpad_left = kp_4
+dpad_right = kp_6
+l1 = kp_7
+r1 = kp_9
+l2 = kp_1
+r2 = kp_3
+l3 = none
+r3 = none
+back = none
+start = none
+left_stick_up = none
+left_stick_down = none
+left_stick_left = none
+left_stick_right = none
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Player 1 action
+b = Bow / stop
+x = Player 1 action
+y = Confirm
+dpad_up = Player 1 move
+dpad_down = Player 1 move
+dpad_left = Player 1 move
+dpad_right = Player 1 move
+l1 = Player 1 move
+r1 = Player 1 move
+l2 = Player 1 move
+r2 = Player 1 move
+back = Configuration
+start = Confirm
+left_stick_up = Menu move
+left_stick_down = Menu move
+left_stick_left = Menu move
+left_stick_right = Menu move
+
+[pad2_labels]
+a = Player 2 action
+x = Player 2 action
+dpad_up = Player 2 move
+dpad_down = Player 2 move
+dpad_left = Player 2 move
+dpad_right = Player 2 move
+l1 = Player 2 move
+r1 = Player 2 move
+l2 = Player 2 move
+r2 = Player 2 move

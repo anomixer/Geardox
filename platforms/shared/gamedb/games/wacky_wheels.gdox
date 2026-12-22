@@ -14,3 +14,91 @@ setup_exe = SETUP.EXE
 
 [sound]
 midi = gm
+
+[pad1]
+mouse = off
+a = up
+b = down
+x = left_ctrl
+y = space
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = space
+r1 = right_shift
+l2 = down
+r2 = left_alt
+l3 = none
+r3 = none
+back = escape
+start = return
+left_stick_up = none
+left_stick_down = none
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad2]
+mouse = off
+a = a
+b = h
+x = s
+y = g
+dpad_up = a
+dpad_down = h
+dpad_left = d
+dpad_right = f
+l1 = g
+r1 = s
+l2 = h
+r2 = a
+l3 = none
+r3 = none
+back = none
+start = none
+left_stick_up = none
+left_stick_down = none
+left_stick_left = d
+left_stick_right = f
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Accelerate
+b = Brake
+x = Fire or use item
+y = Handbrake
+dpad_up = Accelerate
+dpad_down = Brake
+dpad_left = Turn left
+dpad_right = Turn right
+l1 = Handbrake
+r1 = Fire or use item
+l2 = Brake
+r2 = Accelerate
+back = Open race menu or exit
+start = Select
+left_stick_left = Turn left
+left_stick_right = Turn right
+
+[pad2_labels]
+a = Accelerate
+b = Brake
+x = Fire or use item
+y = Handbrake
+dpad_up = Accelerate
+dpad_down = Brake
+dpad_left = Turn left
+dpad_right = Turn right
+l1 = Handbrake
+r1 = Fire or use item
+l2 = Brake
+r2 = Accelerate
+left_stick_left = Turn left
+left_stick_right = Turn right

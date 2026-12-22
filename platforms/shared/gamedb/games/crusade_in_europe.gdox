@@ -7,3 +7,46 @@ folder = C:\CRUSEURO
 
 [run]
 exe = CRUSADE.COM
+
+[pad1]
+mouse = off
+a = space
+b = h
+x = m
+y = a
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = d
+r1 = r
+l2 = f
+r2 = q
+l3 = none
+r3 = none
+back = o
+start = t
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Unit status
+b = Set objective
+x = Move order
+y = Attack order
+dpad_up = Move cursor
+dpad_down = Move cursor
+dpad_left = Move cursor
+dpad_right = Move cursor
+l1 = Defend order
+r1 = Reserve order
+l2 = Freeze/resume
+r2 = Switch side
+back = Overview map
+start = Terrain view
+left_stick_up = Move cursor
+left_stick_down = Move cursor
+left_stick_left = Move cursor
+left_stick_right = Move cursor

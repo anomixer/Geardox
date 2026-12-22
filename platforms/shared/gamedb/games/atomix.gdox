@@ -7,3 +7,20 @@ folder = C:\ATOMIX
 
 [run]
 exe = GAME.EXE
+
+[pad1]
+mouse = left_stick
+a = return
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+start = space
+
+[pad1_labels]
+a = Select or release atom
+dpad_up = Move cursor
+dpad_down = Move cursor
+dpad_left = Move cursor
+dpad_right = Move cursor
+start = Start or skip intro

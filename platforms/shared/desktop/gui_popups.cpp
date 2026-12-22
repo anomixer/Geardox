@@ -186,8 +186,8 @@ void gui_popup_modal_gamepad_key(void)
         int pad = CLAMP(gui_configured_gamepad_pad, 0, GDOX_MAX_GAMEPADS - 1);
         int input = CLAMP(gui_configured_gamepad_input, 0, GDOX_GAMEPAD_INPUT_COUNT - 1);
         int target = -1;
-        ImGui::Text("Press the PC key for %s on Host Gamepad %d...", k_gamepad_inputs[input].name, pad + 1);
-        ImGui::Text("Or choose a mouse button.\n\n");
+        ImGui::Text("Press the PC key for %s on Host Gamepad %d...", gamepad_get_input_name(pad, input), pad + 1);
+        ImGui::TextUnformatted("Or choose a mouse button or clear the assignment.");
         ImGui::Separator();
 
         int num_keys = 0;
@@ -214,6 +214,10 @@ void gui_popup_modal_gamepad_key(void)
         if (ImGui::Button("Middle Click", ImVec2(120, 0)))
             target = GDOX_GAMEPAD_TARGET_MOUSE_MIDDLE;
 
+        if (ImGui::Button("Clear", ImVec2(120, 0)))
+            target = GDOX_GAMEPAD_TARGET_NONE;
+
+        ImGui::SameLine();
         bool cancel = ImGui::Button("Cancel", ImVec2(120, 0));
 
         if (target >= 0)

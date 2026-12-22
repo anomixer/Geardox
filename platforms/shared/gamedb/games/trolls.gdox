@@ -7,3 +7,46 @@ folder = C:\TROLLS
 
 [run]
 exe = TROLLS.EXE
+
+[pad1]
+mouse = off
+a = up
+b = none
+x = return
+y = f1
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = none
+r1 = none
+l2 = none
+r2 = space
+l3 = none
+r3 = none
+back = escape
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Jump / swim up
+x = Fire / continue
+y = Pause
+dpad_up = Jump / swim up
+dpad_down = Enter door
+dpad_left = Move left
+dpad_right = Move right
+r2 = Fire / continue
+back = Quit game
+start = Fire / continue
+left_stick_up = Jump / swim up
+left_stick_down = Enter door
+left_stick_left = Move left
+left_stick_right = Move right

@@ -7,3 +7,39 @@ folder = C:\BIGRED
 
 [run]
 exe = RACING.EXE
+
+[pad1]
+mouse = off
+a = kp_0
+b = none
+x = none
+y = none
+dpad_up = none
+dpad_down = none
+dpad_left = left
+dpad_right = right
+l1 = none
+r1 = none
+l2 = down
+r2 = up
+l3 = none
+r3 = none
+back = none
+start = none
+left_stick_up = none
+left_stick_down = none
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Nitro
+dpad_left = Steer left
+dpad_right = Steer right
+l2 = Brake
+r2 = Accelerate
+left_stick_left = Steer left
+left_stick_right = Steer right

@@ -7,3 +7,24 @@ folder = C:\SSTM
 
 [run]
 exe = SST.EXE
+
+[pad1]
+mouse = off
+a = space
+b = down
+x = up
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+start = return
+
+[pad1_labels]
+a = Drop net
+b = Coin/drop or climb down
+x = Enter/climb/open
+dpad_up = Enter/climb/open
+dpad_down = Coin/drop or climb down
+dpad_left = Walk left/right
+dpad_right = Walk left/right
+start = Select

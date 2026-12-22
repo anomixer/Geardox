@@ -11,3 +11,22 @@ exe = STRMLORD.COM
 [machine]
 model = 386sx_20
 turbo = off
+
+[pad1]
+mouse = off
+a = up
+b = down
+x = p
+dpad_left = left
+dpad_right = right
+l1 = insert
+back = escape
+
+[pad1_labels]
+a = Jump
+b = Duck
+x = Pause
+dpad_left = Move left
+dpad_right = Move right
+l1 = Fire
+back = Quit game

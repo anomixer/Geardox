@@ -18,3 +18,56 @@ midi = gm
 
 [network]
 card = ne2000
+
+[pad1]
+mouse = off
+a = left_ctrl
+b = space
+x = a
+y = z
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = comma
+r1 = period
+l2 = left_shift
+r2 = left_ctrl
+l3 = semicolon
+r3 = kp_5
+back = escape
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = home
+right_stick_down = end
+right_stick_left = left
+right_stick_right = right
+
+[pad1_labels]
+a = Fire
+b = Use
+x = Jump
+y = Crouch
+dpad_up = Move and turn
+dpad_down = Move and turn
+dpad_left = Move and turn
+dpad_right = Move and turn
+l1 = Strafe left
+r1 = Strafe right
+l2 = Run
+r2 = Fire
+l3 = Previous weapon
+r3 = Center view
+back = Main menu
+start = Use item
+left_stick_up = Move and turn
+left_stick_down = Move and turn
+left_stick_left = Move and turn
+left_stick_right = Move and turn
+right_stick_up = Aim up
+right_stick_down = Aim down
+right_stick_left = Move and turn
+right_stick_right = Move and turn

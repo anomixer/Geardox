@@ -18,3 +18,33 @@ midi = gm
 
 [dos]
 ems_kb = 1024
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = space
+y = q
+dpad_up = none
+dpad_down = none
+dpad_left = none
+dpad_right = none
+l1 = i
+r1 = c
+r2 = none
+l3 = none
+r3 = none
+back = none
+start = none
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Select / interact
+b = Cycle mouse mode
+x = Advance dialogue
+y = End turn
+l1 = Inventory
+r1 = Cast spell

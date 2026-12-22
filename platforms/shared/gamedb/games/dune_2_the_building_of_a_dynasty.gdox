@@ -7,3 +7,40 @@ folder = C:\DUNE2
 
 [run]
 exe = DUNE2.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = none
+x = f1
+y = none
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = left_shift
+r1 = tab
+l2 = left_alt
+r2 = f2
+l3 = none
+r3 = none
+back = escape
+start = return
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Point and select
+x = Mentat
+dpad_up = Move cursor
+dpad_down = Move cursor
+dpad_left = Move cursor
+dpad_right = Move cursor
+l1 = Previous unit
+r1 = Next unit
+l2 = Scroll map
+r2 = Options
+back = Resume
+start = Point and select

@@ -8,3 +8,24 @@ folder = C:\PRINCESS
 [run]
 exe = PM2.EXE
 setup_exe = DOSINST.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_right
+b = mouse_left
+x = space
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+start = return
+
+[pad1_labels]
+a = Select / accept
+b = Cancel / deselect
+x = Select / accept
+dpad_up = Navigate setup
+dpad_down = Navigate setup
+dpad_left = Navigate setup
+dpad_right = Navigate setup
+start = Confirm setup choice

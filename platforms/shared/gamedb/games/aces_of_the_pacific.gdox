@@ -11,3 +11,51 @@ args = -nC:\DYNAMIX\AOTP
 
 [dos]
 ems_kb = 1024
+
+[pad1]
+mouse = off
+a = space
+b = backspace
+x = m
+y = none
+dpad_up = kp_8
+dpad_down = kp_2
+dpad_left = kp_4
+dpad_right = kp_6
+l1 = kp_minus
+r1 = kp_plus
+l2 = kp_1
+r2 = kp_3
+l3 = kp_7
+r3 = kp_9
+back = escape
+start = space
+left_stick_up = kp_8
+left_stick_down = kp_2
+left_stick_left = kp_4
+left_stick_right = kp_6
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Fire guns
+b = Release ordnance
+x = View map
+dpad_up = Pitch down
+dpad_down = Pitch up
+dpad_left = Roll left
+dpad_right = Roll right
+l1 = Decrease throttle
+r1 = Increase throttle
+l2 = Left and up
+r2 = Right and up
+l3 = Left and down
+r3 = Right and down
+back = Close map
+start = Fire guns
+left_stick_up = Pitch down
+left_stick_down = Pitch up
+left_stick_left = Roll left
+left_stick_right = Roll right

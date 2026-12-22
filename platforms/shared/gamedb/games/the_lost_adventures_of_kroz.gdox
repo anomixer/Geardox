@@ -7,3 +7,40 @@ folder = C:\LOST
 
 [run]
 exe = LOST.EXE
+
+[pad1]
+mouse = off
+a = w
+b = t
+x = p
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = home
+r1 = page_up
+l2 = end
+r2 = page_down
+back = escape
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Use whip
+b = Teleport
+x = Pause
+dpad_up = Move up
+dpad_down = Move down
+dpad_left = Move left
+dpad_right = Move right
+l1 = Move up left
+r1 = Move up right
+l2 = Move down left
+r2 = Move down right
+back = Quit game
+left_stick_up = Move up
+left_stick_down = Move down
+left_stick_left = Move left
+left_stick_right = Move right

@@ -13,3 +13,35 @@ video = ega
 
 [sound]
 midi = mt32
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = none
+x = none
+y = none
+dpad_up = kp_7
+dpad_down = kp_1
+dpad_left = none
+dpad_right = none
+l1 = kp_9
+r1 = kp_3
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+back = escape
+start = return
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Select command
+dpad_up = List up
+dpad_down = List down
+l1 = List page up
+r1 = List page down
+back = Exit menu
+start = Confirm verification

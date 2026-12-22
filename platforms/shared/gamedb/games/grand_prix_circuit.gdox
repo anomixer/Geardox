@@ -10,3 +10,46 @@ exe = GP.EXE
 
 [machine]
 video = ega
+
+[pad1]
+mouse = off
+a = up
+b = down
+x = z
+y = a
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = p
+l2 = down
+r2 = up
+l3 = none
+r3 = none
+back = escape
+start = return
+left_stick_up = none
+left_stick_down = none
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Accelerate
+b = Brake
+x = Shift down
+y = Shift up
+dpad_up = Accelerate
+dpad_down = Brake
+dpad_left = Steer left
+dpad_right = Steer right
+l1 = Pause or resume
+l2 = Brake
+r2 = Accelerate
+back = Back to title
+start = Confirm save slot
+left_stick_left = Steer left
+left_stick_right = Steer right

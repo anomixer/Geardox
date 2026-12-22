@@ -7,3 +7,49 @@ folder = C:\STUNTS
 
 [run]
 exe = STUNTS.COM
+
+[pad1]
+mouse = off
+a = up
+b = down
+x = z
+y = a
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = c
+r1 = d
+l2 = down
+r2 = up
+l3 = p
+r3 = none
+back = escape
+start = return
+left_stick_up = none
+left_stick_down = none
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Accelerate
+b = Brake
+x = Shift down
+y = Shift up
+dpad_up = Menu up
+dpad_down = Menu down
+dpad_left = Menu left
+dpad_right = Menu right
+l1 = Camera view
+r1 = Dashboard
+l2 = Brake
+r2 = Accelerate
+l3 = Pause
+back = Back
+start = Select
+left_stick_left = Steer left
+left_stick_right = Steer right

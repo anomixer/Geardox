@@ -10,3 +10,54 @@ model = 486sx_33
 
 [run]
 exe = WOLF3D.EXE
+
+[pad1]
+mouse = off
+a = space
+b = escape
+x = 1
+y = 2
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = left_alt
+r1 = pause
+l2 = left_shift
+r2 = left_ctrl
+l3 = 4
+r3 = 3
+back = escape
+start = return
+left_stick_up = w
+left_stick_down = s
+left_stick_left = a
+left_stick_right = d
+right_stick_up = y
+right_stick_down = n
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Open or search
+b = Options menu
+x = Knife
+y = Pistol
+dpad_up = Menu up
+dpad_down = Menu down
+dpad_left = Menu left
+dpad_right = Menu right
+l1 = Strafe modifier
+r1 = Pause
+l2 = Run
+r2 = Attack
+l3 = Chaingun
+r3 = Machine gun
+back = Options menu
+start = Menu select
+left_stick_up = Move forward
+left_stick_down = Move backward
+left_stick_left = Turn left
+left_stick_right = Turn right
+right_stick_up = Confirm yes
+right_stick_down = Confirm no

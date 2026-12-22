@@ -87,6 +87,23 @@ void KeyMap::HostKeyReleased(u16 usage)
     targets = k_key_map_empty;
 }
 
+GDOX_Key_Map_Entry KeyMap::GetPadEntry(GDOX_Keys key, GDOX_Key_Map_Layer* layer) const
+{
+    if (IsValidPointer(layer))
+        *layer = GDOX_KEY_MAP_BUILT_IN;
+
+    if ((key <= GDOX_KEY_NONE) || (key >= GDOX_KEY_COUNT))
+        return k_key_map_empty;
+
+    int usage = FindBuiltInHostKey((u8)key);
+
+    if (usage >= 0)
+        return GetActiveEntry((u16)usage, layer);
+
+    GDOX_Key_Map_Entry entry = { true, 1, { (u8)key } };
+    return entry;
+}
+
 void KeyMap::SetVirtualKey(GDOX_Keys key, bool pressed)
 {
     if (key <= GDOX_KEY_NONE || key >= GDOX_KEY_COUNT)
@@ -107,21 +124,7 @@ void KeyMap::PadKeyPressed(GDOX_Keys key)
         return;
 
     GDOX_Key_Map_Entry& targets = m_pad_targets[key];
-    targets = k_key_map_empty;
-
-    if (!m_blocked)
-    {
-        int usage = FindBuiltInHostKey((u8)key);
-
-        if (usage >= 0)
-            targets = GetActiveEntry((u16)usage);
-        else
-        {
-            targets.count = 1;
-            targets.keys[0] = (u8)key;
-        }
-    }
-
+    targets = m_blocked ? k_key_map_empty : GetPadEntry(key);
     targets.set = true;
 
     for (int i = 0; i < targets.count; i++)
@@ -679,9 +682,9 @@ std::string KeyMap::FormatTargets(const GDOX_Key_Map_Entry& entry)
     return out;
 }
 
-const GDOX_Key_Map_Entry& KeyMap::GetActiveEntry(u16 usage) const
+const GDOX_Key_Map_Entry& KeyMap::GetActiveEntry(u16 usage, GDOX_Key_Map_Layer* layer) const
 {
-    return GetEntryUpTo(m_enabled ? m_edit_layer : GDOX_KEY_MAP_GLOBAL, usage, NULL);
+    return GetEntryUpTo(m_enabled ? m_edit_layer : GDOX_KEY_MAP_GLOBAL, usage, layer);
 }
 
 const GDOX_Key_Map_Entry& KeyMap::GetBaseEntry(GDOX_Key_Map_Layer layer, u16 usage) const

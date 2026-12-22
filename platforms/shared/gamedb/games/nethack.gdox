@@ -7,3 +7,47 @@ folder = C:\NETHACK
 
 [run]
 exe = NETHACK.EXE
+
+[pad1]
+mouse = off
+a = a
+b = space
+x = y
+y = u
+dpad_up = k
+dpad_down = j
+dpad_left = h
+dpad_right = l
+l1 = b
+r1 = n
+l2 = h
+r2 = l
+l3 = j
+r3 = k
+back = escape
+start = none
+left_stick_up = k
+left_stick_down = j
+left_stick_left = h
+left_stick_right = l
+
+[pad1_labels]
+a = Apply tool
+b = Next message
+x = Move northwest
+y = Move northeast
+dpad_up = Move north
+dpad_down = Move south
+dpad_left = Move west
+dpad_right = Move east
+l1 = Move southwest
+r1 = Move southeast
+l2 = Move west
+r2 = Move east
+l3 = Move south
+r3 = Move north
+back = Cancel
+left_stick_up = Move north
+left_stick_down = Move south
+left_stick_left = Move west
+left_stick_right = Move east

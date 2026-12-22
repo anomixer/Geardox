@@ -7,3 +7,38 @@ folder = C:\PREHIST2
 
 [run]
 exe = PRE2.EXE
+
+[pad1]
+mouse = off
+a = up
+b = kp_5
+x = space
+y = p
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+r2 = space
+back = 1
+start = 2
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Jump
+b = Scroll view
+x = Strike
+y = Pause
+dpad_up = Jump
+dpad_down = Crouch or enter
+dpad_left = Move left
+dpad_right = Move right
+r2 = Strike
+back = Select menu option
+start = Select menu option
+left_stick_up = Jump
+left_stick_down = Crouch or enter
+left_stick_left = Move left
+left_stick_right = Move right

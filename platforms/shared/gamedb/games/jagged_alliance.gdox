@@ -8,3 +8,44 @@ folder = C:\
 [run]
 exe = JA.EXE
 setup_exe = SETSOUND.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = i
+y = m
+dpad_up = f1
+dpad_down = f2
+dpad_left = f3
+dpad_right = f4
+l1 = left_shift
+r1 = left_alt
+l2 = left_ctrl
+r2 = d
+l3 = space
+r3 = p
+back = escape
+start = f10
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Select / move
+b = Use / target / aim
+x = Inventory
+y = Map
+dpad_up = Select mercenary
+dpad_down = Select mercenary
+dpad_left = Select mercenary
+dpad_right = Select mercenary
+l1 = Sneak
+r1 = Crouch
+l2 = Hand cursor
+r2 = End turn
+l3 = Select mercenary
+r3 = Pause / resume
+back = Cancel
+start = Options

@@ -7,3 +7,24 @@ folder = C:\WORD
 
 [run]
 exe = WR2.EXE
+
+[pad1]
+mouse = off
+a = space
+x = w
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = space
+back = escape
+
+[pad1_labels]
+a = Use slime
+x = Word list
+dpad_up = Jump / climb
+dpad_down = Use slime
+dpad_left = Move left
+dpad_right = Move right
+l1 = Use slime
+back = Open menu

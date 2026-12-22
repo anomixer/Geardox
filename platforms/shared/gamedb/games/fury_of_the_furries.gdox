@@ -11,3 +11,44 @@ exe = FURY.EXE
 [autoexec]
 INTRO.EXE
 LANG.EXE
+
+[pad1]
+mouse = off
+a = up
+b = none
+x = down
+y = space
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = p
+r1 = d
+l2 = space
+r2 = none
+l3 = none
+r3 = none
+back = none
+start = none
+left_stick_up = none
+left_stick_down = none
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Jump
+x = Choose form
+y = Use power
+dpad_up = Jump
+dpad_down = Choose form
+dpad_left = Move left
+dpad_right = Move right
+l1 = Pause
+r1 = Hide status
+l2 = Use power
+left_stick_left = Move left
+left_stick_right = Move right

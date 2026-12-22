@@ -10,3 +10,39 @@ exe = KEEN5E.EXE
 
 [machine]
 model = 486sx_33
+
+[pad1]
+mouse = off
+a = left_ctrl
+b = left_alt
+x = space
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = left_alt
+r1 = left_ctrl
+r2 = space
+back = none
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Jump up
+b = Pogo
+x = Fire
+dpad_up = Look or climb up
+dpad_down = Look or climb down
+dpad_left = Move left
+dpad_right = Move right
+l1 = Pogo
+r1 = Jump up
+r2 = Fire
+start = Status screen
+left_stick_up = Look or climb up
+left_stick_down = Look or climb down
+left_stick_left = Move left
+left_stick_right = Move right

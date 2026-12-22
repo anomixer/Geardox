@@ -7,3 +7,30 @@ folder = C:\AMBRSTAR
 
 [run]
 exe = AMBERSTA.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = kp_1
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Select / execute
+b = Switch panel
+x = Sleep eight hours
+dpad_up = Move north
+dpad_down = Move south
+dpad_left = Move west
+dpad_right = Move east

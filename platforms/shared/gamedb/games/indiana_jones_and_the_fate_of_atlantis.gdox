@@ -10,3 +10,44 @@ exe = ATLANTIS.EXE
 
 [sound]
 midi = mt32
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = space
+y = kp_7
+dpad_up = kp_8
+dpad_down = kp_2
+dpad_left = kp_4
+dpad_right = kp_6
+l1 = kp_9
+r1 = kp_3
+l2 = kp_5
+r2 = kp_1
+l3 = f
+r3 = kp_0
+back = escape
+start = f1
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Select
+b = Use highlighted verb
+x = Pause
+y = Upper-left fight action
+dpad_up = Block high
+dpad_down = Block low
+dpad_left = Left-side fight action
+dpad_right = Right-side fight action
+l1 = Upper-right fight action
+r1 = Lower-right fight action
+l2 = Block middle
+r2 = Lower-left fight action
+l3 = Toggle keyboard fighting
+r3 = Sucker punch
+back = Skip/exit interface
+start = Save/load

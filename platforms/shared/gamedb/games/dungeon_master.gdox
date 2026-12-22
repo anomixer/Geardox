@@ -7,3 +7,26 @@ folder = C:\DUMAST1
 
 [run]
 exe = DM.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+dpad_up = kp_5
+dpad_down = kp_2
+dpad_left = kp_4
+dpad_right = kp_6
+l1 = kp_1
+r1 = kp_3
+start = return
+
+[pad1_labels]
+a = Left click
+b = Right click
+dpad_up = Forward
+dpad_down = Back
+dpad_left = Turn left
+dpad_right = Turn right
+l1 = Strafe left
+r1 = Strafe right
+start = DOS setup

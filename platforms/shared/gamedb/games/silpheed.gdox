@@ -10,3 +10,40 @@ exe = SIERRA.EXE
 
 [machine]
 video = ega
+
+[pad1]
+mouse = off
+a = space
+b = escape
+x = space
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = minus
+r1 = equals
+r2 = space
+back = escape
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Fire
+b = Pause
+x = Fire
+dpad_up = Move
+dpad_down = Move
+dpad_left = Move
+dpad_right = Move
+l1 = Volume down
+r1 = Volume up
+r2 = Fire
+back = Pause
+start = Start game
+left_stick_up = Move
+left_stick_down = Move
+left_stick_left = Move
+left_stick_right = Move

@@ -12,3 +12,35 @@ ram_mb = 32
 [run]
 exe = D:\WC3.EXE
 setup_exe = D:\WC3.EXE -install
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = tab
+y = none
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = insert
+r1 = delete
+l2 = space
+r2 = space
+back = escape
+start = backspace
+
+[pad1_labels]
+a = Select hotspot
+b = Mouse throttle / roll
+x = Afterburner
+dpad_up = Pitch and yaw
+dpad_down = Pitch and yaw
+dpad_left = Pitch and yaw
+dpad_right = Pitch and yaw
+l1 = Roll
+r1 = Roll
+l2 = Fire guns
+r2 = Fire guns
+back = Cancel / skip
+start = Throttle zero

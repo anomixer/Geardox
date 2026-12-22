@@ -7,3 +7,39 @@ folder = C:\CRUSADE
 
 [run]
 exe = CRUSADE.EXE
+
+[pad1]
+mouse = off
+a = w
+b = t
+x = home
+y = page_up
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = p
+r1 = page_down
+l2 = end
+back = none
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Whip
+b = Teleport
+x = Move up-left
+y = Move up-right
+dpad_up = Move up
+dpad_down = Move down
+dpad_left = Move left
+dpad_right = Move right
+l1 = Pause or resume
+r1 = Move down-right
+l2 = Move down-left
+left_stick_up = Move up
+left_stick_down = Move down
+left_stick_left = Move left
+left_stick_right = Move right

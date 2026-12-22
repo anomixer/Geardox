@@ -48,6 +48,9 @@ enum gui_NotificationDuration
 
 EXTERN void gui_notify(gui_NotificationType type, const char* icon, const char* message, const char* detail = NULL,
     const char* tag = NULL, gui_NotificationDuration duration = gui_NotificationDurationNormal);
+EXTERN void gui_notifications_open_history(void);
+EXTERN bool gui_notifications_hovered(void);
+EXTERN bool gui_notifications_mouse_down(const SDL_MouseButtonEvent& event);
 EXTERN void gui_notifications_render_output(const ImVec2& min, const ImVec2& max);
 EXTERN void gui_notifications_render(void);
 

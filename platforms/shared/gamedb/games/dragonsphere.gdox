@@ -18,3 +18,24 @@ midi = mt32
 
 [dos]
 ems_kb = 2048
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = f3
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+start = return
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Activate
+b = Default command
+x = Restore game
+start = Confirm restore

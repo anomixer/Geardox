@@ -7,3 +7,81 @@ folder = C:\MK
 
 [run]
 exe = MK1\MK1.EXE
+
+[pad1]
+mouse = off
+a = n
+b = u
+x = m
+y = i
+dpad_up = s
+dpad_down = x
+dpad_left = z
+dpad_right = c
+l1 = j
+r1 = none
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+back = none
+start = f1
+left_stick_up = s
+left_stick_down = x
+left_stick_left = z
+left_stick_right = c
+
+[pad2]
+mouse = off
+a = kp_1
+b = kp_7
+x = kp_3
+y = kp_9
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = kp_5
+r1 = none
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+back = none
+start = f2
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Low punch
+b = High punch
+x = Low kick
+y = High kick
+dpad_up = Up
+dpad_down = Down
+dpad_left = Left
+dpad_right = Right
+l1 = Block
+start = Start player one
+left_stick_up = Up
+left_stick_down = Down
+left_stick_left = Left
+left_stick_right = Right
+
+[pad2_labels]
+a = Low punch
+b = High punch
+x = Low kick
+y = High kick
+dpad_up = Up
+dpad_down = Down
+dpad_left = Left
+dpad_right = Right
+l1 = Block
+start = Start or join player two
+left_stick_up = Up
+left_stick_down = Down
+left_stick_left = Left
+left_stick_right = Right

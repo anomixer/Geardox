@@ -17,3 +17,52 @@ joystick = none
 [run]
 exe = REDGUARD\RGFX.EXE
 setup_exe = REDGUARD\SOUND\SETSOUND.EXE
+
+[pad1]
+mouse = off
+a = space
+b = s
+x = i
+y = left_ctrl
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = left_shift
+r1 = left_ctrl
+l2 = left_ctrl
+r2 = left_alt
+l3 = f3
+r3 = f6
+back = escape
+start = left_ctrl
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Jump
+b = Quick sword
+x = Inventory
+y = Attack / activate
+dpad_up = Forward
+dpad_down = Back
+dpad_left = Turn left
+dpad_right = Turn right
+l1 = Walk / run
+r1 = Attack / activate
+l2 = Attack / activate
+r2 = Defend / view
+l3 = Load menu
+r3 = Controls menu
+back = Menu / back
+start = Attack / activate
+left_stick_up = Forward
+left_stick_down = Back
+left_stick_left = Turn left
+left_stick_right = Turn right

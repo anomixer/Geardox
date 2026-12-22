@@ -10,3 +10,20 @@ exe = EGA.EXE
 
 [machine]
 video = ega
+
+[pad1]
+mouse = off
+a = return
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+start = f1
+
+[pad1_labels]
+a = Fire / action
+dpad_up = Move player
+dpad_down = Move player
+dpad_left = Move player
+dpad_right = Move player
+start = Pause

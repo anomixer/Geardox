@@ -12,3 +12,32 @@ exe = BD2PC.COM
 model = 386sx_20
 turbo = off
 video = cga
+
+[pad1]
+mouse = off
+a = space
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = left_shift
+back = escape
+start = left_shift
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Pause or restart
+dpad_up = Move up
+dpad_down = Move down
+dpad_left = Move left
+dpad_right = Move right
+l1 = Act toward object
+back = New Rockford
+start = Start or continue
+left_stick_up = Move up
+left_stick_down = Move down
+left_stick_left = Move left
+left_stick_right = Move right

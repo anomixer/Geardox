@@ -7,3 +7,20 @@ folder = C:\BUSTMOV1
 
 [run]
 exe = BAM.EXE
+
+[pad1]
+mouse = off
+a = kp_5
+dpad_up = kp_8
+dpad_down = kp_2
+dpad_left = kp_4
+dpad_right = kp_6
+start = kp_5
+
+[pad1_labels]
+a = Fire
+dpad_up = Menu up
+dpad_down = Menu down
+dpad_left = Move left
+dpad_right = Move right
+start = One-player select

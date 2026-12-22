@@ -12,3 +12,30 @@ video = ega
 
 [run]
 exe = ULTIMA.COM
+
+[pad1]
+mouse = off
+a = a
+x = c
+y = e
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Attack
+x = Cast spell
+y = Enter place
+dpad_up = Move north / forward
+dpad_down = Move south / back
+dpad_left = Move west / turn left
+dpad_right = Move east / turn right
+left_stick_up = Move north / forward
+left_stick_down = Move south / back
+left_stick_left = Move west / turn left
+left_stick_right = Move east / turn right

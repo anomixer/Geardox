@@ -10,3 +10,46 @@ ram_mb = 16
 
 [run]
 exe = RIDES\RA.EXE
+
+[pad1]
+mouse = off
+a = a
+b = space
+x = z
+y = left_ctrl
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = left_alt
+r1 = left_shift
+l2 = right_alt
+r2 = left_ctrl
+l3 = none
+r3 = none
+back = escape
+start = return
+left_stick_up = kp_8
+left_stick_down = kp_2
+left_stick_left = kp_4
+left_stick_right = kp_6
+
+[pad1_labels]
+a = Jump
+b = Use
+x = Crouch
+y = Fire
+dpad_up = Move and turn
+dpad_down = Move and turn
+dpad_left = Move and turn
+dpad_right = Move and turn
+l1 = Strafe
+r1 = Run and brake
+l2 = Strafe
+r2 = Fire
+back = Open menu
+start = Inventory
+left_stick_up = Move and turn
+left_stick_down = Move and turn
+left_stick_left = Move and turn
+left_stick_right = Move and turn

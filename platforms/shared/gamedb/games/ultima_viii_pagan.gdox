@@ -11,3 +11,34 @@ setup_exe = INSTALL.EXE
 
 [sound]
 midi = gm
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = none
+y = none
+dpad_up = escape
+dpad_down = backspace
+dpad_left = none
+dpad_right = none
+l1 = none
+r1 = none
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+back = escape
+start = return
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Left click
+b = Right click
+dpad_up = Diary menu
+dpad_down = Close displays
+back = Diary menu
+start = Confirm

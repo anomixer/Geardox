@@ -10,3 +10,32 @@ exe = ROVER.EXE
 
 [machine]
 video = ega
+
+[pad1]
+mouse = off
+a = space
+x = f1
+y = f2
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+back = escape
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Status
+x = Help
+y = Sound toggle
+dpad_up = Move
+dpad_down = Move
+dpad_left = Move
+dpad_right = Move
+back = Quit
+left_stick_up = Move
+left_stick_down = Move
+left_stick_left = Move
+left_stick_right = Move

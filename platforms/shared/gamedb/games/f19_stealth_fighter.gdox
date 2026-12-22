@@ -7,3 +7,40 @@ folder = C:\
 
 [run]
 exe = F19.COM
+
+[pad1]
+mouse = off
+a = return
+b = space
+x = 6
+y = 8
+dpad_up = equals
+dpad_down = minus
+l1 = 7
+r1 = 9
+l2 = 0
+r2 = backspace
+l3 = kp_5
+start = return
+left_stick_up = kp_8
+left_stick_down = kp_2
+left_stick_left = kp_4
+left_stick_right = kp_6
+
+[pad1_labels]
+a = Fire ordnance
+b = Select ordnance
+x = Toggle gear
+y = Toggle bay doors
+dpad_up = Increase throttle
+dpad_down = Decrease throttle
+l1 = Toggle autopilot
+r1 = Toggle flaps
+l2 = Toggle brakes
+r2 = Fire cannon
+l3 = Center stick
+start = Fire ordnance
+left_stick_up = Pitch and roll
+left_stick_down = Pitch and roll
+left_stick_left = Pitch and roll
+left_stick_right = Pitch and roll

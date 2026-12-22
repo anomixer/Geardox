@@ -14,3 +14,20 @@ model = 486sx_33
 
 [sound]
 midi = gm
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+l1 = tab
+r1 = f1
+l2 = f5
+r2 = f7
+start = return
+
+[pad1_labels]
+a = Select
+l1 = Inventory
+r1 = Help
+l2 = Save
+r2 = Restore
+start = Select

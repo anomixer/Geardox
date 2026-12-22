@@ -7,3 +7,39 @@ folder = C:\DUKE
 
 [run]
 exe = DN1.EXE
+
+[pad1]
+mouse = off
+a = left_ctrl
+b = up
+x = left_alt
+y = none
+dpad_up = up
+dpad_left = left
+dpad_right = right
+l1 = none
+r1 = left_ctrl
+l2 = none
+r2 = left_alt
+l3 = none
+r3 = none
+left_stick_up = none
+left_stick_down = none
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Jump
+b = Use
+x = Fire
+dpad_up = Use
+dpad_left = Move left
+dpad_right = Move right
+r1 = Jump
+r2 = Fire
+left_stick_left = Move left
+left_stick_right = Move right

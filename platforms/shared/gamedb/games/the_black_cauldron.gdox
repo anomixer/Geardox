@@ -11,3 +11,51 @@ exe = SIERRA.EXE
 [machine]
 model = 386sx_20
 video = ega
+
+[pad1]
+mouse = off
+a = f6
+b = f4
+x = f8
+y = f3
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = tab
+r1 = f1
+l2 = f2
+r2 = f5
+l3 = escape
+r3 = none
+back = escape
+start = return
+left_stick_up = kp_8
+left_stick_down = kp_2
+left_stick_left = kp_4
+left_stick_right = kp_6
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Do action
+b = Use object
+x = Look
+y = Choose inventory
+dpad_up = Navigate menu
+dpad_down = Navigate menu
+dpad_left = Navigate menu
+dpad_right = Navigate menu
+l1 = Inventory list
+r1 = Help
+l2 = Toggle sound
+r2 = Save game
+l3 = Open menu
+back = Open menu
+start = Select menu item
+left_stick_up = Move Taran
+left_stick_down = Move Taran
+left_stick_left = Move Taran
+left_stick_right = Move Taran

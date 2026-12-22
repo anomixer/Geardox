@@ -11,3 +11,42 @@ exe = KDREAMS.EXE
 [machine]
 model = 486sx_33
 video = ega
+
+[pad1]
+mouse = off
+a = left_ctrl
+b = left_alt
+x = space
+y = f4
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = down
+r1 = left_ctrl
+l2 = f2
+r2 = left_alt
+back = escape
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Jump / enter area
+b = Throw seed
+x = Status screen
+y = Resume game
+dpad_up = Move up
+dpad_down = Move down
+dpad_left = Move left
+dpad_right = Move right
+l1 = Move down
+r1 = Jump / enter area
+l2 = Sound menu
+r2 = Throw seed
+back = Cancel / quit
+left_stick_up = Move up
+left_stick_down = Move down
+left_stick_left = Move left
+left_stick_right = Move right

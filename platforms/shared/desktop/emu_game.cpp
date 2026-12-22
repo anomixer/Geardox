@@ -27,6 +27,7 @@
 #include "config.h"
 #include "utils.h"
 #include "emu_dos.h"
+#include "gamepad.h"
 #include "ogl_renderer.h"
 #include "emu_floppy.h"
 #include "emu_hard_disk.h"
@@ -67,8 +68,6 @@ static int game_volumes[GDOX_AUDIO_LEVEL_COUNT] = { -1, -1, -1, -1, -1, -1, -1, 
 static int base_volumes[GDOX_AUDIO_LEVEL_COUNT] = { -1, -1, -1, -1, -1, -1, -1, -1 };
 static int game_mutes[GDOX_AUDIO_LEVEL_COUNT] = { -1, -1, -1, -1, -1, -1, -1, -1 };
 static int base_mutes[GDOX_AUDIO_LEVEL_COUNT] = { -1, -1, -1, -1, -1, -1, -1, -1 };
-static GDOX_Gamepad_Game game_gamepads[GDOX_MAX_GAMEPADS];
-static GDOX_Gamepad_Game base_gamepads[GDOX_MAX_GAMEPADS];
 static bool preparing = false;
 static bool prepared = false;
 static GDOX_Machine_Config prepare_config;
@@ -111,7 +110,7 @@ static void merge_write_backs(FolderDisk_Result* merged, std::vector<std::string
 static void notify_write_back(const FolderDisk_Result& result);
 static void keep_report(const FolderDisk_Result& result, const std::vector<std::string>& waiting);
 static const Save_Report* find_report(void);
-static void notify_message(const GameDisk_Message& message);
+static void notify_message(const GameDisk_Message& message, std::string& recognition);
 
 bool emu_game_find(const char* path, std::vector<GameDisk_Found>* found)
 {
@@ -194,7 +193,7 @@ void emu_game_prepare_thread(void)
     cdrom_loaded = emu_get_core()->LoadMedia(cds[0].c_str(), disk.GetCdRomLabel());
 }
 
-bool emu_game_start(bool auto_state)
+bool emu_game_start(bool auto_state, std::string& summary)
 {
     preparing = false;
     auto_state_session = auto_state;
@@ -316,8 +315,9 @@ bool emu_game_start(bool auto_state)
     std::vector<GameDisk_Message> messages;
     disk.GetMessages(&messages);
 
+    std::string recognition;
     for (size_t i = 0; i < messages.size(); i++)
-        notify_message(messages[i]);
+        notify_message(messages[i], recognition);
 
     notify_shadowed();
     emu_set_native_resolution(config_video.native_resolution);
@@ -328,7 +328,32 @@ bool emu_game_start(bool auto_state)
 
     emu_synth_update_game();
     Log("Game: %s, %s", disk.GetName(), disk.GetFolder());
-    return emu_power_on();
+    if (!emu_power_on(true))
+        return false;
+
+    const GDOX_Machine_Config& machine = core->GetMachineConfig();
+    summary = format_string(ICON_MD_MEMORY "  %s, %u MB RAM", k_machine_profiles[machine.model].name,
+        (unsigned)(machine.ram_size / (1024 * 1024)));
+    if (!recognition.empty())
+        summary += "\n" ICON_MD_CHECK "  " + recognition;
+
+    bool mapped = false;
+    bool connected = false;
+    for (int pad = 0; pad < GDOX_MAX_GAMEPADS; pad++)
+    {
+        if (gamepad_has_automatic_mapping(pad))
+        {
+            mapped = true;
+            if (IsValidPointer(gamepad_controller[pad]))
+                connected = true;
+        }
+    }
+
+    if (mapped)
+        summary += connected ? "\n" ICON_MD_GAMEPAD "  Automatic gamepad mapping active" :
+            "\n" ICON_MD_GAMEPAD "  Automatic gamepad mapping available";
+
+    return true;
 }
 
 bool emu_game_close(bool force)
@@ -363,6 +388,7 @@ bool emu_game_close(bool force)
         }
     }
 
+    gamepad_release_keys();
     emu_clear_state_machine();
 
     if (emu_is_powered_on())
@@ -428,9 +454,6 @@ bool emu_game_close(bool force)
         game_volumes[i] = -1;
         game_mutes[i] = -1;
     }
-
-    for (int i = 0; i < GDOX_MAX_GAMEPADS; i++)
-        GamepadKeys::ClearGame(&game_gamepads[i]);
 
     emu_update_joystick_type();
     emu_update_cga_output();
@@ -527,6 +550,11 @@ const config_Machine* emu_game_get_base_machine(void)
     return emu_game_is_open() ? &base_machine : &config_machine;
 }
 
+static bool ignore_database_gamepads(void)
+{
+    return disk.IsFromDatabase() && !config_input.automatic_gamepad_mapping;
+}
+
 int emu_game_get_source(const char* section, const char* key)
 {
     if (!emu_game_is_open())
@@ -534,6 +562,9 @@ int emu_game_get_source(const char* section, const char* key)
 
     if (disk.GetOverrides().Has(section, key))
         return Emu_Game_Source_Change;
+
+    if (ignore_database_gamepads() && (strcmp(section, "pad1") == 0 || strcmp(section, "pad2") == 0))
+        return Emu_Game_Source_User;
 
     return disk.GetBase().Has(section, key) ? Emu_Game_Source_Descriptor : Emu_Game_Source_User;
 }
@@ -658,25 +689,6 @@ void emu_game_apply_machine(void)
             overrides.Set("sound", k_audio_levels[i].mute_key, game_mutes[i] == 1 ? "on" : "off");
     }
 
-    for (int p = 0; p < GDOX_MAX_GAMEPADS; p++)
-    {
-        const GDOX_Gamepad_Game& gamepad = game_gamepads[p];
-        const GDOX_Gamepad_Game& base = base_gamepads[p];
-        const char* section = GameDescriptor::GetGamepadSection(p);
-
-        if ((gamepad.use != base.use) && (gamepad.use >= 0))
-            overrides.Set(section, "use", k_gamepad_uses[gamepad.use].id);
-
-        if ((gamepad.mouse != base.mouse) && (gamepad.mouse >= 0))
-            overrides.Set(section, "mouse", k_gamepad_mice[gamepad.mouse].id);
-
-        for (int i = 0; i < GDOX_GAMEPAD_INPUT_COUNT; i++)
-        {
-            if ((gamepad.targets[i] != base.targets[i]) && (gamepad.targets[i] >= 0))
-                overrides.Set(section, k_gamepad_inputs[i].id, GamepadKeys::GetTargetName(gamepad.targets[i]));
-        }
-    }
-
     if (m.cdrom_speed != b.cdrom_speed)
         overrides.Set("machine", "cdrom_speed", k_cdrom_speeds[m.cdrom_speed].id);
 
@@ -720,24 +732,46 @@ const GDOX_Gamepad_Game* emu_game_get_gamepad(int pad)
     if (!emu_game_is_open() || (pad < 0) || (pad >= GDOX_MAX_GAMEPADS))
         return NULL;
 
-    return &game_gamepads[pad];
+    const GameDescriptor& effective = ignore_database_gamepads() ? disk.GetOverrides() : disk.GetDescriptor();
+    return &effective.GetInfo().gamepads[pad];
 }
 
 const GDOX_Gamepad_Game* emu_game_get_base_gamepad(int pad)
 {
-    if (!emu_game_is_open() || (pad < 0) || (pad >= GDOX_MAX_GAMEPADS))
+    if (!emu_game_is_open() || ignore_database_gamepads() || (pad < 0) || (pad >= GDOX_MAX_GAMEPADS))
         return NULL;
 
-    return &base_gamepads[pad];
+    return &disk.GetBase().GetInfo().gamepads[pad];
 }
 
-void emu_game_set_gamepad(int pad, const GDOX_Gamepad_Game& gamepad)
+void emu_game_set_gamepad(int pad, const char* key, const char* value)
 {
     if (!emu_game_is_open() || (pad < 0) || (pad >= GDOX_MAX_GAMEPADS))
         return;
 
-    game_gamepads[pad] = gamepad;
-    emu_game_apply_machine();
+    const char* section = GameDescriptor::GetGamepadSection(pad);
+    GameDescriptor overrides = disk.GetOverrides();
+
+    if (overrides.IsEmpty())
+        overrides.Parse("", k_empty_overrides, sizeof(k_empty_overrides) - 1);
+
+    if (!IsValidPointer(key))
+    {
+        for (int i = 0; i < GDOX_GAMEPAD_INPUT_COUNT; i++)
+            overrides.Unset(section, k_gamepad_inputs[i].id);
+    }
+    else if (!IsValidPointer(value) || (!disk.IsFromDatabase() && disk.GetBase().Get(section, key) == value))
+        overrides.Unset(section, key);
+    else if (!overrides.Set(section, key, value))
+        return;
+
+    if (same_overrides(disk.GetOverrides(), overrides))
+        return;
+
+    if (disk.SaveOverrides(overrides))
+        notify_saved();
+    else
+        gui_notify(gui_NotificationError, NULL, "Unable to save the game's settings", disk.GetError());
 }
 
 int emu_game_get_cga_output(void)
@@ -869,6 +903,7 @@ bool emu_game_reset_settings(void)
     if (!emu_game_is_open())
         return false;
 
+    gamepad_release_keys();
     bool cleared = disk.ClearOverrides();
 
     if (!cleared && !disk.GetOverrides().IsEmpty())
@@ -883,12 +918,46 @@ bool emu_game_reset_settings(void)
     return cleared;
 }
 
+static GameDescriptor export_descriptor(void)
+{
+    GameDescriptor out = disk.GetDescriptor();
+
+    if (ignore_database_gamepads())
+    {
+        for (int pad = 0; pad < GDOX_MAX_GAMEPADS; pad++)
+            out.RemoveSection(GameDescriptor::GetGamepadSection(pad));
+
+        out.Merge(disk.GetOverrides());
+    }
+    else
+    {
+        for (int pad = 0; pad < GDOX_MAX_GAMEPADS; pad++)
+        {
+            std::string labels = std::string(GameDescriptor::GetGamepadSection(pad)) + "_labels";
+            const GDOX_Gamepad_Game& changes = disk.GetOverrides().GetInfo().gamepads[pad];
+
+            for (int i = 0; i < GDOX_GAMEPAD_INPUT_COUNT; i++)
+            {
+                if ((changes.targets[i] <= GDOX_GAMEPAD_TARGET_NONE) || out.Has(labels.c_str(), k_gamepad_inputs[i].id))
+                    continue;
+
+                std::string action = disk.GetBase().GetGamepadLabel(pad, i, changes.targets[i]);
+
+                if (!action.empty())
+                    out.Set(labels.c_str(), k_gamepad_inputs[i].id, action.c_str());
+            }
+        }
+    }
+
+    return out;
+}
+
 bool emu_game_save_descriptor(const char* path, const char* program)
 {
     if (!emu_game_is_open())
         return false;
 
-    GameDescriptor out = disk.GetDescriptor();
+    GameDescriptor out = export_descriptor();
 
     if (IsValidPointer(program) && (program[0] != 0))
         out.Set("run", "exe", program);
@@ -952,7 +1021,7 @@ bool emu_game_save_image_descriptor(const char* image, std::string* path, std::s
         return false;
     }
 
-    GameDescriptor out = disk.GetDescriptor();
+    GameDescriptor out = export_descriptor();
     std::string folder = path_directory(image);
     save_descriptor_paths(out, folder, true);
 
@@ -1216,7 +1285,7 @@ void emu_game_list_programs(const char* folder, std::vector<std::string>* progra
     std::sort(programs->begin(), programs->end());
 }
 
-static void notify_message(const GameDisk_Message& message)
+static void notify_message(const GameDisk_Message& message, std::string& recognition)
 {
     switch (message.kind)
     {
@@ -1229,7 +1298,9 @@ static void notify_message(const GameDisk_Message& message)
                 gui_NotificationDurationLong);
             break;
         case GAME_DISK_MESSAGE_RECOGNISED:
-            gui_notify(gui_NotificationInfo, ICON_MD_VIDEOGAME_ASSET, message.title.c_str(), message.detail.c_str());
+            recognition = message.title;
+            if (message.detail.compare(0, strlen(disk.GetName()), disk.GetName()) == 0)
+                recognition += message.detail.substr(strlen(disk.GetName()));
             break;
         case GAME_DISK_MESSAGE_REFUSED:
             gui_notify(gui_NotificationError, ICON_MD_SAVE, message.title.c_str(), message.detail.c_str());
@@ -1268,16 +1339,6 @@ static const std::vector<std::pair<std::string, std::string> >& get_game_keys(vo
             game_keys.push_back(std::make_pair(std::string("sound"), std::string(k_audio_levels[i].mute_key)));
     }
 
-    for (int p = 0; p < GDOX_MAX_GAMEPADS; p++)
-    {
-        std::string section = GameDescriptor::GetGamepadSection(p);
-        game_keys.push_back(std::make_pair(section, std::string("use")));
-        game_keys.push_back(std::make_pair(section, std::string("mouse")));
-
-        for (int i = 0; i < GDOX_GAMEPAD_INPUT_COUNT; i++)
-            game_keys.push_back(std::make_pair(section, std::string(k_gamepad_inputs[i].id)));
-    }
-
     return game_keys;
 }
 
@@ -1313,6 +1374,17 @@ static void notify_shadowed(void)
         return;
 
     std::vector<std::pair<std::string, std::string> > keys = get_game_keys();
+
+    for (int p = 0; p < GDOX_MAX_GAMEPADS; p++)
+    {
+        std::string section = GameDescriptor::GetGamepadSection(p);
+        keys.push_back(std::make_pair(section, std::string("use")));
+        keys.push_back(std::make_pair(section, std::string("mouse")));
+
+        for (int i = 0; i < GDOX_GAMEPAD_INPUT_COUNT; i++)
+            keys.push_back(std::make_pair(section, std::string(k_gamepad_inputs[i].id)));
+    }
+
     keys.push_back(std::make_pair(std::string("dos"), std::string("system")));
     keys.push_back(std::make_pair(std::string("run"), std::string("program")));
     std::string names;
@@ -1499,12 +1571,6 @@ static void update_machines(void)
         base_volumes[i] = stripped.GetInfo().volumes[i];
         game_mutes[i] = disk.GetDescriptor().GetInfo().mutes[i];
         base_mutes[i] = stripped.GetInfo().mutes[i];
-    }
-
-    for (int i = 0; i < GDOX_MAX_GAMEPADS; i++)
-    {
-        game_gamepads[i] = disk.GetDescriptor().GetInfo().gamepads[i];
-        base_gamepads[i] = stripped.GetInfo().gamepads[i];
     }
 }
 

@@ -11,3 +11,38 @@ setup_exe = SETUP.EXE
 
 [sound]
 midi = gm
+
+[pad1]
+mouse = right_stick
+a = mouse_left
+b = mouse_right
+x = up
+y = down
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l2 = mouse_right
+r2 = mouse_left
+back = escape
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Fire
+b = Special power
+x = Jump / climb
+y = Use / descend
+dpad_up = Jump / climb
+dpad_down = Use / descend
+dpad_left = Move left
+dpad_right = Move right
+l2 = Special power
+r2 = Fire
+back = Leave save screen
+left_stick_up = Jump / climb
+left_stick_down = Use / descend
+left_stick_left = Move left
+left_stick_right = Move right

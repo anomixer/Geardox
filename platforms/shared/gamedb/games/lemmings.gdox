@@ -8,3 +8,44 @@ folder = C:\LEMMINGS
 [run]
 exe = VGALEMMI.EXE
 args = -v
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = f7
+y = f8
+dpad_up = up
+dpad_down = down
+dpad_left = f1
+dpad_right = f2
+l1 = f3
+r1 = f4
+l2 = f5
+r2 = f6
+l3 = none
+r3 = none
+back = escape
+start = f11
+right_stick_up = none
+right_stick_down = none
+right_stick_left = f9
+right_stick_right = f10
+
+[pad1_labels]
+a = Select or assign
+b = Assign to walker
+x = Bridge builder
+y = Basher
+dpad_up = Previous category
+dpad_down = Next category
+dpad_left = Decrease release rate
+dpad_right = Increase release rate
+l1 = Climber
+r1 = Floater
+l2 = Bomber
+r2 = Blocker
+back = Quit to DOS
+start = Pause
+right_stick_left = Miner
+right_stick_right = Digger

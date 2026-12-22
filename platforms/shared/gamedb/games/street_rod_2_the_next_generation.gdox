@@ -7,3 +7,41 @@ folder = C:\STREETRO
 
 [run]
 exe = SR.EXE
+
+[pad1]
+mouse = off
+a = space
+b = kp_2
+x = kp_7
+y = kp_9
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = kp_1
+r1 = kp_3
+l2 = kp_2
+r2 = kp_8
+l3 = none
+r3 = none
+back = none
+start = return
+left_stick_left = kp_4
+left_stick_right = kp_6
+
+[pad1_labels]
+a = Shift
+b = Brake
+x = Accelerate and steer left
+y = Accelerate and steer right
+dpad_up = Move cursor
+dpad_down = Move cursor
+dpad_left = Move cursor
+dpad_right = Move cursor
+l1 = Brake and steer left
+r1 = Brake and steer right
+l2 = Brake
+r2 = Accelerate
+start = Select
+left_stick_left = Steer left
+left_stick_right = Steer right

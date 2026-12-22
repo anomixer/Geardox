@@ -7,3 +7,36 @@ folder = C:\THELOSTV
 
 [run]
 exe = VIKINGS.EXE
+
+[pad1]
+mouse = off
+a = space
+b = left_ctrl
+x = e
+y = s
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = kp_7
+r1 = kp_9
+l2 = kp_0
+r2 = d
+r3 = tab
+back = escape
+
+[pad1_labels]
+a = Primary ability
+b = Switch Viking
+x = Use selected item
+y = Activate / talk
+dpad_up = Move up/down
+dpad_down = Move up/down
+dpad_left = Move left/right
+dpad_right = Move left/right
+l1 = Switch Viking
+r1 = Switch Viking
+l2 = Switch Viking
+r2 = Secondary ability
+r3 = Select item
+back = Pause

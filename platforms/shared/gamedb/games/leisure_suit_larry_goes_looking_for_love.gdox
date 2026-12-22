@@ -15,3 +15,26 @@ video = ega
 
 [sound]
 midi = mt32
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l2 = f5
+r2 = f7
+back = escape
+start = return
+
+[pad1_labels]
+a = Select menu item
+dpad_up = Move Larry
+dpad_down = Move Larry
+dpad_left = Move Larry
+dpad_right = Move Larry
+l2 = Save game
+r2 = Restore game
+back = Open menu
+start = Submit command

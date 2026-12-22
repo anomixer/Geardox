@@ -10,3 +10,36 @@ exe = THEXDER.COM
 
 [dos]
 memory = none
+
+[pad1]
+mouse = off
+a = space
+b = z
+x = kp_2
+dpad_up = kp_8
+dpad_down = kp_2
+dpad_left = kp_4
+dpad_right = kp_6
+l2 = space
+back = escape
+start = return
+left_stick_up = kp_8
+left_stick_down = kp_2
+left_stick_left = kp_4
+left_stick_right = kp_6
+
+[pad1_labels]
+a = Fire
+b = Shield
+x = Transform to jet
+dpad_up = Move
+dpad_down = Move
+dpad_left = Move
+dpad_right = Move
+l2 = Fire
+back = Pause / resume
+start = Bypass opening
+left_stick_up = Move
+left_stick_down = Move
+left_stick_left = Move
+left_stick_right = Move

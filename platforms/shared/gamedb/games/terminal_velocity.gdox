@@ -11,3 +11,42 @@ setup_exe = SETUP.EXE
 
 [network]
 card = ne2000
+
+[pad1]
+mouse = off
+a = space
+b = escape
+x = z
+y = a
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = 1
+r1 = 2
+l2 = left_alt
+r2 = space
+back = p
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Fire
+b = Return to menu
+x = Decrease throttle
+y = Increase throttle
+dpad_up = Steer
+dpad_down = Steer
+dpad_left = Steer
+dpad_right = Steer
+l1 = Select weapon
+r1 = Select weapon
+l2 = Afterburner
+r2 = Fire
+back = Pause
+left_stick_up = Steer
+left_stick_down = Steer
+left_stick_left = Steer
+left_stick_right = Steer

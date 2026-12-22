@@ -7,3 +7,30 @@ folder = C:\THEPRICE
 
 [run]
 exe = PRICE.EXE
+
+[pad1]
+mouse = off
+a = return
+b = none
+x = none
+y = none
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = none
+r1 = none
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+back = none
+start = return
+
+[pad1_labels]
+a = Confirm / continue
+dpad_up = Navigate choices
+dpad_down = Navigate choices
+dpad_left = Navigate choices
+dpad_right = Navigate choices
+start = Confirm / continue

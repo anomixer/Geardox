@@ -10,3 +10,46 @@ exe = WELLTRIS.EXE
 
 [machine]
 video = ega
+
+[pad1]
+mouse = off
+a = space
+b = k
+x = p
+y = none
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = left_alt
+r1 = none
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+back = q
+start = space
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Drop piece
+b = Rotate piece
+x = Pause or resume
+dpad_up = Move along side wall
+dpad_down = Move along side wall
+dpad_left = Move along wall
+dpad_right = Move along wall
+l1 = Pause or resume
+back = Quit to DOS
+start = Advance screen
+left_stick_up = Move along side wall
+left_stick_down = Move along side wall
+left_stick_left = Move along wall
+left_stick_right = Move along wall

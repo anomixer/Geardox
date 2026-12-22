@@ -8,3 +8,20 @@ folder = C:\TTD
 [run]
 exe = TTDX.EXE
 setup_exe = INSTALL.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = f1
+y = space
+back = escape
+start = return
+
+[pad1_labels]
+a = Select / build
+b = Pan / icon help
+x = Pause
+y = Dismiss news
+back = Cancel tool
+start = Confirm text

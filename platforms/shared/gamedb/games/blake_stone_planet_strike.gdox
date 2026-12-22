@@ -8,3 +8,50 @@ folder = C:\
 [run]
 exe = BS_FIRE.EXE
 setup_exe = SETBLAST.EXE
+
+[pad1]
+mouse = off
+a = space
+b = p
+x = tab
+y = left_ctrl
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = left_alt
+r1 = right_shift
+l2 = right_shift
+r2 = left_ctrl
+l3 = none
+r3 = none
+back = escape
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Interact
+b = Pause
+x = Map / stats
+y = Fire
+dpad_up = Move forward
+dpad_down = Move back
+dpad_left = Turn left
+dpad_right = Turn right
+l1 = Strafe
+r1 = Run
+l2 = Run
+r2 = Fire
+back = Back
+start = Select
+left_stick_up = Move forward
+left_stick_down = Move back
+left_stick_left = Turn left
+left_stick_right = Turn right

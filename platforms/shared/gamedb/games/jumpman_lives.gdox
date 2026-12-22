@@ -7,3 +7,43 @@ folder = C:\JUMPMAN
 
 [run]
 exe = JL.EXE
+
+[pad1]
+mouse = off
+a = space
+b = none
+x = none
+y = none
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = none
+r1 = none
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+back = escape
+start = s
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Jump
+dpad_up = Climb up
+dpad_down = Climb down
+dpad_left = Move left
+dpad_right = Move right
+back = Quit prompt
+start = Start game
+left_stick_up = Climb up
+left_stick_down = Climb down
+left_stick_left = Move left
+left_stick_right = Move right

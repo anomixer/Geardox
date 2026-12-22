@@ -12,3 +12,47 @@ exe = PHANTASI.EXE
 R32768.COM
 M1.COM
 M2.COM
+
+[pad1]
+mouse = off
+a = return
+b = escape
+x = space
+y = 1
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = 2
+r1 = none
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+back = escape
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Confirm selection
+b = Exit menu
+x = Clear message
+y = Choose start option
+dpad_up = Navigate menu
+dpad_down = Navigate menu
+dpad_left = Navigate menu
+dpad_right = Navigate menu
+l1 = Choose start option
+back = Exit menu
+start = Confirm selection
+left_stick_up = Travel north
+left_stick_down = Travel south
+left_stick_left = Travel west
+left_stick_right = Travel east

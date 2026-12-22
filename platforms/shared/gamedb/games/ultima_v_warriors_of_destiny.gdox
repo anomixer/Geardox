@@ -11,3 +11,51 @@ exe = ULTIMA.EXE
 [machine]
 model = 386sx_20
 video = ega
+
+[pad1]
+mouse = off
+a = a
+b = b
+x = space
+y = z
+dpad_up = kp_8
+dpad_down = kp_2
+dpad_left = kp_4
+dpad_right = kp_6
+l1 = l
+r1 = r
+l2 = t
+r2 = e
+l3 = h
+r3 = none
+back = escape
+start = return
+left_stick_up = kp_8
+left_stick_down = kp_2
+left_stick_left = kp_4
+left_stick_right = kp_6
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Attack
+b = Board or mount
+x = Pass or abort direction
+y = Party stats
+dpad_up = Move north
+dpad_down = Move south
+dpad_left = Move west
+dpad_right = Move east
+l1 = Look
+r1 = Ready equipment
+l2 = Talk
+r2 = Enter location
+l3 = Camp or repair
+back = Cancel
+start = Confirm
+left_stick_up = Move north
+left_stick_down = Move south
+left_stick_left = Move west
+left_stick_right = Move east

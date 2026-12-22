@@ -10,3 +10,52 @@ exe = JP\JP.EXE
 
 [dos]
 memory = ems
+
+[pad1]
+mouse = off
+a = space
+b = escape
+x = i
+y = return
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = z
+r1 = v
+l2 = left_shift
+r2 = space
+l3 = none
+r3 = none
+back = escape
+start = return
+left_stick_up = p
+left_stick_down = l
+left_stick_left = x
+left_stick_right = c
+right_stick_up = none
+right_stick_down = none
+right_stick_left = left
+right_stick_right = right
+
+[pad1_labels]
+a = Fire weapon
+b = Options menu
+x = Inventory
+y = Activate terminal or switch
+dpad_up = Navigate options
+dpad_down = Navigate options
+dpad_left = Navigate options
+dpad_right = Navigate options
+l1 = Strafe left
+r1 = Strafe right
+l2 = Run
+r2 = Fire weapon
+back = Options menu
+start = Activate terminal or switch
+left_stick_up = Move up or forward
+left_stick_down = Move down or backward
+left_stick_left = Move or turn left
+left_stick_right = Move or turn right
+right_stick_left = Move or turn left
+right_stick_right = Move or turn right

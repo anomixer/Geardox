@@ -8,3 +8,48 @@ folder = C:\
 [run]
 exe = DARK.EXE
 setup_exe = SETUP.EXE
+
+[pad1]
+mouse = off
+a = left_ctrl
+b = x
+x = z
+y = space
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = comma
+r1 = period
+l2 = left_ctrl
+r2 = left_ctrl
+l3 = none
+r3 = none
+back = escape
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Primary fire
+b = Jump
+x = Secondary fire
+y = Use
+dpad_up = Forward
+dpad_down = Back
+dpad_left = Turn left
+dpad_right = Turn right
+l1 = Strafe left
+r1 = Strafe right
+l2 = Primary fire
+r2 = Primary fire
+back = Main menu
+left_stick_up = Forward
+left_stick_down = Back
+left_stick_left = Turn left
+left_stick_right = Turn right

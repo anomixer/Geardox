@@ -7,3 +7,49 @@ folder = C:\TOWERS
 
 [run]
 exe = TOWERS.EXE
+
+[pad1]
+mouse = off
+a = left_ctrl
+b = left_alt
+x = space
+y = backspace
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = left_ctrl
+r1 = left_alt
+l2 = p
+r2 = none
+l3 = none
+r3 = none
+back = escape
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Action
+b = Jump
+x = Select spell
+y = Pull
+dpad_up = Move
+dpad_down = Move
+dpad_left = Move
+dpad_right = Move
+l1 = Action
+r1 = Jump
+l2 = Pause
+back = Exit to menu
+start = Confirm
+left_stick_up = Move
+left_stick_down = Move
+left_stick_left = Move
+left_stick_right = Move

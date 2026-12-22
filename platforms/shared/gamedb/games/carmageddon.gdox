@@ -18,3 +18,52 @@ setup_exe = SNDSETUP.EXE
 
 [network]
 card = ne2000
+
+[pad1]
+mouse = off
+a = space
+b = z
+x = space
+y = c
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = kp_4
+r1 = kp_6
+l2 = kp_2
+r2 = kp_8
+l3 = none
+r3 = none
+back = escape
+start = return
+left_stick_up = none
+left_stick_down = none
+left_stick_left = kp_4
+left_stick_right = kp_6
+right_stick_up = up
+right_stick_down = down
+right_stick_left = left
+right_stick_right = right
+
+[pad1_labels]
+a = Handbrake
+b = Tight turn / wheelspin
+x = Handbrake
+y = Cockpit view
+dpad_up = Menu navigation
+dpad_down = Menu navigation
+dpad_left = Menu navigation
+dpad_right = Menu navigation
+l1 = Steer left
+r1 = Steer right
+l2 = Brake / reverse
+r2 = Accelerate
+back = Back to menu / resume
+start = Menu select
+left_stick_left = Steer left
+left_stick_right = Steer right
+right_stick_up = External camera
+right_stick_down = External camera
+right_stick_left = External camera
+right_stick_right = External camera

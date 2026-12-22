@@ -10,3 +10,38 @@ exe = HOCKEY.EXE
 
 [dos]
 ems_kb = 4096
+
+[pad1]
+mouse = off
+a = left_alt
+b = insert
+x = space
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l2 = insert
+r2 = space
+back = escape
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Pass
+b = Defend
+x = Shoot
+dpad_up = Skate
+dpad_down = Skate
+dpad_left = Skate
+dpad_right = Skate
+l2 = Pass
+r2 = Shoot
+back = Pause
+start = Menu select
+left_stick_up = Skate
+left_stick_down = Skate
+left_stick_left = Skate
+left_stick_right = Skate

@@ -10,3 +10,42 @@ exe = START.EXE
 
 [machine]
 model = 386dx_33
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = f1
+y = f6
+dpad_up = f2
+dpad_down = f3
+dpad_left = f4
+dpad_right = f5
+l1 = f7
+r1 = f8
+l2 = f9
+r2 = f10
+l3 = none
+r3 = none
+back = mouse_right
+start = mouse_left
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Select
+b = Cancel / close
+x = Action icon 1
+y = Attack with character 1
+dpad_up = Action icon 2
+dpad_down = Action icon 3
+dpad_left = Action icon 4
+dpad_right = Action icon 5
+l1 = Attack with character 2
+r1 = Attack with character 3
+l2 = Attack with character 4
+r2 = Attack with character 5
+back = Cancel / close
+start = Select

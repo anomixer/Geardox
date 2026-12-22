@@ -7,3 +7,51 @@ folder = C:\BARYON
 
 [run]
 exe = GO.COM
+
+[pad1]
+mouse = off
+a = left_alt
+b = left_ctrl
+x = left_alt
+y = left_ctrl
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = left_ctrl
+r1 = left_alt
+l2 = left_ctrl
+r2 = left_alt
+
+[pad2]
+mouse = off
+a = x
+b = z
+y = none
+dpad_up = i
+dpad_down = k
+dpad_left = j
+dpad_right = l
+l1 = none
+
+[pad1_labels]
+a = Fire
+b = Bomb
+x = Fire
+y = Bomb
+dpad_up = Move up
+dpad_down = Move down
+dpad_left = Move left
+dpad_right = Move right
+l1 = Bomb
+r1 = Fire
+l2 = Bomb
+r2 = Fire
+
+[pad2_labels]
+a = Fire
+b = Bomb
+dpad_up = Move up
+dpad_down = Move down
+dpad_left = Move left
+dpad_right = Move right

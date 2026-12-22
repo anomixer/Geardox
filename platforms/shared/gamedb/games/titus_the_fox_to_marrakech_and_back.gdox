@@ -7,3 +7,50 @@ folder = C:\TITUSTHE
 
 [run]
 exe = FOX.COM
+
+[pad1]
+mouse = off
+a = space
+b = down
+x = space
+y = q
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = down
+r1 = return
+l2 = return
+r2 = space
+l3 = e
+r3 = none
+back = none
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Throw object
+b = Duck
+x = Throw object
+y = Move / jump
+dpad_up = Move / jump
+dpad_down = Duck
+dpad_left = Move / jump
+dpad_right = Move / jump
+l1 = Duck
+r1 = Throw object
+l2 = Throw object
+r2 = Throw object
+l3 = Energy bar
+start = Select menu option
+left_stick_up = Move / jump
+left_stick_down = Duck
+left_stick_left = Move / jump
+left_stick_right = Move / jump

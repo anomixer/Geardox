@@ -15,3 +15,40 @@ video = ega
 
 [sound]
 midi = mt32
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = space
+y = tab
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = f6
+r1 = f8
+l2 = f5
+r2 = f10
+l3 = minus
+r3 = equals
+back = escape
+start = return
+
+[pad1_labels]
+a = Walk to point
+b = Look at target
+x = Repeat command
+y = Inventory
+dpad_up = Move / aim
+dpad_down = Move / aim
+dpad_left = Move / aim
+dpad_right = Move / aim
+l1 = Load gun
+r1 = Draw / holster gun
+l2 = Save game
+r2 = Fire gun
+l3 = Decrease speed
+r3 = Normal speed
+back = Menu / pause
+start = Confirm / advance

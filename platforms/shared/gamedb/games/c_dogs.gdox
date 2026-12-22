@@ -7,3 +7,88 @@ folder = C:\CDOGS
 
 [run]
 exe = CDOGS.EXE
+
+[pad1]
+mouse = off
+a = left_ctrl
+b = return
+x = tab
+y = none
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = none
+r1 = return
+l2 = none
+r2 = left_ctrl
+l3 = none
+r3 = none
+back = escape
+start = left_ctrl
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad2]
+mouse = off
+a = kp_0
+b = kp_enter
+x = none
+y = none
+dpad_up = kp_8
+dpad_down = kp_2
+dpad_left = kp_4
+dpad_right = kp_6
+l1 = none
+r1 = kp_enter
+l2 = none
+r2 = kp_0
+l3 = none
+r3 = none
+back = none
+start = none
+left_stick_up = kp_8
+left_stick_down = kp_2
+left_stick_left = kp_4
+left_stick_right = kp_6
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Fire
+b = Cycle weapon
+x = Automap
+dpad_up = Move
+dpad_down = Move
+dpad_left = Move
+dpad_right = Move
+r1 = Cycle weapon
+r2 = Fire
+back = Pause / abort
+start = Select
+left_stick_up = Move
+left_stick_down = Move
+left_stick_left = Move
+left_stick_right = Move
+
+[pad2_labels]
+a = P2 fire
+b = P2 weapon / slide
+dpad_up = P2 move
+dpad_down = P2 move
+dpad_left = P2 move
+dpad_right = P2 move
+r1 = P2 weapon / slide
+r2 = P2 fire
+left_stick_up = P2 move
+left_stick_down = P2 move
+left_stick_left = P2 move
+left_stick_right = P2 move

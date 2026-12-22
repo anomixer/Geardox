@@ -8,3 +8,30 @@ folder = C:\
 [run]
 exe = JAZZ.EXE
 setup_exe = SETUP.EXE
+
+[pad1]
+mouse = off
+a = left_alt
+b = left_ctrl
+x = space
+y = t
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = p
+r1 = space
+back = escape
+
+[pad1_labels]
+a = Jump
+b = Cycle weapon
+x = Fire
+y = Slow motion
+dpad_up = Look up
+dpad_down = Duck / look down
+dpad_left = Move left
+dpad_right = Move right
+l1 = Pause
+r1 = Fire
+back = Options menu

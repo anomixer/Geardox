@@ -10,3 +10,50 @@ exe = AA1.EXE
 
 [machine]
 model = 386dx_33
+
+[pad1]
+mouse = off
+a = space
+b = f
+x = down
+y = p
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = r
+r1 = s
+l2 = none
+r2 = f
+l3 = escape
+r3 = none
+back = escape
+start = j
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Jump
+b = Fire
+x = Enter pipe
+y = Pause / resume
+dpad_up = Map movement
+dpad_down = Map movement
+dpad_left = Map movement
+dpad_right = Map movement
+l1 = Restore
+r1 = Save
+r2 = Fire
+l3 = Quit prompt
+back = Quit prompt
+start = Start journey
+left_stick_up = Map movement
+left_stick_down = Map movement
+left_stick_left = Cave movement
+left_stick_right = Cave movement

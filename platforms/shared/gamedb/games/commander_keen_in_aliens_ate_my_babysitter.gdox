@@ -10,3 +10,42 @@ exe = KEEN6.EXE
 
 [machine]
 model = 486sx_33
+
+[pad1]
+mouse = off
+a = left_ctrl
+b = left_alt
+x = space
+y = none
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = none
+r1 = none
+l2 = none
+r2 = space
+l3 = none
+r3 = none
+back = escape
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Jump
+b = Toggle pogo
+x = Fire
+dpad_up = Move up / enter
+dpad_down = Move down
+dpad_left = Move left
+dpad_right = Move right
+r2 = Fire
+back = Menu / back
+start = Select
+left_stick_up = Move up / enter
+left_stick_down = Move down
+left_stick_left = Move left
+left_stick_right = Move right

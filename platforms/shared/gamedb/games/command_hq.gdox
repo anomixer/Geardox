@@ -11,3 +11,27 @@ args = /GE /AA
 
 [machine]
 video = ega
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = none
+y = tab
+l1 = none
+r1 = none
+l2 = f4
+r2 = f6
+l3 = f3
+back = escape
+start = return
+
+[pad1_labels]
+a = Select
+b = Alternate select
+y = Resize zoom
+l2 = Show air power
+r2 = Buy units
+l3 = Show terrain
+back = Abort command
+start = Confirm

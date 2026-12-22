@@ -7,3 +7,36 @@ folder = C:\WWFARC
 
 [run]
 exe = ACCLAIM\WMANIA\WWF4.EXE
+
+[pad1]
+mouse = off
+a = kp_1
+b = kp_3
+x = kp_4
+y = kp_6
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = kp_5
+r1 = kp_0
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Punch
+b = Kick
+x = Super punch
+y = Super kick
+dpad_up = Move
+dpad_down = Move
+dpad_left = Move
+dpad_right = Move
+l1 = Block
+r1 = Run
+left_stick_up = Move
+left_stick_down = Move
+left_stick_left = Move
+left_stick_right = Move

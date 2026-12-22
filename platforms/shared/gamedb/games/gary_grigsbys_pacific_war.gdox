@@ -7,3 +7,40 @@ folder = C:\GGRIGPW
 
 [run]
 exe = PAC.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = y
+y = q
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = n
+r1 = escape
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+back = escape
+start = return
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Unit menu
+b = Unit information
+x = Answer prompt
+y = End orders
+dpad_up = Navigate menus
+dpad_down = Navigate menus
+dpad_left = Navigate menus
+dpad_right = Navigate menus
+l1 = Answer prompt
+r1 = Back
+back = Back
+start = Confirm

@@ -10,3 +10,48 @@ exe = SIERRA.EXE
 
 [machine]
 video = ega
+
+[pad1]
+mouse = off
+a = space
+b = return
+x = x
+y = f1
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = left_shift
+r1 = i
+l2 = e
+r2 = p
+l3 = m
+r3 = s
+back = t
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Attack
+b = Magic
+x = Attack
+y = Help
+dpad_up = Move
+dpad_down = Move
+dpad_left = Move
+dpad_right = Move
+l1 = Dash
+r1 = Inventory
+l2 = Equipment
+r2 = Status
+l3 = Monster info
+r3 = Game speed
+back = Pause
+start = Select / confirm
+left_stick_up = Move
+left_stick_down = Move
+left_stick_left = Move
+left_stick_right = Move

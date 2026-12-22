@@ -8,3 +8,33 @@ folder = C:\3SKULLS
 [run]
 exe = PICTURE.EXE
 args = D:\ENGLISH.PDI\WESTERN
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = f10
+y = none
+dpad_up = none
+dpad_down = none
+dpad_left = none
+dpad_right = none
+l1 = none
+r1 = none
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+back = escape
+start = return
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Walk / act
+b = Default action
+x = Options / pause
+back = Skip scene
+start = Confirm save name

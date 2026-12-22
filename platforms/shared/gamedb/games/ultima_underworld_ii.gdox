@@ -20,3 +20,40 @@ D:
 SGFIND UNDEROM2
 CDWEDGE 2
 C:
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = f2
+y = f3
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = z
+r1 = c
+l2 = f1
+r2 = f8
+l3 = f4
+r3 = f5
+back = escape
+start = return
+
+[pad1_labels]
+a = Move / select
+b = Interact / attack
+x = Use mode
+y = Get mode
+dpad_up = Menu navigation
+dpad_down = Menu navigation
+dpad_left = Menu navigation
+dpad_right = Menu navigation
+l1 = Strafe left
+r1 = Strafe right
+l2 = Fight mode
+r2 = Cast spell
+l3 = Talk mode
+r3 = Look mode
+back = Skip intro
+start = Select

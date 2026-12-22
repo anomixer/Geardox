@@ -11,3 +11,48 @@ setup_exe = SETUP.EXE
 
 [dos]
 ems_kb = 1024
+
+[pad1]
+mouse = right_stick
+a = u
+b = m
+x = space
+y = c
+dpad_up = kp_8
+dpad_down = kp_5
+dpad_left = kp_7
+dpad_right = kp_9
+l1 = kp_4
+r1 = kp_6
+l2 = mouse_right
+r2 = mouse_left
+l3 = g
+r3 = p
+back = i
+start = return
+left_stick_up = kp_8
+left_stick_down = kp_5
+left_stick_left = kp_4
+left_stick_right = kp_6
+
+[pad1_labels]
+a = Use in-hand item
+b = Manipulate
+x = Cast spell
+y = Camp / pause
+dpad_up = Forward
+dpad_down = Backward
+dpad_left = Turn left
+dpad_right = Turn right
+l1 = Strafe left
+r1 = Strafe right
+l2 = Right click
+r2 = Left click
+l3 = Get item
+r3 = Character page
+back = Inventory
+start = Confirm
+left_stick_up = Forward
+left_stick_down = Backward
+left_stick_left = Strafe left
+left_stick_right = Strafe right

@@ -14,3 +14,44 @@ midi = mt32
 
 [dos]
 ems_kb = 1024
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = b
+y = u
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = l
+r1 = t
+l2 = d
+r2 = a
+l3 = g
+r3 = space
+back = escape
+start = return
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Select / do
+b = Shortcut command
+x = Begin / break combat
+y = Use
+dpad_up = Move
+dpad_down = Move
+dpad_left = Move
+dpad_right = Move
+l1 = Look
+r1 = Talk
+l2 = Drop
+r2 = Attack
+l3 = Get
+r3 = Pass turn
+back = Cancel
+start = Select / do

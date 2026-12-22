@@ -7,3 +7,24 @@ folder = C:\OHNOMORE
 
 [run]
 exe = VGALEMMI.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = f11
+dpad_up = up
+dpad_down = down
+l2 = mouse_right
+back = escape
+start = mouse_left
+
+[pad1_labels]
+a = Assign skill
+b = Target walker
+x = Pause or resume
+dpad_up = Change category
+dpad_down = Change category
+l2 = Target walker
+back = Exit level
+start = Start game

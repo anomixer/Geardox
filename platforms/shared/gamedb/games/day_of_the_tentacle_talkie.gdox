@@ -10,3 +10,30 @@ exe = TENTACLE.EXE
 
 [dos]
 ems_kb = 2048
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = space
+y = none
+dpad_up = none
+dpad_down = none
+dpad_left = none
+dpad_right = none
+l1 = none
+r1 = period
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+back = escape
+start = f5
+
+[pad1_labels]
+a = Walk / act
+b = Default action
+x = Pause / resume
+r1 = Clear dialogue line
+back = Skip cutscene
+start = Save/load menu

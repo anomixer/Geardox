@@ -15,3 +15,45 @@ ems_kb = 1024
 [run]
 exe = INDARK3\AITD3.EXE
 setup_exe = INDARK3\INSTALL.EXE
+
+[pad1]
+mouse = off
+a = space
+b = none
+x = tab
+y = none
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = none
+r1 = none
+l2 = none
+r2 = space
+l3 = none
+r3 = none
+back = escape
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Perform selected action
+x = Map
+dpad_up = Move forward
+dpad_down = Move back
+dpad_left = Turn left
+dpad_right = Turn right
+r2 = Perform selected action
+back = Options
+start = Confirm menu choice
+left_stick_up = Move forward
+left_stick_down = Move back
+left_stick_left = Turn left
+left_stick_right = Turn right

@@ -7,3 +7,49 @@ folder = C:\IMPOSSIB
 
 [run]
 exe = IM.COM
+
+[pad1]
+mouse = off
+a = space
+b = none
+x = kp_1
+y = kp_3
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = j
+r1 = l
+l2 = k
+r2 = i
+l3 = none
+r3 = none
+back = escape
+start = kp_enter
+left_stick_up = i
+left_stick_down = k
+left_stick_left = j
+left_stick_right = l
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Fire / interact
+x = Slide platform left
+y = Slide platform right
+dpad_up = Move up
+dpad_down = Move down
+dpad_left = Move left
+dpad_right = Move right
+l1 = Move left
+r1 = Move right
+l2 = Move down
+r2 = Move up
+back = Pause
+start = Fire / interact
+left_stick_up = Move up
+left_stick_down = Move down
+left_stick_left = Move left
+left_stick_right = Move right

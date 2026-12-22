@@ -10,3 +10,22 @@ exe = DA1.EXE
 
 [machine]
 model = 386dx_33
+
+[pad1]
+mouse = off
+a = left_ctrl
+x = left_alt
+dpad_left = left
+dpad_right = right
+l1 = left_alt
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Jump
+x = Fire
+dpad_left = Move left
+dpad_right = Move right
+l1 = Fire
+left_stick_left = Move left
+left_stick_right = Move right

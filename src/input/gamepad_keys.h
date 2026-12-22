@@ -175,6 +175,7 @@ public:
     void ReleaseAll();
     static void GetDefaultMapping(GDOX_Gamepad_Mapping* mapping);
     static void ClearGame(GDOX_Gamepad_Game* game);
+    static bool IsPressed(const GDOX_Gamepad_State& state, int input);
     static bool MovesMouse(int mouse, int input);
     static int FindInput(const char* id);
     static int FindUse(const char* id);

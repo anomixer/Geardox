@@ -12,3 +12,37 @@ cwd = LEMMI3D
 [dos]
 memory = ems
 ems_kb = 2800
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = p
+y = i
+dpad_up = up
+dpad_down = down
+dpad_left = a
+dpad_right = none
+l1 = h
+r1 = c
+l2 = 1
+r2 = 2
+l3 = none
+r3 = none
+back = escape
+start = f1
+
+[pad1_labels]
+a = Select / click
+b = Move camera
+x = Pause
+y = Virtual Lemming
+dpad_up = Menu up/down
+dpad_down = Menu up/down
+dpad_left = Rotate world
+l1 = Highlight / cycle
+r1 = Camera view
+l2 = Camera view
+r2 = Camera view
+back = Quit to DOS
+start = Start practice

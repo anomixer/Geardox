@@ -10,3 +10,24 @@ exe = PTOMB1.EXE
 
 [machine]
 turbo = off
+
+[pad1]
+mouse = off
+a = space
+x = x
+y = left
+dpad_left = left
+dpad_right = right
+l1 = right
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Jump
+x = Throw spear
+y = Move left
+dpad_left = Move left
+dpad_right = Move right
+l1 = Move right
+left_stick_left = Move left
+left_stick_right = Move right

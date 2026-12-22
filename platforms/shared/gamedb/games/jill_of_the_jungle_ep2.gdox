@@ -10,3 +10,22 @@ exe = JJFILE2.EXE
 
 [machine]
 model = 486sx_33
+
+[pad1]
+mouse = off
+a = left_shift
+b = left_alt
+x = p
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+
+[pad1_labels]
+a = Jump
+b = Use weapon
+x = Pause
+dpad_up = Move
+dpad_down = Move
+dpad_left = Move
+dpad_right = Move

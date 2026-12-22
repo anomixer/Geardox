@@ -17,3 +17,44 @@ midi = mt32
 
 [dos]
 ems_kb = 1024
+
+[pad1]
+mouse = left_stick
+a = space
+b = return
+x = t
+y = l
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = tab
+r1 = w
+l2 = mouse_right
+r2 = mouse_left
+l3 = none
+r3 = none
+back = escape
+start = p
+right_stick_up = none
+right_stick_down = none
+right_stick_left = insert
+right_stick_right = delete
+
+[pad1_labels]
+a = Fire guns
+b = Fire missiles
+x = Target
+y = Lock target
+dpad_up = Steer
+dpad_down = Steer
+dpad_left = Steer
+dpad_right = Steer
+l1 = Afterburner
+r1 = Cycle weapon
+l2 = Speed / roll
+r2 = Fire guns
+back = Return
+start = Pause
+right_stick_left = Roll
+right_stick_right = Roll

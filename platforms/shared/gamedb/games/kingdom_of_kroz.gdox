@@ -7,3 +7,44 @@ folder = C:\KINGDOM
 
 [run]
 exe = KINGDOM.COM
+
+[pad1]
+mouse = off
+a = w
+b = t
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = home
+r1 = page_up
+l2 = end
+r2 = page_down
+l3 = none
+r3 = none
+back = escape
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Whip
+b = Teleport
+dpad_up = Move north
+dpad_down = Move south
+dpad_left = Move west
+dpad_right = Move east
+l1 = Move northwest
+r1 = Move northeast
+l2 = Move southwest
+r2 = Move southeast
+back = Quit game
+left_stick_up = Move north
+left_stick_down = Move south
+left_stick_left = Move west
+left_stick_right = Move east

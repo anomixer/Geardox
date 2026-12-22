@@ -10,3 +10,34 @@ exe = CIV.EXE
 
 [sound]
 midi = mt32
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+x = space
+y = b
+dpad_up = kp_8
+dpad_down = kp_2
+dpad_left = kp_4
+dpad_right = kp_6
+l1 = kp_7
+r1 = kp_9
+l2 = kp_1
+r2 = kp_3
+r3 = w
+start = return
+
+[pad1_labels]
+a = Select
+x = No orders
+y = Found city
+dpad_up = Move N
+dpad_down = Move S
+dpad_left = Move W
+dpad_right = Move E
+l1 = Move NW
+r1 = Move NE
+l2 = Move SW
+r2 = Move SE
+r3 = Wait
+start = Confirm

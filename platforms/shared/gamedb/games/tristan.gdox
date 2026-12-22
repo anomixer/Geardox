@@ -7,3 +7,32 @@ folder = C:\TRISTAN
 
 [run]
 exe = TRISTAN.EXE
+
+[pad1]
+mouse = left_stick
+a = return
+x = space
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = left_shift
+r1 = right_shift
+l2 = mouse_left
+r2 = return
+back = f2
+start = return
+
+[pad1_labels]
+a = Plunger
+x = Nudge
+dpad_up = Menu up
+dpad_down = Menu down
+dpad_left = Menu left
+dpad_right = Menu right
+l1 = Left flipper
+r1 = Right flipper
+l2 = Pause/menu
+r2 = Plunger
+back = Pause/menu
+start = Confirm choice

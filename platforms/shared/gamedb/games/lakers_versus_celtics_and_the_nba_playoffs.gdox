@@ -10,3 +10,39 @@ exe = BBALL.EXE
 
 [machine]
 video = ega
+
+[pad1]
+mouse = off
+a = kp_0
+b = kp_5
+x = none
+y = none
+dpad_up = kp_8
+dpad_down = kp_2
+dpad_left = kp_4
+dpad_right = kp_6
+l1 = none
+r1 = none
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+back = none
+start = return
+left_stick_up = none
+left_stick_down = none
+left_stick_left = none
+left_stick_right = none
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Shoot
+b = Pass / switch
+dpad_up = Move
+dpad_down = Move
+dpad_left = Move
+dpad_right = Move
+start = Shoot

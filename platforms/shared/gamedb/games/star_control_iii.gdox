@@ -15,3 +15,34 @@ ram_mb = 32
 
 [sound]
 midi = gm
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = f1
+y = f5
+l1 = n
+r1 = y
+l2 = f3
+r2 = f2
+l3 = none
+r3 = none
+back = escape
+start = return
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Point/select
+b = Cancel
+x = Help
+y = ICOM clue
+l1 = Confirm no
+r1 = Confirm yes
+l2 = Load
+r2 = Save
+back = Cancel
+start = Name fleet

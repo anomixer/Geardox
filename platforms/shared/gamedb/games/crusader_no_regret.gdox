@@ -11,3 +11,52 @@ ram_mb = 32
 [run]
 exe = REGRET.EXE
 setup_exe = INSTALL.EXE
+
+[pad1]
+mouse = off
+a = space
+b = u
+x = s
+y = return
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = o
+r1 = w
+l2 = j
+r2 = space
+l3 = escape
+r3 = f3
+back = escape
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Fire
+b = Use inventory item
+x = Search / select
+y = Manipulate / talk
+dpad_up = Forward
+dpad_down = Retreat
+dpad_left = Turn left
+dpad_right = Turn right
+l1 = Cycle items
+r1 = Cycle weapons
+l2 = Jump
+r2 = Fire
+l3 = Return from screens
+r3 = Help screen
+back = Return from screens
+start = Manipulate / talk
+left_stick_up = Forward
+left_stick_down = Retreat
+left_stick_left = Turn left
+left_stick_right = Turn right

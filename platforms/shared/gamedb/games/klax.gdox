@@ -7,3 +7,20 @@ folder = C:\KLAX
 
 [run]
 exe = KLAX.EXE
+
+[pad1]
+mouse = off
+a = space
+x = p
+dpad_left = z
+dpad_right = x
+l2 = l
+back = f1
+
+[pad1_labels]
+a = Flip tile into bin
+x = Throw tile
+dpad_left = Move left
+dpad_right = Move right
+l2 = Speed up
+back = Pause

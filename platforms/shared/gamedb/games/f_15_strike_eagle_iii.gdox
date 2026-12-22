@@ -10,3 +10,37 @@ exe = F15CD\F15.EXE
 
 [dos]
 ems_kb = 768
+
+[pad1]
+mouse = left_stick
+x = 3
+y = m
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = minus
+r1 = equals
+l2 = space
+r2 = return
+l3 = r
+r3 = l
+back = escape
+start = none
+right_stick_up = 2
+
+[pad1_labels]
+x = Select medium missile
+y = Master mode
+dpad_up = Flight direction
+dpad_down = Flight direction
+dpad_left = Flight direction
+dpad_right = Flight direction
+l1 = Throttle down
+r1 = Throttle up
+l2 = Fire selected
+r2 = Fire guns
+l3 = Radar toggle
+r3 = Lock target
+back = Escape/menu
+right_stick_up = Select short missile

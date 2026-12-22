@@ -7,3 +7,49 @@ folder = C:\THECATAC
 
 [run]
 exe = START.EXE
+
+[pad1]
+mouse = off
+a = left_ctrl
+b = c
+x = x
+y = f1
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = left_alt
+r1 = tab
+l2 = none
+r2 = left_ctrl
+l3 = none
+r3 = none
+back = escape
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Fire missile
+b = Cure
+x = Fire Xterminator
+y = Help
+dpad_up = Move forward/back
+dpad_down = Move forward/back
+dpad_left = Turn left/right
+dpad_right = Turn left/right
+l1 = Strafe left/right
+r1 = Quick turn
+r2 = Fire missile
+back = System options
+start = Fire Xterminator
+left_stick_up = Move forward/back
+left_stick_down = Move forward/back
+left_stick_left = Turn left/right
+left_stick_right = Turn left/right

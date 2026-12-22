@@ -60,6 +60,16 @@ static std::string get_source_name(const char* source)
     return path_strip_extension(path_filename(trim_trailing_separators(source)), ".zip");
 }
 
+static void set_zip_time(FatImage_Entry& entry, const mz_zip_archive_file_stat& stat)
+{
+#if defined(MINIZ_NO_TIME)
+    UNUSED(entry);
+    UNUSED(stat);
+#else
+    host_time_to_dos((s64)stat.m_time, &entry.date, &entry.time);
+#endif
+}
+
 static u32 get_logical_heads(u32 total)
 {
     if ((total / k_fat_cylinder_sectors) <= k_fat_max_cylinders)
@@ -603,7 +613,7 @@ bool FatImage::AddFreeDOS(bool hidden, const std::vector<std::string>& reserved)
         FatImage_Entry& file = m_entries[AddEntry(directory, rest, false)];
         file.memory = (int)m_memory.size() - 1;
         file.size = m_memory.back().size();
-        host_time_to_dos((s64)stat.m_time, &file.date, &file.time);
+        set_zip_time(file, stat);
 
         if (kernel && hidden)
             file.attributes = k_fat_attribute_read_only | k_fat_attribute_hidden | k_fat_attribute_system;
@@ -674,7 +684,7 @@ bool FatImage::AddMSDOS(const u8* zip, size_t size, bool hidden, const std::vect
         FatImage_Entry& file = m_entries[AddEntry(directory, name, false)];
         file.memory = (int)m_memory.size() - 1;
         file.size = m_memory.back().size();
-        host_time_to_dos((s64)stat.m_time, &file.date, &file.time);
+        set_zip_time(file, stat);
 
         if (boot)
             file.attributes = k_fat_attribute_read_only | k_fat_attribute_hidden | k_fat_attribute_system;
@@ -733,7 +743,7 @@ bool FatImage::AddFreeDOSFile(MediaZip* zip, const char* name, u32 directory, co
     FatImage_Entry& entry = m_entries[AddEntry(directory, target, false)];
     entry.memory = (int)m_memory.size() - 1;
     entry.size = m_memory.back().size();
-    host_time_to_dos((s64)stat.m_time, &entry.date, &entry.time);
+    set_zip_time(entry, stat);
     return true;
 }
 
@@ -770,7 +780,7 @@ bool FatImage::AddUltraSound(const u8* zip, size_t size)
         FatImage_Entry& file = m_entries[AddEntry(directory, rest, false)];
         file.memory = (int)m_memory.size() - 1;
         file.size = m_memory.back().size();
-        host_time_to_dos((s64)stat.m_time, &file.date, &file.time);
+        set_zip_time(file, stat);
     }
 
     return true;

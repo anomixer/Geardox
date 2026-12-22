@@ -7,3 +7,46 @@ folder = C:\BATLTEC2
 
 [run]
 exe = REVENGE\REVENGE.EXE
+
+[pad1]
+mouse = off
+a = space
+b = escape
+x = f1
+y = f5
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = f9
+r1 = f10
+l2 = none
+r2 = none
+l3 = 1
+r3 = 8
+back = escape
+start = return
+left_stick_up = none
+left_stick_down = none
+left_stick_left = none
+left_stick_right = none
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Select
+b = Back
+x = Focus unit
+y = Focus lance
+dpad_up = Map up
+dpad_down = Map down
+dpad_left = Map left
+dpad_right = Map right
+l1 = Focus enemy
+r1 = DropShip controls
+l3 = Set speed
+r3 = Set speed
+back = Back
+start = Select

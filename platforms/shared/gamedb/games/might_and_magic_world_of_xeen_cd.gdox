@@ -17,3 +17,43 @@ midi = mt32
 
 [dos]
 ems_kb = 1024
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = s
+y = c
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = left_ctrl
+r1 = left_ctrl
+l2 = space
+r2 = none
+l3 = m
+r3 = r
+back = escape
+start = return
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Interact
+b = Escape menu
+x = Shoot
+y = Cast
+dpad_up = Forward
+dpad_down = Back
+dpad_left = Turn left
+dpad_right = Turn right
+l1 = Sidestep modifier
+r1 = Sidestep modifier
+l2 = Wait
+l3 = Automap
+r3 = Rest
+back = Escape menu
+start = Select spell

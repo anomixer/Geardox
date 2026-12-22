@@ -12,3 +12,44 @@ exe = PLAY\STARFLT.COM
 model = 386sx_20
 video = cga
 cga_output = composite
+
+[pad1]
+mouse = off
+a = return
+b = none
+x = space
+y = none
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = kp_7
+r1 = kp_9
+l2 = kp_1
+r2 = kp_3
+l3 = none
+r3 = none
+back = escape
+start = return
+left_stick_up = kp_8
+left_stick_down = kp_2
+left_stick_left = kp_4
+left_stick_right = kp_6
+
+[pad1_labels]
+a = Confirm / open
+x = Fire weapons
+dpad_up = Move / select
+dpad_down = Move / select
+dpad_left = Move / select
+dpad_right = Move / select
+l1 = Move / select
+r1 = Move / select
+l2 = Move / select
+r2 = Move / select
+back = Game options
+start = Confirm / open
+left_stick_up = Move / select
+left_stick_down = Move / select
+left_stick_left = Move / select
+left_stick_right = Move / select

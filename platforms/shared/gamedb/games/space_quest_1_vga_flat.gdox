@@ -14,3 +14,18 @@ model = 386dx_33
 
 [sound]
 midi = mt32
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = mouse_middle
+back = escape
+start = return
+
+[pad1_labels]
+a = Use cursor
+b = Cycle cursor
+x = Toggle cursor
+back = Show icon bar
+start = Confirm quit

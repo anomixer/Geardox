@@ -7,3 +7,48 @@ folder = C:\LOOM
 
 [run]
 exe = D:\LOOM.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = q
+y = w
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = e
+r1 = r
+l2 = t
+r2 = y
+l3 = u
+r3 = i
+back = escape
+start = return
+right_stick_up = c
+right_stick_down = d
+right_stick_left = f
+right_stick_right = g
+
+[pad1_labels]
+a = Select
+b = Select
+x = Play distaff note
+y = Play distaff note
+dpad_up = Move cursor
+dpad_down = Move cursor
+dpad_left = Move cursor
+dpad_right = Move cursor
+l1 = Play distaff note
+r1 = Play distaff note
+l2 = Play distaff note
+r2 = Play distaff note
+l3 = Play distaff note
+r3 = Play distaff note
+back = Bypass cut-scene
+start = Select
+right_stick_up = Play distaff note
+right_stick_down = Play distaff note
+right_stick_left = Play distaff note
+right_stick_right = Play distaff note

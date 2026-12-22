@@ -13,3 +13,31 @@ memory = none
 
 [machine]
 video = ega
+
+[pad1]
+mouse = off
+a = o
+x = space
+dpad_up = o
+dpad_down = k
+dpad_left = z
+dpad_right = x
+r2 = space
+back = none
+left_stick_up = o
+left_stick_down = k
+left_stick_left = z
+left_stick_right = x
+
+[pad1_labels]
+a = Jump
+x = Fire modifier
+dpad_up = Jump
+dpad_down = Duck or crawl
+dpad_left = Walk left
+dpad_right = Walk right
+r2 = Fire modifier
+left_stick_up = Jump
+left_stick_down = Duck or crawl
+left_stick_left = Walk left
+left_stick_right = Walk right

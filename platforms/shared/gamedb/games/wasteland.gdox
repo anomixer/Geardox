@@ -12,3 +12,43 @@ video = ega
 [run]
 exe = WL.EXE
 cwd = DATA
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = escape
+x = l
+y = u
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = w
+r1 = r
+l2 = e
+r2 = a
+l3 = space
+r3 = none
+back = escape
+start = return
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Move or select
+b = Cancel
+x = Move right
+y = Use
+dpad_up = Move up
+dpad_down = Move down
+dpad_left = Move left
+dpad_right = Move right
+l1 = Weapon
+r1 = Run
+l2 = Evade
+r2 = Attack
+l3 = Roster or map
+back = Cancel
+start = Confirm

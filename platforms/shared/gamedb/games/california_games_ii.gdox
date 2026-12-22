@@ -7,3 +7,49 @@ folder = C:\CALGAM2
 
 [run]
 exe = CGII.EXE
+
+[pad1]
+mouse = off
+a = space
+b = none
+x = none
+y = none
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = kp_7
+r1 = kp_9
+l2 = kp_1
+r2 = kp_3
+l3 = f1
+r3 = 4
+back = escape
+start = space
+left_stick_up = kp_8
+left_stick_down = kp_2
+left_stick_left = kp_4
+left_stick_right = kp_6
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Accelerate
+dpad_up = Navigate
+dpad_down = Navigate
+dpad_left = Navigate
+dpad_right = Navigate
+l1 = Shallow left
+r1 = Shallow right
+l2 = Sharp left
+r2 = Sharp right
+l3 = Audio setting
+r3 = Choose video mode
+back = Return to beach
+start = Confirm / start
+left_stick_up = Keypad directions
+left_stick_down = Keypad directions
+left_stick_left = Keypad directions
+left_stick_right = Keypad directions

@@ -11,3 +11,40 @@ setup_exe = INSTALL.EXE
 
 [sound]
 midi = mt32
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = space
+y = u
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = t
+r1 = a
+l2 = g
+r2 = r
+l3 = l
+r3 = d
+back = escape
+start = return
+
+[pad1_labels]
+a = Select
+b = Shortcut command
+x = Pass turn
+y = Use
+dpad_up = Move
+dpad_down = Move
+dpad_left = Move
+dpad_right = Move
+l1 = Talk
+r1 = Attack
+l2 = Get
+r2 = Rest
+l3 = Look
+r3 = Drop
+back = Skip intro
+start = Select

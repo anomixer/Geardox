@@ -7,3 +7,46 @@ folder = C:\VOLFIED
 
 [run]
 exe = VOLFIED.EXE
+
+[pad1]
+mouse = off
+a = space
+b = 2
+x = 3
+y = none
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = none
+r1 = none
+l2 = none
+r2 = space
+l3 = none
+r3 = none
+back = escape
+start = 1
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Fire
+b = Select players
+x = Select difficulty
+dpad_up = Move
+dpad_down = Move
+dpad_left = Move
+dpad_right = Move
+r2 = Fire
+back = Quit game
+start = Select players
+left_stick_up = Move
+left_stick_down = Move
+left_stick_left = Move
+left_stick_right = Move

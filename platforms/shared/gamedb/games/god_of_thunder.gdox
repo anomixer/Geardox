@@ -7,3 +7,46 @@ folder = C:\GODTHUND
 
 [run]
 exe = GOT.EXE
+
+[pad1]
+mouse = off
+a = left_alt
+b = escape
+x = space
+y = left_ctrl
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = none
+r1 = none
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+back = escape
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Throw hammer
+b = Options
+x = Inventory
+y = Use magic
+dpad_up = Move
+dpad_down = Move
+dpad_left = Move
+dpad_right = Move
+back = Options
+start = Confirm
+left_stick_up = Move
+left_stick_down = Move
+left_stick_left = Move
+left_stick_right = Move

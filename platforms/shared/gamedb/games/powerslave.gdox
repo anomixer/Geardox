@@ -7,3 +7,47 @@ folder = C:\PWRSLAVE
 
 [run]
 exe = PS.EXE
+
+[pad1]
+mouse = off
+a = a
+b = space
+x = left_ctrl
+y = z
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = left_alt
+r1 = left_shift
+l2 = comma
+r2 = period
+l3 = none
+r3 = tab
+back = escape
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Jump
+b = Open
+x = Fire
+y = Crouch
+dpad_up = Move forward
+dpad_down = Move backward
+dpad_left = Turn left
+dpad_right = Turn right
+l1 = Strafe modifier
+r1 = Run
+l2 = Strafe left
+r2 = Strafe right
+r3 = Map
+back = Escape
+start = Inventory
+left_stick_up = Move forward
+left_stick_down = Move backward
+left_stick_left = Turn left
+left_stick_right = Turn right

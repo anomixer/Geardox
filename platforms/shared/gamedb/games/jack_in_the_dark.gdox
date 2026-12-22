@@ -13,3 +13,32 @@ model = 386dx_33
 exe = JACK\INDARK2.EXE
 args = 16 1
 setup_exe = JACK\INSTALL.EXE
+
+[pad1]
+mouse = off
+a = return
+b = escape
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+back = escape
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Menu/action
+b = Save menu
+dpad_up = Forward
+dpad_down = Back
+dpad_left = Turn left
+dpad_right = Turn right
+back = Save menu
+start = Menu/action
+left_stick_up = Forward
+left_stick_down = Back
+left_stick_left = Turn left
+left_stick_right = Turn right

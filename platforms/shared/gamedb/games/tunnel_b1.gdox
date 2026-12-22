@@ -10,3 +10,40 @@ ram_mb = 16
 
 [run]
 exe = D:\B1.EXE
+
+[pad1]
+mouse = off
+a = left_ctrl
+b = down
+x = insert
+y = left_ctrl
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = left_alt
+r1 = left_ctrl
+r2 = left_ctrl
+back = p
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Fire
+b = Reverse
+x = Next weapon
+y = Fire
+dpad_up = Forward
+dpad_down = Reverse
+dpad_left = Turn left
+dpad_right = Turn right
+l1 = Slide
+r1 = Fire
+r2 = Fire
+back = Pause/options
+left_stick_up = Forward
+left_stick_down = Reverse
+left_stick_left = Turn left
+left_stick_right = Turn right

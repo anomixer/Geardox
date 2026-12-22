@@ -8,3 +8,42 @@ folder = C:\PRINCE
 [run]
 exe = PRINCE.EXE
 setup_exe = SETUP.EXE
+
+[pad1]
+mouse = off
+a = kp_8
+b = kp_5
+x = kp_7
+y = kp_9
+dpad_up = up
+dpad_down = none
+dpad_left = kp_4
+dpad_right = kp_6
+l1 = left_shift
+r1 = left_ctrl
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+back = escape
+start = none
+left_stick_up = none
+left_stick_down = none
+left_stick_left = none
+left_stick_right = none
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Jump up
+b = Crouch / climb down
+x = Jump left
+y = Jump right
+dpad_up = Block
+dpad_left = Run left
+dpad_right = Run right
+l1 = Grab / pick up
+r1 = Sword attack
+back = Pause / skip story

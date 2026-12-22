@@ -14,3 +14,38 @@ model = 386dx_33
 
 [sound]
 midi = mt32
+
+[pad1]
+mouse = left_stick
+a = space
+b = c
+x = a
+y = u
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = mouse_left
+r1 = b
+l2 = left_ctrl
+r2 = s
+r3 = tab
+back = escape
+start = return
+
+[pad1_labels]
+a = Interact
+b = Cast
+x = Attack
+y = Use item
+dpad_up = Forward
+dpad_down = Back
+dpad_left = Turn left
+dpad_right = Turn right
+l1 = Confirm
+r1 = Bash
+l2 = Strafe modifier
+r2 = Shoot
+r3 = Control panel
+back = Cancel
+start = Confirm

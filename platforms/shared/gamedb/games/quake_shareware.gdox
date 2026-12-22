@@ -17,3 +17,50 @@ card = ne2000
 
 [input]
 joystick = none
+
+[pad1]
+mouse = off
+a = left_ctrl
+b = escape
+x = space
+y = left_shift
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = period
+r1 = comma
+l2 = left_ctrl
+r2 = return
+l3 = none
+r3 = none
+back = escape
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = period
+left_stick_right = comma
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Fire
+b = Menu / resume
+x = Jump / swim up
+y = Run
+dpad_up = Move forward
+dpad_down = Move back
+dpad_left = Turn left
+dpad_right = Turn right
+l1 = Strafe left
+r1 = Strafe right
+l2 = Fire
+r2 = Jump / swim up
+back = Menu / resume
+start = Jump / swim up
+left_stick_up = Move forward
+left_stick_down = Move back
+left_stick_left = Strafe left
+left_stick_right = Strafe right

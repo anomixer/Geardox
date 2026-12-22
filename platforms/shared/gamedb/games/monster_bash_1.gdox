@@ -10,3 +10,45 @@ exe = BASH1.EXE
 
 [dos]
 ems_kb = 128
+
+[pad1]
+mouse = off
+a = left_ctrl
+b = space
+x = left_alt
+y = f10
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = left_alt
+r1 = page_down
+l2 = none
+r2 = left_alt
+l3 = none
+r3 = none
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = page_up
+
+[pad1_labels]
+a = Jump
+b = Status
+x = Fire
+y = Hints
+dpad_up = Move / crawl
+dpad_down = Move / crawl
+dpad_left = Move / crawl
+dpad_right = Move / crawl
+l1 = Fire
+r1 = Look down
+r2 = Fire
+start = Status
+left_stick_up = Move / crawl
+left_stick_down = Move / crawl
+left_stick_left = Move / crawl
+left_stick_right = Move / crawl
+right_stick_up = Look up

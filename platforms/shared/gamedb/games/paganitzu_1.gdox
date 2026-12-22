@@ -7,3 +7,16 @@ folder = C:\PAGA
 
 [run]
 exe = PAGA1.EXE
+
+[pad1]
+mouse = off
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+left_stick_up = Move
+left_stick_down = Move
+left_stick_left = Move
+left_stick_right = Move

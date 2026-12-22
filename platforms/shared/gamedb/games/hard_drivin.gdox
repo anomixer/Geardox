@@ -7,3 +7,24 @@ folder = C:\HARDDRIV
 
 [run]
 exe = HARD.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = mouse_left
+dpad_up = 1
+dpad_down = 2
+dpad_left = 3
+dpad_right = 4
+back = escape
+
+[pad1_labels]
+a = Accelerate
+b = Decelerate
+x = Accelerate
+dpad_up = Select gear 1
+dpad_down = Select gear 2
+dpad_left = Select gear 3
+dpad_right = Select gear 4
+back = Quit to DOS

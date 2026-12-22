@@ -15,3 +15,50 @@ model = 386dx_33
 [autoexec]
 C:\PAUSE6K.COM
 C:\ENTER4.COM
+
+[pad1]
+mouse = off
+a = kp_0
+b = kp_period
+x = kp_5
+y = a
+dpad_up = up
+dpad_down = down
+dpad_left = none
+dpad_right = none
+l1 = s
+r1 = none
+l2 = kp_0
+r2 = none
+l3 = none
+r3 = none
+back = escape
+start = return
+left_stick_up = kp_8
+left_stick_down = kp_2
+left_stick_left = kp_4
+left_stick_right = kp_6
+right_stick_up = y
+right_stick_down = n
+right_stick_left = g
+right_stick_right = j
+
+[pad1_labels]
+a = Primary breath
+b = Secondary breath
+x = Level dragon
+y = Speed up
+dpad_up = Select mission/save
+dpad_down = Select mission/save
+l1 = Slow down
+l2 = Primary breath
+back = Preferences
+start = Select mission/save
+left_stick_up = Fly
+left_stick_down = Fly
+left_stick_left = Fly
+left_stick_right = Fly
+right_stick_up = Aim up
+right_stick_down = Aim down
+right_stick_left = Aim left
+right_stick_right = Aim right

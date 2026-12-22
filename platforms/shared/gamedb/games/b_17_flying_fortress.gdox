@@ -10,3 +10,49 @@ exe = D:\MPS.CD\B17\B17.EXE
 
 [autoexec]
 D:\MPS.CD\B17\CDPATCH.EXE C:
+
+[pad1]
+mouse = off
+a = kp_7
+b = b
+x = f1
+y = f2
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = f3
+r1 = f4
+l2 = minus
+r2 = equals
+l3 = none
+r3 = none
+back = none
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Select or confirm
+b = Brakes
+x = Bombardier station
+y = Navigator station
+dpad_up = Selector movement
+dpad_down = Selector movement
+dpad_left = Selector movement
+dpad_right = Selector movement
+l1 = Pilot station
+r1 = Co-pilot station
+l2 = Decrease all-engine power
+r2 = Increase all-engine power
+start = Fire guns
+left_stick_up = Pitch and roll
+left_stick_down = Pitch and roll
+left_stick_left = Pitch and roll
+left_stick_right = Pitch and roll

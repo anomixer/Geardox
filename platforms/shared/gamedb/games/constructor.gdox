@@ -12,3 +12,44 @@ setup_exe = SETSOUND.BAT
 [machine]
 model = pentium_75
 ram_mb = 32
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = p
+y = tab
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = m
+r1 = a
+l2 = s
+r2 = g
+l3 = none
+r3 = none
+back = escape
+start = return
+right_stick_up = page_up
+right_stick_down = page_down
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Select, place, target
+b = Inspect or cancel
+x = Pause or resume
+y = Radar screen
+dpad_up = Scroll map or list
+dpad_down = Scroll map or list
+dpad_left = Scroll map or list
+dpad_right = Scroll map or list
+l1 = Move selected
+r1 = Attack
+l2 = Stop selected
+r2 = Workgang screen
+back = Exit current screen
+start = Homebase
+right_stick_up = Speed up
+right_stick_down = Speed control

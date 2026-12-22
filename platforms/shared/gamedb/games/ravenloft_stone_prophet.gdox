@@ -11,3 +11,10 @@ setup_exe = PROPHET\SOUND_PM.EXE
 
 [sound]
 midi = gm
+
+[pad1]
+mouse = left_stick
+r2 = mouse_left
+
+[pad1_labels]
+r2 = Move

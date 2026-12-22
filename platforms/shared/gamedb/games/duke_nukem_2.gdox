@@ -7,3 +7,36 @@ folder = C:\DUKE
 
 [run]
 exe = DN2.EXE
+
+[pad1]
+mouse = off
+a = left_ctrl
+b = left_alt
+x = up
+y = f1
+dpad_up = up
+dpad_left = left
+dpad_right = right
+l1 = none
+r1 = none
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+left_stick_up = none
+left_stick_down = none
+left_stick_left = none
+left_stick_right = none
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Jump
+b = Fire
+x = Action
+y = Save menu
+dpad_up = Action
+dpad_left = Move left
+dpad_right = Move right

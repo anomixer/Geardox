@@ -185,6 +185,7 @@ public:
     static bool IsDescriptor(const char* path);
     static const char* GetHardDiskKey(int id);
     static const char* GetGamepadSection(int pad);
+    std::string GetGamepadLabel(int pad, int input, int target) const;
     static int GetEMSRAM(int ems_kb, int model, int video_card, int system);
 
 private:

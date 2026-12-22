@@ -297,7 +297,7 @@ static void menu_host_addresses(void)
         if (ImGui::MenuItem(item))
         {
             ImGui::SetClipboardText(item);
-            gui_notify(gui_NotificationInfo, ICON_MD_CONTENT_COPY, "Copied", item, "network",
+            gui_notify(gui_NotificationInfo, ICON_MD_CONTENT_COPY, "Copied", item, "network_copy",
                 gui_NotificationDurationShort);
         }
 

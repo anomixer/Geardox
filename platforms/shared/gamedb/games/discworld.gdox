@@ -11,3 +11,22 @@ setup_exe = CONFIG.BAT
 
 [sound]
 midi = gm
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+l1 = escape
+l2 = mouse_right
+r2 = mouse_left
+back = escape
+start = f1
+
+[pad1_labels]
+a = Click
+b = Examine
+l1 = Close / skip
+l2 = Examine
+r2 = Click
+back = Close / skip
+start = Options menu

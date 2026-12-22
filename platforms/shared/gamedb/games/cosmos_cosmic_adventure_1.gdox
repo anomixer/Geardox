@@ -7,3 +7,44 @@ folder = C:\COSMO
 
 [run]
 exe = COSMO1.EXE
+
+[pad1]
+mouse = off
+a = left_ctrl
+b = left_alt
+x = p
+y = f1
+dpad_up = kp_8
+dpad_down = kp_2
+dpad_left = kp_4
+dpad_right = kp_6
+l1 = none
+r1 = none
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+back = escape
+start = return
+left_stick_up = none
+left_stick_down = none
+left_stick_left = kp_4
+left_stick_right = kp_6
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Jump
+b = Drop bomb
+x = Pause
+y = Help menu
+dpad_up = Look up
+dpad_down = Look down
+dpad_left = Move left
+dpad_right = Move right
+back = Escape / quit
+start = Begin game
+left_stick_left = Move left
+left_stick_right = Move right

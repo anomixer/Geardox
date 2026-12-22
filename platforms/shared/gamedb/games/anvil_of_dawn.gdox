@@ -11,3 +11,33 @@ setup_exe = SETUP.EXE
 
 [sound]
 midi = gm
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = l
+y = r
+l1 = a
+r1 = c
+l2 = p
+r2 = f2
+l3 = f1
+r3 = none
+start = return
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Left click
+b = Right click
+x = Use left hand
+y = Use right hand
+l1 = Automap
+r1 = Character sheet
+l2 = Push/pull
+r2 = Save/restore screen
+l3 = Toggle help
+start = Save or restore selection

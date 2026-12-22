@@ -7,3 +7,48 @@ folder = C:\REDSTORM
 
 [run]
 exe = REDSTORM.COM
+
+[pad1]
+mouse = off
+a = return
+b = escape
+x = 4
+y = 6
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = 3
+r1 = 5
+l2 = minus
+r2 = equals
+l3 = f9
+r3 = f10
+back = escape
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Select
+b = Cancel order
+x = Fire torpedo
+y = Fire Harpoon
+dpad_up = Menu move
+dpad_down = Menu move
+dpad_left = Menu move
+dpad_right = Menu move
+l1 = Fire Stinger
+r1 = Fire Sealance
+l2 = Decrease speed
+r2 = Increase speed
+l3 = Set depth
+r3 = Set course
+back = Cancel order
+start = Select
+left_stick_up = Menu move
+left_stick_down = Menu move
+left_stick_left = Menu move
+left_stick_right = Menu move

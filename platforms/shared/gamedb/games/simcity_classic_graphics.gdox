@@ -11,3 +11,40 @@ setup_exe = SETTINGS.EXE
 
 [sound]
 midi = gm
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+y = return
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = f2
+r1 = f3
+l2 = 1
+r2 = 3
+l3 = none
+r3 = none
+back = escape
+start = space
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Select / left click
+b = Right click
+y = Map window
+dpad_up = Move pointer
+dpad_down = Move pointer
+dpad_left = Move pointer
+dpad_right = Move pointer
+l1 = System menu
+r1 = Options menu
+l2 = Speed 1
+r2 = Speed 3
+back = Cancel / close menu
+start = Select / left click

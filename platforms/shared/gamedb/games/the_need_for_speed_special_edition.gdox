@@ -11,3 +11,49 @@ exe = NFSSE\NFS.EXE
 [machine]
 model = pentium_75
 ram_mb = 16
+
+[pad1]
+mouse = off
+a = a
+b = z
+x = space
+y = h
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = c
+r1 = m
+l2 = down
+r2 = up
+l3 = p
+r3 = none
+back = escape
+start = return
+left_stick_up = none
+left_stick_down = none
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Shift up
+b = Shift down
+x = Handbrake
+y = Horn
+dpad_up = Accelerate
+dpad_down = Brake
+dpad_left = Steer left
+dpad_right = Steer right
+l1 = Camera view
+r1 = Track map
+l2 = Brake
+r2 = Accelerate
+l3 = Quick pause
+back = Cancel or back
+start = Select
+left_stick_left = Steer left
+left_stick_right = Steer right

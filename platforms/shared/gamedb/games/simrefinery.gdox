@@ -7,3 +7,20 @@ folder = C:\SIMREF
 
 [run]
 exe = SIMREF.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+dpad_up = up
+dpad_down = down
+l1 = left_alt
+r1 = f
+start = return
+
+[pad1_labels]
+a = Select / interact
+dpad_up = Select Exit
+dpad_down = Select Exit
+l1 = Open File menu
+r1 = Open File menu
+start = Select Exit

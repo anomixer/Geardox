@@ -10,3 +10,43 @@ exe = NEURO.EXE
 
 [machine]
 model = 386dx_33
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = i
+y = t
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = s
+r1 = p
+l2 = m
+r2 = o
+l3 = escape
+r3 = none
+back = x
+start = return
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Select option
+b = Choose response
+x = Inventory
+y = Talk
+dpad_up = Walk
+dpad_down = Walk
+dpad_left = Walk
+dpad_right = Walk
+l1 = Skills
+r1 = PAX
+l2 = More
+r2 = Operate item
+l3 = Leave conversation
+back = Exit menu
+start = Submit entry

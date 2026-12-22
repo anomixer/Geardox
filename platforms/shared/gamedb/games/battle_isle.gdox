@@ -7,3 +7,39 @@ folder = C:\BISLE
 
 [run]
 exe = BI.EXE
+
+[pad1]
+mouse = off
+a = space
+y = none
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = f1
+r1 = return
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+back = escape
+start = return
+left_stick_up = none
+left_stick_down = none
+left_stick_left = none
+left_stick_right = none
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = P1 select/action
+dpad_up = P1 cursor up
+dpad_down = P1 cursor down
+dpad_left = P1 cursor left
+dpad_right = P1 cursor right
+l1 = Change phase
+r1 = P1 select/action
+back = Quit
+start = P1 select/action

@@ -7,3 +7,36 @@ folder = C:\OPWOLF
 
 [run]
 exe = OPWOLF.COM
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = f1
+y = none
+dpad_up = up
+dpad_down = down
+dpad_left = none
+dpad_right = none
+l1 = none
+r1 = none
+l2 = none
+r2 = mouse_left
+l3 = none
+r3 = none
+back = escape
+start = return
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Fire gun
+b = Launch grenade
+x = Pause / resume
+dpad_up = Navigate menus
+dpad_down = Navigate menus
+r2 = Fire gun
+back = Back
+start = Confirm menu

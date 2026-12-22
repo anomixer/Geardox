@@ -7,3 +7,45 @@ folder = C:\WWCS
 
 [run]
 exe = CARMEN.EXE
+
+[pad1]
+mouse = off
+a = return
+b = escape
+x = space
+y = none
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = none
+r1 = none
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+back = escape
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Select
+b = Back
+x = Start
+dpad_up = Menu up
+dpad_down = Menu down
+dpad_left = Menu left
+dpad_right = Menu right
+back = Back
+start = Select
+left_stick_up = Menu up
+left_stick_down = Menu down
+left_stick_left = Menu left
+left_stick_right = Menu right

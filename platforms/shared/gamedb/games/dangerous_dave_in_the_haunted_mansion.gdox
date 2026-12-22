@@ -10,3 +10,46 @@ exe = DAVE.EXE
 
 [machine]
 video = ega
+
+[pad1]
+mouse = off
+a = left_ctrl
+b = down
+x = left_ctrl
+y = up
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = none
+r1 = left_alt
+l2 = none
+r2 = left_alt
+l3 = none
+r3 = none
+back = escape
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Jump
+b = Aim down
+x = Jump
+y = Aim up / door
+dpad_up = Aim up / door
+dpad_down = Aim down
+dpad_left = Move
+dpad_right = Move
+r1 = Fire
+r2 = Fire
+back = Quit play
+left_stick_up = Aim up / door
+left_stick_down = Aim down
+left_stick_left = Move
+left_stick_right = Move

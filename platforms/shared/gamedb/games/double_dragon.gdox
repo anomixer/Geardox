@@ -13,3 +13,42 @@ model = 386sx_20
 cpu_mhz = 16
 turbo = off
 video = ega
+
+[pad1]
+mouse = off
+a = space
+b = none
+x = none
+y = none
+dpad_up = q
+dpad_down = a
+dpad_left = o
+dpad_right = p
+l1 = none
+r1 = none
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+back = none
+start = space
+left_stick_up = q
+left_stick_down = a
+left_stick_left = o
+left_stick_right = p
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Fire
+dpad_up = Move up
+dpad_down = Move down
+dpad_left = Move left
+dpad_right = Move right
+start = Start one player
+left_stick_up = Move up
+left_stick_down = Move down
+left_stick_left = Move left
+left_stick_right = Move right

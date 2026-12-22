@@ -7,3 +7,28 @@ folder = C:\LANDD2
 
 [run]
 exe = LD2.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = mouse_left
+y = mouse_left
+dpad_up = kp_8
+dpad_down = kp_2
+dpad_left = kp_4
+dpad_right = kp_6
+l1 = left_shift
+start = return
+
+[pad1_labels]
+a = Select / click
+b = Right click
+x = Drag tool
+y = Hold tool
+dpad_up = Move cursor
+dpad_down = Move cursor
+dpad_left = Move cursor
+dpad_right = Move cursor
+l1 = Fast cursor
+start = Select / click

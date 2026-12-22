@@ -134,7 +134,7 @@ static bool get_cmos_path(int model, char* path, size_t path_size);
 static void load_cmos(int model);
 static void save_cmos(void);
 static void sync_cmos(void);
-static void notify_machine(void);
+static void notify_machine(bool starting_game = false);
 static void notify_turbo(void);
 static bool restart_for_state(const char* path, int index);
 static void update_key_map(void);
@@ -885,7 +885,7 @@ bool emu_is_powered_on(void)
     return IsValidPointer(geardox) && geardox->IsPoweredOn();
 }
 
-bool emu_power_on(void)
+bool emu_power_on(bool starting_game)
 {
     if (!IsValidPointer(geardox) || loading_state.load() != Loading_State_None)
         return false;
@@ -899,7 +899,7 @@ bool emu_power_on(void)
         return false;
 
     emu_update_joystick_type();
-    notify_machine();
+    notify_machine(starting_game);
     notify_turbo();
     emu_floppy_check_drives();
     reset_run_state();
@@ -2719,7 +2719,7 @@ static void save_cmos(void)
         Log("CMOS saved to %s", path);
 }
 
-static void notify_machine(void)
+static void notify_machine(bool starting_game)
 {
     const GDOX_Machine_Config& config = geardox->GetMachineConfig();
     const GDOX_Machine_Report& report = geardox->GetMachineReport();
@@ -2740,8 +2740,10 @@ static void notify_machine(void)
         detail += report.warnings[i];
     }
 
-    gui_notify(report.warning_count > 0 ? gui_NotificationWarning : gui_NotificationInfo, ICON_MD_MEMORY, message,
-        detail.empty() ? NULL : detail.c_str(), "machine");
+    if (report.warning_count > 0)
+        gui_notify(gui_NotificationWarning, ICON_MD_MEMORY, starting_game ? "Machine settings" : message, detail.c_str());
+    else if (!starting_game)
+        gui_notify(gui_NotificationInfo, ICON_MD_MEMORY, message, NULL, "machine");
 }
 
 static void notify_turbo(void)

@@ -11,3 +11,18 @@ setup_exe = INSTALL.EXE
 
 [machine]
 model = 486sx_33
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+l1 = mouse_middle
+back = escape
+start = return
+
+[pad1_labels]
+a = Select or act
+b = Cycle cursor
+l1 = Toggle walk cursor
+back = Open icon bar
+start = Select or act

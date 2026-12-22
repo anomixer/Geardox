@@ -10,3 +10,45 @@ exe = CC2EGA.EXE
 
 [machine]
 video = ega
+
+[pad1]
+mouse = off
+a = space
+b = down
+x = f7
+y = f8
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = f3
+r1 = f10
+l2 = down
+r2 = up
+l3 = none
+r3 = f6
+left_stick_up = none
+left_stick_down = none
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Shift gear
+b = Decelerate
+x = Show road map
+y = Radar toggle
+dpad_up = Accelerate
+dpad_down = Decelerate
+dpad_left = Steer left
+dpad_right = Steer right
+l1 = Sound toggle
+r1 = Pause or resume
+l2 = Decelerate
+r2 = Accelerate
+r3 = Show steering wheel
+left_stick_left = Steer left
+left_stick_right = Steer right

@@ -12,3 +12,30 @@ exe = START.EXE
 model = 386sx_20
 turbo = off
 video = ega
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+x = space
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = i
+r1 = f
+l2 = s
+r2 = m
+start = return
+
+[pad1_labels]
+a = Select command
+x = Confirm
+dpad_up = Move
+dpad_down = Move
+dpad_left = Move
+dpad_right = Move
+l1 = Inventory
+r1 = Fight
+l2 = Speak
+r2 = Magic
+start = Confirm

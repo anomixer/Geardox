@@ -544,6 +544,7 @@
     <ClCompile Include="..\shared\desktop\debug\trace_logger_formatter.cpp" />
     <ClCompile Include="..\shared\desktop\debug\gui_debug_profiler.cpp" />
     <ClCompile Include="..\shared\desktop\gui_filedialogs.cpp" />
+    <ClCompile Include="..\shared\desktop\gui_gamepad.cpp" />
     <ClCompile Include="..\shared\desktop\gui_menus.cpp" />
     <ClCompile Include="..\shared\desktop\gui_popups.cpp" />
     <ClCompile Include="..\shared\desktop\gui_shader.cpp" />
@@ -851,6 +852,7 @@
     <ClInclude Include="..\shared\desktop\debug\trace_logger_formatter.h" />
     <ClInclude Include="..\shared\desktop\debug\gui_debug_profiler.h" />
     <ClInclude Include="..\shared\desktop\gui_filedialogs.h" />
+    <ClInclude Include="..\shared\desktop\gui_gamepad.h" />
     <ClInclude Include="..\shared\desktop\gui_menus.h" />
     <ClInclude Include="..\shared\desktop\gui_popups.h" />
     <ClInclude Include="..\shared\desktop\gui_shader.h" />

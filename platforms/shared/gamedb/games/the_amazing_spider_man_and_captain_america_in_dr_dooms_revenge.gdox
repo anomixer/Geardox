@@ -13,3 +13,50 @@ video = ega
 
 [autoexec]
 SOUND BA000
+
+[pad1]
+mouse = off
+a = kp_7
+b = kp_9
+x = kp_1
+y = kp_3
+dpad_up = kp_8
+dpad_down = kp_2
+dpad_left = kp_4
+dpad_right = kp_6
+l1 = left_ctrl
+r1 = left_ctrl
+l2 = left_ctrl
+r2 = none
+l3 = none
+r3 = s
+back = escape
+start = p
+left_stick_up = kp_8
+left_stick_down = kp_2
+left_stick_left = kp_4
+left_stick_right = kp_6
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Leap/flip left
+b = Leap/flip right
+x = Low attack
+y = Low attack
+dpad_up = Jump
+dpad_down = Duck
+dpad_left = Walk left
+dpad_right = Walk right
+l1 = Attack modifier
+r1 = Attack modifier
+l2 = Attack modifier
+r3 = Toggle sound
+back = Quit
+start = Pause
+left_stick_up = Jump
+left_stick_down = Duck
+left_stick_left = Walk left
+left_stick_right = Walk right

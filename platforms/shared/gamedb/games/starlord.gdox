@@ -8,3 +8,38 @@ folder = C:\STARLORD
 [run]
 exe = STARLORD\SUPER.EXE
 cwd = STARLORD
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = space
+y = backspace
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = p
+r1 = m
+l2 = mouse_right
+r2 = mouse_left
+r3 = i
+back = escape
+start = return
+
+[pad1_labels]
+a = Select
+b = Decrease speed
+x = Fire weapon
+y = Select weapon
+dpad_up = Pitch down
+dpad_down = Pitch up
+dpad_left = Yaw or bank left
+dpad_right = Yaw or bank right
+l1 = Pause
+r1 = Toggle autopilot
+l2 = Decrease speed
+r2 = Increase speed
+r3 = Toggle ICS
+back = Back or advance
+start = Select

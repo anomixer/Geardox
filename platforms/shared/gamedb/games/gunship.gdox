@@ -11,3 +11,38 @@ video = ega
 
 [run]
 exe = GUNSHIP\GS\RUNGS.COM
+
+[pad1]
+mouse = off
+a = return
+x = f2
+y = f3
+dpad_up = kp_2
+dpad_down = kp_8
+dpad_left = kp_4
+dpad_right = kp_6
+l1 = f4
+r1 = f1
+l2 = 1
+r2 = 2
+l3 = space
+r3 = m
+back = tab
+start = 3
+
+[pad1_labels]
+a = Fire weapon
+x = Collective up slow
+y = Collective down slow
+dpad_up = Pitch up
+dpad_down = Pitch down
+dpad_left = Roll left
+dpad_right = Roll right
+l1 = Collective down fast
+r1 = Collective up fast
+l2 = Port engine
+r2 = Starboard engine
+l3 = Change CRT
+r3 = Map
+back = Pause
+start = Rotor on/off

@@ -7,3 +7,44 @@ folder = C:\ANCIAWSK
 
 [run]
 exe = SKIES.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = space
+dpad_up = kp_8
+dpad_down = kp_2
+dpad_left = kp_4
+dpad_right = kp_6
+l1 = kp_minus
+r1 = kp_plus
+l2 = none
+r2 = space
+l3 = insert
+r3 = none
+back = escape
+start = return
+right_stick_up = kp_8
+right_stick_down = kp_2
+right_stick_left = kp_4
+right_stick_right = kp_6
+
+[pad1_labels]
+a = Select
+b = Back or continue
+x = Fire or drop bomb
+dpad_up = Fly
+dpad_down = Fly
+dpad_left = Fly
+dpad_right = Fly
+l1 = Throttle
+r1 = Throttle
+r2 = Fire or drop bomb
+l3 = Half roll
+back = Back or continue
+start = Select
+right_stick_up = Steer bomber
+right_stick_down = Steer bomber
+right_stick_left = Steer bomber
+right_stick_right = Steer bomber

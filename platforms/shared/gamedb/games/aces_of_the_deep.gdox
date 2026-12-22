@@ -7,3 +7,44 @@ folder = C:\
 
 [run]
 exe = DYNAMIX\AODCD\AODCD.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = kp_5
+y = space
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = 1
+r1 = 2
+l2 = left_ctrl
+r2 = left_ctrl
+l3 = none
+r3 = none
+start = return
+right_stick_up = up
+right_stick_down = down
+right_stick_left = left
+right_stick_right = right
+
+[pad1_labels]
+a = Select
+b = Right click
+x = Straighten
+y = Target
+dpad_up = Helm up
+dpad_down = Helm down
+dpad_left = Helm left
+dpad_right = Helm right
+l1 = Engine 1
+r1 = Engine 2
+l2 = Fire tube
+r2 = Fire tube
+start = Reset time
+right_stick_up = Helm up
+right_stick_down = Helm down
+right_stick_left = Helm left
+right_stick_right = Helm right

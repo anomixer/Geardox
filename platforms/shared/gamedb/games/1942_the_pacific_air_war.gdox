@@ -10,3 +10,37 @@ exe = 1942.EXE
 
 [dos]
 ems_kb = 1536
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = tab
+y = equals
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = none
+r1 = none
+l2 = minus
+r2 = mouse_left
+l3 = none
+r3 = none
+start = none
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Left click
+b = Right click
+x = Fire rocket
+y = Throttle +10%
+dpad_up = Pitch down
+dpad_down = Pitch up
+dpad_left = Roll left
+dpad_right = Roll right
+l2 = Throttle -10%
+r2 = Fire guns

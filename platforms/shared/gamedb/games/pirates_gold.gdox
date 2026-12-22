@@ -16,3 +16,46 @@ midi = mt32
 
 [autoexec]
 LH D:\PIRATESG.CD\CDPATCH.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = return
+x = kp_7
+y = kp_4
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = kp_8
+r1 = kp_5
+l2 = left_shift
+r2 = space
+l3 = kp_1
+r3 = kp_2
+back = escape
+start = p
+right_stick_up = kp_9
+right_stick_down = kp_3
+right_stick_left = kp_6
+
+[pad1_labels]
+a = Select
+b = Select
+x = High attack
+y = Mid attack
+dpad_up = Navigate
+dpad_down = Navigate
+dpad_left = Navigate
+dpad_right = Navigate
+l1 = High parry
+r1 = Mid parry
+l2 = Slash
+r2 = Fire cannon
+l3 = Low attack
+r3 = Low parry
+back = Exit screen
+start = Pause
+right_stick_up = High retreat
+right_stick_down = Low retreat
+right_stick_left = Mid retreat

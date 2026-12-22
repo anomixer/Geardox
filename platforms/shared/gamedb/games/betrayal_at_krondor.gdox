@@ -10,3 +10,38 @@ ems_kb = 1024
 
 [run]
 exe = KRONDOR.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = space
+y = u
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = none
+r1 = escape
+l2 = kp_5
+r2 = kp_0
+l3 = escape
+r3 = none
+back = escape
+start = return
+
+[pad1_labels]
+a = Act / use
+b = Examine / help
+x = Advance dialogue
+y = Cast spell
+dpad_up = Forward
+dpad_down = Back
+dpad_left = Turn left
+dpad_right = Turn right
+r1 = Resume combat
+l2 = Act / use
+r2 = Act / use
+l3 = Back / exit screen
+back = Back / exit screen
+start = Act / use

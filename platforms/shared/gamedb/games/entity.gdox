@@ -7,3 +7,20 @@ folder = C:\ENTITY
 
 [run]
 exe = ENTITE.EXE
+
+[pad1]
+mouse = off
+a = space
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = f1
+
+[pad1_labels]
+a = Fire
+dpad_up = Move up
+dpad_down = Move down
+dpad_left = Move left
+dpad_right = Move right
+l1 = Toggle foreground

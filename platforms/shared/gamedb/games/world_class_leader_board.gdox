@@ -7,3 +7,48 @@ folder = C:\WCLB
 
 [run]
 exe = GOLF.EXE
+
+[pad1]
+mouse = off
+a = space
+b = none
+x = kp_8
+y = kp_2
+dpad_up = kp_8
+dpad_down = kp_2
+dpad_left = kp_4
+dpad_right = kp_6
+l1 = kp_4
+r1 = kp_6
+l2 = kp_plus
+r2 = kp_plus
+l3 = none
+r3 = none
+back = none
+start = return
+left_stick_up = kp_8
+left_stick_down = kp_2
+left_stick_left = kp_4
+left_stick_right = kp_6
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Swing
+x = Select club
+y = Select club
+dpad_up = Select club
+dpad_down = Select club
+dpad_left = Aim shot
+dpad_right = Aim shot
+l1 = Aim shot
+r1 = Aim shot
+l2 = Swing
+r2 = Swing
+start = Course selection
+left_stick_up = Select club
+left_stick_down = Select club
+left_stick_left = Aim shot
+left_stick_right = Aim shot

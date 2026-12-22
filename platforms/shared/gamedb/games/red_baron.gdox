@@ -8,3 +8,28 @@ folder = C:\REDBARON
 [run]
 exe = RB.EXE
 setup_exe = INST.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = u
+y = p
+l1 = c
+r1 = f10
+l2 = mouse_right
+r2 = space
+back = escape
+start = return
+
+[pad1_labels]
+a = Fire gun
+b = Toggle view
+x = Unjam gun
+y = Pause
+l1 = Time compress
+r1 = Preferences
+l2 = Toggle view
+r2 = Fire gun
+back = End mission
+start = Toggle view

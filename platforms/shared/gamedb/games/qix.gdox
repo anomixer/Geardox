@@ -8,3 +8,42 @@ folder = C:\QIX
 [run]
 exe = QIX.EXE
 args = /E /K /A
+
+[pad1]
+mouse = off
+a = space
+b = escape
+x = none
+y = none
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = f1
+r1 = none
+l2 = none
+r2 = space
+l3 = none
+r3 = none
+back = escape
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = FIRE / draw
+b = Previous menu
+dpad_up = Move marker
+dpad_down = Move marker
+dpad_left = Move marker
+dpad_right = Move marker
+l1 = Pause / resume
+r2 = FIRE / draw
+back = Previous menu
+start = Confirm configuration
+left_stick_up = Move marker
+left_stick_down = Move marker
+left_stick_left = Move marker
+left_stick_right = Move marker

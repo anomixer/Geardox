@@ -11,3 +11,30 @@ setup_exe = KEYS.EXE
 
 [sound]
 midi = mt32
+
+[pad1]
+mouse = off
+a = 5
+b = 1
+x = space
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+start = return
+left_stick_up = 4
+left_stick_left = 2
+left_stick_right = 3
+
+[pad1_labels]
+a = Hierarchy fire
+b = Hierarchy special
+x = Cancel selection
+dpad_up = Menu navigate
+dpad_down = Menu navigate
+dpad_left = Menu navigate
+dpad_right = Menu navigate
+start = Confirm
+left_stick_up = Hierarchy thrust
+left_stick_left = Hierarchy rotate left
+left_stick_right = Hierarchy rotate right

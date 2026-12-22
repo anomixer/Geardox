@@ -15,3 +15,48 @@ setup_exe = INSTALL.EXE
 
 [env]
 CAUSEWAY = MAXMEM:70;PRE:40;NAME:spire.swp
+
+[pad1]
+mouse = right_stick
+a = mouse_left
+b = mouse_right
+x = a
+y = f10
+dpad_up = f12
+dpad_down = f9
+dpad_left = f1
+dpad_right = f2
+l1 = left_alt
+r1 = space
+l2 = return
+r2 = mouse_right
+l3 = s
+r3 = f11
+back = escape
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Select or interact
+b = Swing weapon
+x = Toggle readied weapon
+y = Inventory
+dpad_up = Spellbook
+dpad_down = Character sheet
+dpad_left = Hotkey 1
+dpad_right = Hotkey 2
+l1 = Jump
+r1 = Special moves
+l2 = Cursor (hold)
+r2 = Swing weapon
+l3 = Sneak mode
+r3 = Automap
+back = Options and pause
+start = Confirm
+left_stick_up = Move forward
+left_stick_down = Move backward
+left_stick_left = Strafe left
+left_stick_right = Strafe right

@@ -10,3 +10,34 @@ exe = IKARI.COM
 
 [machine]
 video = ega
+
+[pad1]
+mouse = off
+a = z
+b = x
+x = c
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l2 = home
+r2 = page_up
+l3 = end
+r3 = page_down
+back = escape
+start = return
+
+[pad1_labels]
+a = Fire
+b = Grenade / tank
+x = Fire
+dpad_up = Move up
+dpad_down = Move down
+dpad_left = Move left
+dpad_right = Move right
+l2 = Diagonal move
+r2 = Diagonal move
+l3 = Diagonal move
+r3 = Diagonal move
+back = Pause
+start = Confirm startup

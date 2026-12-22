@@ -10,3 +10,44 @@ exe = CLASSIC.EXE
 
 [machine]
 video = cga
+
+[pad1]
+mouse = off
+a = return
+b = n
+x = space
+y = y
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = y
+r1 = n
+l2 = f9
+r2 = none
+l3 = none
+r3 = none
+back = none
+start = return
+left_stick_up = none
+left_stick_down = none
+left_stick_left = none
+left_stick_right = none
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Confirm
+b = Decline solve
+x = Continue
+y = Solve puzzle
+dpad_up = Move cursor
+dpad_down = Move cursor
+dpad_left = Move cursor
+dpad_right = Move cursor
+l1 = Next character
+r1 = Keep character
+l2 = Toggle sound
+start = Confirm

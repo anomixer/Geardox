@@ -11,3 +11,44 @@ exe = ACCLAIM\TRILOGY\TRILOGY.EXE
 [machine]
 model = pentium_75
 ram_mb = 16
+
+[pad1]
+mouse = off
+a = left_ctrl
+b = kp_5
+x = space
+y = backspace
+dpad_up = kp_8
+dpad_down = kp_2
+dpad_left = kp_4
+dpad_right = kp_6
+l1 = left_alt
+r1 = left_alt
+l2 = left_shift
+l3 = pause
+back = escape
+start = tab
+left_stick_up = kp_8
+left_stick_down = kp_2
+left_stick_left = kp_4
+left_stick_right = kp_6
+
+[pad1_labels]
+a = Fire
+b = Fire 2
+x = Use
+y = Turn around
+dpad_up = Move
+dpad_down = Move
+dpad_left = Move
+dpad_right = Move
+l1 = Strafe left
+r1 = Strafe right
+l2 = Run
+l3 = Pause
+back = Map / pause
+start = Weapon select
+left_stick_up = Move
+left_stick_down = Move
+left_stick_left = Move
+left_stick_right = Move

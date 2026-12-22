@@ -42,7 +42,7 @@ enum Emu_Game_Source
 EXTERN bool emu_game_find(const char* path, std::vector<GameDisk_Found>* found);
 EXTERN bool emu_game_open(const GameDisk_Found& found, int target, int program = -1);
 EXTERN void emu_game_prepare_thread(void);
-EXTERN bool emu_game_start(bool auto_state);
+EXTERN bool emu_game_start(bool auto_state, std::string& summary);
 EXTERN bool emu_game_close(bool force = false);
 EXTERN bool emu_game_is_open(void);
 EXTERN const GDOX_Game_Info& emu_game_get_info(void);
@@ -83,7 +83,7 @@ EXTERN void emu_game_set_level(int level, int volume, int mute, bool save);
 EXTERN void emu_game_set_joystick(int joystick);
 EXTERN const GDOX_Gamepad_Game* emu_game_get_gamepad(int pad);
 EXTERN const GDOX_Gamepad_Game* emu_game_get_base_gamepad(int pad);
-EXTERN void emu_game_set_gamepad(int pad, const GDOX_Gamepad_Game& gamepad);
+EXTERN void emu_game_set_gamepad(int pad, const char* key, const char* value);
 EXTERN bool emu_game_has_overrides(void);
 EXTERN bool emu_game_reset_settings(void);
 EXTERN bool emu_game_save_descriptor(const char* path, const char* program);

@@ -10,3 +10,42 @@ exe = BLOODNET.COM
 
 [dos]
 memory = ems
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = f5
+y = f6
+dpad_up = up
+dpad_down = down
+dpad_left = f1
+dpad_right = f2
+l1 = f3
+r1 = f4
+l2 = escape
+r2 = return
+l3 = none
+r3 = none
+back = escape
+start = return
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Move
+b = Interact
+x = Computer menu
+y = Game menu
+dpad_up = Choose answer
+dpad_down = Choose answer
+dpad_left = Combat menu
+dpad_right = View menu
+l1 = Party menu
+r1 = Deck menu
+l2 = Back
+r2 = Confirm
+back = Back
+start = Confirm

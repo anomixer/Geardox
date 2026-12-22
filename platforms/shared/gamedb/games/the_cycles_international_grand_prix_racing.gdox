@@ -8,3 +8,40 @@ folder = C:\THECYCLE
 [run]
 exe = GPEGA.EXE
 args = n ADLIB
+
+[pad1]
+mouse = off
+a = space
+b = z
+x = return
+y = z
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = p
+r1 = a
+l2 = down
+r2 = up
+back = escape
+start = return
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Upshift
+b = Downshift
+x = Downshift
+y = Downshift
+dpad_up = Accelerate
+dpad_down = Brake
+dpad_left = Steer left
+dpad_right = Steer right
+l1 = Pause
+r1 = Upshift
+l2 = Brake
+r2 = Accelerate
+back = Return to main menu
+start = Downshift
+left_stick_left = Steer left
+left_stick_right = Steer right

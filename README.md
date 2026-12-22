@@ -32,11 +32,11 @@ Don't hesitate to report bugs or ask for new features by [opening an issue](http
     <tr>
       <td rowspan="2"><strong>Windows</strong></td>
       <td>Desktop x64</td>
-      <td><a href="https://github.com/drhelius/Geardox/releases/download/0.0.9/Geardox-0.0.9-desktop-windows-x64.zip">Geardox-0.0.9-desktop-windows-x64.zip</a></td>
+      <td><a href="https://github.com/drhelius/Geardox/releases/download/1.0.0/Geardox-1.0.0-desktop-windows-x64.zip">Geardox-1.0.0-desktop-windows-x64.zip</a></td>
     </tr>
     <tr>
       <td>Desktop ARM64</td>
-      <td><a href="https://github.com/drhelius/Geardox/releases/download/0.0.9/Geardox-0.0.9-desktop-windows-arm64.zip">Geardox-0.0.9-desktop-windows-arm64.zip</a></td>
+      <td><a href="https://github.com/drhelius/Geardox/releases/download/1.0.0/Geardox-1.0.0-desktop-windows-arm64.zip">Geardox-1.0.0-desktop-windows-arm64.zip</a></td>
     </tr>
     <tr>
       <td rowspan="3"><strong>macOS</strong></td>
@@ -45,11 +45,11 @@ Don't hesitate to report bugs or ask for new features by [opening an issue](http
     </tr>
     <tr>
       <td>Desktop Apple Silicon</td>
-      <td><a href="https://github.com/drhelius/Geardox/releases/download/0.0.9/Geardox-0.0.9-desktop-macos-arm64.zip">Geardox-0.0.9-desktop-macos-arm64.zip</a></td>
+      <td><a href="https://github.com/drhelius/Geardox/releases/download/1.0.0/Geardox-1.0.0-desktop-macos-arm64.zip">Geardox-1.0.0-desktop-macos-arm64.zip</a></td>
     </tr>
     <tr>
       <td>Desktop Intel</td>
-      <td><a href="https://github.com/drhelius/Geardox/releases/download/0.0.9/Geardox-0.0.9-desktop-macos-intel.zip">Geardox-0.0.9-desktop-macos-intel.zip</a></td>
+      <td><a href="https://github.com/drhelius/Geardox/releases/download/1.0.0/Geardox-1.0.0-desktop-macos-intel.zip">Geardox-1.0.0-desktop-macos-intel.zip</a></td>
     </tr>
     <tr>
       <td rowspan="6"><strong>Linux</strong></td>
@@ -62,24 +62,24 @@ Don't hesitate to report bugs or ask for new features by [opening an issue](http
     </tr>
     <tr>
       <td>Desktop Ubuntu 26.04 x64</td>
-      <td><a href="https://github.com/drhelius/Geardox/releases/download/0.0.9/Geardox-0.0.9-desktop-ubuntu26.04-x64.zip">Geardox-0.0.9-desktop-ubuntu26.04-x64.zip</a></td>
+      <td><a href="https://github.com/drhelius/Geardox/releases/download/1.0.0/Geardox-1.0.0-desktop-ubuntu26.04-x64.zip">Geardox-1.0.0-desktop-ubuntu26.04-x64.zip</a></td>
     </tr>
     <tr>
       <td>Desktop Ubuntu 26.04 ARM64</td>
-      <td><a href="https://github.com/drhelius/Geardox/releases/download/0.0.9/Geardox-0.0.9-desktop-ubuntu26.04-arm64.zip">Geardox-0.0.9-desktop-ubuntu26.04-arm64.zip</a></td>
+      <td><a href="https://github.com/drhelius/Geardox/releases/download/1.0.0/Geardox-1.0.0-desktop-ubuntu26.04-arm64.zip">Geardox-1.0.0-desktop-ubuntu26.04-arm64.zip</a></td>
     </tr>
     <tr>
       <td>Desktop Ubuntu 24.04 x64</td>
-      <td><a href="https://github.com/drhelius/Geardox/releases/download/0.0.9/Geardox-0.0.9-desktop-ubuntu24.04-x64.zip">Geardox-0.0.9-desktop-ubuntu24.04-x64.zip</a></td>
+      <td><a href="https://github.com/drhelius/Geardox/releases/download/1.0.0/Geardox-1.0.0-desktop-ubuntu24.04-x64.zip">Geardox-1.0.0-desktop-ubuntu24.04-x64.zip</a></td>
     </tr>
     <tr>
       <td>Desktop Ubuntu 24.04 ARM64</td>
-      <td><a href="https://github.com/drhelius/Geardox/releases/download/0.0.9/Geardox-0.0.9-desktop-ubuntu24.04-arm64.zip">Geardox-0.0.9-desktop-ubuntu24.04-arm64.zip</a></td>
+      <td><a href="https://github.com/drhelius/Geardox/releases/download/1.0.0/Geardox-1.0.0-desktop-ubuntu24.04-arm64.zip">Geardox-1.0.0-desktop-ubuntu24.04-arm64.zip</a></td>
     </tr>
     <tr>
       <td><strong>BSD</strong></td>
       <td>Desktop x64</td>
-      <td><a href="https://github.com/drhelius/Geardox/releases/download/0.0.9/Geardox-0.0.9-desktop-bsd-x64.zip">Geardox-0.0.9-desktop-bsd-x64.zip</a></td>
+      <td><a href="https://github.com/drhelius/Geardox/releases/download/1.0.0/Geardox-1.0.0-desktop-bsd-x64.zip">Geardox-1.0.0-desktop-bsd-x64.zip</a></td>
     </tr>
     <tr>
       <td><strong>MCPB</strong></td>
@@ -89,7 +89,7 @@ Don't hesitate to report bugs or ask for new features by [opening an issue](http
     <tr>
       <td><strong>RetroArch</strong></td>
       <td>Libretro Windows x64</td>
-      <td><a href="https://github.com/drhelius/Geardox/releases/download/0.0.9/Geardox-0.0.9-libretro-windows-x64.zip">Geardox-0.0.9-libretro-windows-x64.zip</a></td>
+      <td><a href="https://github.com/drhelius/Geardox/releases/download/1.0.0/Geardox-1.0.0-libretro-windows-x64.zip">Geardox-1.0.0-libretro-windows-x64.zip</a></td>
     </tr>
     <tr>
       <td><strong>Dev Builds</strong></td>
@@ -109,24 +109,26 @@ Don't hesitate to report bugs or ask for new features by [opening an issue](http
 
 - Very accurate 386, 486 and Pentium core that passes [test386](https://github.com/barotto/test386.asm) and [SingleStepTests/80386](https://github.com/singlesteptests/80386), with dynarec and 80-bit x87 FPU.
 - 386SX-20 and 386DX-33 (ISA), 486DX-33, 486SX-33, 486DX2-66 and 486DX4-100 (VL-Bus), and Pentium 75 to 200 (Intel 430FX PCI) machines, with selectable CPU speed, RAM, FPU and Turbo.
-- Built-in SeaBIOS, SeaVGABIOS and FreeDOS: no BIOS or DOS files needed. Optional import of MS-DOS 5.0-6.22.
+- Built-in SeaBIOS, SeaVGABIOS and FreeDOS: no BIOS or DOS files needed. Optional import of [MS-DOS](https://github.com/drhelius/Geardox/wiki/Built-in-DOS-and-MS-DOS#importing-ms-dos) 5.0-6.22.
 - [Game descriptors](https://github.com/drhelius/Geardox/wiki/Game-Descriptors) (`gdox`) and a built-in [database](https://github.com/drhelius/Geardox/wiki/Game-Database) with hundreds of games: open a game folder or ZIP and it runs on the right machine and DOS.
 - IBM CGA, IBM EGA, VGA, and Cirrus Logic GD5428 (ISA, VL-Bus) and GD5446 (PCI) SVGA.
-- Windows 3.1, Windows for Workgroups 3.11 and Windows 95 with the Cirrus Logic accelerated display drivers, and DirectDraw games under DirectX.
-- 3dfx Voodoo Graphics as a second PCI card.
-- PC speaker, AdLib, Sound Blaster 1.5, 2.0, Pro, Pro 2 and 16 (OPL2, dual OPL2, OPL3), Gravis UltraSound, CD audio, and MPU-401 with built-in MT-32 and General MIDI (SoundFont) synths or MIDI out to host synths on Windows, macOS and Linux.
+- Windows 3.1, Windows for Workgroups 3.11 and [Windows 95](https://github.com/drhelius/Geardox/wiki/Windows-3.11-and-Windows-95) with the Cirrus Logic accelerated display drivers, and DirectDraw games under DirectX.
+- [3dfx Voodoo](https://github.com/drhelius/Geardox/wiki/3dfx-Voodoo) Graphics as a second PCI card.
+- PC speaker, AdLib, Sound Blaster 1.5, 2.0, Pro, Pro 2 and 16 (OPL2, dual OPL2, OPL3), [Gravis UltraSound](https://github.com/drhelius/Geardox/wiki/Gravis-UltraSound), CD audio, and MPU-401 with built-in MT-32 and [General MIDI](https://github.com/drhelius/Geardox/wiki/Audio-and-MIDI#midi-music) (SoundFont) synths or MIDI out to host synths on Windows, macOS and Linux.
 - ATAPI CD-ROM drive with `cue/bin`, `iso`, `chd`, `ins/gog`, `zip` and `m3u` playlists, and physical discs on Windows, macOS and Linux.
 - Two floppy drives with `img`, `ima`, `vfd`, `flp`, `dsk`, `d77`, `d88`, `hdm`, `xdf`, HxC `mfm`, `zip` and `m3u`, write protection, optional change persistence and disks made from host files and folders.
 - Four IDE positions for hard disks and the CD-ROM drive, with raw, fixed `vhd` and `chd` hard disk images, and blank disk creation.
 - Host folders and ZIP files as FAT16 hard disks, read in place and written back.
-- NE2000 network card with built-in DOS packet and IPX drivers, null modem and Hayes modem serial links, and network sessions of up to 8 machines over TCP and UDP or RetroArch netplay.
-- Keyboard with DOS layouts, PS/2 and serial mice, game port joysticks (standard, Gravis GamePad, CH FlightStick Pro), and up to two gamepads as keyboard and mouse (mapped per game) or joystick.
-- Per-game keyboard mapper, mouse capture, Game Focus and clipboard paste as keystrokes.
-- Save states, rewind and run-ahead.
-- AVI video recording, screenshots and VGM recording (OPL2, OPL3).
+- NE2000 network card with built-in DOS packet and IPX drivers, null modem and Hayes modem serial links, and [network sessions](https://github.com/drhelius/Geardox/wiki/Network-Play) of up to 8 machines over TCP and UDP or RetroArch netplay.
+- Keyboard with DOS layouts, PS/2 and serial mice, game port joysticks (standard, Gravis GamePad, CH FlightStick Pro), and up to two gamepads as keyboard and mouse or joystick.
+- [Automatic gamepad mappings](https://github.com/drhelius/Geardox/wiki/Gamepads-Joysticks-and-Mouse#automatic-gamepad-mapping) for hundreds of DOS games, with a visual editor for per-game controls.
+- Per-game [keyboard mapper](https://github.com/drhelius/Geardox/wiki/Keyboard-Mapper), mouse capture, [Game Focus](https://github.com/drhelius/Geardox/wiki/Keyboard#game-focus) and clipboard paste as keystrokes.
+- [Virtual keyboard](https://github.com/drhelius/Geardox/wiki/Keyboard#virtual-keyboard) with gamepad, mouse and touchscreen support, adjustable position and transparency.
+- [Save states](https://github.com/drhelius/Geardox/wiki/Save-States-Rewind-and-Run-Ahead), rewind and run-ahead.
+- AVI [video recording](https://github.com/drhelius/Geardox/wiki/Screenshots-and-Recording), screenshots and VGM recording (OPL2, OPL3).
 - Standalone: Windows, Linux, BSD and macOS.
-- Libretro: Windows, Linux, macOS, Raspberry Pi, Android, iOS, tvOS, webOS, PlayStation 3, Nintendo GameCube, Nintendo WiiU, Nintendo Switch, Nintendo Switch 2, Emscripten, Classic Mini systems (NES, SNES, C64, ...), OpenDingux, RetroFW and QNX.
-- Full debugger:
+- [Libretro](https://github.com/drhelius/Geardox/wiki/Libretro-Core): Windows, Linux, macOS, Raspberry Pi, Android, iOS, tvOS, webOS, PlayStation 3, Nintendo GameCube, Nintendo WiiU, Nintendo Switch, Nintendo Switch 2, Emscripten, Classic Mini systems (NES, SNES, C64, ...), OpenDingux, RetroFW and QNX.
+- Full [debugger](https://github.com/drhelius/Geardox/wiki/Debugger):
   - Just-in-time disassembler, call stack, debug symbols and automatic labels.
   - Execute, data, I/O and interrupt breakpoints.
   - Memory editor, trace logger and profiler.
@@ -134,7 +136,7 @@ Don't hesitate to report bugs or ask for new features by [opening an issue](http
   - VGA and Cirrus registers, BitBLT engine and hardware cursor, palettes, VRAM, 3dfx Voodoo registers, pipeline and buffers, OPL, Sound Blaster, Gravis UltraSound voices and DRAM, CD-ROM, floppy, IDE, interrupts, timers, DMA, system control, RTC, BIOS log, keyboard, mouse, joystick, serial and parallel ports, network card.
 - [MS-DOS development](https://github.com/drhelius/Geardox/wiki/MS-DOS-Development): run programs built on the host through GDXDBG, read their output and exit code, debug them with gdb or VS Code, and test them headless.
 - MCP server for AI-assisted debugging with Claude Code, Codex and similar.
-- *Portable Mode*, [programmable shader chain](platforms/shared/desktop/shaders/README.md), command line and drag & drop loading, and modern game controllers through [gamecontrollerdb.txt](https://github.com/mdqinc/SDL_GameControllerDB) beside the binary.
+- *[Portable Mode](https://github.com/drhelius/Geardox/wiki/Files-and-Folders#portable-mode)*, [programmable shader chain](platforms/shared/desktop/shaders/README.md), [command line](https://github.com/drhelius/Geardox/wiki/Command-Line) and drag & drop loading, and modern game controllers through [gamecontrollerdb.txt](https://github.com/mdqinc/SDL_GameControllerDB) beside the binary.
 
 ## Documentation
 

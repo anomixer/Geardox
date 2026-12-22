@@ -14,3 +14,40 @@ midi = mt32
 
 [dos]
 ems_kb = 1024
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = j
+y = f6
+dpad_up = w
+dpad_down = x
+dpad_left = z
+dpad_right = c
+l1 = mouse_right
+r1 = f1
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+back = escape
+start = return
+right_stick_left = a
+right_stick_right = d
+
+[pad1_labels]
+a = Left click
+b = Right click
+x = Jump
+y = Options and pause
+dpad_up = Run forward
+dpad_down = Walk backward
+dpad_left = Slide left
+dpad_right = Slide right
+l1 = Right click
+r1 = Fight mode
+back = Return to game
+start = Select
+right_stick_left = Turn left
+right_stick_right = Turn right

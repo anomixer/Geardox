@@ -11,3 +11,46 @@ setup_exe = INSTALL.EXE
 
 [dos]
 ems_kb = 1024
+
+[pad1]
+mouse = off
+a = return
+b = space
+x = w
+y = u
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = r
+r1 = t
+l2 = left_bracket
+r2 = backspace
+l3 = none
+r3 = none
+back = escape
+start = return
+left_stick_up = none
+left_stick_down = none
+left_stick_left = none
+left_stick_right = none
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Fire weapon
+b = Target incoming missile
+x = Cycle weapons
+y = Select target
+dpad_up = Pitch down
+dpad_down = Pitch up
+dpad_left = Bank left
+dpad_right = Bank right
+l1 = Nearest enemy
+r1 = Next target
+l2 = One-third throttle
+r2 = Full throttle
+back = Options
+start = Confirm / select

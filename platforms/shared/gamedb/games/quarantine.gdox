@@ -7,3 +7,42 @@ folder = C:\QUARANT
 
 [run]
 exe = Q\SKIPIT.EXE
+
+[pad1]
+mouse = off
+a = space
+b = none
+x = none
+y = z
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = f1
+r1 = f3
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+back = escape
+start = p
+left_stick_up = none
+left_stick_down = none
+left_stick_left = none
+left_stick_right = none
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Fire primary
+y = Jump / hover boost
+dpad_up = Accelerate
+dpad_down = Brake
+dpad_left = Turn left
+dpad_right = Turn right
+l1 = Look left
+r1 = Look right
+back = Exit map
+start = Pause

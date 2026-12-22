@@ -11,3 +11,38 @@ setup_exe = SOUND_PM.EXE
 
 [sound]
 midi = gm
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = space
+y = p
+dpad_up = kp_8
+dpad_down = kp_2
+dpad_left = kp_7
+dpad_right = kp_9
+l1 = kp_1
+r1 = kp_3
+l2 = kp_4
+r2 = kp_6
+l3 = none
+r3 = none
+back = escape
+start = return
+
+[pad1_labels]
+a = Left click
+b = Right click
+x = Toggle free mouse
+y = Pause / resume
+dpad_up = Move forward
+dpad_down = Move backward
+dpad_left = Turn left
+dpad_right = Turn right
+l1 = Strafe left
+r1 = Strafe right
+l2 = Move left
+r2 = Move right
+back = Skip cinematic
+start = Confirm save name

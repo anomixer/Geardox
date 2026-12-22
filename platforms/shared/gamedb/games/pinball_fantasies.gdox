@@ -7,3 +7,45 @@ folder = C:\FANTASY
 
 [run]
 exe = PF.EXE
+
+[pad1]
+mouse = off
+a = down
+b = none
+x = space
+y = f5
+dpad_up = f1
+dpad_down = f2
+dpad_left = f3
+dpad_right = f4
+l1 = left_ctrl
+r1 = right_ctrl
+l2 = left_shift
+r2 = right_shift
+l3 = none
+r3 = none
+back = escape
+start = return
+left_stick_up = none
+left_stick_down = none
+left_stick_left = none
+left_stick_right = none
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Plunger
+x = Nudge
+y = Options
+dpad_up = Party Land
+dpad_down = Speed Devils
+dpad_left = Billion Dollar Gameshow
+dpad_right = Stones 'N Bones
+l1 = Left flipper
+r1 = Right flipper
+l2 = Left flipper
+r2 = Right flipper
+back = Quit table
+start = Start game

@@ -7,3 +7,40 @@ folder = C:\SUPERFRO
 
 [run]
 exe = SF.EXE
+
+[pad1]
+mouse = off
+a = left_alt
+b = none
+x = left_ctrl
+y = none
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = none
+r1 = none
+l2 = none
+r2 = left_alt
+l3 = none
+r3 = none
+back = escape
+start = none
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Jump
+x = Fire
+dpad_up = Move up
+dpad_down = Move down
+dpad_left = Move left
+dpad_right = Move right
+r2 = Jump
+back = Title menu
+left_stick_up = Move up
+left_stick_down = Move down
+left_stick_left = Move left
+left_stick_right = Move right

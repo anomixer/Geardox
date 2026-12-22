@@ -4,7 +4,7 @@ authors = "Nacho Sanchez"
 supported_extensions = "gdox|exe|com|bat|cue|ins|chd|iso|gog|zip|img|ima|vfd|flp|dsk|d77|d88|hdm|xdf|mfm|bin|m3u|hdd|vhd|h0|h1|h2|h3|/"
 corename = "Geardox"
 categories = "Emulator"
-license = "GPLv3"
+license = "GPL-3.0-or-later"
 permissions = ""
 
 # Hardware Information
@@ -28,9 +28,10 @@ hw_render = "false"
 needs_fullpath = "true"
 disk_control = "true"
 is_experimental = "false"
+needs_kbd_mouse_focus = "true"
 
 # BIOS / Firmware
 firmware_count = 0
-notes = "No BIOS or system files are needed: SeaBIOS and FreeDOS are built in.|The core keeps its files in a geardox folder in the save directory: the built-in DOS disks in System, the BIOS settings of each model in CMOS, the working copies of floppies and hard disk images in Disks, and the files each game changes in Games.|Optional files go in system/geardox/: MS-DOS setup disk images, or a ZIP of them, in msdos; the Gravis UltraSound install disks, or a ZIP of them, in ultrasnd; the 3dfx Voodoo driver ZIP, or GLIDE2X.OVL, in 3dfx.|The optional built-in MIDI synths use MT-32 or CM-32L ROMs (any file names) in system/geardox/mt32/ or in system/, and a General MIDI sound bank (.sf2 or .sf3) in system/geardox/soundfonts/."
+notes = "SeaBIOS, SeaVGABIOS and FreeDOS are built in. No extra files are required.|For keyboard and mouse input, enable Game Focus (Scroll Lock by default).|Select Automatic Gamepad in Quick Menu > Controls to use the game's button layout.|For Run-Ahead, use Single Instance or Preemptive Frames. A second instance can write to the same disks.|By default, the geardox folder in the save directory holds game saves in Games and disk image copies in Disks.|It also holds DOS disks in System, BIOS settings in CMOS and keyboard mappings in Key Maps.|To use MS-DOS 5.0 to 6.22, put the setup disk images or a ZIP of them in system/geardox/msdos/.|For Gravis UltraSound, put the 4.11 install disks, a ZIP of them or the installed software in system/geardox/ultrasnd/.|For 3dfx Voodoo, put the DOS driver ZIP or GLIDE2X.OVL in system/geardox/3dfx/.|Put MT-32 or CM-32L control and PCM ROMs in system/geardox/mt32/ or system/. Any filenames work.|Put General MIDI SoundFonts (.sf2 or .sf3) in system/geardox/soundfonts/."
 
-description = "A port of the Geardox MS-DOS PC/AT emulator to libretro. This core emulates 386SX-20, 386DX-33, 486DX-33, 486SX-33, 486DX2-66, 486DX4-100 and Pentium 75 to 200 PCs with CGA, EGA, VGA and Cirrus Logic SVGA video on ISA, VL-Bus or PCI, a 3dfx Voodoo Graphics card, AdLib, Sound Blaster 1.5 to 16 and Gravis UltraSound sound, an MPU-401 with built-in MT-32 and General MIDI synths, floppy, IDE hard disk and ATAPI CD-ROM drives, disk swapping, keyboard, PS/2 and serial mice, joysticks and gamepads, and an NE2000 network card and serial links over netplay. Games start directly from .gdox descriptors, folders and ZIPs."
+description = "Geardox emulates 386, 486 and Pentium PCs for DOS games. Open a game folder, ZIP, .gdox descriptor or DOS program. You can also load a disk image or start at the DOS prompt. The built-in database configures the PC and launches recognized games. The core supports automatic gamepad mappings, a virtual keyboard, floppy and CD swapping, and multiplayer over network or serial links. RetroArch netplay connects up to eight PCs. It emulates CGA, EGA, VGA, Cirrus Logic SVGA, 3dfx Voodoo Graphics, AdLib, Sound Blaster, Gravis UltraSound and MPU-401 with built-in MT-32 and General MIDI synthesizers."

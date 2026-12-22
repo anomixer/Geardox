@@ -7,3 +7,50 @@ folder = C:\GOLDENAX
 
 [run]
 exe = GOLD.EXE
+
+[pad1]
+mouse = off
+a = s
+b = tab
+x = right_shift
+y = none
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = q
+r1 = e
+l2 = z
+r2 = c
+l3 = space
+r3 = none
+back = escape
+start = return
+left_stick_up = w
+left_stick_down = x
+left_stick_left = a
+left_stick_right = d
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Attack
+b = Jump
+x = Magic
+dpad_up = Menu up
+dpad_down = Menu down
+dpad_left = Menu left
+dpad_right = Menu right
+l1 = Move up left
+r1 = Move up right
+l2 = Move down left
+r2 = Move down right
+l3 = Pause
+back = Quit
+start = Confirm
+left_stick_up = Move up
+left_stick_down = Move down
+left_stick_left = Move left
+left_stick_right = Move right

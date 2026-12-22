@@ -7,3 +7,16 @@ folder = C:\UTOPIA
 
 [run]
 exe = UTOPIA.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+x = p
+start = return
+
+[pad1_labels]
+a = Left click
+b = Right click
+x = Pause
+start = Right click

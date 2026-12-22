@@ -18,3 +18,46 @@ midi = gm
 
 [network]
 card = ne2000
+
+[pad1]
+mouse = off
+a = left_ctrl
+b = space
+x = a
+y = 1
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = comma
+r1 = period
+l2 = left_alt
+r2 = left_shift
+l3 = z
+back = escape
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Fire
+b = Use / open
+x = Jump
+y = Weapon 1
+dpad_up = Forward
+dpad_down = Back
+dpad_left = Turn left
+dpad_right = Turn right
+l1 = Strafe left
+r1 = Strafe right
+l2 = Strafe modifier
+r2 = Run
+l3 = Crouch
+back = Main menu
+start = Use inventory item
+left_stick_up = Forward
+left_stick_down = Back
+left_stick_left = Turn left
+left_stick_right = Turn right

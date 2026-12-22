@@ -10,3 +10,44 @@ exe = DC.EXE
 
 [machine]
 video = ega
+
+[pad1]
+mouse = off
+a = space
+b = a
+x = d
+y = return
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = 3
+r1 = 4
+l2 = 1
+r2 = 5
+l3 = 8
+r3 = 7
+start = return
+right_stick_up = 2
+right_stick_down = 6
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Jump
+b = Action
+x = Duck
+y = Throw rock
+dpad_up = Move up
+dpad_down = Move down
+dpad_left = Move left
+dpad_right = Move right
+l1 = Aim high
+r1 = Aim level
+l2 = Aim top
+r2 = Aim low
+l3 = Aim bottom
+r3 = Aim steep
+start = Throw rock
+right_stick_up = Aim upper
+right_stick_down = Aim lower

@@ -7,3 +7,46 @@ folder = C:\GALACTIX
 
 [run]
 exe = GX1.EXE
+
+[pad1]
+mouse = off
+a = left_shift
+b = m
+x = c
+y = b
+dpad_up = none
+dpad_down = none
+dpad_left = left_ctrl
+dpad_right = left_alt
+l1 = p
+r1 = left_shift
+l2 = space
+r2 = m
+l3 = none
+r3 = none
+back = t
+start = s
+left_stick_up = none
+left_stick_down = none
+left_stick_left = left_ctrl
+left_stick_right = left_alt
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Fire
+b = Missile
+x = Claw
+y = Bomb
+dpad_left = Move left
+dpad_right = Move right
+l1 = Pause
+r1 = Fire
+l2 = Skip animation
+r2 = Missile
+back = Try again
+start = Start game
+left_stick_left = Move left
+left_stick_right = Move right

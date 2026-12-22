@@ -10,3 +10,47 @@ exe = HHH.EXE
 
 [machine]
 video = ega
+
+[pad1]
+mouse = off
+a = f3
+b = f2
+x = f6
+y = f1
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = f4
+r1 = f5
+l2 = none
+r2 = none
+l3 = none
+r3 = none
+back = none
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Repeat command
+b = Sound
+x = Inventory
+y = Help
+dpad_up = Move up
+dpad_down = Move down
+dpad_left = Move left
+dpad_right = Move right
+l1 = Save
+r1 = Restore
+start = Confirm
+left_stick_up = Move up
+left_stick_down = Move down
+left_stick_left = Move left
+left_stick_right = Move right

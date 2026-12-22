@@ -13,3 +13,36 @@ model = 386sx_20
 cpu_mhz = 16
 turbo = off
 video = cga
+
+[pad1]
+mouse = off
+a = f1
+b = escape
+x = f7
+y = f9
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = space
+start = return
+left_stick_up = up
+left_stick_down = down
+left_stick_left = left
+left_stick_right = right
+
+[pad1_labels]
+a = Fire
+b = Toggle player count
+x = Music toggle
+y = Sound toggle
+dpad_up = Move
+dpad_down = Move
+dpad_left = Move
+dpad_right = Move
+l1 = Pause
+start = Start game
+left_stick_up = Move
+left_stick_down = Move
+left_stick_left = Move
+left_stick_right = Move

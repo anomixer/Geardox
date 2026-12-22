@@ -19,6 +19,7 @@
 
 #define GUI_MENUS_IMPORT
 #include "gui_menus.h"
+#include "gui_gamepad.h"
 #include "gui.h"
 #include "gui_filedialogs.h"
 #include "gui_popups.h"
@@ -170,7 +171,6 @@ static void hotkey_configuration_menu(bool debug);
 static void gamepad_device_selector(int player);
 static void menu_input_gamepad(int pad);
 static void gamepad_choice_selector(int pad, bool use);
-static void gamepad_key_item(int pad, int input, float offset);
 static void draw_savestate_slot_info(int slot);
 
 void gui_init_menus(void)
@@ -833,6 +833,9 @@ static void menu_emulator(void)
                     ImGuiSliderFlags_AlwaysClamp);
                 ImGui::EndMenu();
             }
+
+            if (ImGui::MenuItem("History..."))
+                gui_notifications_open_history();
 
             ImGui::Separator();
 
@@ -2653,7 +2656,8 @@ static void menu_input(void)
         {
             ImGui::BeginTooltip();
             ImGui::Text("Locks the mouse in the window and turns hotkeys off,");
-            ImGui::Text("except Game Focus, Fullscreen, Keyboard Mapper and Virtual Keyboard.");
+            ImGui::Text("except Game Focus, Fullscreen, Keyboard Mapper,");
+            ImGui::Text("Virtual Keyboard and Gamepad Layout.");
             ImGui::EndTooltip();
         }
 
@@ -2821,6 +2825,23 @@ static void menu_input(void)
 
         menu_input_gamepad(0);
         menu_input_gamepad(1);
+
+        ImGui::Separator();
+
+        if (ImGui::MenuItem("Gamepad Layout...", config_hotkeys[config_HotkeyIndex_GamepadLayout].str))
+            gui_toggle_gamepad_layout();
+
+        if (ImGui::MenuItem("Automatic Gamepad Mapping", NULL, &config_input.automatic_gamepad_mapping))
+            gamepad_release_keys();
+
+        if (ImGui::IsItemHovered())
+        {
+            ImGui::BeginTooltip();
+            ImGui::Text("Use recommended keyboard and mouse controls from the game database.");
+            ImGui::Text("Your per-game changes and gamepad shortcuts take priority.");
+            ImGui::Text("Off keeps mappings from your own descriptors.");
+            ImGui::EndTooltip();
+        }
 
         ImGui::EndMenu();
     }
@@ -4368,35 +4389,7 @@ static void menu_input_gamepad(int pad)
 
     if (begin_game_menu("Key Mapping", targets_source, keys))
     {
-        float offset = 0.0f;
-
-        for (int i = 0; i < GDOX_GAMEPAD_INPUT_COUNT; i++)
-            offset = MAX(offset, ImGui::CalcTextSize(k_gamepad_inputs[i].name).x);
-
-        offset += ImGui::CalcTextSize(": ").x + ImGui::GetStyle().ItemSpacing.x;
-
-        for (int i = 0; i < GDOX_GAMEPAD_INPUT_COUNT; i++)
-        {
-            if ((i == GDOX_GAMEPAD_INPUT_L1) || (i == GDOX_GAMEPAD_INPUT_BACK) || (i == GDOX_GAMEPAD_INPUT_LEFT_STICK_UP) ||
-                (i == GDOX_GAMEPAD_INPUT_DPAD_UP) || (i == GDOX_GAMEPAD_INPUT_RIGHT_STICK_UP))
-                ImGui::Separator();
-
-            gamepad_key_item(pad, i, offset);
-        }
-
-        ImGui::Separator();
-
-        if (ImGui::MenuItem("Reset to Defaults"))
-            gamepad_reset_targets(pad);
-
-        if (ImGui::IsItemHovered())
-        {
-            ImGui::BeginTooltip();
-            ImGui::Text("During a game, restores the game's defaults.");
-            ImGui::EndTooltip();
-        }
-
-        gui_popup_modal_gamepad_key();
+        gui_gamepad_editor(pad);
 
         ImGui::EndMenu();
     }
@@ -4412,9 +4405,9 @@ static void menu_input_gamepad(int pad)
         }
 
         ImGui::PushItemWidth(200.0f);
-        const GDOX_Gamepad_Game& game = emu_game_get_info().gamepads[pad];
-        int speed = game.mouse_speed;
-        int zone = game.mouse_dead_zone;
+        const GDOX_Gamepad_Game* game = emu_game_get_gamepad(pad);
+        int speed = IsValidPointer(game) ? game->mouse_speed : -1;
+        int zone = IsValidPointer(game) ? game->mouse_dead_zone : -1;
         ImGui::BeginDisabled(speed >= 0);
         ImGui::SliderInt("##gamepad_mouse_speed", speed >= 0 ? &speed : &config_input_gamepad_keys[pad].mouse_speed,
             1, 15, "Speed = %d");
@@ -4500,7 +4493,6 @@ static void gamepad_choice_selector(int pad, bool use)
 
     int current = use ? gamepad_get_use(pad) : gamepad_get_mouse(pad);
     int source = emu_game_get_source(GameDescriptor::GetGamepadSection(pad), use ? "use" : "mouse");
-    const GDOX_Gamepad_Game* base = emu_game_get_base_gamepad(pad);
     char game_default[64];
     get_game_default_label(infos[use ? gamepad_get_base_use(pad) : gamepad_get_base_mouse(pad)].name, game_default,
         sizeof(game_default));
@@ -4518,9 +4510,9 @@ static void gamepad_choice_selector(int pad, bool use)
         if (game_default_item(game_default, source))
         {
             if (use)
-                gamepad_set_use(pad, base->use);
+                gamepad_set_use(pad, -1);
             else
-                gamepad_set_mouse(pad, base->mouse);
+                gamepad_set_mouse(pad, -1);
         }
 
         for (int i = 0; i < count; i++)
@@ -4559,47 +4551,6 @@ static void gamepad_choice_selector(int pad, bool use)
     }
 
     ImGui::PopItemWidth();
-}
-
-static void gamepad_key_item(int pad, int input, float offset)
-{
-    bool disabled = GamepadKeys::MovesMouse(gamepad_get_mouse(pad), input);
-    int target = gamepad_get_target(pad, input);
-    int source = emu_game_get_source(GameDescriptor::GetGamepadSection(pad), k_gamepad_inputs[input].id);
-    char label[96];
-
-    ImGui::BeginDisabled(disabled);
-    ImGui::Text("%s:", k_gamepad_inputs[input].name);
-    ImGui::SameLine(offset);
-    snprintf(label, sizeof(label), "%s##gamepad_key%d_%d", disabled ? "Mouse" : GamepadKeys::GetTargetLabel(target), pad,
-        input);
-    bool pushed = gui_push_game_source_color(source);
-    bool clicked = ImGui::Button(label, ImVec2(120, 0));
-
-    if (pushed)
-        ImGui::PopStyleColor();
-
-    if (clicked)
-    {
-        gui_configured_gamepad_pad = pad;
-        gui_configured_gamepad_input = input;
-        ImGui::OpenPopup("Gamepad Key Configuration");
-    }
-
-    if (!disabled && (source != Emu_Game_Source_User) && ImGui::IsItemHovered())
-    {
-        ImGui::BeginTooltip();
-        gui_draw_game_source_tooltip(source);
-        ImGui::EndTooltip();
-    }
-
-    ImGui::SameLine();
-    snprintf(label, sizeof(label), "X##gamepad_key_clear%d_%d", pad, input);
-
-    if (ImGui::Button(label))
-        gamepad_set_target(pad, input, GDOX_GAMEPAD_TARGET_NONE);
-
-    ImGui::EndDisabled();
 }
 
 static void draw_savestate_slot_info(int slot)

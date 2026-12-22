@@ -19,3 +19,50 @@ midi = gm
 
 [network]
 card = ne2000
+
+[pad1]
+mouse = off
+a = left_ctrl
+b = space
+x = b
+y = tab
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l1 = left_alt
+r1 = r
+l2 = z
+r2 = a
+l3 = none
+r3 = none
+back = escape
+start = return
+left_stick_up = e
+left_stick_down = d
+left_stick_left = s
+left_stick_right = f
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Primary fire
+b = Secondary fire
+x = Drop bomb
+y = Automap
+dpad_up = Pitch forward
+dpad_down = Pitch backward
+dpad_left = Turn left
+dpad_right = Turn right
+l1 = Slide mode
+r1 = Rear view
+l2 = Reverse
+r2 = Accelerate
+back = Abort game
+start = Begin reassignment
+left_stick_up = Slide up
+left_stick_down = Slide down
+left_stick_left = Slide left
+left_stick_right = Slide right

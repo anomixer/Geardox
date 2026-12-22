@@ -24,6 +24,7 @@
 #include "emu.h"
 #include "emu_game.h"
 #include "gui.h"
+#include "gui_gamepad.h"
 #include "gui_filedialogs.h"
 #include "gui_notifications.h"
 #include "hotkeys.h"
@@ -34,20 +35,18 @@
 
 static bool gamepad_shortcut_prev[GDOX_MAX_GAMEPADS][config_HotkeyIndex_COUNT] = { };
 
-static const SDL_GamepadButton k_gamepad_key_buttons[GDOX_GAMEPAD_INPUT_LEFT_STICK_UP] =
+static const int k_gamepad_key_buttons[GDOX_GAMEPAD_INPUT_LEFT_STICK_UP] =
 {
     SDL_GAMEPAD_BUTTON_SOUTH, SDL_GAMEPAD_BUTTON_EAST, SDL_GAMEPAD_BUTTON_WEST, SDL_GAMEPAD_BUTTON_NORTH,
     SDL_GAMEPAD_BUTTON_DPAD_UP, SDL_GAMEPAD_BUTTON_DPAD_DOWN, SDL_GAMEPAD_BUTTON_DPAD_LEFT, SDL_GAMEPAD_BUTTON_DPAD_RIGHT,
-    SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, SDL_GAMEPAD_BUTTON_INVALID,
-    SDL_GAMEPAD_BUTTON_INVALID, SDL_GAMEPAD_BUTTON_LEFT_STICK, SDL_GAMEPAD_BUTTON_RIGHT_STICK, SDL_GAMEPAD_BUTTON_BACK,
-    SDL_GAMEPAD_BUTTON_START
+    SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER,
+    GAMEPAD_VBTN_AXIS_BASE + SDL_GAMEPAD_AXIS_LEFT_TRIGGER, GAMEPAD_VBTN_AXIS_BASE + SDL_GAMEPAD_AXIS_RIGHT_TRIGGER,
+    SDL_GAMEPAD_BUTTON_LEFT_STICK, SDL_GAMEPAD_BUTTON_RIGHT_STICK, SDL_GAMEPAD_BUTTON_BACK, SDL_GAMEPAD_BUTTON_START
 };
 
 static bool is_shortcut_handled_by_lower_port(int controller, int shortcut);
 static void notify_gamepad(int player, SDL_Gamepad* controller, bool connected);
 static void disconnect_gamepad(int pad);
-static void read_gamepad_state(SDL_Gamepad* controller, GDOX_Gamepad_State* state);
-static GDOX_Gamepad_Game get_game_gamepad(int pad, bool* open);
 static int get_pad_use(int pad, int use);
 
 bool gamepad_init(void)
@@ -377,8 +376,11 @@ void gamepad_check_shortcuts(int controller)
 
         previous = pressed;
 
-        if (pressed && (gui_in_use || gui_file_dialog_is_active() || !SDL_GetKeyboardFocus() ||
-            (ImGui::GetIO().WantCaptureKeyboard && !gui_main_window_active)))
+        if (pressed && (gui_file_dialog_is_active() || !SDL_GetKeyboardFocus()))
+            continue;
+
+        if (pressed && (gui_in_use || (ImGui::GetIO().WantCaptureKeyboard && !gui_main_window_active)) &&
+            ((i != config_HotkeyIndex_GamepadLayout) || !gui_gamepad_layout_focused()))
             continue;
 
         if (pressed && gamepad_keyboard_captured(controller) &&
@@ -418,11 +420,42 @@ bool gamepad_get_button(SDL_Gamepad* controller, int mapping)
     return false;
 }
 
+static void release_keys(int pad)
+{
+    GeardoxCore* core = emu_get_core();
+    if (IsValidPointer(core))
+        core->GetGamepadKeys()->Release(pad);
+}
+
+void gamepad_release_keys(void)
+{
+    for (int pad = 0; pad < GDOX_MAX_GAMEPADS; pad++)
+        release_keys(pad);
+}
+
+static void disconnect_gamepad(int pad)
+{
+    if (emu_virtual_keyboard_is_open() && emu_get_core()->GetVirtualKeyboard()->GetPad() == pad)
+        emu_get_core()->GetVirtualKeyboard()->Close();
+
+    release_keys(pad);
+
+    for (int i = 0; i < config_HotkeyIndex_COUNT; i++)
+    {
+        if (gamepad_shortcut_prev[pad][i] && (hotkey_definitions[i].flags & HOTKEY_FLAG_HOLD))
+            hotkeys_set_held((config_HotkeyIndex)i, pad, false);
+
+        gamepad_shortcut_prev[pad][i] = false;
+    }
+
+    SDL_CloseGamepad(gamepad_controller[pad]);
+    gamepad_controller[pad] = NULL;
+}
+
 int gamepad_get_use(int pad)
 {
-    bool open = false;
-    GDOX_Gamepad_Game game = get_game_gamepad(pad, &open);
-    int use = (open && (game.use >= 0)) ? game.use : config_input_gamepad_keys[pad].use;
+    const GDOX_Gamepad_Game* game = emu_game_get_gamepad(pad);
+    int use = (IsValidPointer(game) && (game->use >= 0)) ? game->use : config_input_gamepad_keys[pad].use;
     return get_pad_use(pad, use);
 }
 
@@ -435,24 +468,18 @@ int gamepad_get_base_use(int pad)
 
 void gamepad_set_use(int pad, int use)
 {
-    bool open = false;
-    GDOX_Gamepad_Game game = get_game_gamepad(pad, &open);
+    release_keys(pad);
 
-    if (!open)
-    {
+    if (emu_game_is_open())
+        emu_game_set_gamepad(pad, "use", use >= 0 ? k_gamepad_uses[use].id : NULL);
+    else
         config_input_gamepad_keys[pad].use = use;
-        return;
-    }
-
-    game.use = use;
-    emu_game_set_gamepad(pad, game);
 }
 
 int gamepad_get_mouse(int pad)
 {
-    bool open = false;
-    GDOX_Gamepad_Game game = get_game_gamepad(pad, &open);
-    int mouse = (open && (game.mouse >= 0)) ? game.mouse : config_input_gamepad_keys[pad].mouse;
+    const GDOX_Gamepad_Game* game = emu_game_get_gamepad(pad);
+    int mouse = (IsValidPointer(game) && (game->mouse >= 0)) ? game->mouse : config_input_gamepad_keys[pad].mouse;
     return CLAMP(mouse, 0, GDOX_GAMEPAD_MOUSE_COUNT - 1);
 }
 
@@ -465,63 +492,207 @@ int gamepad_get_base_mouse(int pad)
 
 void gamepad_set_mouse(int pad, int mouse)
 {
-    bool open = false;
-    GDOX_Gamepad_Game game = get_game_gamepad(pad, &open);
+    release_keys(pad);
 
-    if (!open)
-    {
+    if (emu_game_is_open())
+        emu_game_set_gamepad(pad, "mouse", mouse >= 0 ? k_gamepad_mice[mouse].id : NULL);
+    else
         config_input_gamepad_keys[pad].mouse = mouse;
-        return;
-    }
-
-    game.mouse = mouse;
-    emu_game_set_gamepad(pad, game);
 }
 
 int gamepad_get_target(int pad, int input)
 {
-    bool open = false;
-    GDOX_Gamepad_Game game = get_game_gamepad(pad, &open);
-    return (open && (game.targets[input] >= 0)) ? game.targets[input] : config_input_gamepad_keys[pad].targets[input];
+    const GDOX_Gamepad_Game* game = emu_game_get_gamepad(pad);
+    return (IsValidPointer(game) && (game->targets[input] >= 0)) ? game->targets[input] :
+        config_input_gamepad_keys[pad].targets[input];
 }
 
 void gamepad_set_target(int pad, int input, int target)
 {
-    bool open = false;
-    GDOX_Gamepad_Game game = get_game_gamepad(pad, &open);
+    release_keys(pad);
 
-    if (!open)
-    {
+    if (emu_game_is_open())
+        emu_game_set_gamepad(pad, k_gamepad_inputs[input].id, GamepadKeys::GetTargetName(target));
+    else
         config_input_gamepad_keys[pad].targets[input] = target;
-        return;
-    }
-
-    game.targets[input] = target;
-    emu_game_set_gamepad(pad, game);
 }
 
 void gamepad_reset_targets(int pad)
 {
-    bool open = false;
-    GDOX_Gamepad_Game game = get_game_gamepad(pad, &open);
+    release_keys(pad);
 
-    if (!open)
+    if (emu_game_is_open())
+        emu_game_set_gamepad(pad, NULL, NULL);
+    else
     {
         GDOX_Gamepad_Mapping defaults;
         GamepadKeys::GetDefaultMapping(&defaults);
+        memcpy(config_input_gamepad_keys[pad].targets, defaults.targets, sizeof(defaults.targets));
+    }
+}
 
-        for (int i = 0; i < GDOX_GAMEPAD_INPUT_COUNT; i++)
-            config_input_gamepad_keys[pad].targets[i] = defaults.targets[i];
+static bool automatic_input(const GDOX_Gamepad_Game& base, const GDOX_Gamepad_Game& changes, int mouse, int input)
+{
+    if (GamepadKeys::MovesMouse(mouse, input))
+        return changes.mouse < 0 && base.mouse >= 0;
 
+    return changes.targets[input] < 0 && base.targets[input] > GDOX_GAMEPAD_TARGET_NONE;
+}
+
+static int find_shortcut(int pad, int input)
+{
+    if (input >= GDOX_GAMEPAD_INPUT_LEFT_STICK_UP)
+        return -1;
+
+    int button = k_gamepad_key_buttons[input];
+
+    for (int p = 0; p < GDOX_MAX_GAMEPADS; p++)
+    {
+        if (p != pad && (!IsValidPointer(gamepad_controller[pad]) || gamepad_controller[p] != gamepad_controller[pad]))
+            continue;
+
+        for (int i = 0; i < config_HotkeyIndex_COUNT; i++)
+        {
+            if (config_input_gamepad_shortcuts[p].gamepad_shortcuts[i] == button)
+                return i;
+        }
+    }
+
+    return -1;
+}
+
+int gamepad_get_shortcut(int pad, int input)
+{
+    const GDOX_Gamepad_Game* base = emu_game_get_base_gamepad(pad);
+
+    if (!IsValidPointer(base) || !emu_game_is_from_database())
+        return -1;
+
+    const GDOX_Gamepad_Game& changes = emu_game_get_disk()->GetOverrides().GetInfo().gamepads[pad];
+    return automatic_input(*base, changes, gamepad_get_mouse(pad), input) ? find_shortcut(pad, input) : -1;
+}
+
+const char* gamepad_get_input_name(int pad, int input)
+{
+    SDL_Gamepad* controller = gamepad_controller[pad];
+
+    if (IsValidPointer(controller) && (input <= GDOX_GAMEPAD_INPUT_Y))
+    {
+        switch (SDL_GetGamepadButtonLabel(controller, (SDL_GamepadButton)k_gamepad_key_buttons[input]))
+        {
+            case SDL_GAMEPAD_BUTTON_LABEL_A: return "A";
+            case SDL_GAMEPAD_BUTTON_LABEL_B: return "B";
+            case SDL_GAMEPAD_BUTTON_LABEL_X: return "X";
+            case SDL_GAMEPAD_BUTTON_LABEL_Y: return "Y";
+            case SDL_GAMEPAD_BUTTON_LABEL_CROSS: return "Cross";
+            case SDL_GAMEPAD_BUTTON_LABEL_CIRCLE: return "Circle";
+            case SDL_GAMEPAD_BUTTON_LABEL_SQUARE: return "Square";
+            case SDL_GAMEPAD_BUTTON_LABEL_TRIANGLE: return "Triangle";
+            default: break;
+        }
+    }
+
+    if ((input >= GDOX_GAMEPAD_INPUT_L1) && (input <= GDOX_GAMEPAD_INPUT_START))
+    {
+        SDL_GamepadType type = IsValidPointer(controller) ? SDL_GetGamepadType(controller) : SDL_GAMEPAD_TYPE_STANDARD;
+        const int index = input - GDOX_GAMEPAD_INPUT_L1;
+        static const char* const standard[] = { "LB", "RB", "LT", "RT", "L3", "R3", "Back", "Start" };
+        static const char* const nintendo[] = { "L", "R", "ZL", "ZR", "L3", "R3", "-", "+" };
+
+        if ((type >= SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_PRO) && (type <= SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_PAIR))
+            return nintendo[index];
+
+        if ((type == SDL_GAMEPAD_TYPE_PS4) || (type == SDL_GAMEPAD_TYPE_PS5))
+        {
+            if (input == GDOX_GAMEPAD_INPUT_BACK)
+                return type == SDL_GAMEPAD_TYPE_PS5 ? "Create" : "Share";
+            if (input == GDOX_GAMEPAD_INPUT_START)
+                return "Options";
+        }
+        else if (type != SDL_GAMEPAD_TYPE_PS3)
+            return standard[index];
+    }
+
+    return k_gamepad_inputs[input].name;
+}
+
+void gamepad_get_binding(int pad, int input, Gamepad_Binding* binding)
+{
+    const char* section = GameDescriptor::GetGamepadSection(pad);
+    binding->mouse = GamepadKeys::MovesMouse(gamepad_get_mouse(pad), input);
+    binding->source = emu_game_get_source(section, binding->mouse ? "mouse" : k_gamepad_inputs[input].id);
+    binding->shortcut = gamepad_get_shortcut(pad, input);
+    binding->action.clear();
+    binding->keys.clear();
+
+    if (binding->shortcut >= 0)
+    {
+        binding->action = hotkey_definitions[binding->shortcut].label;
+        binding->keys = "Shortcut";
+        binding->source = Emu_Game_Source_User;
         return;
     }
 
+    if (binding->mouse)
+    {
+        binding->action = "Move pointer";
+        binding->keys = "Mouse";
+        return;
+    }
+
+    int target = gamepad_get_target(pad, input);
+    GeardoxCore* core = emu_get_core();
+
+    if ((target > GDOX_KEY_NONE) && (target < GDOX_KEY_COUNT) && IsValidPointer(core))
+    {
+        GDOX_Key_Map_Layer layer;
+        GDOX_Key_Map_Entry entry = core->GetKeyMap()->GetPadEntry((GDOX_Keys)target, &layer);
+
+        if (layer == GDOX_KEY_MAP_USER)
+            binding->source = Emu_Game_Source_Change;
+        else if ((layer == GDOX_KEY_MAP_GAME) && (binding->source != Emu_Game_Source_Change))
+            binding->source = Emu_Game_Source_Descriptor;
+
+        for (int i = 0; i < entry.count; i++)
+        {
+            if (i > 0)
+                binding->keys += " + ";
+            binding->keys += GamepadKeys::GetTargetLabel(entry.keys[i]);
+        }
+
+        target = entry.count == 1 ? entry.keys[0] : (int)GDOX_GAMEPAD_TARGET_NONE;
+    }
+    else
+        binding->keys = GamepadKeys::GetTargetLabel(target);
+
+    if (binding->keys.empty())
+        binding->keys = "None";
+
+    if (emu_game_is_open())
+    {
+        GameDisk* disk = emu_game_get_disk();
+        binding->action = disk->GetOverrides().GetGamepadLabel(pad, input, target);
+
+        if (binding->action.empty() && IsValidPointer(emu_game_get_base_gamepad(pad)))
+            binding->action = disk->GetBase().GetGamepadLabel(pad, input, target);
+    }
+}
+
+bool gamepad_has_automatic_mapping(int pad)
+{
     const GDOX_Gamepad_Game* base = emu_game_get_base_gamepad(pad);
+    if (!IsValidPointer(base) || !emu_game_is_from_database() || gamepad_get_use(pad) != GDOX_GAMEPAD_USE_KEYS)
+        return false;
 
+    const GDOX_Gamepad_Game& changes = emu_game_get_disk()->GetOverrides().GetInfo().gamepads[pad];
+    int mouse = gamepad_get_mouse(pad);
     for (int i = 0; i < GDOX_GAMEPAD_INPUT_COUNT; i++)
-        game.targets[i] = base->targets[i];
+    {
+        if (automatic_input(*base, changes, mouse, i) && find_shortcut(pad, i) < 0)
+            return true;
+    }
 
-    emu_game_set_gamepad(pad, game);
+    return false;
 }
 
 void gamepad_update_keys(void)
@@ -538,10 +709,9 @@ void gamepad_update_keys(void)
             keyboard->ReleaseAll();
         else
         {
-            GDOX_Gamepad_State state = { };
+            GDOX_Gamepad_State state;
             GDOX_Runtime_Info info;
-            if (IsValidPointer(gamepad_controller[pad]))
-                read_gamepad_state(gamepad_controller[pad], &state);
+            gamepad_get_state(pad, &state);
             emu_get_runtime(info);
             keyboard->UpdateGamepad(pad, state, info.frame_time);
         }
@@ -549,22 +719,31 @@ void gamepad_update_keys(void)
 
     for (int pad = 0; pad < GDOX_MAX_GAMEPADS; pad++)
     {
-        GDOX_Gamepad_State state;
-        memset(&state, 0, sizeof(state));
+        GDOX_Gamepad_State state = { };
         SDL_Gamepad* controller = gamepad_controller[pad];
         bool keys = gamepad_get_use(pad) == GDOX_GAMEPAD_USE_KEYS;
+        bool available = keys && IsValidPointer(controller) && !gamepad_keyboard_captured(pad);
 
-        if (active && keys && IsValidPointer(controller) && !gamepad_keyboard_captured(pad))
-            read_gamepad_state(controller, &state);
+        if (active && available)
+            gamepad_get_state(pad, &state);
 
+        const GDOX_Gamepad_Game* game = emu_game_get_gamepad(pad);
+        const GDOX_Gamepad_Game* base = available && emu_game_is_from_database() ? emu_game_get_base_gamepad(pad) : NULL;
+        const GDOX_Gamepad_Game& changes = emu_game_get_disk()->GetOverrides().GetInfo().gamepads[pad];
+        const config_Input_Gamepad_Keys& user = config_input_gamepad_keys[pad];
         GDOX_Gamepad_Mapping mapping;
         mapping.mouse = keys ? gamepad_get_mouse(pad) : (int)GDOX_GAMEPAD_MOUSE_OFF;
-        const GDOX_Gamepad_Game& game = emu_game_get_info().gamepads[pad];
-        mapping.mouse_speed = game.mouse_speed >= 0 ? game.mouse_speed : config_input_gamepad_keys[pad].mouse_speed;
-        mapping.dead_zone = game.mouse_dead_zone >= 0 ? game.mouse_dead_zone : config_input_gamepad_keys[pad].dead_zone;
+        mapping.mouse_speed = game && game->mouse_speed >= 0 ? game->mouse_speed : user.mouse_speed;
+        mapping.dead_zone = game && game->mouse_dead_zone >= 0 ? game->mouse_dead_zone : user.dead_zone;
 
         for (int i = 0; i < GDOX_GAMEPAD_INPUT_COUNT; i++)
-            mapping.targets[i] = gamepad_get_target(pad, i);
+        {
+            mapping.targets[i] = game && game->targets[i] >= 0 ? game->targets[i] : user.targets[i];
+
+            if (base && (state.buttons & (1u << i)) && automatic_input(*base, changes, mapping.mouse, i) &&
+                find_shortcut(pad, i) >= 0)
+                state.buttons &= ~(1u << i);
+        }
 
         emu_gamepad_update(pad, state, mapping);
     }
@@ -589,34 +768,24 @@ static bool is_shortcut_handled_by_lower_port(int controller, int shortcut)
 static void notify_gamepad(int player, SDL_Gamepad* controller, bool connected)
 {
     const char* name = SDL_GetGamepadName(controller);
-    char detail[256];
-    snprintf(detail, sizeof(detail), "Host Gamepad %d: %s", player + 1, IsValidPointer(name) ? name : "Unknown");
-    gui_notify(gui_NotificationInfo, ICON_MD_GAMEPAD, connected ? "Gamepad connected" : "Gamepad disconnected", detail);
+    bool mapped = connected && emu_is_powered_on() && gamepad_has_automatic_mapping(player);
+    std::string title = format_string("%s %s", name ? name : "Gamepad", connected ? "connected" : "disconnected");
+    std::string detail = format_string("Player %d%s", player + 1, mapped ? " · Automatic mapping active" : "");
+    gui_notify(gui_NotificationInfo, ICON_MD_GAMEPAD, title.c_str(), detail.c_str(),
+        player == 0 ? "gamepad1" : "gamepad2");
 }
 
-static void disconnect_gamepad(int pad)
+void gamepad_get_state(int pad, GDOX_Gamepad_State* state)
 {
-    if (emu_virtual_keyboard_is_open() && emu_get_core()->GetVirtualKeyboard()->GetPad() == pad)
-        emu_get_core()->GetVirtualKeyboard()->Close();
+    SDL_Gamepad* controller = gamepad_controller[pad];
+    memset(state, 0, sizeof(*state));
 
-    SDL_CloseGamepad(gamepad_controller[pad]);
-    gamepad_controller[pad] = NULL;
-}
+    if (!IsValidPointer(controller))
+        return;
 
-static void read_gamepad_state(SDL_Gamepad* controller, GDOX_Gamepad_State* state)
-{
     for (int i = 0; i < GDOX_GAMEPAD_INPUT_LEFT_STICK_UP; i++)
     {
-        bool down = false;
-
-        if (i == GDOX_GAMEPAD_INPUT_L2)
-            down = SDL_GetGamepadAxis(controller, SDL_GAMEPAD_AXIS_LEFT_TRIGGER) > GAMEPAD_VBTN_AXIS_THRESHOLD;
-        else if (i == GDOX_GAMEPAD_INPUT_R2)
-            down = SDL_GetGamepadAxis(controller, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) > GAMEPAD_VBTN_AXIS_THRESHOLD;
-        else
-            down = SDL_GetGamepadButton(controller, k_gamepad_key_buttons[i]);
-
-        if (down)
+        if (gamepad_get_button(controller, k_gamepad_key_buttons[i]))
             state->buttons |= 1u << i;
     }
 
@@ -632,18 +801,4 @@ static int get_pad_use(int pad, int use)
         return use == GDOX_GAMEPAD_USE_JOYSTICK ? GDOX_GAMEPAD_USE_JOYSTICK : GDOX_GAMEPAD_USE_KEYS;
 
     return use == GDOX_GAMEPAD_USE_OFF ? GDOX_GAMEPAD_USE_OFF : GDOX_GAMEPAD_USE_KEYS;
-}
-
-static GDOX_Gamepad_Game get_game_gamepad(int pad, bool* open)
-{
-    GDOX_Gamepad_Game game;
-    const GDOX_Gamepad_Game* current = emu_game_get_gamepad(pad);
-    *open = IsValidPointer(current);
-
-    if (*open)
-        game = *current;
-    else
-        GamepadKeys::ClearGame(&game);
-
-    return game;
 }

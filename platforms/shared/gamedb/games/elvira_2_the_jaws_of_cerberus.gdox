@@ -8,3 +8,27 @@ folder = C:\ELVIRA2
 [run]
 exe = RUNIT.EXE
 args = gamepc /p
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+l2 = none
+r2 = insert
+l3 = none
+r3 = none
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Select / interact
+dpad_up = Move / navigate
+dpad_down = Move / navigate
+dpad_left = Move / navigate
+dpad_right = Move / navigate
+r2 = Select

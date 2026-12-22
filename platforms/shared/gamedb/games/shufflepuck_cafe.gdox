@@ -10,3 +10,12 @@ exe = SHUFFLE.COM
 
 [machine]
 video = ega
+
+[pad1]
+mouse = left_stick
+x = space
+start = f1
+
+[pad1_labels]
+x = Open menu
+start = Enter bar

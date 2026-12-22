@@ -8,3 +8,48 @@ folder = C:\BATTLEAR
 [run]
 exe = TSD\TSD.EXE
 args = -no3d
+
+[pad1]
+mouse = off
+a = r
+b = q
+x = f
+y = t
+dpad_up = w
+dpad_down = s
+dpad_left = a
+dpad_right = d
+l1 = 1
+r1 = e
+l2 = 4
+r2 = g
+l3 = none
+r3 = none
+start = return
+left_stick_up = w
+left_stick_down = s
+left_stick_left = a
+left_stick_right = d
+right_stick_up = none
+right_stick_down = none
+right_stick_left = none
+right_stick_right = none
+
+[pad1_labels]
+a = Slash and kick
+b = Roll left/right
+x = Slash and kick
+y = Slash and kick
+dpad_up = Move, jump, crouch
+dpad_down = Move, jump, crouch
+dpad_left = Move, jump, crouch
+dpad_right = Move, jump, crouch
+l1 = Roll left/right
+r1 = Combo shortcuts
+l2 = Combo shortcuts
+r2 = Slash and kick
+start = Confirm
+left_stick_up = Move, jump, crouch
+left_stick_down = Move, jump, crouch
+left_stick_left = Move, jump, crouch
+left_stick_right = Move, jump, crouch
