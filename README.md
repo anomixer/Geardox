@@ -88,8 +88,8 @@ Don't hesitate to report bugs or ask for new features by [opening an issue](http
     </tr>
     <tr>
       <td><strong>RetroArch</strong></td>
-      <td>Libretro Windows x64</td>
-      <td><a href="https://github.com/drhelius/Geardox/releases/download/1.0.0/Geardox-1.0.0-libretro-windows-x64.zip">Geardox-1.0.0-libretro-windows-x64.zip</a></td>
+      <td>All platforms</td>
+      <td><a href="https://docs.libretro.com/library/geardox/">Libretro core documentation</a></td>
     </tr>
     <tr>
       <td><strong>Dev Builds</strong></td>
