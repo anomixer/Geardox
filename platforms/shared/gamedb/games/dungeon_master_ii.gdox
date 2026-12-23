@@ -1,0 +1,28 @@
+[geardox]
+version = 1
+
+[game]
+name = Dungeon Master II: The Legend of Skullkeep
+folder = C:\DM2
+
+[run]
+exe = IBMIOP.EXE
+args = SKULL.EXE +V
+setup_exe = SETUP.EXE
+
+[pad1]
+mouse = left_stick
+a = mouse_left
+b = mouse_right
+dpad_up = up
+dpad_down = down
+dpad_left = left
+dpad_right = right
+
+[pad1_labels]
+a = Left click
+b = Right click
+dpad_up = Forward
+dpad_down = Back
+dpad_left = Turn left
+dpad_right = Turn right
