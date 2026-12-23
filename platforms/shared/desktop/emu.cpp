@@ -111,6 +111,7 @@ static int cdrom_playlist_index = -1;
 static int cmos_model = -1;
 static std::string key_map_path;
 static std::string global_key_map_path;
+static std::string key_map_game_keys;
 
 static void load_media_thread_func(void);
 static void reset_mcp_audio(void);
@@ -2582,13 +2583,14 @@ static void update_key_map(void)
     std::string title;
     std::string path = get_key_map_path(&title);
     std::string global_path = get_global_key_map_path();
+    const char* game_keys = emu_game_get_keys();
     KeyMap* key_map = geardox->GetKeyMap();
     KeyMapper* mapper = geardox->GetKeyMapper();
     std::string error;
 
     mapper->SetTitle(title.c_str());
 
-    if ((path == key_map_path) && (global_path == global_key_map_path))
+    if ((path == key_map_path) && (global_path == global_key_map_path) && (key_map_game_keys == game_keys))
         return;
 
     save_key_map();
@@ -2605,11 +2607,22 @@ static void update_key_map(void)
     }
 
     if (path == key_map_path)
+    {
+        if (key_map_game_keys != game_keys)
+        {
+            key_map_game_keys = game_keys;
+
+            if (!key_map->SetLayer(GDOX_KEY_MAP_GAME, game_keys, &error))
+                key_map->ClearLayer(GDOX_KEY_MAP_GAME);
+        }
+
         return;
+    }
 
     key_map_path = path;
+    key_map_game_keys = game_keys;
 
-    if (!key_map->LoadFiles(path.c_str(), emu_game_get_keys(), &error))
+    if (!key_map->LoadFiles(path.c_str(), game_keys, &error))
     {
         Log("Ignoring the key map %s: %s", path.c_str(), error.c_str());
         gui_notify(gui_NotificationError, ICON_MD_KEYBOARD, "Key map ignored", error.c_str(), "key_map");

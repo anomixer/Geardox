@@ -77,6 +77,7 @@ static std::string saves_path;
 static std::map<std::string, Save_Report> save_reports;
 static std::string last_report;
 static const FolderDisk_Result k_no_result = FolderDisk_Result();
+static const int k_max_descriptor_warnings = 4;
 static bool game_cdrom = false;
 static std::string floppy_lists[2];
 static std::string cdrom_list;
@@ -98,6 +99,7 @@ static const std::vector<std::pair<std::string, std::string> >& get_game_keys(vo
 static bool same_overrides(const GameDescriptor& a, const GameDescriptor& b);
 static void notify_saved(void);
 static void notify_shadowed(void);
+static void notify_descriptor_warnings(void);
 static void overlay_settings(config_Machine* machine, const GDOX_Machine_Settings& game);
 static void update_machines(void);
 static void apply_game_settings(void);
@@ -319,6 +321,7 @@ bool emu_game_start(bool auto_state, std::string& summary)
     for (size_t i = 0; i < messages.size(); i++)
         notify_message(messages[i], recognition);
 
+    notify_descriptor_warnings();
     notify_shadowed();
     emu_set_native_resolution(config_video.native_resolution);
     std::string shader = disk.GetDescriptor().Get("video", "shader");
@@ -1283,6 +1286,28 @@ void emu_game_list_programs(const char* folder, std::vector<std::string>* progra
     }
 
     std::sort(programs->begin(), programs->end());
+}
+
+static void notify_descriptor_warnings(void)
+{
+    const GameDescriptor& descriptor = disk.GetDescriptor();
+    int count = descriptor.GetWarningCount();
+    std::string detail;
+
+    for (int i = 0; i < count; i++)
+    {
+        Log("%s: %s", disk.GetDescriptorPath(), descriptor.GetWarning(i));
+
+        if (i < k_max_descriptor_warnings)
+            detail += std::string(i > 0 ? "\n" : "") + descriptor.GetWarning(i);
+    }
+
+    if (count > k_max_descriptor_warnings)
+        detail += format_string("\nand %d more", count - k_max_descriptor_warnings);
+
+    if (count > 0)
+        gui_notify(gui_NotificationWarning, ICON_MD_VIDEOGAME_ASSET, "Part of the game descriptor was ignored",
+            detail.c_str(), NULL, gui_NotificationDurationLong);
 }
 
 static void notify_message(const GameDisk_Message& message, std::string& recognition)
