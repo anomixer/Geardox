@@ -29,8 +29,11 @@
 
 static const double k_runahead_max_load = 0.85;
 static const double k_runahead_room_load = 0.78;
+static const double k_runahead_max_sample = 2.0;
 static const int k_runahead_lower_frames = 30;
 static const int k_runahead_raise_frames = 120;
+static const int k_runahead_max_raise_frames = 1920;
+static const int k_runahead_settled_frames = 600;
 static const int k_runahead_notify_frames = 300;
 
 static u8* runahead_buffer = NULL;
@@ -40,13 +43,18 @@ static u8* runahead_ram = NULL;
 static u32 runahead_ram_size = 0;
 static std::vector<I386_CallStackEntry> runahead_call_stack;
 static double runahead_frame_time = 0.0;
+static double runahead_extra_cost = 1.0;
 static int runahead_requested = 0;
 static int runahead_allowed = 0;
 static int runahead_trend = 0;
+static int runahead_raise_wait = k_runahead_raise_frames;
+static int runahead_raised_frames = k_runahead_settled_frames;
 static int runahead_reduced_frames = 0;
 static bool runahead_notified = false;
 
+static double get_elapsed_time(Uint64 start);
 static int limit_frames(int frames, double frame_time);
+static void measure_extra_frames(int frames, double time);
 static bool ensure_buffer(void);
 static bool save_ram(Memory* memory);
 static void restore_ram(Memory* memory);
@@ -75,9 +83,23 @@ void runahead_stop(void)
         emu_get_core()->GetMemory()->SetDirtyTracking(k_memory_dirty_runahead, false);
 }
 
+void runahead_reset(void)
+{
+    runahead_frame_time = 0.0;
+    runahead_extra_cost = 1.0;
+    runahead_allowed = runahead_requested;
+    runahead_trend = 0;
+    runahead_raise_wait = k_runahead_raise_frames;
+    runahead_raised_frames = k_runahead_settled_frames;
+    runahead_reduced_frames = 0;
+}
+
 int runahead_get_frames(void)
 {
     int frames = config_emulator.runahead;
+
+    if (frames <= 0)
+        runahead_requested = 0;
 
     if ((frames <= 0) || config_emulator.ffwd || config_debug.debug || emu_is_vgm_recording())
         return 0;
@@ -100,7 +122,7 @@ void runahead_run(int frames, u8* frame_buffer, s16* sample_buffer, int* sample_
     // Run the authoritative frame, keeping its audio while the real state advances.
     Uint64 start = SDL_GetPerformanceCounter();
     core->RunToFrame(frame_buffer, sample_buffer, sample_count);
-    double frame_time = (double)(SDL_GetPerformanceCounter() - start) / (double)SDL_GetPerformanceFrequency();
+    double frame_time = get_elapsed_time(start);
 
     if (core->IsPowerOffRequested() || !core->IsPoweredOn())
         return;
@@ -112,6 +134,8 @@ void runahead_run(int frames, u8* frame_buffer, s16* sample_buffer, int* sample_
         runahead_stop();
         return;
     }
+
+    start = SDL_GetPerformanceCounter();
 
     // Allocate the reusable snapshot buffer on first use.
     if (!IsValidPointer(runahead_buffer) && !ensure_buffer())
@@ -167,10 +191,16 @@ void runahead_run(int frames, u8* frame_buffer, s16* sample_buffer, int* sample_
     {
         restore_ram(core->GetMemory());
         core->GetI386()->SetDisassemblerCallStack(runahead_call_stack);
+        measure_extra_frames(frames, get_elapsed_time(start));
     }
 
     midi->SetCapture(capture);
     core->GetNetworkPort()->SetSpeculative(false);
+}
+
+static double get_elapsed_time(Uint64 start)
+{
+    return (double)(SDL_GetPerformanceCounter() - start) / (double)SDL_GetPerformanceFrequency();
 }
 
 static int limit_frames(int frames, double frame_time)
@@ -178,30 +208,36 @@ static int limit_frames(int frames, double frame_time)
     if (frames != runahead_requested)
     {
         runahead_requested = frames;
-        runahead_allowed = frames;
-        runahead_trend = 0;
-        runahead_reduced_frames = 0;
         runahead_notified = false;
+        runahead_reset();
     }
 
-    runahead_frame_time += (frame_time - runahead_frame_time) * 0.1;
-    double load = runahead_frame_time * emu_get_frame_rate();
+    double frame_rate = emu_get_frame_rate();
+    runahead_frame_time += (MIN(frame_time, k_runahead_max_sample / frame_rate) - runahead_frame_time) * 0.1;
+    double load = runahead_frame_time * frame_rate;
+    double next_load = load * (1.0 + (runahead_allowed + 1) * runahead_extra_cost);
 
-    if ((runahead_allowed > 0) && (load * (runahead_allowed + 1) > k_runahead_max_load))
+    if ((runahead_allowed > 0) && (load * (1.0 + runahead_allowed * runahead_extra_cost) > k_runahead_max_load))
         runahead_trend = MIN(runahead_trend, 0) - 1;
-    else if ((runahead_allowed < frames) && (load * (runahead_allowed + 2) < k_runahead_room_load))
+    else if ((runahead_allowed < frames) && (next_load < k_runahead_room_load))
         runahead_trend = MAX(runahead_trend, 0) + 1;
     else
         runahead_trend = 0;
 
+    if (runahead_raised_frames < k_runahead_settled_frames)
+        runahead_raised_frames++;
+
     if (runahead_trend <= -k_runahead_lower_frames)
     {
+        bool settled = runahead_raised_frames >= k_runahead_settled_frames;
+        runahead_raise_wait = settled ? k_runahead_raise_frames : MIN(runahead_raise_wait * 2, k_runahead_max_raise_frames);
         runahead_allowed--;
         runahead_trend = 0;
     }
-    else if (runahead_trend >= k_runahead_raise_frames)
+    else if (runahead_trend >= runahead_raise_wait)
     {
         runahead_allowed++;
+        runahead_raised_frames = 0;
         runahead_trend = 0;
     }
 
@@ -215,6 +251,16 @@ static int limit_frames(int frames, double frame_time)
     }
 
     return runahead_allowed;
+}
+
+static void measure_extra_frames(int frames, double time)
+{
+    if (runahead_frame_time <= 0.0)
+        return;
+
+    double extra_time = runahead_frame_time * runahead_extra_cost;
+    extra_time += (MIN(time / frames, k_runahead_max_sample / emu_get_frame_rate()) - extra_time) * 0.1;
+    runahead_extra_cost = extra_time / runahead_frame_time;
 }
 
 static bool save_ram(Memory* memory)
