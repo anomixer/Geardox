@@ -85,6 +85,7 @@ EXTERN bool emu_hard_disk_take_fallback_error(std::string* error);
 EXTERN bool emu_hard_disk_attach(int id, const char* path, bool write_protected);
 EXTERN bool emu_hard_disk_attach_game(int id, FolderDisk* disk);
 EXTERN bool emu_hard_disk_detach(int id);
+EXTERN bool emu_hard_disk_is_game(int id);
 EXTERN bool emu_hard_disk_create(int id, const char* path, int size_mb, bool formatted, bool write_protected);
 EXTERN bool emu_hard_disk_save(int id, const char* path, std::string* error, std::string* warning);
 EXTERN bool emu_hard_disk_set_write_protected(int id, bool write_protected);

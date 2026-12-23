@@ -424,6 +424,11 @@ bool emu_hard_disk_detach(int id)
     return true;
 }
 
+bool emu_hard_disk_is_game(int id)
+{
+    return valid_id(id) && game_disks[id];
+}
+
 bool emu_hard_disk_create(int id, const char* path, int size_mb, bool formatted, bool write_protected)
 {
     if (!valid_id(id) || !IsValidPointer(path) || (size_mb <= 0) || SDL_GetPathInfo(path, NULL) ||

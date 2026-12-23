@@ -891,6 +891,7 @@ bool emu_power_on(bool starting_game)
     if (!IsValidPointer(geardox) || loading_state.load() != Loading_State_None)
         return false;
 
+    emu_game_close_detached();
     gui_debug_trace_logger_reset("power");
     sync_cmos();
     geardox->SetHardDiskMarkFolder(emu_get_save_folder(Save_Folder_Disks, NULL).c_str());
@@ -926,6 +927,14 @@ void emu_reset(void)
 {
     if (!IsValidPointer(geardox))
         return;
+
+    bool powered = emu_is_powered_on();
+
+    if (emu_game_close_detached() && powered)
+    {
+        emu_power_on();
+        return;
+    }
 
     gui_debug_trace_logger_reset("reset");
     sync_cmos();

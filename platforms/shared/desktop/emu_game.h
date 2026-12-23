@@ -102,6 +102,8 @@ EXTERN int emu_game_get_program(void);
 EXTERN bool emu_game_set_program(int program);
 EXTERN void emu_game_apply_exit(void);
 EXTERN bool emu_game_needs_restart(void);
+EXTERN bool emu_game_is_detached(void);
+EXTERN bool emu_game_close_detached(void);
 EXTERN GameDisk* emu_game_get_disk(void);
 EXTERN std::string emu_game_get_key_map_path(void);
 EXTERN const char* emu_game_get_keys(void);

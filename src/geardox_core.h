@@ -139,6 +139,7 @@ public:
     bool DetachHardDisk(int id, bool force = false);
     bool FlushHardDisks();
     bool IsHardDiskPending(int id) const;
+    void ApplyHardDisks();
     const char* GetPendingHardDiskPath(int id) const;
     bool IsPendingHardDiskWriteProtected(int id) const;
     u32 GetHardDiskStateChanges() const;
@@ -271,7 +272,6 @@ private:
     void ResolveFloppyTypes();
     void ResolveMachineConfig();
     void UpdateMachineReport();
-    void ApplyHardDisks();
     bool AttachFolderDisk(int id, FolderDisk* disk);
     bool CloseHardDisk(int id, bool force = false);
     void MarkHardDisk(int id);

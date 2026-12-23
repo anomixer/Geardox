@@ -406,6 +406,9 @@ bool emu_game_close(bool force)
         emu_power_off();
     }
 
+    if (!force)
+        core->ApplyHardDisks();
+
     auto_state_session = false;
 
     for (int i = 0; i < GDOX_MAX_HARD_DISKS; i++)
@@ -1239,7 +1242,34 @@ bool emu_game_set_program(int program)
 
 bool emu_game_needs_restart(void)
 {
-    return emu_game_is_open() && disk.NeedsRestart(emu_get_core()->GetPendingMachineConfig());
+    return emu_game_is_open() && !emu_game_is_detached() &&
+        disk.NeedsRestart(emu_get_core()->GetPendingMachineConfig());
+}
+
+bool emu_game_is_detached(void)
+{
+    return emu_game_is_open() && !preparing && !emu_hard_disk_is_game(0);
+}
+
+bool emu_game_close_detached(void)
+{
+    if (!emu_game_is_detached())
+        return false;
+
+    GeardoxCore* core = emu_get_core();
+    std::string name = disk.GetName();
+    GDOX_Boot_Device device = core->GetBootDevice();
+    bool chosen = device != (disk.GetDescriptor().GetInfo().boot_floppy ? GDOX_BOOT_DEVICE_FLOPPY_0 :
+        GDOX_BOOT_DEVICE_HARD_DISK);
+
+    if (!emu_game_close())
+        return false;
+
+    if (chosen)
+        core->SetBootDevice(device);
+
+    gui_notify(gui_NotificationInfo, ICON_MD_EJECT, (name + " closed").c_str(), "Its hard disk was detached");
+    return true;
 }
 
 GameDisk* emu_game_get_disk(void)
