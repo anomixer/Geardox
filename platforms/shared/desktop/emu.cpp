@@ -2619,6 +2619,7 @@ static void update_key_map(void)
         return;
     }
 
+    mapper->Close();
     key_map_path = path;
     key_map_game_keys = game_keys;
 

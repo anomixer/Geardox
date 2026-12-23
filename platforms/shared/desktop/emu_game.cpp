@@ -99,7 +99,7 @@ static const std::vector<std::pair<std::string, std::string> >& get_game_keys(vo
 static bool same_overrides(const GameDescriptor& a, const GameDescriptor& b);
 static void notify_saved(void);
 static void notify_shadowed(void);
-static void notify_descriptor_warnings(void);
+static void notify_descriptor_warnings(const GameDescriptor& descriptor, const char* path, const char* title);
 static void overlay_settings(config_Machine* machine, const GDOX_Machine_Settings& game);
 static void update_machines(void);
 static void apply_game_settings(void);
@@ -321,7 +321,8 @@ bool emu_game_start(bool auto_state, std::string& summary)
     for (size_t i = 0; i < messages.size(); i++)
         notify_message(messages[i], recognition);
 
-    notify_descriptor_warnings();
+    notify_descriptor_warnings(disk.GetDescriptor(), disk.GetDescriptorPath(), "Part of the game descriptor was ignored");
+    notify_descriptor_warnings(disk.GetOverrides(), disk.GetSettingsPath(), "Part of the game's saved settings was ignored");
     notify_shadowed();
     emu_set_native_resolution(config_video.native_resolution);
     std::string shader = disk.GetDescriptor().Get("video", "shader");
@@ -1288,15 +1289,14 @@ void emu_game_list_programs(const char* folder, std::vector<std::string>* progra
     std::sort(programs->begin(), programs->end());
 }
 
-static void notify_descriptor_warnings(void)
+static void notify_descriptor_warnings(const GameDescriptor& descriptor, const char* path, const char* title)
 {
-    const GameDescriptor& descriptor = disk.GetDescriptor();
     int count = descriptor.GetWarningCount();
     std::string detail;
 
     for (int i = 0; i < count; i++)
     {
-        Log("%s: %s", disk.GetDescriptorPath(), descriptor.GetWarning(i));
+        Log("%s: %s", path, descriptor.GetWarning(i));
 
         if (i < k_max_descriptor_warnings)
             detail += std::string(i > 0 ? "\n" : "") + descriptor.GetWarning(i);
@@ -1306,8 +1306,8 @@ static void notify_descriptor_warnings(void)
         detail += format_string("\nand %d more", count - k_max_descriptor_warnings);
 
     if (count > 0)
-        gui_notify(gui_NotificationWarning, ICON_MD_VIDEOGAME_ASSET, "Part of the game descriptor was ignored",
-            detail.c_str(), NULL, gui_NotificationDurationLong);
+        gui_notify(gui_NotificationWarning, ICON_MD_VIDEOGAME_ASSET, title, detail.c_str(), NULL,
+            gui_NotificationDurationLong);
 }
 
 static void notify_message(const GameDisk_Message& message, std::string& recognition)

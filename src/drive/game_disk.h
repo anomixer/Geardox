@@ -171,6 +171,7 @@ private:
     std::string m_source_lock;
     int m_machine_slot;
     std::string m_overrides_path;
+    std::string m_invalid_settings;
     std::string m_source;
     bool m_source_zip;
     bool m_source_image;

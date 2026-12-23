@@ -735,6 +735,7 @@ bool GameDisk::Open(const GameDisk_Found& found, const char* save_directory, con
         if (MediaFile::Exists(m_overrides_path.c_str()) && !m_overrides.Load(m_overrides_path.c_str()))
         {
             Log("Ignoring the game settings %s: %s", m_overrides_path.c_str(), m_overrides.GetError());
+            m_invalid_settings = m_overrides.GetError();
             m_overrides.Clear();
         }
     }
@@ -839,6 +840,7 @@ void GameDisk::Close()
     m_key.clear();
     m_folder.clear();
     m_overrides_path.clear();
+    m_invalid_settings.clear();
     m_source.clear();
     m_source_zip = false;
     m_source_image = false;
@@ -1890,6 +1892,14 @@ void GameDisk::GetMessages(std::vector<GameDisk_Message>* messages) const
         message.kind = GAME_DISK_MESSAGE_STARTUP;
         message.title = "Your " + m_merged[i] + " changes now apply to its new version";
         message.detail = GetDosFolder();
+        messages->push_back(message);
+    }
+
+    if (!m_invalid_settings.empty())
+    {
+        message.kind = GAME_DISK_MESSAGE_RESOURCE;
+        message.title = "Ignoring the game's saved settings";
+        message.detail = m_invalid_settings;
         messages->push_back(message);
     }
 
