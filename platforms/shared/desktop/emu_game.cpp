@@ -95,6 +95,7 @@ static const char* const k_game_keys[][2] = {
     { "sound", "midi" }, { "sound", "midi_out" }, { "sound", "midi_port" }, { "sound", "mt32_model" },
     { "input", "mouse" }, { "input", "joystick" } };
 
+static bool is_cdrom_replaced(void);
 static const std::vector<std::pair<std::string, std::string> >& get_game_keys(void);
 static bool same_overrides(const GameDescriptor& a, const GameDescriptor& b);
 static void notify_saved(void);
@@ -369,7 +370,6 @@ bool emu_game_close(bool force)
         return true;
 
     GeardoxCore* core = emu_get_core();
-    bool detached = emu_game_is_detached();
 
     for (int i = 0; !force && (i < GDOX_MAX_HARD_DISKS); i++)
     {
@@ -407,8 +407,8 @@ bool emu_game_close(bool force)
         emu_power_off();
     }
 
-    if (!force && detached)
-        core->ApplyHardDisk(0);
+    if (!force)
+        emu_hard_disk_apply_detached_game_disks();
 
     auto_state_session = false;
 
@@ -430,7 +430,7 @@ bool emu_game_close(bool force)
             return false;
     }
 
-    if (game_cdrom)
+    if (game_cdrom && !is_cdrom_replaced())
     {
         emu_eject_media();
         emu_cdrom_playlist_clear();
@@ -1831,4 +1831,23 @@ static const Save_Report* find_report(void)
     std::string key = emu_game_is_open() ? std::string(disk.GetSourcePath()) + "|" + disk.GetName() : last_report;
     std::map<std::string, Save_Report>::const_iterator it = save_reports.find(key);
     return it == save_reports.end() ? NULL : &it->second;
+}
+
+static bool is_cdrom_replaced(void)
+{
+    Media* media = emu_get_core()->GetMedia();
+
+    if (!media->IsReady())
+        return false;
+
+    const std::vector<std::string>& cds = disk.GetCdRoms();
+    std::string path = trim_trailing_separators(media->GetFilePath());
+
+    for (size_t i = 0; i < cds.size(); i++)
+    {
+        if (trim_trailing_separators(cds[i]) == path)
+            return false;
+    }
+
+    return true;
 }

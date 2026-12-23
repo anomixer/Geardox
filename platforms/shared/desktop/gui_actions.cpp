@@ -107,9 +107,18 @@ void gui_action_reset(void)
     if (emu_is_empty() || (!emu_game_is_detached() && (gui_game_restart_if_needed() != gui_GameRestartNotNeeded)))
         return;
 
-    gui_notify(gui_NotificationInfo, ICON_MD_REFRESH, "Reset");
+    bool paused = emu_is_paused();
     emu_resume();
-    emu_reset();
+
+    if (!emu_reset())
+    {
+        if (paused)
+            emu_pause();
+
+        return;
+    }
+
+    gui_notify(gui_NotificationInfo, ICON_MD_REFRESH, "Reset");
 
     if (emu_get_start_paused() && !config_debug.debug)
         emu_pause();

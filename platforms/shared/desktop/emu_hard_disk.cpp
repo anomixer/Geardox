@@ -40,6 +40,8 @@ static bool flush_error = false;
 static u32 state_changes = 0;
 static bool rewind_changed = false;
 static bool game_disks[GDOX_MAX_HARD_DISKS];
+static std::string game_paths[GDOX_MAX_HARD_DISKS];
+static std::string game_working_paths[GDOX_MAX_HARD_DISKS];
 static Emu_HardDiskSource prepared_source;
 static FolderDisk* prepared_disk = NULL;
 static HardDiskImage* prepared_images[GDOX_MAX_HARD_DISKS];
@@ -49,6 +51,7 @@ static std::string builtin_error;
 static std::string fallback_error;
 
 static bool valid_id(int id);
+static bool has_game_disk(int id);
 static bool is_same_game_disk(int id);
 static std::string get_working_path(const char* path);
 static std::string get_builtin_path(int system);
@@ -186,8 +189,13 @@ void emu_hard_disk_prepare_image(int id, const char* path, bool write_protected,
         return;
 
     SafeDelete(prepared_images[id]);
-    prepared_working_paths[id] = IsValidPointer(working_path) && (working_path[0] != 0) ? std::string(working_path) :
-        get_working_path(path);
+
+    if (IsValidPointer(working_path) && (working_path[0] != 0))
+        prepared_working_paths[id] = working_path;
+    else
+        prepared_working_paths[id] = has_game_disk(id) && (game_paths[id] == path) ? game_working_paths[id] :
+            get_working_path(path);
+
     prepared_write_protected[id] = write_protected;
     HardDiskImage* image = new HardDiskImage();
 
@@ -218,7 +226,11 @@ bool emu_hard_disk_attach_prepared_image(int id, bool game)
     game_disks[id] = game || is_same_game_disk(id);
 
     if (game)
+    {
+        game_paths[id] = path;
+        game_working_paths[id] = prepared_working_paths[id];
         return true;
+    }
 
     config_emulator.hard_disk_write_protected[id] = prepared_write_protected[id] ? 1 : 0;
 
@@ -409,10 +421,14 @@ bool emu_hard_disk_attach_game(int id, FolderDisk* disk)
         return false;
     }
 
+    std::string path = disk->GetPath();
+
     if (!emu_get_core()->AttachHardDisk(id, disk))
         return false;
 
     game_disks[id] = true;
+    game_paths[id] = path;
+    game_working_paths[id].clear();
     return true;
 }
 
@@ -428,6 +444,18 @@ bool emu_hard_disk_detach(int id)
 bool emu_hard_disk_is_game(int id)
 {
     return valid_id(id) && game_disks[id];
+}
+
+void emu_hard_disk_apply_detached_game_disks(void)
+{
+    for (int i = 0; i < GDOX_MAX_HARD_DISKS; i++)
+    {
+        if (!game_disks[i] && has_game_disk(i))
+            emu_get_core()->ApplyHardDisk(i);
+
+        if (!game_disks[i])
+            game_paths[i].clear();
+    }
 }
 
 bool emu_hard_disk_create(int id, const char* path, int size_mb, bool formatted, bool write_protected)
@@ -461,7 +489,7 @@ bool emu_hard_disk_save(int id, const char* path, std::string* error, std::strin
         FolderDisk* folder = core->GetFolderDisk(i);
 
         if (is_under(path, info.path) || is_under(path, info.pending_path) ||
-            is_under(path, game_disks[i] ? prepared_working_paths[i] : get_working_path(info.path)) ||
+            is_under(path, game_disks[i] ? game_working_paths[i] : get_working_path(info.path)) ||
             (IsValidPointer(folder) && is_under(path, folder->GetDataFolder())))
         {
             *error = "This file or folder is part of a hard disk in use. Save the image somewhere else.";
@@ -499,7 +527,7 @@ bool emu_hard_disk_set_write_protected(int id, bool write_protected)
 
     if (info.game && !info.folder)
         return emu_hard_disk_save_changes(id) &&
-            emu_get_core()->AttachHardDisk(id, path, write_protected, prepared_working_paths[id].c_str());
+            emu_get_core()->AttachHardDisk(id, path, write_protected, game_working_paths[id].c_str());
 
     if (path[0] != 0)
         return emu_hard_disk_attach(id, path, write_protected);
@@ -642,9 +670,14 @@ static bool valid_id(int id)
     return (id >= 0) && (id < GDOX_MAX_HARD_DISKS);
 }
 
+static bool has_game_disk(int id)
+{
+    return !game_paths[id].empty() && (game_paths[id] == emu_get_core()->GetHardDisk(id)->GetPath());
+}
+
 static bool is_same_game_disk(int id)
 {
-    return game_disks[id] && emu_is_powered_on() && !emu_get_core()->IsHardDiskPending(id);
+    return has_game_disk(id) && emu_is_powered_on() && !emu_get_core()->IsHardDiskPending(id);
 }
 
 static std::string get_builtin_path(int system)

@@ -163,7 +163,7 @@ EXTERN bool emu_is_empty(void);
 EXTERN bool emu_is_powered_on(void);
 EXTERN bool emu_power_on(bool starting_game = false);
 EXTERN void emu_power_off(void);
-EXTERN void emu_reset(void);
+EXTERN bool emu_reset(void);
 EXTERN bool emu_eject_media(void);
 EXTERN bool emu_cdrom_playlist_load(const char* path, bool* floppies);
 EXTERN void emu_cdrom_playlist_clear(void);

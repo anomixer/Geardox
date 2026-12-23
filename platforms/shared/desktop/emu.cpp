@@ -925,23 +925,20 @@ void emu_power_off(void)
     update_savestates_data();
 }
 
-void emu_reset(void)
+bool emu_reset(void)
 {
     if (!IsValidPointer(geardox))
-        return;
+        return false;
 
     bool powered = emu_is_powered_on();
 
     if (emu_game_is_detached())
     {
         if (!emu_game_close_detached())
-            return;
+            return false;
 
         if (powered)
-        {
-            emu_power_on();
-            return;
-        }
+            return emu_power_on();
     }
 
     gui_debug_trace_logger_reset("reset");
@@ -954,6 +951,7 @@ void emu_reset(void)
     reset_run_state();
     gui_debug_sync_session();
     set_debug_start_state();
+    return true;
 }
 
 bool emu_cdrom_playlist_load(const char* path, bool* floppies)
@@ -2469,6 +2467,7 @@ static void reset_run_state(void)
     reset_buffers();
     emu_audio_reset();
     rewind_reset();
+    runahead_reset();
 }
 
 static const char* get_savestates_dir(void)
