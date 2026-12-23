@@ -26408,7 +26408,8 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "folder = C:\\\n"
         "\n"
         "[run]\n"
-        "exe = D:\\TORNADO.CD\\AMP\\AMP.EXE\n"
+        "exe = D:\\GO.BAT\n"
+        "args = C:\n"
         "\n"
         "[machine]\n"
         "ram_mb = 16\n"
@@ -26417,12 +26418,7 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "midi = mt32\n"
         "\n"
         "[dos]\n"
-        "memory = umb\n"
-        "\n"
-        "[autoexec]\n"
-        "D:\n"
-        "CD \\TORNADO.CD\n"
-        "LH CDPATCH C:\n" },
+        "memory = umb\n" },
     { "total_carnage", "Total Carnage",
         "[geardox]\n"
         "version = 1\n"
@@ -30491,6 +30487,9 @@ const GDOX_DB_Entry k_game_database_entries[] =
         "\n"
         "[run]\n"
         "exe = ZONE66.EXE\n"
+        "\n"
+        "[input]\n"
+        "mouse = none\n"
         "\n"
         "[pad1]\n"
         "mouse = off\n"

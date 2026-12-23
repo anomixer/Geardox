@@ -6,7 +6,8 @@ name = Tornado Operation Desert Storm
 folder = C:\
 
 [run]
-exe = D:\TORNADO.CD\AMP\AMP.EXE
+exe = D:\GO.BAT
+args = C:
 
 [machine]
 ram_mb = 16
@@ -16,8 +17,3 @@ midi = mt32
 
 [dos]
 memory = umb
-
-[autoexec]
-D:
-CD \TORNADO.CD
-LH CDPATCH C:
