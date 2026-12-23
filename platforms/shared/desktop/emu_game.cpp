@@ -1364,6 +1364,13 @@ static void notify_message(const GameDisk_Message& message, std::string& recogni
             gui_notify(gui_NotificationWarning, ICON_MD_VIDEOGAME_ASSET, message.title.c_str(), message.detail.c_str(), NULL,
                 gui_NotificationDurationLong);
             break;
+        case GAME_DISK_MESSAGE_UNRECOGNISED:
+        {
+            std::string detail = message.detail + ",\nor choose it in Game > Game Files > Save Descriptor";
+            gui_notify(gui_NotificationInfo, ICON_MD_VIDEOGAME_ASSET, message.title.c_str(), detail.c_str(), NULL,
+                gui_NotificationDurationLong);
+            break;
+        }
         case GAME_DISK_MESSAGE_VOODOO_DRIVER:
         {
             std::string detail = message.detail.empty() ? std::string() : message.detail + "\n";

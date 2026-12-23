@@ -332,6 +332,7 @@ GameDisk::GameDisk()
     m_source_zip = false;
     m_source_image = false;
     m_database = false;
+    m_unrecognised = false;
     m_release_settings = false;
     m_withheld_settings = false;
     m_write_saves = false;
@@ -665,6 +666,7 @@ bool GameDisk::Open(const GameDisk_Found& found, const char* save_directory, con
         if (!m_base.Parse(path_join(found.path, (prompt ? name : program) + ".gdox").c_str(), text.data(), text.size()))
             return Fail("%s: %s", name.c_str(), m_base.GetError());
 
+        m_unrecognised = prompt;
         m_base_directory = ends_with_no_case(found.path.c_str(), ".zip") ? path_directory(found.path) :
             trim_trailing_separators(found.path);
     }
@@ -849,6 +851,7 @@ void GameDisk::Close()
     m_layout.clear();
     m_patches.clear();
     m_database = false;
+    m_unrecognised = false;
     m_release_settings = false;
     m_withheld_settings = false;
     m_msdos_path.clear();
@@ -1660,6 +1663,11 @@ bool GameDisk::IsFromDatabase() const
     return m_database;
 }
 
+bool GameDisk::IsUnrecognised() const
+{
+    return m_unrecognised;
+}
+
 bool GameDisk::HasReleaseSettings() const
 {
     return m_release_settings;
@@ -1876,6 +1884,14 @@ void GameDisk::GetMessages(std::vector<GameDisk_Message>* messages) const
         else if (HasWithheldSettings())
             message.detail += ", with the default sound settings";
 
+        messages->push_back(message);
+    }
+
+    if (m_unrecognised)
+    {
+        message.kind = GAME_DISK_MESSAGE_UNRECOGNISED;
+        message.title = "Game not recognised";
+        message.detail = "Type the name of its program at the DOS prompt";
         messages->push_back(message);
     }
 
