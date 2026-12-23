@@ -720,7 +720,7 @@ static void notify_fullscreen(void)
     if (hotkey[0] != 0)
         detail = std::string(hotkey) + " to leave";
 
-    if (!application_show_menu && (menu_hotkey[0] != 0))
+    if (!application_show_menu && !game_focus_is_on() && (menu_hotkey[0] != 0))
         detail += std::string(detail.empty() ? "" : "\n") + menu_hotkey + " to show the menu";
 
     if (notified && !detail.empty())

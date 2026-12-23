@@ -1665,7 +1665,8 @@ bool GameDisk::IsFromDatabase() const
 
 bool GameDisk::IsUnrecognised() const
 {
-    return m_unrecognised;
+    const GDOX_Game_Info& info = m_descriptor.GetInfo();
+    return m_unrecognised && info.exe.empty() && info.voodoo_exe.empty();
 }
 
 bool GameDisk::HasReleaseSettings() const
@@ -1887,7 +1888,7 @@ void GameDisk::GetMessages(std::vector<GameDisk_Message>* messages) const
         messages->push_back(message);
     }
 
-    if (m_unrecognised)
+    if (IsUnrecognised())
     {
         message.kind = GAME_DISK_MESSAGE_UNRECOGNISED;
         message.title = "Game not recognised";

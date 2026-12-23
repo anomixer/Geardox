@@ -49,6 +49,7 @@ static std::string builtin_error;
 static std::string fallback_error;
 
 static bool valid_id(int id);
+static bool is_same_game_disk(int id);
 static std::string get_working_path(const char* path);
 static std::string get_builtin_path(int system);
 static int get_builtin_system(const char* path);
@@ -214,7 +215,7 @@ bool emu_hard_disk_attach_prepared_image(int id, bool game)
     if (!emu_get_core()->AttachHardDisk(id, image, prepared_write_protected[id], prepared_working_paths[id].c_str()))
         return false;
 
-    game_disks[id] = game;
+    game_disks[id] = game || is_same_game_disk(id);
 
     if (game)
         return true;
@@ -392,7 +393,7 @@ bool emu_hard_disk_attach(int id, const char* path, bool write_protected)
         return false;
 
     config_emulator.hard_disk_write_protected[id] = write_protected ? 1 : 0;
-    game_disks[id] = false;
+    game_disks[id] = is_same_game_disk(id);
 
     if (!is_generated(id, path))
         config_push_recent_hard_disk(path);
@@ -639,6 +640,11 @@ void emu_hard_disk_take_write_backs(std::vector<FolderDisk_Result>* results)
 static bool valid_id(int id)
 {
     return (id >= 0) && (id < GDOX_MAX_HARD_DISKS);
+}
+
+static bool is_same_game_disk(int id)
+{
+    return game_disks[id] && emu_is_powered_on() && !emu_get_core()->IsHardDiskPending(id);
 }
 
 static std::string get_builtin_path(int system)

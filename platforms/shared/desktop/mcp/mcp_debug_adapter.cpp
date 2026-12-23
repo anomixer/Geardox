@@ -223,6 +223,9 @@ json DebugAdapter::Reset(const std::string& boot, const json& stop_at_start)
     emu_resume();
     emu_reset();
 
+    if (emu_game_is_detached())
+        return {{"error", std::string("The game can't close: ") + emu_game_get_error()}};
+
     if (emu_get_start_paused() && !config_debug.debug)
         emu_pause();
 

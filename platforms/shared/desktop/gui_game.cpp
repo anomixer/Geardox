@@ -225,7 +225,7 @@ static void boot_to(int target, int program)
     if (switching && !emu_game_set_program(program))
         return;
 
-    if ((switching || emu_game_needs_restart() || emu_game_is_detached()) && emu_game_get_found(&found))
+    if ((switching || emu_game_needs_restart()) && emu_game_get_found(&found))
     {
         next_target = target;
         next_program = switching ? -1 : emu_game_get_program();

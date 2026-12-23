@@ -123,14 +123,15 @@ void gui_network_popups(void)
     if (ImGui::BeginPopupModal("Network Card", NULL, ImGuiWindowFlags_AlwaysAutoResize))
     {
         ImGui::Text("This machine has no network card.");
-        ImGui::Text("Add the NE2000 to %s and reset?", emu_game_is_open() ? emu_game_get_name() : "this machine");
+        ImGui::Text("Add the NE2000 to %s and reset?", emu_game_is_open() && !emu_game_is_detached() ?
+            emu_game_get_name() : "this machine");
         ImGui::NewLine();
         ImGui::Separator();
 
         if (ImGui::Button("Add and Reset", ImVec2(140, 0)))
         {
             gui_close_popup();
-            config_Machine* machine = emu_game_get_machine();
+            config_Machine* machine = emu_game_is_detached() ? &config_machine : emu_game_get_machine();
             machine->network_card = GDOX_NETWORK_CARD_NE2000;
             emu_apply_machine_settings();
 

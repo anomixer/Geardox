@@ -1810,37 +1810,40 @@ bool GeardoxCore::HasHardDisks()
 
 void GeardoxCore::ApplyHardDisks()
 {
-    for (int i = 0; IsValidPointer(m_ide) && (i < GDOX_MAX_HARD_DISKS); i++)
+    for (int i = 0; i < GDOX_MAX_HARD_DISKS; i++)
+        ApplyHardDisk(i);
+}
+
+void GeardoxCore::ApplyHardDisk(int id)
+{
+    if (!IsValidPointer(m_ide) || !IsHardDiskPending(id))
+        return;
+
+    if (!CloseHardDisk(id))
     {
-        if (!m_hard_disk_pending[i])
-            continue;
-
-        if (!CloseHardDisk(i))
-        {
-            Error("Hard disk %d stays attached until its changes are saved", i);
-            continue;
-        }
-
-        m_hard_disk_pending[i] = false;
-
-        if (IsValidPointer(m_pending_folder_disks[i]))
-        {
-            FolderDisk* disk = m_pending_folder_disks[i];
-            InitPointer(m_pending_folder_disks[i]);
-            AttachFolderDisk(i, disk);
-        }
-        else if (IsValidPointer(m_pending_images[i]))
-        {
-            HardDiskImage* image = m_pending_images[i];
-            InitPointer(m_pending_images[i]);
-
-            if (m_ide->GetDisk(i)->Attach(image))
-                MarkHardDisk(i);
-        }
-        else if (!m_hard_disk_paths[i].empty() && m_ide->GetDisk(i)->Attach(m_hard_disk_paths[i].c_str(),
-            m_hard_disk_write_protected[i], m_hard_disk_working_paths[i].c_str()))
-            MarkHardDisk(i);
+        Error("Hard disk %d stays attached until its changes are saved", id);
+        return;
     }
+
+    m_hard_disk_pending[id] = false;
+
+    if (IsValidPointer(m_pending_folder_disks[id]))
+    {
+        FolderDisk* disk = m_pending_folder_disks[id];
+        InitPointer(m_pending_folder_disks[id]);
+        AttachFolderDisk(id, disk);
+    }
+    else if (IsValidPointer(m_pending_images[id]))
+    {
+        HardDiskImage* image = m_pending_images[id];
+        InitPointer(m_pending_images[id]);
+
+        if (m_ide->GetDisk(id)->Attach(image))
+            MarkHardDisk(id);
+    }
+    else if (!m_hard_disk_paths[id].empty() && m_ide->GetDisk(id)->Attach(m_hard_disk_paths[id].c_str(),
+        m_hard_disk_write_protected[id], m_hard_disk_working_paths[id].c_str()))
+        MarkHardDisk(id);
 }
 
 bool GeardoxCore::KeyPressed(GDOX_Keys key)

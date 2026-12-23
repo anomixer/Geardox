@@ -369,6 +369,7 @@ bool emu_game_close(bool force)
         return true;
 
     GeardoxCore* core = emu_get_core();
+    bool detached = emu_game_is_detached();
 
     for (int i = 0; !force && (i < GDOX_MAX_HARD_DISKS); i++)
     {
@@ -406,8 +407,8 @@ bool emu_game_close(bool force)
         emu_power_off();
     }
 
-    if (!force)
-        core->ApplyHardDisks();
+    if (!force && detached)
+        core->ApplyHardDisk(0);
 
     auto_state_session = false;
 
@@ -1242,8 +1243,8 @@ bool emu_game_set_program(int program)
 
 bool emu_game_needs_restart(void)
 {
-    return emu_game_is_open() && !emu_game_is_detached() &&
-        disk.NeedsRestart(emu_get_core()->GetPendingMachineConfig());
+    return emu_game_is_open() && (emu_game_is_detached() ||
+        disk.NeedsRestart(emu_get_core()->GetPendingMachineConfig()));
 }
 
 bool emu_game_is_detached(void)
@@ -1259,14 +1260,14 @@ bool emu_game_close_detached(void)
     GeardoxCore* core = emu_get_core();
     std::string name = disk.GetName();
     GDOX_Boot_Device device = core->GetBootDevice();
-    bool chosen = device != (disk.GetDescriptor().GetInfo().boot_floppy ? GDOX_BOOT_DEVICE_FLOPPY_0 :
-        GDOX_BOOT_DEVICE_HARD_DISK);
 
     if (!emu_game_close())
+    {
+        gui_notify(gui_NotificationError, NULL, ("Unable to close " + name).c_str(), error_text.c_str());
         return false;
+    }
 
-    if (chosen)
-        core->SetBootDevice(device);
+    core->SetBootDevice(device);
 
     gui_notify(gui_NotificationInfo, ICON_MD_EJECT, (name + " closed").c_str(), "Its hard disk was detached");
     return true;
