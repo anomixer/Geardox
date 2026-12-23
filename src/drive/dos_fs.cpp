@@ -414,7 +414,7 @@ std::string dos_fs_join(const std::string& base, const std::string& name)
 std::string dos_fs_config_header(bool msdos, int version)
 {
     if (!msdos)
-        return "SWITCHES=/F\r\nLASTDRIVE=Z\r\nBREAK=OFF\r\n";
+        return "SWITCHES=/F\r\nLASTDRIVE=Z\r\nBREAK=OFF\r\nSTACKS=8,512\r\n";
 
     return version >= 600 ? "SWITCHES=/F\r\nLASTDRIVE=Z\r\n" : "LASTDRIVE=Z\r\n";
 }
