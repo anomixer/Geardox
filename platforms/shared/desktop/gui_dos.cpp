@@ -260,7 +260,8 @@ static void menu_msdos(bool loading)
     {
         ImGui::BeginTooltip();
         ImGui::Text("Your MS-DOS 5.0 to 6.22 Setup disks, any language.");
-        ImGui::Text("A disk image or a ZIP of them.");
+        ImGui::Text("Choose one disk image or a ZIP of them.");
+        ImGui::Text("The other images are found in the same folder.");
         ImGui::Text("Games and the built-in disk boot it unless set to FreeDOS.");
         ImGui::EndTooltip();
     }

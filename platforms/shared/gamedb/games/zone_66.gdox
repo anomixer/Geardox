@@ -11,6 +11,9 @@ memory = none
 [run]
 exe = ZONE66.EXE
 
+[input]
+mouse = none
+
 [pad1]
 mouse = off
 a = space

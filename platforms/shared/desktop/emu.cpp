@@ -111,6 +111,7 @@ static int cdrom_playlist_index = -1;
 static int cmos_model = -1;
 static std::string key_map_path;
 static std::string global_key_map_path;
+static std::string key_map_game_keys;
 
 static void load_media_thread_func(void);
 static void reset_mcp_audio(void);
@@ -890,6 +891,9 @@ bool emu_power_on(bool starting_game)
     if (!IsValidPointer(geardox) || loading_state.load() != Loading_State_None)
         return false;
 
+    if (emu_game_is_detached() && !emu_game_close_detached())
+        return false;
+
     gui_debug_trace_logger_reset("power");
     sync_cmos();
     geardox->SetHardDiskMarkFolder(emu_get_save_folder(Save_Folder_Disks, NULL).c_str());
@@ -921,10 +925,21 @@ void emu_power_off(void)
     update_savestates_data();
 }
 
-void emu_reset(void)
+bool emu_reset(void)
 {
     if (!IsValidPointer(geardox))
-        return;
+        return false;
+
+    bool powered = emu_is_powered_on();
+
+    if (emu_game_is_detached())
+    {
+        if (!emu_game_close_detached())
+            return false;
+
+        if (powered)
+            return emu_power_on();
+    }
 
     gui_debug_trace_logger_reset("reset");
     sync_cmos();
@@ -936,6 +951,7 @@ void emu_reset(void)
     reset_run_state();
     gui_debug_sync_session();
     set_debug_start_state();
+    return true;
 }
 
 bool emu_cdrom_playlist_load(const char* path, bool* floppies)
@@ -2451,6 +2467,7 @@ static void reset_run_state(void)
     reset_buffers();
     emu_audio_reset();
     rewind_reset();
+    runahead_reset();
 }
 
 static const char* get_savestates_dir(void)
@@ -2582,13 +2599,14 @@ static void update_key_map(void)
     std::string title;
     std::string path = get_key_map_path(&title);
     std::string global_path = get_global_key_map_path();
+    const char* game_keys = emu_game_get_keys();
     KeyMap* key_map = geardox->GetKeyMap();
     KeyMapper* mapper = geardox->GetKeyMapper();
     std::string error;
 
     mapper->SetTitle(title.c_str());
 
-    if ((path == key_map_path) && (global_path == global_key_map_path))
+    if ((path == key_map_path) && (global_path == global_key_map_path) && (key_map_game_keys == game_keys))
         return;
 
     save_key_map();
@@ -2605,11 +2623,23 @@ static void update_key_map(void)
     }
 
     if (path == key_map_path)
+    {
+        if (key_map_game_keys != game_keys)
+        {
+            key_map_game_keys = game_keys;
+
+            if (!key_map->SetLayer(GDOX_KEY_MAP_GAME, game_keys, &error))
+                key_map->ClearLayer(GDOX_KEY_MAP_GAME);
+        }
+
         return;
+    }
 
+    mapper->Close();
     key_map_path = path;
+    key_map_game_keys = game_keys;
 
-    if (!key_map->LoadFiles(path.c_str(), emu_game_get_keys(), &error))
+    if (!key_map->LoadFiles(path.c_str(), game_keys, &error))
     {
         Log("Ignoring the key map %s: %s", path.c_str(), error.c_str());
         gui_notify(gui_NotificationError, ICON_MD_KEYBOARD, "Key map ignored", error.c_str(), "key_map");

@@ -139,6 +139,7 @@ public:
     bool DetachHardDisk(int id, bool force = false);
     bool FlushHardDisks();
     bool IsHardDiskPending(int id) const;
+    void ApplyHardDisk(int id);
     const char* GetPendingHardDiskPath(int id) const;
     bool IsPendingHardDiskWriteProtected(int id) const;
     u32 GetHardDiskStateChanges() const;

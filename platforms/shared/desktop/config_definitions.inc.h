@@ -233,7 +233,7 @@ static inline void process(config_Operation operation)
     CONFIG_INT_RANGE("Emulator", "SaveSlot", config_emulator.save_slot, 0, 0, 4);
     CONFIG_BOOL("Emulator", "StartPaused", config_emulator.start_paused, false);
     CONFIG_BOOL("Emulator", "PowerOnAtStartup", config_emulator.power_on_startup, true);
-    CONFIG_BOOL("Emulator", "PauseWhenInactive", config_emulator.pause_when_inactive, true);
+    CONFIG_BOOL("Emulator", "PauseWhenInactive", config_emulator.pause_when_inactive, false);
     CONFIG_BOOL("Emulator", "PreloadCDROM", config_emulator.preload_cdrom, false);
     CONFIG_BOOL("Emulator", "Dynarec", config_emulator.dynarec, true);
     CONFIG_BOOL("Emulator", "BIOSBootMenu", config_emulator.bios_boot_menu, false);

@@ -49,7 +49,8 @@ enum GameDisk_Message_Kind
     GAME_DISK_MESSAGE_VOODOO,
     GAME_DISK_MESSAGE_VOODOO_DRIVER,
     GAME_DISK_MESSAGE_MACHINE,
-    GAME_DISK_MESSAGE_RESOURCE
+    GAME_DISK_MESSAGE_RESOURCE,
+    GAME_DISK_MESSAGE_UNRECOGNISED
 };
 
 struct GameDisk_Message
@@ -121,6 +122,7 @@ public:
     void GetMessages(std::vector<GameDisk_Message>* messages) const;
     const char* GetError() const;
     bool IsFromDatabase() const;
+    bool IsUnrecognised() const;
     bool HasReleaseSettings() const;
     bool HasWithheldSettings() const;
     void SetProgram(int program);
@@ -171,6 +173,7 @@ private:
     std::string m_source_lock;
     int m_machine_slot;
     std::string m_overrides_path;
+    std::string m_invalid_settings;
     std::string m_source;
     bool m_source_zip;
     bool m_source_image;
@@ -180,6 +183,7 @@ private:
     std::vector<FatImage_Rule> m_layout;
     std::vector<GameDatabase_Patch> m_patches;
     bool m_database;
+    bool m_unrecognised;
     bool m_release_settings;
     bool m_withheld_settings;
     std::string m_msdos_path;

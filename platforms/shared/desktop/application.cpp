@@ -91,6 +91,7 @@ static void request_quit(void);
 static void sdl_events_app(const SDL_Event* event);
 static void handle_mouse_cursor(void);
 static void handle_menu(void);
+static void notify_fullscreen(void);
 static void handle_window_resizable(void);
 static void handle_title(void);
 static void handle_single_instance(void);
@@ -280,6 +281,7 @@ void application_mainloop(void)
 
         handle_mouse_cursor();
         handle_menu();
+        notify_fullscreen();
         handle_window_resizable();
         handle_title();
         handle_single_instance();
@@ -701,6 +703,29 @@ static void handle_menu(void)
         application_show_menu = config_emulator.always_show_menu;
     else
         application_show_menu = true;
+}
+
+static void notify_fullscreen(void)
+{
+    static bool notified = false;
+
+    if (config_emulator.fullscreen == notified)
+        return;
+
+    notified = config_emulator.fullscreen;
+    const char* hotkey = config_hotkeys[config_HotkeyIndex_Fullscreen].str;
+    const char* menu_hotkey = config_hotkeys[config_HotkeyIndex_ShowMainMenu].str;
+    std::string detail;
+
+    if (hotkey[0] != 0)
+        detail = std::string(hotkey) + " to leave";
+
+    if (!application_show_menu && !game_focus_is_on() && (menu_hotkey[0] != 0))
+        detail += std::string(detail.empty() ? "" : "\n") + menu_hotkey + " to show the menu";
+
+    if (notified && !detail.empty())
+        gui_notify(gui_NotificationInfo, ICON_MD_FULLSCREEN, "Fullscreen", detail.c_str(), "fullscreen",
+            gui_NotificationDurationLong);
 }
 
 static void handle_window_resizable(void)

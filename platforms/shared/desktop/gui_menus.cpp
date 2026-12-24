@@ -313,6 +313,7 @@ static void menu_geardox(void)
                 ImGui::BeginTooltip();
                 ImGui::Text("Reduces input lag by speculatively running extra frames each update.");
                 ImGui::Text("Every frame multiplies CPU cost, so use the lowest value that feels right.");
+                ImGui::Text("Lowered while the computer can't keep full speed with it.");
                 ImGui::Text("Ignored while fast-forwarding or using the debugger.");
                 ImGui::EndTooltip();
             }

@@ -136,17 +136,22 @@ static void menu_boot(bool enabled)
     GameDisk* disk = emu_game_get_disk();
     const GDOX_Game_Info& info = disk->GetDescriptor().GetInfo();
     int target = emu_game_get_target();
-    bool game = target == GDOX_GAME_TARGET_GAME;
+    bool unrecognised = disk->IsUnrecognised();
+    bool game = target == GDOX_GAME_TARGET_GAME && !unrecognised;
+    bool prompt = target == GDOX_GAME_TARGET_PROMPT || (target == GDOX_GAME_TARGET_GAME && unrecognised);
     bool voodoo = disk->HasVoodooProgram();
     bool chosen = emu_game_get_program() == GDOX_GAME_PROGRAM_VOODOO;
     int source = voodoo && !chosen ? emu_game_get_source("run", "program") : (int)Emu_Game_Source_User;
     bool pushed = gui_push_game_source_color(source);
 
-    if (ImGui::MenuItem("Game", program_name(info.exe).c_str(), game && !disk->UsesVoodooExe()))
+    if (ImGui::MenuItem("Game", program_name(info.exe).c_str(), game && !disk->UsesVoodooExe(), !unrecognised))
         boot_to(GDOX_GAME_TARGET_GAME, voodoo ? (int)GDOX_GAME_PROGRAM_GAME : -1);
 
     if (pushed)
         ImGui::PopStyleColor();
+
+    if (unrecognised && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+        ImGui::SetTooltip("Geardox doesn't know this game's program.\nChoose it in Game Files > Save Descriptor.");
 
     if (voodoo && ImGui::IsItemHovered())
     {
@@ -203,7 +208,7 @@ static void menu_boot(bool enabled)
         ImGui::SetTooltip("%s", emu_game_has_setup() ? "Runs the game's setup for its sound card or controls.\n"
             "Ends at the DOS prompt." : "The game descriptor names no setup program.");
 
-    if (ImGui::MenuItem("DOS Prompt", NULL, target == GDOX_GAME_TARGET_PROMPT))
+    if (ImGui::MenuItem("DOS Prompt", NULL, prompt))
         boot_to(GDOX_GAME_TARGET_PROMPT, -1);
 
     if (ImGui::IsItemHovered())

@@ -888,11 +888,11 @@ std::string GdbTarget::Monitor(const std::string& command)
         text = emu_dev_relaunch() ? "relaunching the game\n" : "no game is open\n";
     else if (name == "reset")
     {
-        m_resume_on_detach = true;
         emu_debug_override_start(true);
-        emu_reset();
+        bool reset = emu_reset();
         emu_debug_clear_start_override();
-        text = "reset\n";
+        m_resume_on_detach = m_resume_on_detach || reset;
+        text = reset ? "reset\n" : "unable to reset\n";
     }
     else if (name == "screen")
     {

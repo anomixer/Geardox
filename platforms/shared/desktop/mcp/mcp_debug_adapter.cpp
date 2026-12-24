@@ -220,8 +220,18 @@ json DebugAdapter::Reset(const std::string& boot, const json& stop_at_start)
 
     m_core->SetBootDevice((GDOX_Boot_Device)device);
     OverrideStart(stop_at_start);
+    bool paused = emu_is_paused();
     emu_resume();
-    emu_reset();
+
+    if (!emu_reset())
+    {
+        if (paused)
+            emu_pause();
+
+        json error = {{"error", std::string("Unable to reset. ") + (emu_game_is_open() ? emu_game_get_error() : "")}};
+        FinishStart(stop_at_start, error);
+        return error;
+    }
 
     if (emu_get_start_paused() && !config_debug.debug)
         emu_pause();

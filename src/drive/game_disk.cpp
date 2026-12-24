@@ -332,6 +332,7 @@ GameDisk::GameDisk()
     m_source_zip = false;
     m_source_image = false;
     m_database = false;
+    m_unrecognised = false;
     m_release_settings = false;
     m_withheld_settings = false;
     m_write_saves = false;
@@ -665,6 +666,7 @@ bool GameDisk::Open(const GameDisk_Found& found, const char* save_directory, con
         if (!m_base.Parse(path_join(found.path, (prompt ? name : program) + ".gdox").c_str(), text.data(), text.size()))
             return Fail("%s: %s", name.c_str(), m_base.GetError());
 
+        m_unrecognised = prompt;
         m_base_directory = ends_with_no_case(found.path.c_str(), ".zip") ? path_directory(found.path) :
             trim_trailing_separators(found.path);
     }
@@ -735,6 +737,7 @@ bool GameDisk::Open(const GameDisk_Found& found, const char* save_directory, con
         if (MediaFile::Exists(m_overrides_path.c_str()) && !m_overrides.Load(m_overrides_path.c_str()))
         {
             Log("Ignoring the game settings %s: %s", m_overrides_path.c_str(), m_overrides.GetError());
+            m_invalid_settings = m_overrides.GetError();
             m_overrides.Clear();
         }
     }
@@ -839,6 +842,7 @@ void GameDisk::Close()
     m_key.clear();
     m_folder.clear();
     m_overrides_path.clear();
+    m_invalid_settings.clear();
     m_source.clear();
     m_source_zip = false;
     m_source_image = false;
@@ -847,6 +851,7 @@ void GameDisk::Close()
     m_layout.clear();
     m_patches.clear();
     m_database = false;
+    m_unrecognised = false;
     m_release_settings = false;
     m_withheld_settings = false;
     m_msdos_path.clear();
@@ -1659,6 +1664,12 @@ bool GameDisk::IsFromDatabase() const
     return m_database;
 }
 
+bool GameDisk::IsUnrecognised() const
+{
+    const GDOX_Game_Info& info = m_descriptor.GetInfo();
+    return m_unrecognised && info.exe.empty() && info.voodoo_exe.empty();
+}
+
 bool GameDisk::HasReleaseSettings() const
 {
     return m_release_settings;
@@ -1878,6 +1889,14 @@ void GameDisk::GetMessages(std::vector<GameDisk_Message>* messages) const
         messages->push_back(message);
     }
 
+    if (IsUnrecognised())
+    {
+        message.kind = GAME_DISK_MESSAGE_UNRECOGNISED;
+        message.title = "Game not recognised";
+        message.detail = "Type the name of its program at the DOS prompt";
+        messages->push_back(message);
+    }
+
     if (GetLeftOut() != 0)
     {
         message.kind = GAME_DISK_MESSAGE_LEFT_OUT;
@@ -1891,6 +1910,14 @@ void GameDisk::GetMessages(std::vector<GameDisk_Message>* messages) const
         message.kind = GAME_DISK_MESSAGE_STARTUP;
         message.title = "Your " + m_merged[i] + " changes now apply to its new version";
         message.detail = GetDosFolder();
+        messages->push_back(message);
+    }
+
+    if (!m_invalid_settings.empty())
+    {
+        message.kind = GAME_DISK_MESSAGE_RESOURCE;
+        message.title = "Ignoring the game's saved settings";
+        message.detail = m_invalid_settings;
         messages->push_back(message);
     }
 

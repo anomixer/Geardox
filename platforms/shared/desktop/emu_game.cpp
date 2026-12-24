@@ -77,6 +77,7 @@ static std::string saves_path;
 static std::map<std::string, Save_Report> save_reports;
 static std::string last_report;
 static const FolderDisk_Result k_no_result = FolderDisk_Result();
+static const int k_max_descriptor_warnings = 4;
 static bool game_cdrom = false;
 static std::string floppy_lists[2];
 static std::string cdrom_list;
@@ -94,10 +95,12 @@ static const char* const k_game_keys[][2] = {
     { "sound", "midi" }, { "sound", "midi_out" }, { "sound", "midi_port" }, { "sound", "mt32_model" },
     { "input", "mouse" }, { "input", "joystick" } };
 
+static bool is_cdrom_replaced(void);
 static const std::vector<std::pair<std::string, std::string> >& get_game_keys(void);
 static bool same_overrides(const GameDescriptor& a, const GameDescriptor& b);
 static void notify_saved(void);
 static void notify_shadowed(void);
+static void notify_descriptor_warnings(const GameDescriptor& descriptor, const char* path, const char* title);
 static void overlay_settings(config_Machine* machine, const GDOX_Machine_Settings& game);
 static void update_machines(void);
 static void apply_game_settings(void);
@@ -319,6 +322,8 @@ bool emu_game_start(bool auto_state, std::string& summary)
     for (size_t i = 0; i < messages.size(); i++)
         notify_message(messages[i], recognition);
 
+    notify_descriptor_warnings(disk.GetDescriptor(), disk.GetDescriptorPath(), "Part of the game descriptor was ignored");
+    notify_descriptor_warnings(disk.GetOverrides(), disk.GetSettingsPath(), "Part of the game's saved settings was ignored");
     notify_shadowed();
     emu_set_native_resolution(config_video.native_resolution);
     std::string shader = disk.GetDescriptor().Get("video", "shader");
@@ -402,6 +407,9 @@ bool emu_game_close(bool force)
         emu_power_off();
     }
 
+    if (!force)
+        emu_hard_disk_apply_detached_game_disks();
+
     auto_state_session = false;
 
     for (int i = 0; i < GDOX_MAX_HARD_DISKS; i++)
@@ -422,7 +430,7 @@ bool emu_game_close(bool force)
             return false;
     }
 
-    if (game_cdrom)
+    if (game_cdrom && !is_cdrom_replaced())
     {
         emu_eject_media();
         emu_cdrom_playlist_clear();
@@ -1235,7 +1243,34 @@ bool emu_game_set_program(int program)
 
 bool emu_game_needs_restart(void)
 {
-    return emu_game_is_open() && disk.NeedsRestart(emu_get_core()->GetPendingMachineConfig());
+    return emu_game_is_open() && (emu_game_is_detached() ||
+        disk.NeedsRestart(emu_get_core()->GetPendingMachineConfig()));
+}
+
+bool emu_game_is_detached(void)
+{
+    return emu_game_is_open() && !preparing && !emu_hard_disk_is_game(0);
+}
+
+bool emu_game_close_detached(void)
+{
+    if (!emu_game_is_detached())
+        return false;
+
+    GeardoxCore* core = emu_get_core();
+    std::string name = disk.GetName();
+    GDOX_Boot_Device device = core->GetBootDevice();
+
+    if (!emu_game_close())
+    {
+        gui_notify(gui_NotificationError, NULL, ("Unable to close " + name).c_str(), error_text.c_str());
+        return false;
+    }
+
+    core->SetBootDevice(device);
+
+    gui_notify(gui_NotificationInfo, ICON_MD_EJECT, (name + " closed").c_str(), "Its hard disk was detached");
+    return true;
 }
 
 GameDisk* emu_game_get_disk(void)
@@ -1285,6 +1320,27 @@ void emu_game_list_programs(const char* folder, std::vector<std::string>* progra
     std::sort(programs->begin(), programs->end());
 }
 
+static void notify_descriptor_warnings(const GameDescriptor& descriptor, const char* path, const char* title)
+{
+    int count = descriptor.GetWarningCount();
+    std::string detail;
+
+    for (int i = 0; i < count; i++)
+    {
+        Log("%s: %s", path, descriptor.GetWarning(i));
+
+        if (i < k_max_descriptor_warnings)
+            detail += std::string(i > 0 ? "\n" : "") + descriptor.GetWarning(i);
+    }
+
+    if (count > k_max_descriptor_warnings)
+        detail += format_string("\nand %d more", count - k_max_descriptor_warnings);
+
+    if (count > 0)
+        gui_notify(gui_NotificationWarning, ICON_MD_VIDEOGAME_ASSET, title, detail.c_str(), NULL,
+            gui_NotificationDurationLong);
+}
+
 static void notify_message(const GameDisk_Message& message, std::string& recognition)
 {
     switch (message.kind)
@@ -1309,6 +1365,13 @@ static void notify_message(const GameDisk_Message& message, std::string& recogni
             gui_notify(gui_NotificationWarning, ICON_MD_VIDEOGAME_ASSET, message.title.c_str(), message.detail.c_str(), NULL,
                 gui_NotificationDurationLong);
             break;
+        case GAME_DISK_MESSAGE_UNRECOGNISED:
+        {
+            std::string detail = message.detail + ",\nor choose it in Game > Game Files > Save Descriptor";
+            gui_notify(gui_NotificationInfo, ICON_MD_VIDEOGAME_ASSET, message.title.c_str(), detail.c_str(), NULL,
+                gui_NotificationDurationLong);
+            break;
+        }
         case GAME_DISK_MESSAGE_VOODOO_DRIVER:
         {
             std::string detail = message.detail.empty() ? std::string() : message.detail + "\n";
@@ -1768,4 +1831,23 @@ static const Save_Report* find_report(void)
     std::string key = emu_game_is_open() ? std::string(disk.GetSourcePath()) + "|" + disk.GetName() : last_report;
     std::map<std::string, Save_Report>::const_iterator it = save_reports.find(key);
     return it == save_reports.end() ? NULL : &it->second;
+}
+
+static bool is_cdrom_replaced(void)
+{
+    Media* media = emu_get_core()->GetMedia();
+
+    if (!media->IsReady())
+        return false;
+
+    const std::vector<std::string>& cds = disk.GetCdRoms();
+    std::string path = trim_trailing_separators(media->GetFilePath());
+
+    for (size_t i = 0; i < cds.size(); i++)
+    {
+        if (trim_trailing_separators(cds[i]) == path)
+            return false;
+    }
+
+    return true;
 }
