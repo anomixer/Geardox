@@ -484,23 +484,37 @@ static void draw_debug_registers(I386* cpu, const I386_State& state)
 
     draw_section_title("MODEL-SPECIFIC REGISTERS");
 
-    static const char* k_msr_names[I386_MSR_COUNT] =
+    static const struct { u16 index; const char* name; } k_msrs[] =
     {
-        "MC ADDRESS", "MC TYPE", "TR1", NULL, "TR2", "TR3", "TR4", "TR5", "TR6", "TR7", NULL, "TR9", "TR10", "TR11",
-        "TR12", NULL, "TSC", "CESR", "CTR0", "CTR1"
+        { 0x00, "MC ADDRESS" }, { 0x01, "MC TYPE" }, { 0x02, "TR1" }, { 0x04, "TR2" }, { 0x05, "TR3" },
+        { 0x06, "TR4" }, { 0x07, "TR5" }, { 0x08, "TR6" }, { 0x09, "TR7" }, { 0x0B, "TR9" }, { 0x0C, "TR10" },
+        { 0x0D, "TR11" }, { 0x0E, "TR12" }, { 0x10, "TSC" }, { 0x11, "CESR" }, { 0x12, "CTR0" }, { 0x13, "CTR1" },
+        { 0x1B, "APIC BASE" }, { 0x2A, "POWER ON" }, { 0x33, "TEST CTL" }, { 0x88, "L2 DATA 0" },
+        { 0x89, "L2 DATA 1" }, { 0x8A, "L2 DATA 2" }, { 0x8B, "UPDATE SIG" }, { 0xC1, "PERFCTR0" },
+        { 0xC2, "PERFCTR1" }, { 0xFE, "MTRR CAP" }, { 0x116, "L2 ADDRESS" }, { 0x118, "L2 ECC" }, { 0x119, "L2 CTL" },
+        { 0x11B, "L2 BUSY" }, { 0x11E, "L2 CTL3" }, { 0x186, "EVNTSEL0" }, { 0x187, "EVNTSEL1" },
+        { 0x1D9, "DEBUG CTL" }, { 0x1DB, "BRANCH FROM" }, { 0x1DC, "BRANCH TO" }, { 0x1DD, "INT FROM" },
+        { 0x1DE, "INT TO" }, { 0x1E0, "ROB CR" }, { 0x200, "MTRR BASE 0" }, { 0x201, "MTRR MASK 0" },
+        { 0x202, "MTRR BASE 1" }, { 0x203, "MTRR MASK 1" }, { 0x204, "MTRR BASE 2" }, { 0x205, "MTRR MASK 2" },
+        { 0x206, "MTRR BASE 3" }, { 0x207, "MTRR MASK 3" }, { 0x208, "MTRR BASE 4" }, { 0x209, "MTRR MASK 4" },
+        { 0x20A, "MTRR BASE 5" }, { 0x20B, "MTRR MASK 5" }, { 0x20C, "MTRR BASE 6" }, { 0x20D, "MTRR MASK 6" },
+        { 0x20E, "MTRR BASE 7" }, { 0x20F, "MTRR MASK 7" }, { 0x250, "MTRR 00000" }, { 0x258, "MTRR 80000" },
+        { 0x259, "MTRR A0000" }, { 0x268, "MTRR C0000" }, { 0x269, "MTRR C8000" }, { 0x26A, "MTRR D0000" },
+        { 0x26B, "MTRR D8000" }, { 0x26C, "MTRR E0000" }, { 0x26D, "MTRR E8000" }, { 0x26E, "MTRR F0000" },
+        { 0x26F, "MTRR F8000" }, { 0x2FF, "MTRR TYPE" }
     };
 
     if (ImGui::BeginTable("i386_msrs", 2, flags))
     {
-        for (u32 i = 0; i < I386_MSR_COUNT; i++)
+        for (size_t i = 0; i < sizeof(k_msrs) / sizeof(k_msrs[0]); i++)
         {
             u64 value = 0;
 
-            if (!IsValidPointer(k_msr_names[i]) || !cpu->PeekMSR(i, value))
+            if (!cpu->PeekMSR(k_msrs[i].index, value))
                 continue;
 
             ImGui::TableNextColumn();
-            ImGui::TextColored(violet, "%02Xh %-10s", i, k_msr_names[i]);
+            ImGui::TextColored(violet, "%3Xh %-11s", k_msrs[i].index, k_msrs[i].name);
             ImGui::SameLine();
             ImGui::Text("%08X%08X", (u32)(value >> 32), (u32)value);
         }

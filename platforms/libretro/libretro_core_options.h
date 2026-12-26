@@ -514,6 +514,9 @@ struct retro_core_option_v2_definition option_defs_us[] = {
             { "pentium_mmx_166", "Pentium MMX 166 (P55C 166 MHz)" },
             { "pentium_mmx_200", "Pentium MMX 200 (P55C 200 MHz)" },
             { "pentium_mmx_233", "Pentium MMX 233 (P55C 233 MHz)" },
+            { "pentium_ii_233", "Pentium II 233 (Klamath 233 MHz)" },
+            { "pentium_ii_266", "Pentium II 266 (Klamath 266 MHz)" },
+            { "pentium_ii_300", "Pentium II 300 (Klamath 300 MHz)" },
             { NULL, NULL },
         },
         "486dx2_66"
@@ -543,6 +546,8 @@ struct retro_core_option_v2_definition option_defs_us[] = {
             { "166",  "166 MHz" },
             { "200",  "200 MHz" },
             { "233",  "233 MHz" },
+            { "266",  "266 MHz" },
+            { "300",  "300 MHz" },
             { NULL, NULL },
         },
         "auto"

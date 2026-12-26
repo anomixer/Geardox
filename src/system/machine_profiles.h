@@ -22,8 +22,8 @@
 
 #include "../common/common.h"
 
-#define GDOX_MACHINE_RELEASE_ORDER_COUNT 15
-#define GDOX_MACHINE_CPU_SPEED_COUNT 16
+#define GDOX_MACHINE_RELEASE_ORDER_COUNT 18
+#define GDOX_MACHINE_CPU_SPEED_COUNT 18
 #define GDOX_MACHINE_RAM_SIZE_COUNT 8
 #define GDOX_MACHINE_FEATURE_LOCAL_BUS 0x01
 #define GDOX_MACHINE_FEATURE_PCI 0x02
@@ -84,6 +84,7 @@ const GDOX_Machine_Bus_Waits k_machine_bus_waits_p5_50 = GDOX_MACHINE_BUS_WAITS(
 const GDOX_Machine_Bus_Waits k_machine_bus_waits_p5_60 = GDOX_MACHINE_BUS_WAITS(60000000, 3, 2, 0, 3.5, 0.375, 0.75, 8);
 const GDOX_Machine_Bus_Waits k_machine_bus_waits_p5_66 = GDOX_MACHINE_BUS_WAITS(66666667, 3, 2, 0, 3.5, 0.375, 0.75, 8);
 const GDOX_Machine_Bus_Waits k_machine_bus_waits_p55_66 = GDOX_MACHINE_BUS_WAITS(66666667, 3, 2, 0, 3.5, 0.25, 0.75, 8);
+const GDOX_Machine_Bus_Waits k_machine_bus_waits_p6_66 = GDOX_MACHINE_BUS_WAITS(66666667, 3, 2, 0, 3.5, 0.125, 0.75, 8);
 
 const GDOX_Machine_Port_Wait k_machine_port_waits_386sx_20[GDOX_MACHINE_PORT_WAIT_BLOCKS] = GDOX_MACHINE_PORT_WAITS(20000000);
 const GDOX_Machine_Port_Wait k_machine_port_waits_386dx_33[GDOX_MACHINE_PORT_WAIT_BLOCKS] = GDOX_MACHINE_PORT_WAITS(33000000);
@@ -109,6 +110,8 @@ const GDOX_Machine_Bus_Timing k_machine_bus_p5_66 =
     GDOX_MACHINE_PCI_BUS_TIMING(k_machine_bus_waits_p5_66, k_machine_port_waits_p5_66, 66666667);
 const GDOX_Machine_Bus_Timing k_machine_bus_p55_66 =
     GDOX_MACHINE_PCI_BUS_TIMING(k_machine_bus_waits_p55_66, k_machine_port_waits_p5_66, 66666667);
+const GDOX_Machine_Bus_Timing k_machine_bus_p6_66 =
+    GDOX_MACHINE_PCI_BUS_TIMING(k_machine_bus_waits_p6_66, k_machine_port_waits_p5_66, 66666667);
 
 const GDOX_Machine_Memory_Map k_machine_memory_maps[GDOX_MACHINE_MAP_COUNT] =
 {
@@ -132,7 +135,10 @@ const GDOX_Machine_Profile k_machine_profiles[GDOX_MACHINE_COUNT] =
     { "Pentium 100", "pentium_100", "Generic Pentium 430FX", "1994", true, GDOX_MACHINE_CPU_PENTIUM, GDOX_MACHINE_FPU_INTEGRATED, 100000000, GDOX_MACHINE_MAP_32BIT, GDOX_MACHINE_FEATURE_PCI, k_machine_ram_pentium, 2, &k_machine_bus_p5_66, 66666667, 0x00000521 },
     { "Pentium MMX 166", "pentium_mmx_166", "Generic Pentium 430FX", "1997", true, GDOX_MACHINE_CPU_PENTIUM_MMX, GDOX_MACHINE_FPU_INTEGRATED, 166666667, GDOX_MACHINE_MAP_32BIT, GDOX_MACHINE_FEATURE_PCI, k_machine_ram_pentium, 2, &k_machine_bus_p55_66, 66666667, 0x00000543 },
     { "Pentium MMX 200", "pentium_mmx_200", "Generic Pentium 430FX", "1997", true, GDOX_MACHINE_CPU_PENTIUM_MMX, GDOX_MACHINE_FPU_INTEGRATED, 200000000, GDOX_MACHINE_MAP_32BIT, GDOX_MACHINE_FEATURE_PCI, k_machine_ram_pentium, 2, &k_machine_bus_p55_66, 66666667, 0x00000543 },
-    { "Pentium MMX 233", "pentium_mmx_233", "Generic Pentium 430FX", "1997", true, GDOX_MACHINE_CPU_PENTIUM_MMX, GDOX_MACHINE_FPU_INTEGRATED, 233333333, GDOX_MACHINE_MAP_32BIT, GDOX_MACHINE_FEATURE_PCI, k_machine_ram_pentium, 2, &k_machine_bus_p55_66, 66666667, 0x00000543 }
+    { "Pentium MMX 233", "pentium_mmx_233", "Generic Pentium 430FX", "1997", true, GDOX_MACHINE_CPU_PENTIUM_MMX, GDOX_MACHINE_FPU_INTEGRATED, 233333333, GDOX_MACHINE_MAP_32BIT, GDOX_MACHINE_FEATURE_PCI, k_machine_ram_pentium, 2, &k_machine_bus_p55_66, 66666667, 0x00000543 },
+    { "Pentium II 233", "pentium_ii_233", "Generic Pentium II 440FX", "1997", true, GDOX_MACHINE_CPU_PENTIUM_II, GDOX_MACHINE_FPU_INTEGRATED, 233333333, GDOX_MACHINE_MAP_32BIT, GDOX_MACHINE_FEATURE_PCI | GDOX_MACHINE_FEATURE_440FX, k_machine_ram_pentium, 2, &k_machine_bus_p6_66, 66666667, 0x00000634 },
+    { "Pentium II 266", "pentium_ii_266", "Generic Pentium II 440FX", "1997", true, GDOX_MACHINE_CPU_PENTIUM_II, GDOX_MACHINE_FPU_INTEGRATED, 266666667, GDOX_MACHINE_MAP_32BIT, GDOX_MACHINE_FEATURE_PCI | GDOX_MACHINE_FEATURE_440FX, k_machine_ram_pentium, 2, &k_machine_bus_p6_66, 66666667, 0x00000634 },
+    { "Pentium II 300", "pentium_ii_300", "Generic Pentium II 440FX", "1997", true, GDOX_MACHINE_CPU_PENTIUM_II, GDOX_MACHINE_FPU_INTEGRATED, 300000000, GDOX_MACHINE_MAP_32BIT, GDOX_MACHINE_FEATURE_PCI | GDOX_MACHINE_FEATURE_440FX, k_machine_ram_pentium, 2, &k_machine_bus_p6_66, 66666667, 0x00000634 }
 };
 
 // The ISA cards keep the model's VGA waits. The VL-Bus card's: reads at 16 bus clocks fit TOPBENCH's video RAM column
@@ -255,11 +261,12 @@ const GDOX_Machine_Model k_machine_release_order[GDOX_MACHINE_RELEASE_ORDER_COUN
     GDOX_MACHINE_386SX_20, GDOX_MACHINE_386DX_33, GDOX_MACHINE_486DX_33, GDOX_MACHINE_486SX_33, GDOX_MACHINE_486DX2_66,
     GDOX_MACHINE_486DX4_100, GDOX_MACHINE_PENTIUM_75, GDOX_MACHINE_PENTIUM_90, GDOX_MACHINE_PENTIUM_100,
     GDOX_MACHINE_PENTIUM_133, GDOX_MACHINE_PENTIUM_166, GDOX_MACHINE_PENTIUM_200,
-    GDOX_MACHINE_PENTIUM_MMX_166, GDOX_MACHINE_PENTIUM_MMX_200, GDOX_MACHINE_PENTIUM_MMX_233
+    GDOX_MACHINE_PENTIUM_MMX_166, GDOX_MACHINE_PENTIUM_MMX_200, GDOX_MACHINE_PENTIUM_MMX_233,
+    GDOX_MACHINE_PENTIUM_II_233, GDOX_MACHINE_PENTIUM_II_266, GDOX_MACHINE_PENTIUM_II_300
 };
 
 const int k_machine_cpu_speeds_mhz[GDOX_MACHINE_CPU_SPEED_COUNT] = { 16, 20, 25, 33, 40, 50, 60, 66, 75, 90, 100, 120, 133, 166, 200,
-    233 };
+    233, 266, 300 };
 const int k_machine_ram_sizes_mb[GDOX_MACHINE_RAM_SIZE_COUNT] = { 1, 2, 4, 8, 16, 32, 64, 128 };
 
 const GDOX_Machine_CPU_Info k_machine_cpus[GDOX_MACHINE_CPU_COUNT] =
@@ -271,7 +278,8 @@ const GDOX_Machine_CPU_Info k_machine_cpus[GDOX_MACHINE_CPU_COUNT] =
     { "80486DX4", true, 4, true, 0x00000480, 0x00000010, 32, 3, 16, true, true, false },
     { "Pentium", true, 5, true, 0x00000521, 0x00000010, 64, 1, 16, true, false, false },
     { "80486DX", true, 4, true, 0x00000404, 0x00000010, 32, 1, 8, false, false, false },
-    { "Pentium MMX", true, 5, true, 0x00000543, 0x00000010, 64, 1, 16, true, false, true }
+    { "Pentium MMX", true, 5, true, 0x00000543, 0x00000010, 64, 1, 16, true, false, true },
+    { "Pentium II", true, 6, true, 0x00000634, 0x00000010, 64, 1, 16, true, false, true }
 };
 
 static inline int find_machine_model(const char* key)

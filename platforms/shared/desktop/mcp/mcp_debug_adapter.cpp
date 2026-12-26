@@ -1459,7 +1459,7 @@ json DebugAdapter::GetI386Status()
         status["test_registers"] = json();
         json msrs = json::object();
 
-        for (u32 i = 0; i < I386_MSR_COUNT; i++)
+        for (u32 i = 0; i < I686_MSR_LIMIT; i++)
         {
             u64 value = 0;
 
