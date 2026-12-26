@@ -14,8 +14,8 @@
     },
     {
       "uri": "pentium_pci",
-      "title": "Pentium on a 430FX PCI Board — What MS-DOS Software Relies On",
-      "description": "The Pentium 75 to 200 models, CPUID, CR4, RDTSC and the MSRs, the U/V pairing timing, PCI configuration mechanism #1 on the 430FX and PIIX (PAM shadowing, DRAM, PIRQ, ELCR, CF9h, IDE timing), the PCI GD5446 and the SeaBIOS PCI image, with the MCP tools and trace filters that show them",
+      "title": "Pentium, Pentium MMX and Pentium II on PCI Boards — What MS-DOS Software Relies On",
+      "description": "The Pentium 75 to 200, Pentium MMX 166 to 233 and Pentium II 233 to 300 models, CPUID, CR4, RDTSC and the MSRs, MMX, the Pentium II instructions, the timing of each, PCI configuration mechanism #1 on the 430FX and PIIX and the 440FX and PIIX3 (PAM shadowing, DRAM, PIRQ, ELCR, CF9h, IDE timing), the PCI GD5446 and the SeaBIOS PCI image, with the MCP tools and trace filters that show them",
       "mimeType": "text/markdown"
     },
     {

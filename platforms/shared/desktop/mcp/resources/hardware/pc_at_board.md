@@ -2,7 +2,7 @@
 
 ## 1. Overview
 
-Geardox emulates an IBM PC/AT compatible. The 386 and 486 models are ISA boards with no chipset registers: a 386SX-20 (24 address lines, 16-bit bus), a 386DX-33, a 486DX-33, a 486SX-33, a 486DX2-66 (the default) and a 486DX4-100, the 486s with a VL-Bus. The Pentium 75, 90, 100, 133, 166 and 200 sit on a 430FX PCI board, described in the `pentium_pci` resource. Board timing comes from the 14.31818 MHz oscillator: the PIT counts at a twelfth of it (1,193,182 Hz) and ISA cycles run at about 8.33 MHz. The video card is an IBM CGA or EGA, a VGA, a Cirrus Logic CL-GD5428 (ISA, or VL-Bus on a 486) or a PCI CL-GD5446 on a Pentium, described in the `pc_video` resource. Auto picks the GD5428 ISA on a 386, the VL-Bus one on a 486 and the GD5446 on a Pentium.
+Geardox emulates an IBM PC/AT compatible. The 386 and 486 models are ISA boards with no chipset registers: a 386SX-20 (24 address lines, 16-bit bus), a 386DX-33, a 486DX-33, a 486SX-33, a 486DX2-66 (the default) and a 486DX4-100, the 486s with a VL-Bus. The Pentium 75, 90, 100, 133, 166 and 200 and the Pentium MMX 166, 200 and 233 sit on a 430FX PCI board, and the Pentium II 233, 266 and 300 on a 440FX one, described in the `pentium_pci` resource. Board timing comes from the 14.31818 MHz oscillator: the PIT counts at a twelfth of it (1,193,182 Hz) and ISA cycles run at about 8.33 MHz. The video card is an IBM CGA or EGA, a VGA, a Cirrus Logic CL-GD5428 (ISA, or VL-Bus on a 486) or a PCI CL-GD5446 on a Pentium, described in the `pc_video` resource. Auto picks the GD5428 ISA on a 386, the VL-Bus one on a 486 and the GD5446 on a Pentium.
 
 ---
 
@@ -14,11 +14,11 @@ Geardox emulates an IBM PC/AT compatible. The 386 and 486 models are ISA boards 
 | A0000h–BFFFFh | Video aperture | The video card's window, see the `pc_video` resource. Open bus (FFh) with no card |
 | C0000h–DFFFFh | Upper memory | Board RAM, with the card's VGA BIOS copied to C0000h (a CGA's BIOS goes to C8000h and nothing answers at C0000h). Locked at the end of POST, see §7 |
 | E0000h–FFFFFh | BIOS copy | Board RAM filled from the BIOS image at power on. Writable during POST, the F segment read-only once locked |
-| 100000h–top of RAM | Extended RAM | Absent with 1 MB of RAM. With a GD5428 (ISA or VL-Bus) and 16 MB or more, E00000h–FFFFFFh is a hole for the card's linear frame buffer and that RAM is lost. The PCI GD5446 maps its buffer at BAR0 instead |
+| 100000h–top of RAM | Extended RAM | Absent with 1 MB of RAM. On the AT boards, with a GD5428 (ISA or VL-Bus) and 16 MB or more, E00000h–FFFFFFh is a hole for the card's linear frame buffer and that RAM is lost. The PCI GD5446 maps its buffer at BAR0 instead |
 | Top of address space | System BIOS ROM | The pristine image, 64, 128 or 256 KB, ending at FFFFFFFFh (FFFFFFh on a 386SX) |
 
 - The CPU starts at FFFFFFF0h, in the ROM image at the top, and jumps into the copy below 1 MB.
-- A CPU reset (port 92h, triple fault) keeps RAM, the BIOS copy and A20 as they are. Only power on and the emulator's reset refill the copy.
+- A CPU reset (port 92h, triple fault) keeps RAM and the BIOS copy as they are, and opens A20 (§2.1). Only power on and the emulator's reset refill the copy.
 - The debugger shows main RAM as one region, the ROM image as "System BIOS" and the copy as "BIOS Copy".
 
 ### 2.1 A20 Gate

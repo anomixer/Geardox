@@ -38,7 +38,7 @@ Claude Code, Codex and GitHub Copilot CLI can also install the [Geardox plugin](
 
 **What it covers**:
 - Loading games from `.gdox` descriptors, folders and ZIPs, the built-in DOS disks, floppies, CD images and hard disks
-- Intel 80386, 486 and Pentium register, flag, mode, and segment descriptor inspection (real, protected, and VM86 modes) with the x87 FPU
+- Intel 80386, 486, Pentium, Pentium MMX and Pentium II register, flag, mode, and segment descriptor inspection (real, protected, and VM86 modes) with the x87 FPU
 - Linear, `SR:offset` and `selector:offset` addressing and translation through segmentation and paging
 - Setting execution, read, write, access, I/O port, range, interrupt and IRQ breakpoints
 - Stepping through code (into, over, out, frame, run-to)

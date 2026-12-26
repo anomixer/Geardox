@@ -2,7 +2,7 @@
 name: geardox-debugging
 description: >-
   Debug and trace MS-DOS PC games and software using the Geardox emulator MCP
-  server. Provides workflows for Intel 80386, 486 and Pentium CPU debugging,
+  server. Provides workflows for Intel 80386, 486, Pentium, Pentium MMX and Pentium II debugging,
   breakpoint management, hardware inspection, disassembly analysis, and
   execution tracing. Use when the user wants to debug a DOS game, trace code
   execution, inspect i386 registers, segment descriptors, paging or hardware
@@ -28,7 +28,7 @@ metadata:
 
 ## Overview
 
-Debug MS-DOS PC games and software using the Geardox emulator as an MCP server. Control execution (pause, step, breakpoints), inspect the Intel 80386, 486 and Pentium CPU with its x87 FPU and the hardware (8259A, 8254, 8237, MC146818, 8042, VGA and Cirrus video, OPL FM, Sound Blaster, MPU-401, ATAPI CD-ROM, 82077 floppy, IDE disks), read/write memory, disassemble code, trace instructions, read DOS text screens and capture screenshots — all through MCP tool calls. Hardware documentation is available in the [references/](references/) directory.
+Debug MS-DOS PC games and software using the Geardox emulator as an MCP server. Control execution (pause, step, breakpoints), inspect the Intel 80386, 486, Pentium, Pentium MMX or Pentium II CPU with its x87 FPU and the hardware (8259A, 8254, 8237, MC146818, 8042, VGA and Cirrus video, OPL FM, Sound Blaster, MPU-401, ATAPI CD-ROM, 82077 floppy, IDE disks), read/write memory, disassemble code, trace instructions, read DOS text screens and capture screenshots — all through MCP tool calls. Hardware documentation is available in the [references/](references/) directory.
 
 ## MCP Server Prerequisite
 
@@ -73,7 +73,7 @@ MS-DOS PC hardware documentation is available in the [references/](references/) 
 | Intel 80386 CPU | [references/i386_cpu.md](references/i386_cpu.md) | Registers, real/protected/VM86 modes, segmentation, paging, exceptions, IDT, PC/AT IRQ vectors |
 | x87 FPU | [references/x87_fpu.md](references/x87_fpu.md) | 80387 and integrated FPU, register stack, control and status words, IRQ13 path, FPU detection |
 | PC/AT Board | [references/pc_at_board.md](references/pc_at_board.md) | Memory map, A20, I/O map, 8259A pair, 8254, resets, SeaBIOS, firmware config, MC146818 CMOS |
-| Pentium and PCI | [references/pentium_pci.md](references/pentium_pci.md) | CPUID, CR4, RDTSC and MSRs, pairing timing, PCI configuration, 430FX, PIIX, PCI GD5446 |
+| Pentium and PCI | [references/pentium_pci.md](references/pentium_pci.md) | Pentium, Pentium MMX and Pentium II: CPUID, CR4, RDTSC and MSRs, MMX, timing, PCI configuration, 430FX and PIIX, 440FX and PIIX3, PCI GD5446 |
 | Video | [references/pc_video.md](references/pc_video.md) | CGA, EGA, VGA ports, Cirrus GD5428 and GD5446 extensions, VBE |
 | Sound | [references/pc_sound.md](references/pc_sound.md) | OPL2 and OPL3, Sound Blaster DSP and mixers, MPU-401, PC speaker |
 | Floppy and DMA | [references/pc_floppy_dma.md](references/pc_floppy_dma.md) | 82077 floppy controller, commands, disk images, 8237A DMA channels and pages |
@@ -180,7 +180,7 @@ Tracing is essential for understanding timing-sensitive code, interrupt handlers
 
 ## Hardware Inspection
 
-### CPU (80386, 486 and Pentium)
+### CPU (80386, 486, Pentium, Pentium MMX and Pentium II)
 
 - `get_i386_status` — full CPU state: registers, EFLAGS, CR0/CR2/CR3, mode, CPL, IOPL, descriptor caches, GDTR/IDTR/LDTR/TR, debug and test registers; on a 486 the AC flag and CR0 bits CD, NW, AM, WP, NE; on a Pentium CR4, the TSC and the MSRs; and the x87 FPU when fitted
 - `write_i386_register` — modify a register live (EAX-EDI, EIP, EFLAGS, CR0, CR2, CR3, CR4 on a Pentium, DR0-DR7, TR3-TR7, CS-GS, LDTR, TR, the descriptor table bases and limits). Segment writes load the descriptor like the CPU does

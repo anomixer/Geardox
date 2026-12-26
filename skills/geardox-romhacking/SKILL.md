@@ -73,7 +73,7 @@ MS-DOS PC hardware documentation is available in the [references/](references/) 
 | Intel 80386 CPU | [references/i386_cpu.md](references/i386_cpu.md) | Registers, modes, segmentation, paging, address forms |
 | x87 FPU | [references/x87_fpu.md](references/x87_fpu.md) | Floating point values, FPU state images, precision |
 | PC/AT Board | [references/pc_at_board.md](references/pc_at_board.md) | Physical memory map, A20, I/O ports, timers, CMOS |
-| Pentium and PCI | [references/pentium_pci.md](references/pentium_pci.md) | Pentium models, CPUID, RDTSC, PCI devices |
+| Pentium and PCI | [references/pentium_pci.md](references/pentium_pci.md) | Pentium, Pentium MMX and Pentium II models, CPUID, RDTSC, MMX, PCI devices |
 | Video | [references/pc_video.md](references/pc_video.md) | VGA planes and modes, palettes, Cirrus linear modes, VBE, text modes |
 | Sound | [references/pc_sound.md](references/pc_sound.md) | OPL, Sound Blaster DSP, MPU-401, PC speaker |
 | Floppy and DMA | [references/pc_floppy_dma.md](references/pc_floppy_dma.md) | Floppy disk images, sector layout, DMA |

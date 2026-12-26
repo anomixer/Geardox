@@ -10,7 +10,7 @@
 
 Geardox is a very accurate, gaming oriented, cross-platform, MS-DOS PC emulator that runs on Windows, macOS, Linux, BSD and RetroArch, with an embedded MCP server for AI debugging and development.
 
-It emulates 386, 486 and Pentium PCs, and runs MS-DOS 5.0-6.22, Windows 3.1, and Windows 95 games.
+It emulates 386, 486 and Pentium PCs, and runs MS-DOS 5.0-6.22, Windows 3.1, Windows 95 and Windows 98 games.
 
 <img src="https://github.com/user-attachments/assets/7d225d80-7c81-493a-818d-5665b74e8123" />
 
@@ -107,12 +107,12 @@ Don't hesitate to report bugs or ask for new features by [opening an issue](http
 
 ## Features
 
-- Very accurate 386, 486 and Pentium core that passes [test386](https://github.com/barotto/test386.asm) and [SingleStepTests/80386](https://github.com/singlesteptests/80386), with dynarec and 80-bit x87 FPU.
-- 386SX-20 and 386DX-33 (ISA), 486DX-33, 486SX-33, 486DX2-66 and 486DX4-100 (VL-Bus), and Pentium 75 to 200 (Intel 430FX PCI) machines, with selectable CPU speed, RAM, FPU and Turbo.
+- Very accurate 386, 486 and Pentium core, with MMX and Pentium II models, that passes [test386](https://github.com/barotto/test386.asm) and [SingleStepTests/80386](https://github.com/singlesteptests/80386), with dynarec and 80-bit x87 FPU.
+- 386SX-20 and 386DX-33 (ISA), 486DX-33, 486SX-33, 486DX2-66 and 486DX4-100 (VL-Bus), Pentium 75 to 200 and Pentium MMX 166 to 233 (Intel 430FX PCI), and Pentium II 233 to 300 (Intel 440FX PCI) machines, with selectable CPU speed, RAM, FPU and Turbo.
 - Built-in SeaBIOS, SeaVGABIOS and FreeDOS: no BIOS or DOS files needed. Optional import of [MS-DOS](https://github.com/drhelius/Geardox/wiki/Built-in-DOS-and-MS-DOS#importing-ms-dos) 5.0-6.22.
 - [Game descriptors](https://github.com/drhelius/Geardox/wiki/Game-Descriptors) (`gdox`) and a built-in [database](https://github.com/drhelius/Geardox/wiki/Game-Database) with hundreds of games: open a game folder or ZIP and it runs on the right machine and DOS.
 - IBM CGA, IBM EGA, VGA, and Cirrus Logic GD5428 (ISA, VL-Bus) and GD5446 (PCI) SVGA.
-- Windows 3.1, Windows for Workgroups 3.11 and [Windows 95](https://github.com/drhelius/Geardox/wiki/Windows-3.11-and-Windows-95) with the Cirrus Logic accelerated display drivers, and DirectDraw games under DirectX.
+- Windows 3.1, Windows for Workgroups 3.11, [Windows 95 and Windows 98](https://github.com/drhelius/Geardox/wiki/Windows-3.11-and-Windows-95) with the Cirrus Logic accelerated display drivers, and DirectDraw and Direct3D games under DirectX.
 - [3dfx Voodoo](https://github.com/drhelius/Geardox/wiki/3dfx-Voodoo) Graphics as a second PCI card.
 - PC speaker, AdLib, Sound Blaster 1.5, 2.0, Pro, Pro 2 and 16 (OPL2, dual OPL2, OPL3), [Gravis UltraSound](https://github.com/drhelius/Geardox/wiki/Gravis-UltraSound), CD audio, and MPU-401 with built-in MT-32 and [General MIDI](https://github.com/drhelius/Geardox/wiki/Audio-and-MIDI#midi-music) (SoundFont) synths or MIDI out to host synths on Windows, macOS and Linux.
 - ATAPI CD-ROM drive with `cue/bin`, `iso`, `chd`, `ins/gog`, `zip` and `m3u` playlists, and physical discs on Windows, macOS and Linux.
@@ -146,7 +146,7 @@ Read the [Geardox Wiki](https://github.com/drhelius/Geardox/wiki) for the full d
 - [Playing Games](https://github.com/drhelius/Geardox/wiki/Playing-Games)
 - [Game Descriptors](https://github.com/drhelius/Geardox/wiki/Game-Descriptors)
 - [Game Database](https://github.com/drhelius/Geardox/wiki/Game-Database)
-- [Windows 3.11 and Windows 95](https://github.com/drhelius/Geardox/wiki/Windows-3.11-and-Windows-95)
+- [Windows 3.11, 95 and 98](https://github.com/drhelius/Geardox/wiki/Windows-3.11-and-Windows-95)
 - [Troubleshooting and FAQ](https://github.com/drhelius/Geardox/wiki/Troubleshooting-and-FAQ)
 
 ## MCP Server

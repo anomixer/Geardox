@@ -138,7 +138,7 @@ The built-in firmware carries a VGA BIOS per card: SeaVGABIOS for a plain VGA, i
 | 7Ch, 7Dh | GD5446 only: 1152x864, 8 and 16 bpp (listed by their Cirrus numbers) |
 
   Nothing that needs more than 2 MB. The standard VGA modes stay.
-- **Banked access:** a 64 KB window at A0000h in 4 KB steps through 4F05h. **Linear access:** the aperture of §3.2, with PhysBasePtr in 4F01h. With 16 MB or more the AT boards leave a memory hole at 14-16 MB for it, as 486 board setups did: RAM there is lost, extended memory stops at 14 MB, and the E820 map has RAM below 14 MB and from 16 MB up. The Pentium board's 430FX can only leave 15-16 MB, so there an ISA GD5428 with 16 MB or more runs banked only.
+- **Banked access:** a 64 KB window at A0000h in 4 KB steps through 4F05h. **Linear access:** the aperture of §3.2, with PhysBasePtr in 4F01h. With 16 MB or more the AT boards leave a memory hole at 14-16 MB for it, as 486 board setups did: RAM there is lost, extended memory stops at 14 MB, and the E820 map has RAM below 14 MB and from 16 MB up. The PCI boards' 430FX and 440FX can only leave 15-16 MB, so there an ISA GD5428 with 16 MB or more runs banked only.
 - **UniVBE** and similar drivers identify the chip from its registers and use the aperture through SR07.
 
 ---

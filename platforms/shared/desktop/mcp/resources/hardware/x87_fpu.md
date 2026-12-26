@@ -10,6 +10,8 @@ The x87 is the floating point unit behind the ESC opcodes D8h–DFh and WAIT (9B
 | 486SX-33 | 80486SX | 487SX in a socket |
 | 486DX-33, 486DX2-66, 486DX4-100 | 80486DX, 80486DX2, 80486DX4 | Integrated, always present |
 | Pentium 75, 90, 100, 133, 166, 200 | Pentium | Integrated, always present |
+| Pentium MMX 166, 200, 233 | Pentium MMX | Integrated, shares its registers with MMX (`pentium_pci` §2.5) |
+| Pentium II 233, 266, 300 | Pentium II | Integrated, as the MMX models, with FCMOVcc and FCOMI (`pentium_pci` §2.6) |
 
 - **Setting:** on the socket models `fpu` is `80387` (fitted, the default) or `none`, from `--fpu`, the `[machine] fpu` key of a `.gdox` descriptor or the FPU menu, applied at the next reset (`reset_pending` in `get_system_status`). A 487SX behaves as the 486 FPU.
 - **Two flavors of one unit:** the 80387 flavor on the 386s, the 486 flavor on the 486 and Pentium. They share the arithmetic and differ in reset, error reporting, #UD, timing and the environment pointers.
@@ -153,7 +155,7 @@ The FPU is synchronous: the CPU is charged the whole instruction and nothing ove
 
 - **387 flavor (386SX, 386DX):** the midpoint of the 387 DX datasheet range for each form, plus the CPU's address clocks; loading a single or double zero costs 5 more.
 - **486 flavor (486SX, DX, DX2, DX4):** Intel's cache-hit averages for each form. FST and FSTP of a zero take 27 (single) and 28 (double). FDIV, FDIVR, FIDIV and their pops are 38 clocks shorter at 24-bit PC and 11 shorter at 53-bit. FNINIT, FNCLEX, FNSTENV and FNSAVE cost 17 more while an error is pending, FNSTCW and FNSTSW 18 more. FLDENV, FNSTENV, FRSTOR and FNSAVE take their protected-mode counts there (34, 56, 120, 143).
-- **Pentium:** each form has its own issue clocks and some pair with FXCH. FDIV keeps the FPU busy for 39, 33 or 19 clocks by PC, FSQRT for 70; a later FPU instruction waits for it unless it is a free one (FLD ST(i), FXCH, FCHS, FABS, FLD1, FLDZ, FLDCW, FST or FSTP to a register, FNSTSW AX). Integer code runs meanwhile.
+- **Pentium:** each form has its own issue clocks and some pair with FXCH. FDIV keeps the FPU busy for 39, 33 or 19 clocks by PC, FSQRT for 70; a later FPU instruction waits for it unless it is a free one (FLD ST(i), FXCH, FCHS, FABS, FLD1, FLDZ, FLDCW, FST or FSTP to a register, FNSTSW AX). Integer code runs meanwhile. The Pentium II counts a fixed cost per form instead (`pentium_pci` §3).
 
 ---
 

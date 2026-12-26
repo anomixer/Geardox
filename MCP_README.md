@@ -49,7 +49,7 @@ These MCP Bundles (`.mcpb`) package Geardox with its MCP server configuration fo
 
 ## Features
 
-- **Full Debugger Access**: Intel 80386, 486 and Pentium registers with the x87 FPU, descriptor tables, paging, memory inspection, execute, data, I/O and interrupt breakpoints, and execution control
+- **Full Debugger Access**: Intel 80386, 486, Pentium, Pentium MMX and Pentium II registers with the x87 FPU, descriptor tables, paging, memory inspection, execute, data, I/O and interrupt breakpoints, and execution control
 - **i386 Addressing**: Every address takes linear, `SR:offset` or `selector:offset` forms, translated through segmentation and paging in real, protected and VM86 mode
 - **Multiple Memory Areas**: Linear and physical spaces, side-effect free I/O port reads, Main RAM, the System BIOS, CMOS RAM, VGA planes, the CPU's video window, the Cirrus linear aperture, shadow RAM and upper memory, the Gravis UltraSound's DRAM, media images, floppy images and IDE sector buffers, and I/O port writes with `write_io_port`
 - **Disassembly**: Intel-syntax 80386 disassembly from current memory in 16 or 32-bit code, with control flow, targets, I/O port and interrupt vector names, and the BIOS or DOS function an `INT` is about to call
@@ -654,7 +654,7 @@ Complete technical reference documentation for the MS-DOS PC hardware components
 
 - **Intel 80386 — What MS-DOS PC Software Relies On** (`geardox://hardware/i386_cpu`)
 - **Intel x87 FPU — What MS-DOS Software Relies On** (`geardox://hardware/x87_fpu`)
-- **Pentium on a 430FX PCI Board — What MS-DOS Software Relies On** (`geardox://hardware/pentium_pci`)
+- **Pentium, Pentium MMX and Pentium II on PCI Boards — What MS-DOS Software Relies On** (`geardox://hardware/pentium_pci`)
 - **PC/AT Board — Memory, I/O, Interrupts, Timers, BIOS and CMOS** (`geardox://hardware/pc_at_board`)
 - **BIOS and DOS Services — What MS-DOS Software Relies On** (`geardox://hardware/dos_bios_services`)
 - **CGA, EGA, VGA and the Cirrus Logic Cards — What MS-DOS Software Relies On** (`geardox://hardware/pc_video`)
