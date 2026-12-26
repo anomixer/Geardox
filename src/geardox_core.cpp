@@ -47,6 +47,7 @@
 #include "system/memory.h"
 #include "i386/i386.h"
 #include "i386/x87.h"
+#include "i386/x87_host.h"
 #include "system/dma.h"
 #include "system/io.h"
 #include "system/pic.h"
@@ -71,10 +72,6 @@
 #include "osd/key_mapper.h"
 #include "osd/virtual_keyboard.h"
 #include "common/random_utils.h"
-
-#if defined(X87_HOST_REGISTERS)
-#include <fenv.h>
-#endif
 
 static bool add_difference(std::string* list, bool differs, const char* name)
 {
@@ -633,8 +630,8 @@ bool GeardoxCore::RunFrame(u64 frame_start)
     }
 
 #if defined(X87_HOST_REGISTERS)
-    fenv_t environment;
-    bool restore = fegetenv(&environment) == 0 && fesetenv(FE_DFL_ENV) == 0;
+    X87_Host_Environment environment;
+    bool restore = SetX87HostEnvironment(&environment);
 #endif
 
     bool stopped = false;
@@ -661,7 +658,7 @@ bool GeardoxCore::RunFrame(u64 frame_start)
 
 #if defined(X87_HOST_REGISTERS)
     if (restore)
-        fesetenv(&environment);
+        RestoreX87HostEnvironment(&environment);
 #endif
 
     return stopped;
