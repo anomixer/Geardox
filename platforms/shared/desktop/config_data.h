@@ -24,7 +24,7 @@
 #include <string>
 #include "geardox.h"
 
-static const int config_version = 2;
+static const int config_version = 3;
 static const int config_minimum_version = 1;
 static const int config_max_recent_roms = 10;
 static const int config_max_recent_floppies = 10;
@@ -169,6 +169,7 @@ struct config_Machine
     int video_card;
     bool voodoo;
     bool voodoo_thread;
+    bool prefetch;
     int mouse;
     int cdrom;
     int cdrom_speed;

@@ -89,8 +89,8 @@ static const char* const k_game_keys[][2] = {
     { "machine", "model" }, { "machine", "cpu_mhz" }, { "machine", "turbo" }, { "machine", "ram_mb" },
     { "machine", "fpu" }, { "machine", "floppy_a_type" }, { "machine", "floppy_b_type" },
     { "machine", "cdrom_speed" }, { "machine", "drive_timing" }, { "machine", "video" }, { "machine", "cga_output" },
-    { "machine", "voodoo" }, { "network", "card" }, { "network", "port" }, { "network", "irq" }, { "network", "com1" },
-    { "network", "com2" },
+    { "machine", "voodoo" }, { "machine", "prefetch" }, { "network", "card" }, { "network", "port" },
+    { "network", "irq" }, { "network", "com1" }, { "network", "com2" },
     { "sound", "card" }, { "sound", "irq" }, { "sound", "dma" }, { "sound", "mpu" }, { "sound", "gus" },
     { "sound", "midi" }, { "sound", "midi_out" }, { "sound", "midi_port" }, { "sound", "mt32_model" },
     { "input", "mouse" }, { "input", "joystick" } };
@@ -645,6 +645,9 @@ void emu_game_apply_machine(void)
     if (m.voodoo != b.voodoo)
         overrides.Set("machine", "voodoo", m.voodoo ? "on" : "off");
 
+    if (m.prefetch != b.prefetch)
+        overrides.Set("machine", "prefetch", m.prefetch ? "on" : "off");
+
     if (m.network_card != b.network_card)
         overrides.Set("network", "card", m.network_card == GDOX_NETWORK_CARD_NE2000 ? "ne2000" : "none");
 
@@ -1079,6 +1082,7 @@ bool emu_game_save_image_descriptor(const char* image, std::string* path, std::s
     out.Set("game", "source", path_filename(image).c_str());
     out.Set("machine", "ram_mb", std::to_string(machine.ram_size / (1024 * 1024)).c_str());
     out.Set("machine", "voodoo", machine.voodoo ? "on" : "off");
+    out.Set("machine", "prefetch", machine.prefetch ? "on" : "off");
     out.Set("sound", "card", k_sound_cards[machine.sound_card].id);
     out.Set("sound", "irq", std::to_string(machine.sound_irq).c_str());
     out.Set("sound", "dma", std::to_string(machine.sound_dma).c_str());
@@ -1538,6 +1542,7 @@ void emu_game_config_to_settings(const config_Machine& machine, GDOX_Machine_Set
     settings->gus = machine.gus ? 1 : 0;
     settings->video_card = machine.video_card;
     settings->voodoo = machine.voodoo ? 1 : 0;
+    settings->prefetch = machine.prefetch ? 1 : 0;
     settings->mouse = machine.mouse;
     settings->cdrom = machine.cdrom;
     settings->cdrom_speed = machine.cdrom_speed;
@@ -1567,6 +1572,7 @@ static void overlay_settings(config_Machine* machine, const GDOX_Machine_Setting
     machine->gus = game.gus >= 0 ? game.gus != 0 : machine->gus;
     machine->video_card = game.video_card >= 0 ? game.video_card : machine->video_card;
     machine->voodoo = game.voodoo >= 0 ? game.voodoo != 0 : machine->voodoo;
+    machine->prefetch = game.prefetch >= 0 ? game.prefetch != 0 : machine->prefetch;
     machine->mouse = game.mouse >= 0 ? game.mouse : machine->mouse;
     machine->cdrom = game.cdrom >= 0 ? game.cdrom : machine->cdrom;
     machine->cdrom_speed = game.cdrom_speed >= 0 ? game.cdrom_speed : machine->cdrom_speed;

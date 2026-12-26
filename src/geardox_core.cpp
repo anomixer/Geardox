@@ -106,6 +106,7 @@ static bool machine_hardware_differs(const GDOX_Machine_Config& a, const GDOX_Ma
     differs |= add_difference(list, a.drive_timing != b.drive_timing, "drive timing");
     differs |= add_difference(list, a.video_card != b.video_card, "video card");
     differs |= add_difference(list, a.voodoo != b.voodoo, "3dfx Voodoo");
+    differs |= add_difference(list, a.prefetch != b.prefetch, "prefetch queue");
     differs |= add_difference(list, a.network_card != b.network_card || a.network_base != b.network_base ||
         a.network_irq != b.network_irq, "network card");
     differs |= add_difference(list, a.com_link[0] != b.com_link[0] || a.com_link[1] != b.com_link[1], "serial links");
@@ -2623,7 +2624,6 @@ bool GeardoxCore::GetSaveStateScreenshot(int index, const char* path, GDOX_SaveS
 
 void GeardoxCore::Serialize(StateSerializer& serializer, GDOX_Machine_Config& config, int version)
 {
-    UNUSED(version);
     G_SERIALIZE(serializer, config.model);
     G_SERIALIZE(serializer, config.cpu);
     G_SERIALIZE(serializer, config.ram_size);
@@ -2648,6 +2648,9 @@ void GeardoxCore::Serialize(StateSerializer& serializer, GDOX_Machine_Config& co
     G_SERIALIZE(serializer, config.network_base);
     G_SERIALIZE(serializer, config.network_irq);
     G_SERIALIZE_ARRAY(serializer, config.com_link, 2);
+
+    if (version >= GDOX_SAVESTATE_PREFETCH_VERSION)
+        G_SERIALIZE(serializer, config.prefetch);
 }
 
 void GeardoxCore::SerializeMedia(StateSerializer& serializer, GDOX_SaveState_Media& media, u32 version)
@@ -2700,6 +2703,7 @@ void GeardoxCore::SanitizeMachineConfig(GDOX_Machine_Config& config)
     config.mpu = config.mpu < GDOX_MPU_MODE_COUNT ? config.mpu : (u8)GDOX_MPU_INTELLIGENT;
     config.gus = config.gus != 0 ? 1 : 0;
     config.voodoo = (config.voodoo != 0) && ((profile.features & GDOX_MACHINE_FEATURE_PCI) != 0) ? 1 : 0;
+    config.prefetch = (config.prefetch != 0) && (k_machine_cpus[profile.cpu].family < 5) ? 1 : 0;
     config.mouse = config.mouse < GDOX_MOUSE_TYPE_COUNT ? config.mouse : (u8)GDOX_MOUSE_PS2;
     config.cdrom = config.cdrom < GDOX_CDROM_POSITION_COUNT ? config.cdrom : (u8)GDOX_CDROM_SECONDARY_MASTER;
     config.cdrom_speed = config.cdrom_speed < GDOX_CDROM_SPEED_COUNT ? config.cdrom_speed : (u8)GDOX_CDROM_SPEED_4X;
@@ -3012,6 +3016,7 @@ void GeardoxCore::ResolveMachineConfig()
     config.gus = pick_setting(game.gus, user.gus, -1, &source) > 0 ? 1 : 0;
     int voodoo = pick_setting(game.voodoo, user.voodoo, -1, &source);
     config.voodoo = voodoo > 0 ? 1 : 0;
+    config.prefetch = pick_setting(game.prefetch, user.prefetch, -1, &source) > 0 ? 1 : 0;
     config.mouse = (mouse >= 0) && (mouse < GDOX_MOUSE_TYPE_COUNT) ? (u8)mouse : (u8)GDOX_MOUSE_PS2;
     config.cdrom = (cdrom >= 0) && (cdrom < GDOX_CDROM_POSITION_COUNT) ? (u8)cdrom : (u8)GDOX_CDROM_SECONDARY_MASTER;
     config.cdrom_speed = (cdrom_speed >= 0) && (cdrom_speed < GDOX_CDROM_SPEED_COUNT) ? (u8)cdrom_speed : (u8)GDOX_CDROM_SPEED_4X;
@@ -3160,6 +3165,7 @@ void GeardoxCore::ApplyMachineConfig()
         const GDOX_Machine_CPU_Info& cpu = k_machine_cpus[m_machine_config.cpu];
         m_x87->Init(cpu.family >= 4 ? X87_FLAVOR_80486 : X87_FLAVOR_80387);
         m_i386->SetCPU(cpu);
+        m_i386->SetPrefetchQueue(m_machine_config.prefetch != 0);
 
         if (profile.reset_signature != 0)
             m_i386->SetResetSignature(profile.reset_signature);

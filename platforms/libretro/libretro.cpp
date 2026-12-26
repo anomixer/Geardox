@@ -945,7 +945,8 @@ static bool state_size_error(const u8* buffer, size_t size)
         return state_error(invalid);
 
     memcpy(&header, buffer + length - sizeof(header), sizeof(header));
-    if (header.magic != GDOX_SAVESTATE_MAGIC || header.version != GDOX_SAVESTATE_VERSION)
+    if (header.magic != GDOX_SAVESTATE_MAGIC || header.version < GDOX_SAVESTATE_MIN_VERSION ||
+        header.version > GDOX_SAVESTATE_VERSION)
         return state_error(invalid);
 
     for (int i = 0; i < GDOX_MACHINE_RAM_SIZE_COUNT; i++)
@@ -2550,6 +2551,7 @@ static bool update_game_options_display(void)
         { "geardox_fpu", "machine", "fpu" }, { "geardox_floppy_a", "machine", "floppy_a_type" },
         { "geardox_floppy_b", "machine", "floppy_b_type" }, { "geardox_video_card", "machine", "video" },
         { "geardox_cga_output", "machine", "cga_output" }, { "geardox_voodoo", "machine", "voodoo" },
+        { "geardox_prefetch", "machine", "prefetch" },
         { "geardox_sound_card", "sound", "card" }, { "geardox_sound_irq", "sound", "irq" },
         { "geardox_sound_dma", "sound", "dma" }, { "geardox_mpu", "sound", "mpu" },
         { "geardox_gus", "sound", "gus" },
@@ -2970,6 +2972,12 @@ static void check_variables(void)
 
     if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
         machine_settings.voodoo = strcmp(var.value, "enabled") == 0 ? 1 : 0;
+
+    var.key = "geardox_prefetch";
+    var.value = NULL;
+
+    if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
+        machine_settings.prefetch = strcmp(var.value, "enabled") == 0 ? 1 : 0;
 
     var.key = "geardox_serial_link";
     var.value = NULL;
