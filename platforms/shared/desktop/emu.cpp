@@ -1293,6 +1293,7 @@ void emu_merge_state_machine(GDOX_Machine_Settings* settings)
     settings->gus = machine.gus;
     settings->video_card = machine.video_card;
     settings->voodoo = machine.voodoo;
+    settings->prefetch = machine.prefetch;
     settings->mouse = machine.mouse;
     settings->cdrom = machine.cdrom;
     settings->cdrom_speed = machine.cdrom_speed;

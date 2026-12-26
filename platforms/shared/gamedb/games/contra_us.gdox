@@ -1,0 +1,15 @@
+[geardox]
+version = 1
+
+[game]
+name = Contra
+folder = C:\CONTRA
+
+[run]
+exe = RUNME.BAT
+
+[machine]
+model = 386sx_20
+turbo = off
+prefetch = on
+video = cga

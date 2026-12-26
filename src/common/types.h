@@ -653,6 +653,7 @@ struct GDOX_Machine_Config
     u8 video_card;
     u8 drive_timing;
     u8 voodoo;
+    u8 prefetch;
     u8 network_card;
     u16 network_base;
     u8 network_irq;
@@ -775,6 +776,7 @@ struct GDOX_Machine_Settings
     int video_card;
     int drive_timing;
     int voodoo;
+    int prefetch;
     int network_card;
     int network_base;
     int network_irq;

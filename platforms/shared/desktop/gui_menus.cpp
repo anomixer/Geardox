@@ -105,6 +105,7 @@ static bool menu_machine_model(void);
 static bool menu_machine_cpu_speed(const GDOX_Machine_Profile& profile);
 static bool menu_machine_ram(const GDOX_Machine_Profile& profile);
 static bool menu_machine_fpu(const GDOX_Machine_Profile& profile);
+static bool menu_machine_prefetch(const GDOX_Machine_Profile& profile);
 static bool menu_machine_sound(void);
 static bool menu_machine_video(void);
 static bool menu_machine_mouse(void);
@@ -946,6 +947,9 @@ static void menu_machine(void)
     if (menu_machine_fpu(profile))
         changed = true;
 
+    if (menu_machine_prefetch(profile))
+        changed = true;
+
     ImGui::Separator();
 
     if (menu_machine_video())
@@ -1297,6 +1301,35 @@ static const char* const k_floppy_labels[GDOX_FLOPPY_TYPE_COUNT] =
 {
     "Auto", "360 KB 5.25", "1.2 MB 5.25", "720 KB 3.5", "1.44 MB 3.5", "2.88 MB 3.5"
 };
+
+static bool menu_machine_prefetch(const GDOX_Machine_Profile& profile)
+{
+    int source = emu_game_get_source("machine", "prefetch");
+    bool prefetch = menu_settings->prefetch;
+    bool changed = false;
+    bool pushed = gui_push_game_source_color(source);
+
+    if (ImGui::MenuItem("Prefetch Queue", "", &prefetch, k_machine_cpus[profile.cpu].family < 5))
+    {
+        menu_settings->prefetch = prefetch;
+        changed = true;
+    }
+
+    if (pushed)
+        ImGui::PopStyleColor();
+
+    if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+    {
+        ImGui::BeginTooltip();
+        ImGui::Text("Runs code a game has just overwritten, as real");
+        ImGui::Text("386s and 486s do. A few old games need it.");
+        ImGui::Text("Not on Pentium machines. Reset to apply.");
+        gui_draw_game_source_tooltip(source);
+        ImGui::EndTooltip();
+    }
+
+    return changed;
+}
 
 static bool menu_machine_floppy(int drive)
 {

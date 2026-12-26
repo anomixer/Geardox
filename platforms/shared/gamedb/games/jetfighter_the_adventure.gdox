@@ -7,3 +7,6 @@ folder = C:\JETFIGHT
 
 [run]
 exe = JF.EXE
+
+[machine]
+prefetch = on

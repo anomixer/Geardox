@@ -1,0 +1,15 @@
+[geardox]
+version = 1
+
+[game]
+name = F-15 Strike Eagle II
+folder = C:\F15
+
+[run]
+exe = F15.COM
+
+[dos]
+memory = none
+
+[machine]
+prefetch = on

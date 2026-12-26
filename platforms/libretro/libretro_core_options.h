@@ -647,6 +647,20 @@ struct retro_core_option_v2_definition option_defs_us[] = {
         "disabled"
     },
     {
+        "geardox_prefetch",
+        "CPU Prefetch Queue (Close and Reopen)",
+        NULL,
+        "Runs the instructions a game has just overwritten from the CPU's prefetch queue, as real 386s and 486s do. A few old games need it, usually for their copy protection. The Pentiums have no use for it.",
+        NULL,
+        "system",
+        {
+            { "disabled", "Off" },
+            { "enabled",  "On" },
+            { NULL, NULL },
+        },
+        "disabled"
+    },
+    {
         "geardox_mouse",
         "Mouse (Close and Reopen)",
         NULL,
