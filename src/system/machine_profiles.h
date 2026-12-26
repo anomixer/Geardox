@@ -255,13 +255,14 @@ const int k_machine_ram_sizes_mb[GDOX_MACHINE_RAM_SIZE_COUNT] = { 1, 2, 4, 8, 16
 
 const GDOX_Machine_CPU_Info k_machine_cpus[GDOX_MACHINE_CPU_COUNT] =
 {
-    { "80386DX", true, 3, false, 0x00000308, 0x7FFFFFE0, 32, 1, 0, false, false },
-    { "80386SX", true, 3, false, 0x00002308, 0x7FFFFFF0, 16, 1, 0, false, false },
-    { "80486SX", true, 4, false, 0x00000420, 0x00000010, 32, 1, 8, false, false },
-    { "80486DX2", true, 4, true, 0x00000433, 0x00000010, 32, 2, 8, false, false },
-    { "80486DX4", true, 4, true, 0x00000480, 0x00000010, 32, 3, 16, true, true },
-    { "Pentium", true, 5, true, 0x00000521, 0x00000010, 64, 1, 16, true, false },
-    { "80486DX", true, 4, true, 0x00000404, 0x00000010, 32, 1, 8, false, false }
+    { "80386DX", true, 3, false, 0x00000308, 0x7FFFFFE0, 32, 1, 0, false, false, false },
+    { "80386SX", true, 3, false, 0x00002308, 0x7FFFFFF0, 16, 1, 0, false, false, false },
+    { "80486SX", true, 4, false, 0x00000420, 0x00000010, 32, 1, 8, false, false, false },
+    { "80486DX2", true, 4, true, 0x00000433, 0x00000010, 32, 2, 8, false, false, false },
+    { "80486DX4", true, 4, true, 0x00000480, 0x00000010, 32, 3, 16, true, true, false },
+    { "Pentium", true, 5, true, 0x00000521, 0x00000010, 64, 1, 16, true, false, false },
+    { "80486DX", true, 4, true, 0x00000404, 0x00000010, 32, 1, 8, false, false, false },
+    { "Pentium MMX", true, 5, true, 0x00000543, 0x00000010, 64, 1, 16, true, false, true }
 };
 
 static inline int find_machine_model(const char* key)

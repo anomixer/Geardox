@@ -490,6 +490,7 @@ enum GDOX_Machine_CPU
     GDOX_MACHINE_CPU_80486DX4,
     GDOX_MACHINE_CPU_PENTIUM,
     GDOX_MACHINE_CPU_80486DX,
+    GDOX_MACHINE_CPU_PENTIUM_MMX,
     GDOX_MACHINE_CPU_COUNT
 };
 
@@ -538,6 +539,7 @@ struct GDOX_Machine_CPU_Info
     u8 cache_kb;
     bool cpuid;
     bool fast_imul;
+    bool mmx;
 };
 
 struct GDOX_Machine_Memory_Map
