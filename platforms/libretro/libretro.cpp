@@ -4614,7 +4614,8 @@ static void hard_disk_update(void)
         unflushed += image->GetUnflushedBlocks();
     }
 
-    if (!hard_disk_idle_flush.Tick(count, unflushed != 0, k_idle_flush_hard_disk_frames))
+    if (!hard_disk_idle_flush.Tick(count, unflushed != 0, k_idle_flush_hard_disk_frames,
+        unflushed >= k_idle_flush_hard_disk_blocks))
         return;
 
     if (hard_disk_idle_flush.Done(core->FlushHardDisks()))

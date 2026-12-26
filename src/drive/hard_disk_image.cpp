@@ -400,13 +400,20 @@ bool HardDiskImage::Flush()
 
     std::sort(lbas.begin(), lbas.end());
     size_t i = 0;
+    u32 count = 1;
 
-    for (; copied && (i < lbas.size()); i++)
+    for (; copied && (i < lbas.size()); i += count)
     {
-        const u8* data = &m_overlay[(size_t)(m_overlay_index[lbas[i]] - 1) * k_hard_disk_block_size];
+        u32 lba = lbas[i];
+        u32 slot = m_overlay_index[lba];
+        const u8* data = &m_overlay[(size_t)(slot - 1) * k_hard_disk_block_size];
+        count = 1;
 
-        if (IsValidPointer(m_source) ? !m_source->Store(lbas[i], data) :
-            !m_file->WriteAt((u64)lbas[i] * k_hard_disk_block_size, data, k_hard_disk_block_size))
+        while (!IsValidPointer(m_source) && (lba + count < m_blocks) && (m_overlay_index[lba + count] == slot + count))
+            count++;
+
+        if (IsValidPointer(m_source) ? !m_source->Store(lba, data) :
+            !m_file->WriteAt((u64)lba * k_hard_disk_block_size, data, (u64)count * k_hard_disk_block_size))
             break;
     }
 
