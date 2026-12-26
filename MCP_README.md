@@ -27,11 +27,7 @@ These MCP Bundles (`.mcpb`) package Geardox with its MCP server configuration fo
       <td><a href="https://github.com/drhelius/Geardox/releases/download/1.0.0/Geardox-1.0.0-mcpb-windows-arm64.mcpb">Geardox-1.0.0-mcpb-windows-arm64.mcpb</a></td>
     </tr>
     <tr>
-      <td rowspan="2"><strong>macOS</strong></td>
-      <td>x64</td>
-      <td><a href="https://github.com/drhelius/Geardox/releases/download/1.0.0/Geardox-1.0.0-mcpb-macos-x64.mcpb">Geardox-1.0.0-mcpb-macos-x64.mcpb</a></td>
-    </tr>
-    <tr>
+      <td><strong>macOS</strong></td>
       <td>ARM64</td>
       <td><a href="https://github.com/drhelius/Geardox/releases/download/1.0.0/Geardox-1.0.0-mcpb-macos-arm64.mcpb">Geardox-1.0.0-mcpb-macos-arm64.mcpb</a></td>
     </tr>
