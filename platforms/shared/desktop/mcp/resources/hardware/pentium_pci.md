@@ -206,6 +206,8 @@ A CF9h reset restarts only the CPU (§2.3). RAM, the devices and every PCI regis
 | 40h–41h, 42h–43h | IDETIM primary, secondary | 0000h | Stored except bit 14. Bit 15 decodes the channel; timing bits do nothing |
 
 - **A channel answers only when PCICMD bit 0 and its IDETIM bit 15 are set.** SeaBIOS sets both; before that the ports read as open bus (always decoded on the AT boards). The drives, IRQ14 and IRQ15 are those of `pc_ide_cdrom`; SeaBIOS finds them through this function, not by probing the ISA ports.
+- **The hard disks are faster than on the 386 and 486.** Those have a 1992 WD Caviar AC2120 (3605 rpm, 14.7 ms average seek, 32 KB read-ahead, no write cache). The PCI boards have a 1996 Quantum Fireball TM (4500 rpm, 10.5 ms to read and 12 ms to write, 76 KB cache).
+- **The Fireball caches writes.** A write that fits ends about 0.3 ms after its data, while the drive goes on writing. The next command that needs the media waits for it. SET FEATURES 82h turns the cache off and 02h on; a hardware or software reset turns it on. FLUSH CACHE (E7h) is aborted, as the drive doesn't have it. Only the timing is emulated: the image has each sector before the guest sees the write end. `get_ide_status` shows `write_cache`.
 
 ### 6.3 The PIIX3 (Pentium II)
 
