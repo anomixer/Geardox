@@ -242,12 +242,19 @@
  
 --- seabios-28aa463/src/fw/pirtable.c
 +++ seabios/src/fw/pirtable.c
-@@ -12,6 +12,70 @@
+@@ -7,11 +7,76 @@
+ // This file may be distributed under the terms of the GNU LGPLv3 license.
+ 
+ #include "config.h" // CONFIG_*
++#include "hw/pci.h" // pci_config_readl
++#include "hw/pci_regs.h" // PCI_VENDOR_ID
+ #include "output.h" // dprintf
+ #include "std/pirtable.h" // struct pir_header
  #include "string.h" // checksum
  #include "util.h" // PirAddr
  
 +#if CONFIG_GEARDOX_PCI
-+// Geardox's 430FX board: the PIIX at device 7 and four slots at devices 8 to 11, each pin rotated by its device
++// Geardox's PCI boards: the PIIX or PIIX3 at device 7 and four slots at devices 8 to 11, each pin rotated by its device
 +struct pir_table {
 +    struct pir_header pir;
 +    struct pir_slot slots[5];
@@ -258,7 +265,6 @@
 +        .version = 0x0100,
 +        .size = sizeof(struct pir_table),
 +        .router_devfunc = 7<<3,
-+        .compatible_devid = 0x122e8086,
 +    },
 +    .slots = {
 +        {
@@ -313,7 +319,7 @@
  struct pir_table {
      struct pir_header pir;
      struct pir_slot slots[6];
-@@ -88,6 +152,7 @@ static struct pir_table PIR_TABLE = {
+@@ -88,6 +153,7 @@ static struct pir_table PIR_TABLE = {
          },
      }
  };
@@ -321,6 +327,16 @@
  
  void
  pirtable_setup(void)
+@@ -98,6 +164,9 @@ pirtable_setup(void)
+     dprintf(3, "init PIR table\n");
+ 
+     PIR_TABLE.pir.signature = PIR_SIGNATURE;
++#if CONFIG_GEARDOX_PCI
++    PIR_TABLE.pir.compatible_devid = pci_config_readl(PIR_TABLE.pir.router_devfunc, PCI_VENDOR_ID);
++#endif
+     PIR_TABLE.pir.checksum -= checksum(&PIR_TABLE, sizeof(PIR_TABLE));
+     copy_pir(&PIR_TABLE);
+ }
 --- seabios-28aa463/src/fw/shadow.c
 +++ seabios/src/fw/shadow.c
 @@ -113,6 +113,35 @@ make_bios_readonly_intel(u16 bdf, u32 pam0)

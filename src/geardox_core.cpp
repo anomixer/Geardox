@@ -3127,7 +3127,7 @@ void GeardoxCore::ResolveMachineConfig()
 }
 
 // A 2 MB Cirrus card's linear aperture sits on an even MB, at 14 MB, so with 16 MB or more the AT boards leave 14-16 MB
-// to it and that RAM is lost. The 430FX can only leave 15-16 MB (its DRAMC), so an ISA card there runs banked
+// to it and that RAM is lost. The PCI chipsets can only leave 15-16 MB, so an ISA card there runs banked
 bool GeardoxCore::HasMemoryHole() const
 {
     return GetMemoryHoleStart() != 0;
@@ -3215,6 +3215,9 @@ void GeardoxCore::ApplyMachineConfig()
         bool voodoo = m_machine_config.voodoo != 0;
         m_pci_bus->RegisterDevice(k_pci_device_voodoo, voodoo ? m_video->GetVoodoo() : NULL,
             voodoo ? &Voodoo::ReadConfigCallback : NULL, voodoo ? &Voodoo::WriteConfigCallback : NULL);
+        bool i440fx = (k_machine_profiles[m_machine_config.model].features & GDOX_MACHINE_FEATURE_440FX) != 0;
+        m_i82437fx->SetModel(i440fx);
+        m_piix->SetModel(i440fx);
         m_piix->SetEnabled(HasPCIBus());
         m_system_control->SetPageControl(HasPCIBus());
     }

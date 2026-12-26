@@ -33,10 +33,25 @@ static const u8 k_i82437fx_write_masks[256] =
     0x00, 0x00, 0x78, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 };
 
+static const u8 k_i82441fx_write_masks[256] =
+{
+    0x00, 0x00, 0x00, 0x00, 0x40, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xF8, 0x00, 0x00,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0x70, 0x80, 0xFF, 0xFF, 0x82, 0xFF, 0xFF, 0x77, 0x7F, 0x30, 0x33, 0x33, 0x33, 0x33, 0x33, 0x33,
+    0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xC0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0xF8, 0x1F, 0x78, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0x1B, 0x00, 0x00, 0x0F
+};
+
 I82437fx::I82437fx()
 {
     memset(&m_state, 0, sizeof(m_state));
     InitPointer(m_system_control);
+    m_i82441fx = false;
     InitPointer(m_hole_context);
     InitPointer(m_hole_callback);
 }
@@ -50,6 +65,11 @@ void I82437fx::Init(SystemControl* system_control)
     m_system_control = system_control;
 }
 
+void I82437fx::SetModel(bool i82441fx)
+{
+    m_i82441fx = i82441fx;
+}
+
 void I82437fx::SetHoleCallback(void* context, GDOX_Memory_Hole_Fn callback)
 {
     m_hole_context = context;
@@ -59,22 +79,38 @@ void I82437fx::SetHoleCallback(void* context, GDOX_Memory_Hole_Fn callback)
 void I82437fx::Reset(u32 ram_size, bool hole)
 {
     u8* c = m_state.config;
-    u8 rows = (u8)MIN(ram_size >> 22, 0x20U);
+    u8 rows = m_i82441fx ? (u8)MIN(ram_size >> 23, 0x80U) : (u8)MIN(ram_size >> 22, 0x20U);
+    int row_count = m_i82441fx ? 8 : 5;
     memset(c, 0, sizeof(m_state.config));
 
     c[0x00] = 0x86;
     c[0x01] = 0x80;
-    c[0x02] = 0x2D;
+    c[0x02] = m_i82441fx ? 0x37 : 0x2D;
     c[0x03] = 0x12;
     c[0x04] = 0x06;
     c[0x07] = 0x02;
     c[0x0B] = 0x06;
-    c[0x52] = 0x42;
-    c[k_i82437fx_dramc] = 0x01 | (hole ? k_i82437fx_hole_15m : 0);
+    c[0x57] = 0x01;
     c[0x72] = 0x02;
 
-    for (int i = 0x60; i <= 0x64; i++)
-        c[i] = rows;
+    if (m_i82441fx)
+    {
+        c[0x06] = 0x80;
+        c[0x08] = 0x02;
+        c[0x50] = 0x04;
+        c[0x51] = 0x02;
+        c[0x53] = 0x80;
+        c[0x58] = 0x10;
+        c[0x71] = 0x10;
+    }
+    else
+        c[0x52] = 0x42;
+
+    if (hole)
+        c[GetHoleRegister()] |= k_i82437fx_hole_15m;
+
+    for (int i = 0; i < row_count; i++)
+        c[0x60 + i] = rows;
 }
 
 u8 I82437fx::ReadCallback(void* device, u8 function, u8 offset)
@@ -103,7 +139,7 @@ void I82437fx::Write(u8 function, u8 offset, u8 value)
     if (function != 0)
         return;
 
-    u8 mask = k_i82437fx_write_masks[offset];
+    u8 mask = m_i82441fx ? k_i82441fx_write_masks[offset] : k_i82437fx_write_masks[offset];
 
     if (offset == 0x07)
     {
@@ -120,16 +156,27 @@ void I82437fx::Write(u8 function, u8 offset, u8 value)
         return;
     }
 
+    if (offset == k_i82437fx_smram && (m_state.config[offset] & 0x10) != 0)
+        mask &= (u8)~0x50;
+
     bool hole = HasMemoryHole();
     m_state.config[offset] = (u8)((m_state.config[offset] & ~mask) | (value & mask));
 
-    if (offset == k_i82437fx_dramc && hole != HasMemoryHole() && IsValidPointer(m_hole_callback))
+    if (offset == k_i82437fx_smram && (m_state.config[offset] & 0x10) != 0)
+        m_state.config[offset] &= (u8)~0x40;
+
+    if (offset == GetHoleRegister() && hole != HasMemoryHole() && IsValidPointer(m_hole_callback))
         m_hole_callback(m_hole_context, HasMemoryHole());
+}
+
+u8 I82437fx::GetHoleRegister() const
+{
+    return m_i82441fx ? k_i82441fx_fdhc : k_i82437fx_dramc;
 }
 
 bool I82437fx::HasMemoryHole() const
 {
-    return (m_state.config[k_i82437fx_dramc] & k_i82437fx_hole_mask) == k_i82437fx_hole_15m;
+    return (m_state.config[GetHoleRegister()] & k_i82437fx_hole_mask) == k_i82437fx_hole_15m;
 }
 
 void I82437fx::GetSegment(u8 offset, int nibble, u32& first, u32& count)

@@ -44,6 +44,7 @@ public:
     ~Piix();
     void Init(SystemControl* system_control, IdeController* ide);
     void SetEnabled(bool enabled);
+    void SetModel(bool piix3);
     void Reset();
     static u8 ReadCallback(void* device, u8 function, u8 offset);
     static void WriteCallback(void* device, u8 function, u8 offset, u8 value);
@@ -57,6 +58,7 @@ public:
     void LoadState(std::istream& stream, int version = GDOX_SAVESTATE_VERSION);
 
 private:
+    u8 GetWriteMask(u8 function, u8 offset) const;
     void UpdateIDE();
     void Serialize(StateSerializer& serializer);
 
@@ -65,6 +67,7 @@ private:
     SystemControl* m_system_control;
     IdeController* m_ide;
     bool m_enabled;
+    bool m_piix3;
 };
 
 static const u16 k_piix_elcr1_port = 0x04D0;

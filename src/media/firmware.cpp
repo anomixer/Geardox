@@ -76,7 +76,7 @@ void Firmware::Load(int family, bool pci, bool pci_video)
             break;
     }
 
-    SetInfo(GDOX_FIRMWARE_SYSTEM_BIOS, pci ? "SeaBIOS 430FX" : "SeaBIOS", m_system_rom,
+    SetInfo(GDOX_FIRMWARE_SYSTEM_BIOS, pci ? "SeaBIOS PCI" : "SeaBIOS", m_system_rom,
         pci ? k_seabios_bios_pci_size : k_seabios_bios_size);
     SetInfo(GDOX_FIRMWARE_VGA_BIOS, name, m_vga_rom, size);
 

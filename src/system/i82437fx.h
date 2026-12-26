@@ -40,6 +40,7 @@ public:
     I82437fx();
     ~I82437fx();
     void Init(SystemControl* system_control);
+    void SetModel(bool i82441fx);
     void SetHoleCallback(void* context, GDOX_Memory_Hole_Fn callback);
     void Reset(u32 ram_size, bool hole);
     static u8 ReadCallback(void* device, u8 function, u8 offset);
@@ -54,12 +55,14 @@ public:
 private:
     u8 ReadPAM(u8 offset) const;
     void WritePAM(u8 offset, u8 value);
+    u8 GetHoleRegister() const;
     static void GetSegment(u8 offset, int nibble, u32& first, u32& count);
     void Serialize(StateSerializer& serializer);
 
 private:
     I82437fx_State m_state;
     SystemControl* m_system_control;
+    bool m_i82441fx;
     void* m_hole_context;
     GDOX_Memory_Hole_Fn m_hole_callback;
 };
@@ -67,6 +70,8 @@ private:
 static const u8 k_i82437fx_pam0 = 0x59;
 static const u8 k_i82437fx_pam6 = 0x5F;
 static const u8 k_i82437fx_dramc = 0x57;
+static const u8 k_i82437fx_smram = 0x72;
+static const u8 k_i82441fx_fdhc = 0x68;
 static const u8 k_i82437fx_hole_mask = 0xC0;
 static const u8 k_i82437fx_hole_15m = 0x80;
 
