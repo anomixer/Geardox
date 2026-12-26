@@ -3239,6 +3239,7 @@ void GeardoxCore::ApplyMachineConfig()
     {
         m_ide->SetCdRom((int)m_machine_config.cdrom - 1, k_cdrom_speed_factors[m_machine_config.cdrom_speed]);
         m_ide->SetDelayDivider(k_drive_timing_dividers[m_machine_config.drive_timing]);
+        m_ide->SetDiskModel(HasPCIBus());
     }
 
     if (IsValidPointer(m_fdc))

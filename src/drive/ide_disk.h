@@ -29,6 +29,7 @@
 
 class StateSerializer;
 class TraceLogger;
+struct Ide_Drive_Info;
 
 enum Ide_Phase
 {
@@ -80,6 +81,10 @@ public:
         u32 ahead_lba;
         u32 ahead_end;
         u64 ahead_clocks;
+        bool write_cache;
+        u64 write_end;
+        u32 write_next;
+        u32 write_count;
         u8 buffer[IDE_DISK_BUFFER_SIZE];
     };
 
@@ -89,6 +94,7 @@ public:
     void Init(int id);
     void SetTraceLogger(TraceLogger* trace_logger);
     void SetDelayDivider(u32 divider);
+    void SetModel(bool pci);
     void Reset();
     bool Attach(const char* path, bool write_protected, const char* working_path = NULL);
     bool Attach(HardDiskSource* source, const char* path);
@@ -117,9 +123,11 @@ public:
 private:
     u32 GetBlocks() const;
     void SetDefaults(bool reset);
+    void ResetWriteCache();
     void DetectGeometry();
     bool ReadPartitionGeometry(u32* heads, u32* sectors);
     void SetCurrentGeometry(u32 heads, u32 sectors);
+    void SetFeatures(u8 features, u64 clocks);
     bool ExecuteMedia(u8 command, u64 clocks);
     void Complete(u64 clocks, u8 error = 0);
     void Schedule(u8 phase, u64 clocks);
@@ -130,11 +138,12 @@ private:
     void LoadBlock();
     void EndDataIn(u64 clocks);
     void StartWrite(u64 clocks);
+    u64 GetCachedWriteClocks(u32 count, u64 clocks);
     void StoreBlock();
     void FormatTrack();
     void BuildIdentify();
-    u64 GetSeekClocks(u32 cylinder) const;
-    u64 GetPositionClocks(u32 lba, u64 clocks);
+    u64 GetSeekClocks(u32 cylinder, bool write = false) const;
+    u64 GetPositionClocks(u32 lba, u64 clocks, bool write = false);
     u64 GetReadClocks(u32 lba, u32 count, u64 clocks, u64 overhead);
     NO_INLINE void Trace(u8 event, u8 command);
     void Serialize(StateSerializer& serializer, int version);
@@ -148,6 +157,7 @@ private:
     int m_id;
     u32 m_access_count;
     u32 m_delay_divider;
+    const Ide_Drive_Info* m_drive;
 };
 
 static const u8 k_ide_status_bsy = 0x80;

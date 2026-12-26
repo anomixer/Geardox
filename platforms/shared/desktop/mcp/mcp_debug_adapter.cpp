@@ -3408,7 +3408,8 @@ json DebugAdapter::GetIDEStatus()
                 {"multiple", d->multiple},
                 {"head_cylinder", d->head_cylinder},
                 {"read_ahead_first", d->ahead_lba},
-                {"read_ahead_end", d->ahead_end}
+                {"read_ahead_end", d->ahead_end},
+                {"write_cache", d->write_cache}
             });
         }
 

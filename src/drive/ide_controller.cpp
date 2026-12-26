@@ -69,6 +69,12 @@ void IdeController::SetDelayDivider(u32 divider)
     m_cdrom.SetDelayDivider(divider);
 }
 
+void IdeController::SetDiskModel(bool pci)
+{
+    for (int i = 0; i < IDE_DISKS; i++)
+        m_disks[i].SetModel(pci);
+}
+
 void IdeController::SetTraceLogger(TraceLogger* trace_logger)
 {
     for (int i = 0; i < IDE_DISKS; i++)

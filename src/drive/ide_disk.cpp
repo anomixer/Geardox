@@ -22,21 +22,40 @@
 #include "../common/trace_logger.h"
 #include "../common/state_serializer.h"
 
-// The WD Caviar AC2120: 3605 rpm, 48 sectors a track in its outer zone, 0.3 ms of overhead, a 32 KB read-ahead buffer
-static const u64 k_ide_turn_clocks = ((u64)GDOX_MACHINE_CLOCK_RATE * 60) / 3605;
-static const u32 k_ide_track_sectors = 48;
-static const u64 k_ide_sector_clocks = k_ide_turn_clocks / k_ide_track_sectors;
 static const u64 k_ide_overhead_clocks = ((u64)GDOX_MACHINE_CLOCK_RATE * 3) / 10000;
 static const u64 k_ide_block_clocks = ((u64)GDOX_MACHINE_CLOCK_RATE * 5) / 1000000;
 static const u64 k_ide_reset_clocks = (u64)GDOX_MACHINE_CLOCK_RATE / 1000;
-static const u32 k_ide_ahead_sectors = 64;
-static const u32 k_ide_track_seek_us = 6000;
 static const u32 k_ide_seek_points = 16;
+static const u64 k_ide_caviar_turn_clocks = ((u64)GDOX_MACHINE_CLOCK_RATE * 60) / 3605;
+static const u64 k_ide_fireball_turn_clocks = ((u64)GDOX_MACHINE_CLOCK_RATE * 60) / 4500;
 
-// 22 ms x (distance / stroke) ^ 0.8 above a track to track seek, for an average of 14.7 ms and a maximum of 28 ms
-static const u32 k_ide_seek_us[k_ide_seek_points + 1] =
+struct Ide_Drive_Info
 {
-    0, 2394, 4168, 5765, 7257, 8676, 10038, 11355, 12636, 13884, 15105, 16302, 17477, 18633, 19771, 20893, 22000
+    u64 turn_clocks;
+    u64 sector_clocks;
+    u32 track_sectors;
+    u32 ahead_sectors;
+    u32 write_sectors;
+    u16 buffer_sectors;
+    u32 track_seek_us;
+    u32 write_seek_us;
+    u32 seek_us[k_ide_seek_points + 1];
+};
+
+// The WD Caviar AC2120: 3605 rpm, 48 sectors a track in its outer zone, a 32 KB read-ahead buffer, writes not cached
+// 22 ms x (distance / stroke) ^ 0.8 above a track to track seek, for an average of 14.7 ms and a maximum of 28 ms
+static const Ide_Drive_Info k_ide_drive_caviar =
+{
+    k_ide_caviar_turn_clocks, k_ide_caviar_turn_clocks / 48, 48, 64, 0, 64, 6000, 0,
+    { 0, 2394, 4168, 5765, 7257, 8676, 10038, 11355, 12636, 13884, 15105, 16302, 17477, 18633, 19771, 20893, 22000 }
+};
+
+// The Quantum Fireball TM 2550AT: 4500 rpm, 184 sectors a track on average, a 76 KB cache for read-ahead and writes
+// 15 ms x (distance / stroke) ^ 0.5616 above a track to track seek, for an average of 10.5 ms and 18 ms end to end
+static const Ide_Drive_Info k_ide_drive_fireball =
+{
+    k_ide_fireball_turn_clocks, k_ide_fireball_turn_clocks / 184, 184, 152, 152, 0x99, 3000, 1500,
+    { 0, 3161, 4666, 5859, 6886, 7805, 8647, 9429, 10163, 10858, 11520, 12154, 12762, 13349, 13916, 14466, 15000 }
 };
 
 IdeDisk::IdeDisk()
@@ -48,6 +67,7 @@ IdeDisk::IdeDisk()
     m_id = 0;
     m_access_count = 0;
     m_delay_divider = 1;
+    m_drive = &k_ide_drive_caviar;
     m_image = new HardDiskImage();
 }
 
@@ -160,7 +180,16 @@ void IdeDisk::SetDefaults(bool reset)
         m_state.current_cylinders = m_state.cylinders;
         m_state.current_heads = m_state.heads;
         m_state.current_sectors = m_state.sectors;
+        ResetWriteCache();
     }
+}
+
+void IdeDisk::ResetWriteCache()
+{
+    m_state.write_cache = m_drive->write_sectors != 0;
+    m_state.write_end = 0;
+    m_state.write_next = 0;
+    m_state.write_count = 0;
 }
 
 // Image metadata first, then what the first partition was laid out for, then the most a CHS drive can address
@@ -331,8 +360,7 @@ void IdeDisk::Execute(u8 command, u8 features, u64 clocks)
             Schedule(IDE_PHASE_READ, clocks + k_ide_overhead_clocks);
             break;
         case 0xEF:
-            Complete(clocks, features == 0x02 || features == 0x03 || features == 0x55 || features == 0x82 ||
-                features == 0xAA ? 0 : k_ide_error_abrt);
+            SetFeatures(features, clocks);
             break;
         case 0xE5:
             m_state.sector_count = 0xFF;
@@ -343,12 +371,31 @@ void IdeDisk::Execute(u8 command, u8 features, u64 clocks)
         case 0xE2:
         case 0xE3:
         case 0xE6:
-            Complete(clocks);
+            Complete(MAX(clocks, m_state.write_end));
             break;
         default:
             Complete(clocks, k_ide_error_abrt);
             break;
     }
+}
+
+void IdeDisk::SetFeatures(u8 features, u64 clocks)
+{
+    if (features != 0x02 && features != 0x03 && features != 0x55 && features != 0x82 && features != 0xAA)
+    {
+        Complete(clocks, k_ide_error_abrt);
+        return;
+    }
+
+    if (m_drive->write_sectors != 0)
+    {
+        if (features == 0x02 || features == 0x82)
+            m_state.write_cache = features == 0x02;
+
+        m_state.ahead_end = m_state.ahead_lba;
+    }
+
+    Complete(MAX(clocks, m_state.write_end));
 }
 
 bool IdeDisk::ExecuteMedia(u8 command, u64 clocks)
@@ -365,6 +412,9 @@ bool IdeDisk::ExecuteMedia(u8 command, u64 clocks)
         return false;
 
     u32 count = m_state.sector_count != 0 ? m_state.sector_count : 256;
+
+    if (!write && !format)
+        clocks = MAX(clocks, m_state.write_end);
 
     if (recalibrate)
     {
@@ -563,12 +613,50 @@ void IdeDisk::EndDataIn(u64 clocks)
 void IdeDisk::StartWrite(u64 clocks)
 {
     bool format = m_state.command == k_ide_command_format;
-    u64 count = format ? m_state.current_sectors : m_state.length / k_hard_disk_block_size;
-    u64 start = m_state.positioned ? clocks : GetPositionClocks(m_state.lba, clocks + k_ide_overhead_clocks);
-    m_state.positioned = true;
+    u32 count = format ? m_state.current_sectors : m_state.length / k_hard_disk_block_size;
     m_state.status = k_ide_status_bsy | k_ide_status_drdy | k_ide_status_dsc;
     m_state.ahead_end = m_state.ahead_lba;
-    Schedule(format ? IDE_PHASE_FORMAT : IDE_PHASE_WRITE, start + (count * k_ide_sector_clocks));
+
+    if (m_state.write_cache && !format)
+        Schedule(IDE_PHASE_WRITE, GetCachedWriteClocks(count, clocks));
+    else
+    {
+        u64 start = m_state.positioned ? clocks :
+            GetPositionClocks(m_state.lba, MAX(clocks + k_ide_overhead_clocks, m_state.write_end), true);
+        Schedule(format ? IDE_PHASE_FORMAT : IDE_PHASE_WRITE, start + (count * m_drive->sector_clocks));
+    }
+
+    m_state.positioned = true;
+}
+
+// The cache holds one run of sectors on its way to the media, so a write somewhere else waits for the last one to end
+// A run that doesn't fit waits until only what fits is left. Only the time is modelled, the image has the data at once
+u64 IdeDisk::GetCachedWriteClocks(u32 count, u64 clocks)
+{
+    u64 ready = clocks + (m_state.positioned ? k_ide_block_clocks : k_ide_overhead_clocks);
+    u64 start = MAX(clocks, m_state.write_end);
+
+    if (m_state.lba != m_state.write_next || m_state.write_end < clocks)
+    {
+        ready = MAX(ready, m_state.write_end);
+        m_state.write_count = 0;
+
+        if (!m_state.positioned)
+            start = GetPositionClocks(m_state.lba, start, true);
+    }
+
+    m_state.write_count += count;
+    m_state.write_next = m_state.lba + count;
+    m_state.write_end = start + (count * m_drive->sector_clocks);
+    m_state.head_cylinder = (m_state.write_next - 1) / (m_state.heads * m_state.sectors);
+
+    if (m_state.write_count > m_drive->write_sectors)
+    {
+        m_state.write_count = m_drive->write_sectors;
+        ready = MAX(ready, m_state.write_end - (m_drive->write_sectors * m_drive->sector_clocks));
+    }
+
+    return ready;
 }
 
 void IdeDisk::StoreBlock()
@@ -739,7 +827,7 @@ void IdeDisk::BuildIdentify()
     ide_pack_string(words + 10, serial, 10);
 
     words[20] = 3;
-    words[21] = 64;
+    words[21] = m_drive->buffer_sectors;
     words[22] = 4;
 
     ide_pack_string(words + 23, revision, 4);
@@ -768,8 +856,13 @@ void IdeDisk::SetDelayDivider(u32 divider)
     m_delay_divider = MAX(divider, 1U);
 }
 
+void IdeDisk::SetModel(bool pci)
+{
+    m_drive = pci ? &k_ide_drive_fireball : &k_ide_drive_caviar;
+}
+
 // The stroke is the image's own, so a small disk seeks like a big one
-u64 IdeDisk::GetSeekClocks(u32 cylinder) const
+u64 IdeDisk::GetSeekClocks(u32 cylinder, bool write) const
 {
     u32 head = m_state.head_cylinder;
     u32 distance = cylinder > head ? cylinder - head : head - cylinder;
@@ -780,20 +873,25 @@ u64 IdeDisk::GetSeekClocks(u32 cylinder) const
     u32 scaled = (u32)(((u64)distance * k_ide_seek_points * 256) / MAX(m_state.cylinders, 1U));
     u32 point = MIN(scaled >> 8, k_ide_seek_points - 1);
     u32 fraction = MIN(scaled - (point << 8), 256U);
-    u32 us = k_ide_track_seek_us + k_ide_seek_us[point] + (((k_ide_seek_us[point + 1] - k_ide_seek_us[point]) * fraction) >> 8);
+    u32 base = m_drive->seek_us[point];
+    u32 us = m_drive->track_seek_us + base + (((m_drive->seek_us[point + 1] - base) * fraction) >> 8);
+
+    if (write)
+        us += m_drive->write_seek_us;
 
     return (((u64)us * GDOX_MACHINE_CLOCK_RATE) / 1000000) / m_delay_divider;
 }
 
-// Seek, then wait for the sector to come round. Its angle is its LBA within a track of the outer zone
-u64 IdeDisk::GetPositionClocks(u32 lba, u64 clocks)
+// Seek, then wait for the sector to come round. Its angle is its LBA within a track
+u64 IdeDisk::GetPositionClocks(u32 lba, u64 clocks, bool write)
 {
     u32 cylinder = lba / (m_state.heads * m_state.sectors);
-    u64 seeked = clocks + GetSeekClocks(cylinder);
-    u64 angle = ((lba % k_ide_track_sectors) * k_ide_turn_clocks) / k_ide_track_sectors;
+    u64 seeked = clocks + GetSeekClocks(cylinder, write);
+    u64 turn = m_drive->turn_clocks;
+    u64 angle = ((lba % m_drive->track_sectors) * turn) / m_drive->track_sectors;
     m_state.head_cylinder = cylinder;
 
-    return seeked + (((angle + k_ide_turn_clocks - (seeked % k_ide_turn_clocks)) % k_ide_turn_clocks) / m_delay_divider);
+    return seeked + (((angle + turn - (seeked % turn)) % turn) / m_delay_divider);
 }
 
 // Sectors of the last read and the ones after it keep arriving at media rate. Anything else is a miss
@@ -804,18 +902,18 @@ u64 IdeDisk::GetReadClocks(u32 lba, u32 count, u64 clocks, u64 overhead)
 
     if (lba >= m_state.ahead_lba && (lba + count) <= m_state.ahead_end)
     {
-        m_state.ahead_clocks += (lba - m_state.ahead_lba) * k_ide_sector_clocks;
-        ready = MAX(start, m_state.ahead_clocks + (count * k_ide_sector_clocks));
+        m_state.ahead_clocks += (lba - m_state.ahead_lba) * m_drive->sector_clocks;
+        ready = MAX(start, m_state.ahead_clocks + (count * m_drive->sector_clocks));
         m_state.head_cylinder = lba / (m_state.heads * m_state.sectors);
     }
     else
     {
         m_state.ahead_clocks = GetPositionClocks(lba, start);
-        ready = m_state.ahead_clocks + (count * k_ide_sector_clocks);
+        ready = m_state.ahead_clocks + (count * m_drive->sector_clocks);
     }
 
     m_state.ahead_lba = lba;
-    m_state.ahead_end = lba + count + k_ide_ahead_sectors;
+    m_state.ahead_end = lba + count + m_drive->ahead_sectors;
     return ready;
 }
 
@@ -849,7 +947,6 @@ void IdeDisk::LoadState(std::istream& stream, int version)
 
 void IdeDisk::Serialize(StateSerializer& serializer, int version)
 {
-    UNUSED(version);
     G_SERIALIZE(serializer, m_state.status);
     G_SERIALIZE(serializer, m_state.error);
     G_SERIALIZE(serializer, m_state.sector_count);
@@ -880,6 +977,21 @@ void IdeDisk::Serialize(StateSerializer& serializer, int version)
     G_SERIALIZE(serializer, m_state.ahead_end);
     G_SERIALIZE(serializer, m_state.ahead_clocks);
     G_SERIALIZE_ARRAY(serializer, m_state.buffer, IDE_DISK_BUFFER_SIZE);
+
+    if (version < GDOX_SAVESTATE_WRITE_CACHE_VERSION)
+    {
+        ResetWriteCache();
+
+        if (m_drive->write_sectors != 0)
+            m_state.ahead_end = m_state.ahead_lba;
+
+        return;
+    }
+
+    G_SERIALIZE(serializer, m_state.write_cache);
+    G_SERIALIZE(serializer, m_state.write_end);
+    G_SERIALIZE(serializer, m_state.write_next);
+    G_SERIALIZE(serializer, m_state.write_count);
 }
 
 void IdeDisk::SanitizeState()
@@ -888,6 +1000,7 @@ void IdeDisk::SanitizeState()
     m_state.position = MIN(m_state.position, m_state.length);
     m_state.block = CLAMP(m_state.block, 1U, (u32)IDE_DISK_MAX_BLOCK);
     m_state.multiple = MIN(m_state.multiple, (u32)IDE_DISK_MAX_BLOCK);
+    m_state.write_count = MIN(m_state.write_count, m_drive->write_sectors);
 
     if (m_state.phase >= IDE_PHASE_COUNT)
     {

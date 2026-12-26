@@ -1372,7 +1372,7 @@ json McpServer::BuildToolList()
 
     tools.push_back(make_tool("get_ide_status", "Get IDE Status",
         "Read both IDE channels: task file registers, device control, command, phase, transfer position, "
-        "and per device status, error, pending interrupt, geometry, translation, head position and read-ahead.",
+        "and per device status, error, pending interrupt, geometry, translation, head position, read-ahead and write cache.",
         k_mcp_tool_read, empty_schema()));
 
     tools.push_back(make_tool("read_floppy_sector", "Read Floppy Sector",
