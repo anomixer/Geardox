@@ -1015,10 +1015,13 @@ u32 GeardoxCore::PollPortCallback(void* core, u16 port, int width)
 {
     GeardoxCore* geardox = (GeardoxCore*)core;
     Scheduler* scheduler = geardox->m_scheduler;
-    u64 stable = geardox->m_io->GetReadStableUntil(port, width, scheduler->GetClocks());
-    u64 limit = MIN(stable, scheduler->GetNextEventClocks());
 
-    return scheduler->GetCyclesBefore(limit - geardox->m_dma->GetAheadClocks(limit));
+    if (geardox->m_dma->IsAheadPending())
+        return 0;
+
+    u64 stable = geardox->m_io->GetReadStableUntil(port, width, scheduler->GetClocks());
+
+    return scheduler->GetCyclesBefore(MIN(stable, scheduler->GetNextEventClocks()));
 }
 
 u64 GeardoxCore::TraceClocksCallback(void* core, u32 cycles)
