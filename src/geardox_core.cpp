@@ -72,6 +72,10 @@
 #include "osd/virtual_keyboard.h"
 #include "common/random_utils.h"
 
+#if defined(X87_HOST_REGISTERS)
+#include <fenv.h>
+#endif
+
 static bool add_difference(std::string* list, bool differs, const char* name)
 {
     if (!differs || !IsValidPointer(list))
@@ -628,7 +632,14 @@ bool GeardoxCore::RunFrame(u64 frame_start)
         EnterPendingInterrupt(context);
     }
 
-    while (!IsFrameDone(frame_start))
+#if defined(X87_HOST_REGISTERS)
+    fenv_t environment;
+    bool restore = fegetenv(&environment) == 0 && fesetenv(FE_DFL_ENV) == 0;
+#endif
+
+    bool stopped = false;
+
+    while (!stopped && !IsFrameDone(frame_start))
     {
         u32 slice = m_scheduler->GetSliceClocks(GetFrameLimit(frame_start));
         u64 end = m_scheduler->GetClocks() + slice;
@@ -644,11 +655,16 @@ bool GeardoxCore::RunFrame(u64 frame_start)
         if (debugger && unlikely(m_i386->IsDebuggerHitPending() || m_debug_recheck))
         {
             m_debug_recheck = false;
-            return true;
+            stopped = true;
         }
     }
 
-    return false;
+#if defined(X87_HOST_REGISTERS)
+    if (restore)
+        fesetenv(&environment);
+#endif
+
+    return stopped;
 }
 
 void GeardoxCore::RunDebuggerFrame(u64 frame_start, GDOX_Debug_Run* debug)
