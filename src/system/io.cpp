@@ -161,6 +161,41 @@ void IO::WriteNetworkData(u16 value, GDOX_Bus_Access_Context& context)
         context.end_batch = true;
 }
 
+u16 IO::ReadWavetable(u16 port, GDOX_Bus_Access_Context& context)
+{
+    u64 next_event = m_scheduler->GetNextEventClocks();
+    bool interrupt = m_pic->IsInterruptPending();
+    u32 wait_clocks = 0;
+    u16 value = m_audio->ReadWavetable(port, context.clocks, wait_clocks);
+    AddWait(wait_clocks, context);
+
+    if (EventsChanged(next_event, interrupt))
+        context.end_batch = true;
+
+    return value;
+}
+
+void IO::WriteWavetable(u16 port, u16 value, GDOX_Bus_Access_Context& context)
+{
+    u64 next_event = m_scheduler->GetNextEventClocks();
+    bool interrupt = m_pic->IsInterruptPending();
+    u32 wait_clocks = 0;
+    m_audio->WriteWavetable(port, value, context.clocks, wait_clocks);
+    AddWait(wait_clocks, context);
+
+    if (EventsChanged(next_event, interrupt))
+        context.end_batch = true;
+}
+
+void IO::AddWait(u32 clocks, GDOX_Bus_Access_Context& context)
+{
+    if (clocks == 0)
+        return;
+
+    context.wait_cycles += m_scheduler->GetSliceCycles(clocks);
+    context.end_batch = true;
+}
+
 // Board ports decode all 16 address lines, ISA cards only the low 10, so they repeat every 400h
 u8 IO::ReadPort(u16 port, GDOX_Bus_Access_Context& context)
 {
@@ -264,6 +299,9 @@ u8 IO::ReadPort(u16 port, GDOX_Bus_Access_Context& context)
                 return m_dma->Read(port);
             }
 
+            if (m_audio->DecodesWavetable(port))
+                return (u8)ReadWavetable(port, context);
+
             if (m_audio->Decodes(port & k_io_isa_mask))
                 return m_audio->Read(port & k_io_isa_mask, context.clocks);
 
@@ -361,6 +399,12 @@ bool IO::Peek(u16 port, u64 clocks, u8& value) const
             if (m_dma->Decodes(port))
             {
                 value = m_dma->Peek(port);
+                return true;
+            }
+
+            if (m_audio->DecodesWavetable(port))
+            {
+                value = (u8)m_audio->PeekWavetable(port);
                 return true;
             }
 
@@ -469,6 +513,9 @@ u64 IO::GetReadStableUntil(u16 port, int width, u64 clocks) const
 
             if (m_ide->Decodes(port & k_io_isa_mask))
                 return m_ide->GetReadStableUntil(port & k_io_isa_mask);
+
+            if (m_audio->DecodesWavetable(port))
+                return 0;
 
             if (m_audio->Decodes(port & k_io_isa_mask))
                 return m_audio->GetReadStableUntil(port & k_io_isa_mask);
@@ -622,6 +669,11 @@ void IO::Write8(u16 port, u8 value, GDOX_Bus_Access_Context& context)
                 m_dma->Write(port, value);
                 m_audio->UpdateEvent();
                 context.end_batch = true;
+            }
+            else if (m_audio->DecodesWavetable(port))
+            {
+                if ((port & 0x01) == 0)
+                    WriteWavetable(port, value, context);
             }
             else if (m_audio->Decodes(port & k_io_isa_mask))
             {

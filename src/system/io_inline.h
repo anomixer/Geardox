@@ -23,10 +23,11 @@
 #include "io.h"
 #include "firmware_config.h"
 #include "pci_bus.h"
+#include "../audio/audio.h"
 #include "../drive/ide_controller.h"
 #include "../network/ne2000.h"
 
-// The IDE data port answers with -I/O CS16, every other port is 8 bits wide
+// The IDE and network data ports and the wavetable answer with -I/O CS16, every other port is 8 bits wide
 INLINE u16 IO::Read16(u16 port, GDOX_Bus_Access_Context& context)
 {
     if (m_ide->IsDataPort(port & k_io_isa_mask))
@@ -34,6 +35,9 @@ INLINE u16 IO::Read16(u16 port, GDOX_Bus_Access_Context& context)
 
     if (m_ne2000->IsDataPort(port & k_io_isa_mask))
         return ReadNetworkData(context);
+
+    if (((port & 0x01) == 0) && m_audio->DecodesWavetable(port))
+        return ReadWavetable(port, context);
 
     u16 value = Read8(port, context);
     value |= (u16)Read8((u16)(port + 1), context) << 8;
@@ -68,6 +72,12 @@ INLINE void IO::Write16(u16 port, u16 value, GDOX_Bus_Access_Context& context)
     if (m_ne2000->IsDataPort(port & k_io_isa_mask))
     {
         WriteNetworkData(value, context);
+        return;
+    }
+
+    if (((port & 0x01) == 0) && m_audio->DecodesWavetable(port))
+    {
+        WriteWavetable(port, value, context);
         return;
     }
 

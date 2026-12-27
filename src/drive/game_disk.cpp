@@ -1546,7 +1546,7 @@ static bool is_hercules(const GDOX_Machine_Config& machine)
 
 std::string GameDisk::GetBatch(const GDOX_Machine_Config& machine) const
 {
-    static const char* const k_types[GDOX_SOUND_CARD_COUNT] = { NULL, NULL, "1", "3", "2", "4", "6" };
+    static const char* const k_types[GDOX_SOUND_CARD_COUNT] = { NULL, NULL, "1", "3", "2", "4", "6", "6" };
     const GDOX_Game_Info& info = m_descriptor.GetInfo();
     const GDOX_Sound_Card_Info& card = k_sound_cards[machine.sound_card < GDOX_SOUND_CARD_COUNT ? machine.sound_card : 0];
     bool msdos = GetSystem() == GDOX_GAME_SYSTEM_MSDOS;
@@ -1560,8 +1560,9 @@ std::string GameDisk::GetBatch(const GDOX_Machine_Config& machine) const
 
     if ((card.dsp_major != 0) && IsValidPointer(k_types[machine.sound_card]))
     {
-        snprintf(line, sizeof(line), "SET BLASTER=A220 I%d D%d%s T%s\r\n", machine.sound_irq, machine.sound_dma,
-            card.mpu ? (machine.mpu != GDOX_MPU_OFF ? " H5 P330" : " H5") : "", k_types[machine.sound_card]);
+        snprintf(line, sizeof(line), "SET BLASTER=A220 I%d D%d%s%s T%s\r\n", machine.sound_irq, machine.sound_dma,
+            card.mpu ? (machine.mpu != GDOX_MPU_OFF ? " H5 P330" : " H5") : "",
+            machine.sound_card == GDOX_SOUND_CARD_AWE32 ? " E620" : "", k_types[machine.sound_card]);
         out += line;
     }
 

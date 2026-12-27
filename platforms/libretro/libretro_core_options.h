@@ -749,6 +749,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
             { "sbpro",  "Sound Blaster Pro" },
             { "sbpro2", "Sound Blaster Pro 2" },
             { "sb16",   "Sound Blaster 16" },
+            { "awe32",  "Sound Blaster AWE32" },
             { NULL, NULL },
         },
         "sb16"

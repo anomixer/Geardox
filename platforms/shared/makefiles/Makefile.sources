@@ -180,6 +180,7 @@ SOURCES_CXX := \
     $(SRC_DIR)/audio/sound_blaster.cpp \
     $(SRC_DIR)/audio/soundfont_engine.cpp \
     $(SRC_DIR)/audio/ultrasound.cpp \
+    $(SRC_DIR)/audio/emu8000.cpp \
     $(SRC_DIR)/audio/vgm_recorder.cpp \
     $(SRC_DIR)/cdrom/cdrom_audio.cpp \
     $(SRC_DIR)/cdrom/cdrom_chd_image.cpp \

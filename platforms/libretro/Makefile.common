@@ -39,6 +39,7 @@ SOURCES_CXX :=  $(DEPS_DIR)/bochs_fpu/bochs_fpu.cpp \
                 $(SOURCE_DIR)/audio/sound_blaster.cpp \
                 $(SOURCE_DIR)/audio/soundfont_engine.cpp \
                 $(SOURCE_DIR)/audio/ultrasound.cpp \
+                $(SOURCE_DIR)/audio/emu8000.cpp \
                 $(SOURCE_DIR)/audio/vgm_recorder.cpp \
                 $(SOURCE_DIR)/cdrom/cdrom_audio.cpp \
                 $(SOURCE_DIR)/cdrom/cdrom_chd_image.cpp \

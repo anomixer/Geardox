@@ -26,6 +26,7 @@
 #include "sound_blaster.h"
 #include "mpu401.h"
 #include "ultrasound.h"
+#include "emu8000.h"
 #include "midi_out.h"
 #include "midi_synth.h"
 #include "vgm_recorder.h"
@@ -52,6 +53,7 @@ public:
         AUDIO_SOURCE_BUZZER,
         AUDIO_SOURCE_GUS,
         AUDIO_SOURCE_MIDI,
+        AUDIO_SOURCE_WAVETABLE,
         AUDIO_SOURCE_COUNT
     };
 
@@ -87,6 +89,7 @@ public:
     void SetGUSVolume(float volume);
     void SetMT32Volume(float volume);
     void SetGMVolume(float volume);
+    void SetWavetableVolume(float volume);
     void Synchronize(u64 clocks);
     void SynchronizeBuzzer(u64 clocks);
     void SynchronizeDMA(u64 clocks);
@@ -97,6 +100,10 @@ public:
     u8 Peek(u16 port, u64 clocks) const;
     void Write(u16 port, u8 value, u64 clocks);
     u64 GetReadStableUntil(u16 port) const;
+    bool DecodesWavetable(u16 port) const;
+    u16 ReadWavetable(u16 port, u64 clocks, u32& wait_clocks);
+    u16 PeekWavetable(u16 port) const;
+    void WriteWavetable(u16 port, u16 value, u64 clocks, u32& wait_clocks);
     void EndFrame(s16* sample_buffer, int* sample_count);
     OPL* GetOPL(int chip);
     int GetOPLChips() const;
@@ -105,7 +112,9 @@ public:
     MidiOut* GetMidiOut();
     MidiSynth* GetMidiSynth();
     UltraSound* GetUltraSound();
+    EMU8000* GetWavetable();
     bool HasGUS() const;
+    bool HasWavetable() const;
     bool HasMPU() const;
     bool IsMPUStandalone() const;
     Audio_State* GetState();
@@ -133,6 +142,8 @@ private:
     bool IsMPUPort(u16 port) const;
     void UpdateMPUInterrupt();
     bool IsGUSPort(u16 port) const;
+    u8 GetWavetablePhase() const;
+    u32 GetWavetableWait(u32 slots) const;
     void UpdateDMARouting();
     void WriteFM(u16 port, u8 value);
     void WriteChip(int chip, u8 port, u8 value);
@@ -151,6 +162,7 @@ private:
     MidiOut* m_midi_out;
     MidiSynth* m_midi_synth;
     UltraSound* m_ultrasound;
+    EMU8000* m_emu8000;
     DMA* m_dma;
     int m_dma_routes[8];
     CdRomAudio* m_cdrom_audio;
@@ -167,6 +179,7 @@ private:
     bool m_card_mpu;
     bool m_mpu_irq;
     bool m_gus;
+    bool m_wavetable;
     bool m_mute;
     float m_master_volume;
     float m_fm_volume;
@@ -176,11 +189,14 @@ private:
     float m_gus_volume;
     float m_mt32_volume;
     float m_gm_volume;
+    float m_wavetable_volume;
     Audio_State m_state;
     float m_pcm_cutoff;
     u16 m_pcm_lowpass_alpha_q15;
     s32 m_fm_gain_left;
     s32 m_fm_gain_right;
+    s32 m_wavetable_gain_left;
+    s32 m_wavetable_gain_right;
     s32 m_pcm_gain_left;
     s32 m_pcm_gain_right;
     s32 m_cdda_drive_gains[4];
@@ -191,6 +207,7 @@ private:
     s16 m_buzzer_buffer[GDOX_AUDIO_BUFFER_SIZE];
     s16 m_gus_buffer[GDOX_AUDIO_BUFFER_SIZE];
     s16 m_midi_buffer[GDOX_AUDIO_BUFFER_SIZE];
+    s16 m_wavetable_buffer[GDOX_AUDIO_BUFFER_SIZE];
     bool m_midi_rendered;
     int m_buffer_index;
     bool m_buffer_overflow;

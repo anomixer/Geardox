@@ -72,6 +72,9 @@ private:
     void WriteIDEData(u16 port, u16 value, GDOX_Bus_Access_Context& context);
     u16 ReadNetworkData(GDOX_Bus_Access_Context& context);
     void WriteNetworkData(u16 value, GDOX_Bus_Access_Context& context);
+    u16 ReadWavetable(u16 port, GDOX_Bus_Access_Context& context);
+    void WriteWavetable(u16 port, u16 value, GDOX_Bus_Access_Context& context);
+    void AddWait(u32 clocks, GDOX_Bus_Access_Context& context);
 
 private:
     Scheduler* m_scheduler;

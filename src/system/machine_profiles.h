@@ -163,7 +163,8 @@ const GDOX_Sound_Card_Info k_sound_cards[GDOX_SOUND_CARD_COUNT] =
     { "Sound Blaster 2.0", "sb20", 2, 1, 1, false, 0, false },
     { "Sound Blaster Pro", "sbpro", 3, 0, 2, false, 1, false },
     { "Sound Blaster Pro 2", "sbpro2", 3, 2, 1, true, 1, false },
-    { "Sound Blaster 16", "sb16", 4, 5, 1, true, 2, true }
+    { "Sound Blaster 16", "sb16", 4, 5, 1, true, 2, true },
+    { "Sound Blaster AWE32", "awe32", 4, 12, 1, true, 2, true }
 };
 
 const u8 k_sound_card_irqs[2] = { 5, 7 };

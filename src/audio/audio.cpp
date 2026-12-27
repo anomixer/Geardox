@@ -39,6 +39,7 @@ Audio::Audio()
     InitPointer(m_midi_out);
     InitPointer(m_midi_synth);
     InitPointer(m_ultrasound);
+    InitPointer(m_emu8000);
     InitPointer(m_dma);
     InitPointer(m_cdrom_audio);
     InitPointer(m_pic);
@@ -55,6 +56,7 @@ Audio::Audio()
     m_gus_volume = 1.0f;
     m_mt32_volume = 1.0f;
     m_gm_volume = 1.0f;
+    m_wavetable_volume = 1.0f;
     m_opl_chips = 0;
     m_opl3 = false;
     m_dsp = false;
@@ -63,10 +65,13 @@ Audio::Audio()
     m_card_mpu = false;
     m_mpu_irq = false;
     m_gus = false;
+    m_wavetable = false;
     m_pcm_cutoff = -1.0f;
     m_pcm_lowpass_alpha_q15 = 32768;
     m_fm_gain_left = 32768;
     m_fm_gain_right = 32768;
+    m_wavetable_gain_left = 32768;
+    m_wavetable_gain_right = 32768;
     m_pcm_gain_left = 32768;
     m_pcm_gain_right = 32768;
     m_cdda_drive_gains[0] = 32768;
@@ -95,12 +100,14 @@ Audio::Audio()
     memset(m_buzzer_buffer, 0, sizeof(m_buzzer_buffer));
     memset(m_gus_buffer, 0, sizeof(m_gus_buffer));
     memset(m_midi_buffer, 0, sizeof(m_midi_buffer));
+    memset(m_wavetable_buffer, 0, sizeof(m_wavetable_buffer));
     m_midi_rendered = false;
     memset(m_fm_channel_buffer, 0, sizeof(m_fm_channel_buffer));
 }
 
 Audio::~Audio()
 {
+    SafeDelete(m_emu8000);
     SafeDelete(m_ultrasound);
     SafeDelete(m_mpu401);
     SafeDelete(m_midi_synth);
@@ -140,6 +147,9 @@ void Audio::Init(Scheduler* scheduler, CdRomAudio* cdrom_audio, PIC* pic, PIT* p
     if (!IsValidPointer(m_ultrasound))
         m_ultrasound = new UltraSound();
 
+    if (!IsValidPointer(m_emu8000))
+        m_emu8000 = new EMU8000();
+
     m_mpu401->Init(m_midi_out);
     m_midi_synth->Init(m_midi_out);
     m_sound_blaster->Init(pic, dma, m_midi_out);
@@ -173,7 +183,9 @@ void Audio::SetCard(int card, int irq, int dma, int mpu)
     m_mpu = mpu != GDOX_MPU_OFF;
     m_card_mpu = info.mpu;
     m_mpu401->SetIntelligent(mpu == GDOX_MPU_INTELLIGENT);
+    m_wavetable = card == GDOX_SOUND_CARD_AWE32;
     m_sound_blaster->SetCard(card, irq, dma);
+    m_emu8000->SetEnabled(m_wavetable);
 
     for (int i = 0; i < AUDIO_OPL_CHIPS; i++)
         m_opl[i]->SetModel(m_opl3 ? OPL::OPL_MODEL_OPL3 : OPL::OPL_MODEL_OPL2);
@@ -243,6 +255,7 @@ void Audio::Reset()
 
     m_sound_blaster->Reset(clocks);
     m_ultrasound->Reset();
+    m_emu8000->Reset();
     m_mpu401->Reset();
     m_midi_out->Reset();
     UpdateMPUInterrupt();
@@ -418,6 +431,47 @@ void Audio::WriteChip(int chip, u8 port, u8 value)
         TraceFM(chip, value, previous);
 }
 
+u8 Audio::GetWavetablePhase() const
+{
+    return (u8)((m_state.sample_clock_counter * 256) / GDOX_MACHINE_CLOCK_RATE);
+}
+
+u32 Audio::GetWavetableWait(u32 slots) const
+{
+    if (slots == 0)
+        return 0;
+
+    u64 rate = GDOX_AUDIO_SAMPLE_RATE * EMU8000_VOICES;
+    u64 phase = (m_state.sample_clock_counter * EMU8000_VOICES) % GDOX_MACHINE_CLOCK_RATE;
+    return (u32)((((u64)slots * GDOX_MACHINE_CLOCK_RATE) - phase + rate - 1) / rate);
+}
+
+u16 Audio::ReadWavetable(u16 port, u64 clocks, u32& wait_clocks)
+{
+    u32 wait_slots = 0;
+    Synchronize(clocks);
+
+    if ((port & 0x01) != 0)
+        return PeekWavetable(port);
+
+    u16 value = m_emu8000->Read(port, GetWavetablePhase(), wait_slots);
+    wait_clocks = GetWavetableWait(wait_slots);
+    return value;
+}
+
+u16 Audio::PeekWavetable(u16 port) const
+{
+    return m_emu8000->Peek(port, GetWavetablePhase()) >> ((port & 0x01) * 8);
+}
+
+void Audio::WriteWavetable(u16 port, u16 value, u64 clocks, u32& wait_clocks)
+{
+    u32 wait_slots = 0;
+    Synchronize(clocks);
+    m_emu8000->Write(port, value, GetWavetablePhase(), wait_slots);
+    wait_clocks = GetWavetableWait(wait_slots);
+}
+
 void Audio::UpdateEvent()
 {
     u64 clocks = m_dsp ? m_sound_blaster->GetClocksToEvent() : GDOX_NO_EVENT;
@@ -464,6 +518,8 @@ void Audio::UpdateGains()
 {
     m_fm_gain_left = (s32)(((s64)m_sound_blaster->GetGain(SoundBlaster::SOUND_BLASTER_SOURCE_FM, false) * k_audio_fm_gain_q15) >> 15);
     m_fm_gain_right = (s32)(((s64)m_sound_blaster->GetGain(SoundBlaster::SOUND_BLASTER_SOURCE_FM, true) * k_audio_fm_gain_q15) >> 15);
+    m_wavetable_gain_left = m_sound_blaster->GetGain(SoundBlaster::SOUND_BLASTER_SOURCE_FM, false);
+    m_wavetable_gain_right = m_sound_blaster->GetGain(SoundBlaster::SOUND_BLASTER_SOURCE_FM, true);
     m_pcm_gain_left = m_sound_blaster->GetGain(SoundBlaster::SOUND_BLASTER_SOURCE_VOICE, false);
     m_pcm_gain_right = m_sound_blaster->GetGain(SoundBlaster::SOUND_BLASTER_SOURCE_VOICE, true);
 
@@ -630,6 +686,7 @@ void Audio::EndFrame(s16* sample_buffer, int* sample_count)
     float cdda_volume = m_source_mute[AUDIO_SOURCE_CDDA] ? 0.0f : m_cdda_volume;
     float buzzer_volume = m_source_mute[AUDIO_SOURCE_BUZZER] ? 0.0f : m_buzzer_volume;
     float gus_volume = m_source_mute[AUDIO_SOURCE_GUS] ? 0.0f : m_gus_volume;
+    float wavetable_volume = m_source_mute[AUDIO_SOURCE_WAVETABLE] ? 0.0f : m_wavetable_volume;
     float midi_volume = m_source_mute[AUDIO_SOURCE_MIDI] ? 0.0f :
         (m_midi_synth->GetEngine() == GDOX_MIDI_ENGINE_MT32) ? m_mt32_volume : m_gm_volume;
 
@@ -638,14 +695,14 @@ void Audio::EndFrame(s16* sample_buffer, int* sample_count)
 
     // No source gives the relative levels: FM, PCM and CD-DA all enter at full scale
     if ((m_master_volume == 1.0f) && (fm_volume == 1.0f) && (pcm_volume == 1.0f) && (cdda_volume == 1.0f) &&
-        (buzzer_volume == 1.0f) && (gus_volume == 1.0f) && (midi_volume == 1.0f))
+        (buzzer_volume == 1.0f) && (gus_volume == 1.0f) && (midi_volume == 1.0f) && (wavetable_volume == 1.0f))
     {
         for (int i = 0; i < samples; i += 2)
         {
             s32 left = (s32)m_fm_buffer[i] + m_pcm_buffer[i] + m_cdda_buffer[i] + m_buzzer_buffer[i] + m_gus_buffer[i] +
-                m_midi_buffer[i];
+                m_midi_buffer[i] + m_wavetable_buffer[i];
             s32 right = (s32)m_fm_buffer[i + 1] + m_pcm_buffer[i + 1] + m_cdda_buffer[i + 1] + m_buzzer_buffer[i + 1] +
-                m_gus_buffer[i + 1] + m_midi_buffer[i + 1];
+                m_gus_buffer[i + 1] + m_midi_buffer[i + 1] + m_wavetable_buffer[i + 1];
             left = HighPass(dc_left, left);
             right = HighPass(dc_right, right);
             sample_buffer[i] = clamp_s16(left);
@@ -658,10 +715,12 @@ void Audio::EndFrame(s16* sample_buffer, int* sample_count)
         {
             float left = (float)m_fm_buffer[i] * fm_volume + (float)m_pcm_buffer[i] * pcm_volume +
                 (float)m_cdda_buffer[i] * cdda_volume + (float)m_buzzer_buffer[i] * buzzer_volume +
-                (float)m_gus_buffer[i] * gus_volume + (float)m_midi_buffer[i] * midi_volume;
+                (float)m_gus_buffer[i] * gus_volume + (float)m_midi_buffer[i] * midi_volume +
+                (float)m_wavetable_buffer[i] * wavetable_volume;
             float right = (float)m_fm_buffer[i + 1] * fm_volume + (float)m_pcm_buffer[i + 1] * pcm_volume +
                 (float)m_cdda_buffer[i + 1] * cdda_volume + (float)m_buzzer_buffer[i + 1] * buzzer_volume +
-                (float)m_gus_buffer[i + 1] * gus_volume + (float)m_midi_buffer[i + 1] * midi_volume;
+                (float)m_gus_buffer[i + 1] * gus_volume + (float)m_midi_buffer[i + 1] * midi_volume +
+                (float)m_wavetable_buffer[i + 1] * wavetable_volume;
             s32 out_left = (s32)((float)HighPass(dc_left, (s32)left) * m_master_volume);
             s32 out_right = (s32)((float)HighPass(dc_right, (s32)right) * m_master_volume);
             sample_buffer[i] = clamp_s16(out_left);
@@ -685,6 +744,9 @@ void Audio::SaveState(std::ostream& stream)
     m_mpu401->SaveState(stream);
     m_ultrasound->SaveState(stream);
     m_midi_out->SaveState(stream);
+
+    if (m_wavetable)
+        m_emu8000->SaveState(stream);
 }
 
 void Audio::LoadState(std::istream& stream, int version)
@@ -699,6 +761,10 @@ void Audio::LoadState(std::istream& stream, int version)
     m_mpu401->LoadState(stream);
     m_ultrasound->LoadState(stream);
     m_midi_out->LoadState(stream);
+
+    if (m_wavetable && (version >= GDOX_SAVESTATE_AWE32_VERSION))
+        m_emu8000->LoadState(stream);
+
     SanitizeState();
 }
 

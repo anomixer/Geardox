@@ -26,6 +26,7 @@
 #include "sound_blaster.h"
 #include "mpu401.h"
 #include "ultrasound.h"
+#include "emu8000.h"
 #include "../cdrom/cdrom_audio.h"
 #include "../system/pit.h"
 
@@ -86,6 +87,11 @@ INLINE void Audio::SetGMVolume(float volume)
     m_gm_volume = volume;
 }
 
+INLINE void Audio::SetWavetableVolume(float volume)
+{
+    m_wavetable_volume = volume;
+}
+
 INLINE OPL* Audio::GetOPL(int chip)
 {
     return m_opl[chip];
@@ -121,9 +127,19 @@ INLINE UltraSound* Audio::GetUltraSound()
     return m_ultrasound;
 }
 
+INLINE EMU8000* Audio::GetWavetable()
+{
+    return m_emu8000;
+}
+
 INLINE bool Audio::HasGUS() const
 {
     return m_gus;
+}
+
+INLINE bool Audio::HasWavetable() const
+{
+    return m_wavetable;
 }
 
 INLINE bool Audio::HasMPU() const
@@ -176,6 +192,8 @@ INLINE const s16* Audio::GetSourceBuffer(int source) const
             return m_gus_buffer;
         case AUDIO_SOURCE_MIDI:
             return m_midi_buffer;
+        case AUDIO_SOURCE_WAVETABLE:
+            return m_wavetable_buffer;
         default:
             return m_buzzer_buffer;
     }
@@ -268,6 +286,11 @@ INLINE bool Audio::Decodes(u16 port) const
     }
 }
 
+INLINE bool Audio::DecodesWavetable(u16 port) const
+{
+    return m_wavetable && ((port & 0xF3FC) == k_sound_blaster_port) && ((port & 0x0C00) != 0);
+}
+
 INLINE void Audio::Clock(u32 clocks)
 {
     if (clocks == 0)
@@ -336,6 +359,8 @@ INLINE void Audio::SampleSources()
     s16 cdda_right = 0;
     s16 gus_left = 0;
     s16 gus_right = 0;
+    s16 wavetable_left = 0;
+    s16 wavetable_right = 0;
 
     if (m_opl_chips != 0)
         m_opl[0]->Sample(fm_left, fm_right);
@@ -352,6 +377,9 @@ INLINE void Audio::SampleSources()
 
     if (m_gus)
         m_ultrasound->Sample(gus_left, gus_right);
+
+    if (m_wavetable)
+        m_emu8000->Sample(wavetable_left, wavetable_right);
 
     // CD-DA advances one disc sample per output sample since both run at 44.1 kHz
     m_cdrom_audio->Sample(cdda_left, cdda_right);
@@ -394,6 +422,8 @@ INLINE void Audio::SampleSources()
     m_buzzer_buffer[m_buffer_index + 1] = buzzer;
     m_gus_buffer[m_buffer_index + 0] = gus_left;
     m_gus_buffer[m_buffer_index + 1] = gus_right;
+    m_wavetable_buffer[m_buffer_index + 0] = clamp_s16(((s64)wavetable_left * m_wavetable_gain_left) >> 15);
+    m_wavetable_buffer[m_buffer_index + 1] = clamp_s16(((s64)wavetable_right * m_wavetable_gain_right) >> 15);
     m_buffer_index += 2;
 }
 
