@@ -54,6 +54,9 @@ bool DosDisk::Write(const char* path, int system, const DosImport_System* msdos,
     if (!ms && !image.AddFreeDOS(false, reserved))
         return false;
 
+    if (!image.AddHerculesTool(ms))
+        return false;
+
     if (!image.AddMemoryFile(k_dos_config_sys, GetConfigSys(system, msdos), k_dos_disk_attributes) ||
         !image.AddMemoryFile(k_dos_autoexec_bat, GetAutoexec(system, msdos, layout), k_dos_disk_attributes))
         return false;

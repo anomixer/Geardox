@@ -127,6 +127,7 @@ public:
     bool AddFreeDOS(bool hidden, const std::vector<std::string>& reserved);
     bool AddMSDOS(const u8* zip, size_t size, bool hidden, const std::vector<std::string>& reserved,
         const std::vector<std::string>& pinned, bool shsucdx);
+    bool AddHerculesTool(bool msdos);
     bool AddUltraSound(const u8* zip, size_t size);
     bool AddMemoryFile(const char* path, const std::string& data, u8 attributes, const std::string* base = NULL);
     bool HasFile(const char* path) const;

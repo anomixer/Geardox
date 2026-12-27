@@ -476,3 +476,10 @@ const u8 k_dos_gdxtsr[] =
 };
 
 const u32 k_dos_gdxtsr_size = 1031;
+
+const u8 k_dos_gdxhgc[] =
+{
+    0xBA, 0xBF, 0x03, 0xB0, 0x03, 0xEE, 0xC3
+};
+
+const u32 k_dos_gdxhgc_size = 7;

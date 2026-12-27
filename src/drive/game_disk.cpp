@@ -1539,6 +1539,11 @@ static void add_run(std::string* out, const std::string& base, const std::string
     *out += rest.empty() ? "\r\n" : " " + rest + "\r\n";
 }
 
+static bool is_hercules(const GDOX_Machine_Config& machine)
+{
+    return k_video_cards[machine.video_card].family == GDOX_VIDEO_FAMILY_HERCULES;
+}
+
 std::string GameDisk::GetBatch(const GDOX_Machine_Config& machine) const
 {
     static const char* const k_types[GDOX_SOUND_CARD_COUNT] = { NULL, NULL, "1", "3", "2", "4", "6" };
@@ -1549,6 +1554,9 @@ std::string GameDisk::GetBatch(const GDOX_Machine_Config& machine) const
     char line[128];
 
     out += dos_fs_autoexec_header(msdos);
+
+    if (is_hercules(machine))
+        out += "GDXHGC\r\n";
 
     if ((card.dsp_major != 0) && IsValidPointer(k_types[machine.sound_card]))
     {
@@ -2075,6 +2083,9 @@ bool GameDisk::BuildTree(const GDOX_Machine_Config& machine, FatImage* image, st
 
     if (!msdos && !image->AddFreeDOS(info.system_hidden, reserved))
         return Fail("Unable to add FreeDOS to the game's disk");
+
+    if (is_hercules(machine) && !image->AddHerculesTool(msdos))
+        return Fail("Unable to add the Hercules tool to the game's disk");
 
     if (machine.gus && LoadUltraSound() && !image->AddUltraSound((const u8*)m_ultrasnd.zip.data(), m_ultrasnd.zip.size()))
         return Fail("Unable to add %s to the game's disk", m_ultrasnd.name.c_str());

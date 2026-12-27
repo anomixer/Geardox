@@ -747,6 +747,16 @@ bool FatImage::AddFreeDOSFile(MediaZip* zip, const char* name, u32 directory, co
     return true;
 }
 
+bool FatImage::AddHerculesTool(bool msdos)
+{
+    int directory = FindChild(0, msdos ? k_dos_root_geardox : k_dos_root_freedos);
+
+    if (!msdos && (directory >= 0))
+        directory = FindChild((u32)directory, "BIN");
+
+    return (directory >= 0) && AddDosTool((u32)directory, "GDXHGC.COM", k_dos_gdxhgc, k_dos_gdxhgc_size);
+}
+
 bool FatImage::AddUltraSound(const u8* zip, size_t size)
 {
     static const char* const k_reserved[] = { "ULTRASND" };

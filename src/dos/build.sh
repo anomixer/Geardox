@@ -30,6 +30,7 @@ TOOLS = [
     ("k_dos_gdxcd", "gdxcd.asm"),
     ("k_dos_gdxenv", "gdxenv.asm"),
     ("k_dos_gdxtsr", "gdxtsr.asm"),
+    ("k_dos_gdxhgc", "gdxhgc.asm"),
 ]
 
 LICENSE = """/*
