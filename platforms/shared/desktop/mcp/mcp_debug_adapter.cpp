@@ -4227,20 +4227,20 @@ json DebugAdapter::GetAWE32Voices(int voice, bool all)
     for (int i = 0; i < EMU8000_VOICES; i++)
     {
         const EMU8000::EMU8000_Voice& v = state->voices[i];
-        bool stream = (v.control & 0x04) != 0;
-        bool in_use = stream || (v.volume != 0) || (v.volume_target != 0);
+        bool in_use = EMU8000::IsVoiceInUse(v);
+        bool released = (v.envelope[EMU8000::EMU8000_DCYSUSV] & 0x8000) != 0;
+        bool modulation_released = (v.envelope[EMU8000::EMU8000_DCYSUS] & 0x8000) != 0;
 
         if ((voice >= 0) ? (i != voice) : (!all && !in_use))
             continue;
 
-        json item = {{"voice", i}, {"in_use", in_use}, {"stream", stream}, {"address", Hex(v.address, 6)},
-            {"loop_start", Hex(v.loop_start, 6)}, {"loop_end", Hex(v.loop_end, 6)},
+        json item = {{"voice", i}, {"in_use", in_use}, {"stream", (v.control & 0x04) != 0},
+            {"fm", EMU8000::IsVoiceFM(v)}, {"address", Hex(v.address, 6)}, {"loop_start", Hex(v.loop_start, 6)}, {"loop_end", Hex(v.loop_end, 6)},
             {"rate_hz", (double)v.pitch * GDOX_AUDIO_SAMPLE_RATE / 0x4000}, {"volume", Hex(v.volume, 4)},
             {"volume_db", v.volume == 0 ? json() : json(20.0 * log10(v.volume / 65535.0))},
             {"cutoff", Hex(v.cutoff, 4)}, {"q", v.control >> 4}, {"pan", v.pan}, {"reverb", v.reverb},
-            {"chorus", v.chorus}, {"envelope", k_stages[v.volume_envelope.stage]},
-            {"modulation", k_stages[v.modulation_envelope.stage]},
-            {"released", (v.envelope[EMU8000::EMU8000_DCYSUSV] & 0x8000) != 0},
+            {"chorus", v.chorus}, {"envelope", released ? "release" : k_stages[v.volume_envelope.stage]},
+            {"modulation", modulation_released ? "release" : k_stages[v.modulation_envelope.stage]},
             {"ip", Hex(v.modulation[EMU8000::EMU8000_IP], 4)}, {"ifatn", Hex(v.modulation[EMU8000::EMU8000_IFATN], 4)}};
 
         voices.push_back(item);

@@ -1273,14 +1273,14 @@ json McpServer::BuildToolList()
 
     tools.push_back(make_tool("get_awe32_voices", "Get AWE32 Voices",
         "Read the AWE32's voices: sample addresses, rate, volume in dB, filter, pan, effect sends and envelopes. "
-        "Default the sounding voices.",
+        "Default the voices in use, with the memory streams and FM inputs.",
         k_mcp_tool_read,
         {
             {"type", "object"},
             {"properties", {
                 {"voice", {
                     {"type", "integer"},
-                    {"description", "0-31. Default the sounding voices."},
+                    {"description", "0-31. Default the voices in use."},
                     {"minimum", 0},
                     {"maximum", 31}
                 }},

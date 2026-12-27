@@ -828,7 +828,6 @@ bool DebugMemoryProvider::ReadExternalRegion(int id, u32 offset, u8* data, GDOX_
     {
         source = (const u8*)core->GetAudio()->GetWavetable()->GetROM();
         source_size = EMU8000_ROM_SIZE;
-        source_status = GDOX_DEBUG_MEMORY_VALID;
     }
 
     if ((id == GDOX_DEBUG_REGION_VOODOO_FRAME_BUFFER) && voodoo_regions_listed())

@@ -2629,23 +2629,30 @@ static void format_awe32(const GDOX_Trace_Entry& entry, char* buffer, size_t siz
 {
     static const char* const k_registers[4][8] =
     {
-        { "CPF", "PTRX", "CVCF", "VTFT", "Z2", "Z1", "PSST", "CSL" },
+        { "CPF", "PTRX", "CVCF", "VTFT", "0080", "00A0", "PSST", "CSL" },
         { "CCCA", "GLOBAL", "INIT1", "INIT3", "ENVVOL", "DCYSUSV", "ENVVAL", "DCYSUS" },
         { "CCCA", "GLOBAL", "INIT2", "INIT4", "ATKHLDV", "LFO1VAL", "ATKHLD", "LFO2VAL" },
         { "IP", "IFATN", "PEFE", "FMMOD", "TREMFRQ", "FM2FRQ2", "--", "--" }
+    };
+    static const char* const k_globals[32] =
+    {
+        "--", "--", "--", "--", "--", "--", "--", "--", "--", "HWCF4", "HWCF5", "--", "--", "HWCF6", "HWCF7", "--",
+        "--", "--", "--", "--", "SMALR", "SMARR", "SMALW", "SMARW", "--", "--", "SMLD", "WC", "--", "HWCF1", "HWCF2", "HWCF3"
     };
     int bank = (entry.awe32.port >> 10) & 0x03;
     bool high = (entry.awe32.port & 0x02) != 0;
     int index = entry.awe32.pointer >> 5;
     int channel = entry.awe32.pointer & 0x1F;
     int row = bank == 3 ? 3 : (bank == 2 ? (high ? 2 : 1) : 0);
-    const char* half = (bank == 1) || ((bank == 2) && (index < 2)) ? (high ? " H" : " L") : "";
+    bool global = (bank == 2) && (index == 1);
+    bool wide = (bank == 1) || ((bank == 2) && ((index == 0) || (global && (channel < 26))));
+    const char* name = global ? k_globals[channel] : k_registers[row][index];
+    const char* half = wide ? (high ? " H" : " L") : "";
 
     if (entry.event == TRACE_AWE32_DATA)
         format_event(buffer, size, "AWE32", "DATA", "%s = %04X", high ? "right" : "left", entry.awe32.value);
     else
-        format_event(buffer, size, "AWE32", "REGISTER", "v%02d %s%s = %04X", channel, k_registers[row][index], half,
-            entry.awe32.value);
+        format_event(buffer, size, "AWE32", "REGISTER", "v%02d %s%s = %04X", channel, name, half, entry.awe32.value);
 }
 
 static void format_voodoo(const GDOX_Trace_Entry& entry, char* buffer, size_t size)

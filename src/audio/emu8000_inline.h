@@ -47,6 +47,16 @@ INLINE EMU8000::EMU8000_State* EMU8000::GetState()
     return &m_state;
 }
 
+INLINE bool EMU8000::IsVoiceInUse(const EMU8000_Voice& voice)
+{
+    return ((voice.control & 0x04) != 0) || (voice.volume != 0) || (voice.volume_target != 0);
+}
+
+INLINE bool EMU8000::IsVoiceFM(const EMU8000_Voice& voice)
+{
+    return voice.address >= k_emu8000_reserved_start;
+}
+
 INLINE u64 EMU8000::GetSlot(u8 phase) const
 {
     return (m_state.sample_counter * EMU8000_VOICES) + (phase >> 3);

@@ -154,6 +154,8 @@ public:
     const u8* GetDirtyPages() const;
     void ClearDirtyPages();
     EMU8000_State* GetState();
+    static bool IsVoiceInUse(const EMU8000_Voice& voice);
+    static bool IsVoiceFM(const EMU8000_Voice& voice);
     void SaveState(std::ostream& stream);
     void LoadState(std::istream& stream);
 

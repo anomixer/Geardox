@@ -435,7 +435,7 @@ void Audio::WriteChip(int chip, u8 port, u8 value)
 
 void Audio::SetWavetableROM(const char* path)
 {
-    if (m_wavetable && (m_wavetable_rom_path != path))
+    if ((m_emu8000->GetROMCRC() != 0) && (m_wavetable_rom_path != path))
         m_emu8000->LoadROM(NULL, 0);
 
     m_wavetable_rom_path = path;
@@ -490,7 +490,10 @@ void Audio::WriteWavetable(u16 port, u16 value, u64 clocks, u32& wait_clocks)
 {
     u32 wait_slots = 0;
     Synchronize(clocks);
-    TraceWavetable(port, value);
+
+    if (unlikely(m_trace_logger->IsEnabled(TRACE_AWE32)))
+        TraceWavetable(port, value);
+
     m_emu8000->Write(port, value, GetWavetablePhase(), wait_slots);
     wait_clocks = GetWavetableWait(wait_slots);
 }
@@ -607,7 +610,7 @@ void Audio::TraceWavetable(u16 port, u16 value)
     bool data = (pointer == k_emu8000_data_pointer) && ((port & 0x0C00) == 0x0800);
     u8 event = data ? TRACE_AWE32_DATA : TRACE_AWE32_REGISTER;
 
-    if (likely(!m_trace_logger->IsEventEnabled(TRACE_AWE32, event)) || ((port & 0x0C02) == 0x0C02))
+    if (!m_trace_logger->IsEventEnabled(TRACE_AWE32, event) || ((port & 0x0C02) == 0x0C02))
         return;
 
     GDOX_Trace_Entry* entry = m_trace_logger->Begin(TRACE_AWE32, event);

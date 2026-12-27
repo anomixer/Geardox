@@ -43,7 +43,7 @@ static const u16 k_emu8000_delay_end = 0x8000;
 static const u32 k_emu8000_full_attack = 0xFFFC << 8;
 static const u32 k_emu8000_silence = 0xFFFF << 8;
 static const s32 k_emu8000_filter_limit = 1 << 28;
-static const s32 k_emu8000_reverb_limit = 1 << 20;
+static const s32 k_emu8000_mix_limit = 1 << 20;
 static const s32 k_emu8000_equalizer_limit = 1 << 26;
 static const int k_emu8000_hold_ticks = 127;
 static const u32 k_emu8000_attack_scale = 1024;
@@ -907,7 +907,7 @@ void EMU8000::UpdateEffects()
 s32 EMU8000::Equalize(int side, s32 sample)
 {
     s32* history = m_state.equalizer[side];
-    s32 input = sample * 16;
+    s32 input = CLAMP(sample, -k_emu8000_mix_limit, k_emu8000_mix_limit) * 16;
     s32 output = input + scale_level(filter_low(history[0], input, k_emu8000_bass_corner), m_equalizer_gain[0]);
 
     for (int i = 0; i < 2; i++)
@@ -1056,12 +1056,12 @@ void EMU8000::SanitizeState()
             voice.filter[j] = CLAMP(voice.filter[j], -k_emu8000_filter_limit, k_emu8000_filter_limit);
     }
 
-    m_state.reverb_input = CLAMP(m_state.reverb_input, -k_emu8000_reverb_limit, k_emu8000_reverb_limit);
+    m_state.reverb_input = CLAMP(m_state.reverb_input, -k_emu8000_mix_limit, k_emu8000_mix_limit);
 
     for (int i = 0; i < k_emu8000_sides; i++)
     {
         s32& output = m_state.reverb_output[i];
-        output = CLAMP(output, -k_emu8000_reverb_limit, k_emu8000_reverb_limit);
+        output = CLAMP(output, -k_emu8000_mix_limit, k_emu8000_mix_limit);
 
         for (int j = 0; j < 3; j++)
         {
@@ -1076,7 +1076,7 @@ void EMU8000::SanitizeState()
         m_state.streams[i].ready = MIN(m_state.streams[i].ready, last_slot);
     }
 
-    if (!IsDoubleRegister(m_state.low_word_port) || ((m_state.low_word_port & 0x03) != 0))
+    if ((m_state.low_word_port != 0x0620) && (m_state.low_word_port != 0x0A20))
         m_state.low_word_port = 0;
 
     m_state.chorus_phase &= 0xFFFFFF;

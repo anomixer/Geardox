@@ -1305,8 +1305,9 @@ static void draw_awe32_voices(EMU8000* wavetable)
     {
         EMU8000::EMU8000_Voice& voice = state->voices[i];
         bool stream = (voice.control & 0x04) != 0;
-        bool in_use = stream || (voice.volume != 0) || (voice.volume_target != 0);
+        bool in_use = EMU8000::IsVoiceInUse(voice);
         bool released = (voice.envelope[EMU8000::EMU8000_DCYSUSV] & 0x8000) != 0;
+        bool modulation_released = (voice.envelope[EMU8000::EMU8000_DCYSUS] & 0x8000) != 0;
         ImVec4 text = in_use ? white : gray;
 
         ImGui::TableNextRow();
@@ -1339,11 +1340,13 @@ static void draw_awe32_voices(EMU8000* wavetable)
 
         if (stream)
             ImGui::TextColored(yellow, "STREAM");
+        else if (EMU8000::IsVoiceFM(voice))
+            ImGui::TextColored(blue, "FM");
         else
             ImGui::TextColored(in_use ? green : gray, "%s", released ? "RELEASE" : k_stages[voice.volume_envelope.stage]);
 
         ImGui::TableNextColumn();
-        ImGui::TextColored(text, "%s", k_stages[voice.modulation_envelope.stage]);
+        ImGui::TextColored(text, "%s", modulation_released ? "RELEASE" : k_stages[voice.modulation_envelope.stage]);
     }
 
     ImGui::EndTable();
