@@ -75,7 +75,7 @@ MS-DOS PC hardware documentation is available in the [references/](references/) 
 | PC/AT Board | [references/pc_at_board.md](references/pc_at_board.md) | Memory map, A20, I/O map, 8259A pair, 8254, resets, SeaBIOS, firmware config, MC146818 CMOS |
 | Pentium and PCI | [references/pentium_pci.md](references/pentium_pci.md) | Pentium, Pentium MMX and Pentium II: CPUID, CR4, RDTSC and MSRs, MMX, timing, PCI configuration, 430FX and PIIX, 440FX and PIIX3, PCI GD5446 |
 | Video | [references/pc_video.md](references/pc_video.md) | CGA, EGA, VGA and Hercules ports, Cirrus GD5428 and GD5446 extensions, VBE |
-| Sound | [references/pc_sound.md](references/pc_sound.md) | OPL2 and OPL3, Sound Blaster DSP and mixers, MPU-401, PC speaker |
+| Sound | [references/pc_sound.md](references/pc_sound.md) | OPL2 and OPL3, Sound Blaster DSP and mixers, AWE32 EMU8000, MPU-401, PC speaker |
 | Floppy and DMA | [references/pc_floppy_dma.md](references/pc_floppy_dma.md) | 82077 floppy controller, commands, disk images, 8237A DMA channels and pages |
 | IDE and CD-ROM | [references/pc_ide_cdrom.md](references/pc_ide_cdrom.md) | IDE registers, ATAPI packet protocol and commands, tray and disc, CD audio |
 | Input, Serial, Parallel | [references/pc_input_serial_parallel.md](references/pc_input_serial_parallel.md) | PS/2 and serial mouse, 16550A serial ports, game port joysticks, parallel port |
@@ -168,7 +168,7 @@ The trace logger records executed instructions (CS:EIP, linear address, mode, by
 3. `set_trace_log` with `enabled: false` to stop (entries are preserved)
 4. `get_trace_log` to read recorded entries (`start` negative reads the last N lines, `count` up to 1000)
 
-Trace filters are event streams such as `cpu.instructions`, `cpu.software_ints`, `cpu.irqs`, `io.writes`, `video.vsync` or `cdrom.packets`, or a whole group: `cpu`, `io`, `pic`, `timer`, `dma`, `video`, `fm`, `pcm`, `mixer`, `midi`, `cdrom`, `fdc`, `ide`, `keyboard`, `input`, `serial`, `parallel`, `system` (the tool schema lists every stream). `cpu.software_ints` logs each `INT n` with its BIOS or DOS function name and AX, which is the quickest way to see what a game asks of DOS, but it is a lot of lines on a running game: start it at the point of interest. `system.a20`, `system.post` and `keyboard.keys` follow A20, the POST code and key events. `video.missed_vblank` with `vblank_watch_address` detects frames where a game missed its vertical retrace wait. `output: "disk"` also streams the trace to a text file (`output_path`, `disk_size`) for long captures; `memory_size` sets how many entries are kept in memory.
+Trace filters are event streams such as `cpu.instructions`, `cpu.software_ints`, `cpu.irqs`, `io.writes`, `video.vsync` or `cdrom.packets`, or a whole group: `cpu`, `io`, `pic`, `timer`, `dma`, `video`, `fm`, `pcm`, `mixer`, `midi`, `awe32`, `cdrom`, `fdc`, `ide`, `keyboard`, `input`, `serial`, `parallel`, `system` (the tool schema lists every stream). `cpu.software_ints` logs each `INT n` with its BIOS or DOS function name and AX, which is the quickest way to see what a game asks of DOS, but it is a lot of lines on a running game: start it at the point of interest. `system.a20`, `system.post` and `keyboard.keys` follow A20, the POST code and key events. `video.missed_vblank` with `vblank_watch_address` detects frames where a game missed its vertical retrace wait. `output: "disk"` also streams the trace to a text file (`output_path`, `disk_size`) for long captures; `memory_size` sets how many entries are kept in memory.
 
 Tracing is essential for understanding timing-sensitive code, interrupt handlers, and hardware interaction sequences. Entry times are machine clocks, not CPU cycles.
 
@@ -212,12 +212,13 @@ Tracing is essential for understanding timing-sensitive code, interrupt handlers
 - `get_text_screen` — a text mode screen as rows of characters, with cursor and `attributes`
 - `get_screenshot` — the current rendered frame as PNG
 
-### Audio (OPL, Sound Blaster, MPU-401, PC Speaker)
+### Audio (OPL, Sound Blaster, AWE32, MPU-401, PC Speaker)
 
-- `get_sound_status` — the sound card: OPL chips, the Sound Blaster DSP (version, IRQ, DMA, speaker, sample rate, the transfer in progress with format, auto-init, high-speed, stereo, block size), mixer levels (`voice`, `fm`, `cd`), the MPU-401 and MIDI out (messages sent, SysEx log, synth and port)
+- `get_sound_status` — the sound card: OPL chips, the Sound Blaster DSP (version, IRQ, DMA, speaker, sample rate, the transfer in progress with format, auto-init, high-speed, stereo, block size), mixer levels (`voice`, `fm`, `cd`), the AWE32's EMU8000, the MPU-401 and MIDI out (messages sent, SysEx log, synth and port)
 - `get_opl_status` — OPL2 or OPL3: timers, rhythm, and per channel frequency, note, key, type (2op, 4op, drum), connection, feedback, pan and both operators' parameters, envelope and level (`chip`, `channel` optional)
 - `get_opl_registers` — one OPL register bank as last written, with register names (`chip`, `bank`)
-- `set_audio_mute` — mute `fm` (or one `channel`), `pcm` (the Sound Blaster DSP's digital audio), `cdda` or `buzzer` (the PC speaker) in the debugger without changing emulated state; useful to isolate a sound source
+- `get_awe32_voices` — the voices of the AWE32's EMU8000: sample addresses, rate, volume, filter, pan, effect sends and envelope stages (`voice` or `all` optional)
+- `set_audio_mute` — mute `fm` (or one `channel`), `pcm` (the Sound Blaster DSP's digital audio), `cdda`, `buzzer` (the PC speaker) or `awe32` (the EMU8000) in the debugger without changing emulated state; useful to isolate a sound source
 - `get_pit_status` shows counter 2 and port 0061, which drive the PC speaker
 
 ### CD-ROM, Floppy and Hard Disks
@@ -297,6 +298,7 @@ DOS runs in real mode, and a game built for DOS/4GW, DJGPP (CWSDPMI), PMODE/W or
 5. `get_dma_status` for the DSP's channel, address and count; `get_pic_status` for the IRQ
 6. `get_opl_status` / `get_opl_registers` — see which FM channels play and their notes; `set_audio_mute` to isolate FM, digital audio, CD audio or the PC speaker
 7. `get_sound_status` also reports the MPU-401 and MIDI out: messages sent and the SysEx log show what a game sends to a General MIDI or MT-32 synth
+8. For AWE32 music, `get_sound_status` must show the card `Sound Blaster AWE32`, with `output_enabled` true, and `rom_missing` false unless the game loads all its own samples. `get_awe32_voices` shows what plays, and the `awe32` trace group follows the register writes
 
 ### VESA Mode Sets and Graphics Corruption
 

@@ -156,13 +156,13 @@ Chip 1 serves channels 0–3 (8-bit), chip 2 channels 4–7 (16-bit, counting wo
 
 | Channel | Width | Page port | Used by |
 |---|---|---|---|
-| 0 | 8 | 87h | Free (the SB16 mixer can move the 8-bit channel here) |
+| 0 | 8 | 87h | Free (the SB16 or AWE32 mixer can move the 8-bit channel here) |
 | 1 | 8 | 83h | Sound Blaster 8-bit, the default (setting 1 or 3) |
 | 2 | 8 | 81h | Floppy |
 | 3 | 8 | 82h | Sound Blaster 8-bit, the other setting |
 | 4 | — | 8Fh | Cascade of chip 1 (8Fh is the AT's refresh page) |
-| 5 | 16 | 8Bh | Sound Blaster 16 16-bit, the default |
-| 6, 7 | 16 | 89h, 8Ah | Sound Blaster 16 16-bit, if moved with mixer register 81h |
+| 5 | 16 | 8Bh | Sound Blaster 16 and AWE32 16-bit, the default |
+| 6, 7 | 16 | 89h, 8Ah | Sound Blaster 16 and AWE32 16-bit, if moved with mixer register 81h |
 
 - **Page registers** (81h–8Fh, read and write) give address bits 23–16; reset clears them. A floppy driver also needs the address, the count minus one and channel 2 unmasked (0Ah = 02h), or the chip overruns (ST1 OR).
 - **Addresses:** channels 0–3 use page × 10000h + the chip's 16-bit address, in 64 KB blocks. Channels 5–7 use (page AND FEh) × 10000h + 2 × the chip's address, count words, 128 KB blocks and never odd addresses.

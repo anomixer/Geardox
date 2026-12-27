@@ -51,7 +51,7 @@
     {
       "uri": "pc_sound",
       "title": "Sound Cards, FM, MIDI and the PC Speaker — What MS-DOS Software Relies On",
-      "description": "The AdLib and Sound Blaster cards with their ports, IRQ and DMA and BLASTER, the OPL2 and OPL3 FM chips (registers, rhythm, 4-op, timers, detection), the DSP (reset, commands, single-cycle, auto-init and high-speed DMA), the SB Pro and SB16 mixers, CD audio level, the MPU-401 UART and the PC speaker, with the MCP tools and trace filters that drive and watch them",
+      "description": "The AdLib and Sound Blaster cards with their ports, IRQ and DMA and BLASTER, the OPL2 and OPL3 FM chips (registers, rhythm, 4-op, timers, detection), the DSP (reset, commands, single-cycle, auto-init and high-speed DMA), the SB Pro and SB16 mixers, CD audio level, the AWE32's EMU8000 (ports, registers, sample memory), the MPU-401 UART and the PC speaker, with the MCP tools and trace filters that drive and watch them",
       "mimeType": "text/markdown"
     },
     {

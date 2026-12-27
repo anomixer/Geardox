@@ -754,7 +754,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
         "geardox_sound_card",
         "Sound Card (Close and Reopen)",
         NULL,
-        "The card in the machine. Games ask it what it is and choose, so a Sound Blaster 16 suits nearly all of them.",
+        "The card in the machine. Games ask it what it is and choose, so a Sound Blaster 16 suits nearly all of them. The AWE32 needs its ROM in geardox/awe32/awe32.raw, in the system directory.",
         NULL,
         "system",
         {
@@ -802,7 +802,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
         "geardox_mpu",
         "MPU-401 (Close and Reopen)",
         NULL,
-        "The MIDI port at 330. The Sound Blaster 16 has its own; other cards get a separate MPU-401 on IRQ 2 (9). Intelligent has the MPU-401's own sequencer, which older MT-32 games need; UART Only is the plain port most later games use. The music plays as MIDI sets.",
+        "The MIDI port at 330. The Sound Blaster 16 and the AWE32 have their own; other cards get a separate MPU-401 on IRQ 2 (9). Intelligent has the MPU-401's own sequencer, which older MT-32 games need; UART Only is the plain port most later games use. The music plays as MIDI sets.",
         NULL,
         "system",
         {

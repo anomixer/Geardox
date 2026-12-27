@@ -2,7 +2,7 @@
 
 ## 1. Overview
 
-The machine has a PC speaker on the board and one optional sound card: AdLib or a Sound Blaster. A card brings FM chips (Yamaha OPL), a DSP for digitized sound, a mixer and, on the SB16, a MIDI port. An MPU-401 can also be fitted alone. Read it all with `get_sound_status`, the FM chips in detail with `get_opl_status` and `get_opl_registers`.
+The machine has a PC speaker on the board and one optional sound card: AdLib or a Sound Blaster. A card brings FM chips (Yamaha OPL), a DSP for digitized sound, a mixer and, on the SB16 and AWE32, a MIDI port. The AWE32 is an SB16 with an EMU8000 wavetable synth (section 8). Unless this page says otherwise, what it says of the SB16 holds for the AWE32. An MPU-401 can also be fitted alone. Read it all with `get_sound_status`, the FM chips in detail with `get_opl_status` and `get_opl_registers`.
 
 | Card (id) | DSP | FM | Mixer | Notes |
 |---|---|---|---|---|
@@ -13,10 +13,11 @@ The machine has a PC speaker on the board and one optional sound card: AdLib or 
 | Sound Blaster Pro (`sbpro`) | 3.00 | Two OPL2, left and right | CT1345 | 8-bit stereo |
 | Sound Blaster Pro 2 (`sbpro2`) | 3.02 | One OPL3 | CT1345 | 8-bit stereo |
 | Sound Blaster 16 (`sb16`, default) | 4.05 | One OPL3 | CT1745 | 16-bit, MPU-401 on the card |
+| Sound Blaster AWE32 (`awe32`) | 4.12 | One OPL3 | CT1745 | An SB16 with the EMU8000 at 620h. Needs a user-supplied ROM |
 
 - **Machine settings, applied at reset:** card, IRQ, DMA and MPU-401. Descriptor keys `card`, `irq`, `dma`, `mpu` in `[sound]`; command line `--sound`; libretro `geardox_sound_card`, `_irq` and `_dma`.
-- **The base is fixed at 220h.** IRQ is 5 (default) or 7, 8-bit DMA 1 (default) or 3, SB16 16-bit DMA 5. The MPU-401 is on by default at 330h. Only the SB16 can move IRQ and DMA at run time, through mixer registers 80h and 81h.
-- **BLASTER:** the built-in game disks write `SET BLASTER=A220 I5 D1 H5 P330 T6` from the settings. H is only on the SB16, P only with the MPU-401 on, T is the type digit (1 SB 1.5, 2 Pro, 3 SB 2.0, 4 Pro 2, 6 SB16). AdLib and None get no line. A, I, D, H, M, P are base, IRQ, 8-bit DMA, 16-bit DMA, mixer base, MPU base. Other disks need it set by hand.
+- **The base is fixed at 220h.** IRQ is 5 (default) or 7, 8-bit DMA 1 (default) or 3, SB16 and AWE32 16-bit DMA 5. The MPU-401 is on by default at 330h. Only the SB16 and AWE32 can move IRQ and DMA at run time, through mixer registers 80h and 81h.
+- **BLASTER:** game disks write `SET BLASTER=A220 I5 D1 H5 P330 T6` from the settings. The built-in DOS disks have a fixed `A220 I5 D1 H5 P330`, for any card. H is only on the SB16 and AWE32, P only with the MPU-401 on, E620 (the EMU8000 port, before T) only on the AWE32, T is the type digit (1 SB 1.5, 2 Pro, 3 SB 2.0, 4 Pro 2, 6 SB16 and AWE32). AdLib and None get no line. A, I, D, H, M, P are base, IRQ, 8-bit DMA, 16-bit DMA, mixer base, MPU base. Other disks need it set by hand.
 - **Output is 44.1 kHz stereo.** FM, digitized sound, CD audio and the speaker are mixed after their own levels.
 
 ---
@@ -37,6 +38,7 @@ The machine has a PC speaker on the board and one optional sound card: AdLib or 
 | 2xEh | R | DSP read-buffer status (bit 7); acknowledges the 8-bit IRQ | Every DSP |
 | 2xFh | R | Acknowledges the 16-bit IRQ | SB16 |
 | 330h, 331h | R/W | MPU-401 data, status and command | MPU-401 on |
+| 620h-623h, A20h-A23h, E20h-E23h | R/W | EMU8000 data and pointer, 16-bit (section 8) | AWE32 |
 
 - 2x is 22h here, as the base never moves. A port a card lacks is open bus, FFh. The data port of an FM chip reads FFh.
 - **Pro:** a write to 388h, 389h, 2x8h or 2x9h goes to **both** chips, so old software sounds on both sides. A read of 388h gives the left chip. Chip 0 is the left output, chip 1 the right.
@@ -165,9 +167,9 @@ Index to 2x4h, data to 2x5h. Writing any value to index 00h resets the mixer. Th
 | 04h 0Ah 22h 26h 28h 2Eh | The Pro's registers, mapped onto the above at 4 bits a side |
 | 80h | IRQ: D0 IRQ 2 (arrives as IRQ 9), D1 5, D2 7, D3 10 |
 | 81h | DMA: D0, D1, D3 are 8-bit channels 0, 1, 3; D5, D6, D7 16-bit channels 5, 6, 7 |
-| 82h | Interrupt status: D0 8-bit sound and MIDI, D1 16-bit sound, D2 MPU-401 |
+| 82h | Interrupt status: D0 8-bit sound and MIDI, D1 16-bit sound, D2 MPU-401. D7 also reads 1 on the AWE32 |
 
-- Registers 30h-47h read back what was written. After a reset 30h-37h are full level, 3Ch 1Fh, 3Dh 15h, 3Eh 0Bh, 44h-47h 8. Writing 80h or 81h moves the card's IRQ or DMA at once.
+- Registers 30h-47h read back what was written. After a reset 30h-37h are full level, 3Ch 1Fh, 3Dh 15h, 3Eh 0Bh, 44h-47h 80h. Writing 80h or 81h moves the card's IRQ or DMA at once.
 
 ### 5.3 CD audio
 
@@ -177,10 +179,10 @@ CD-DA is the ATAPI drive's output (page 0Eh volume, see `pc_ide_cdrom`) times th
 
 ## 6. MPU-401
 
-An MPU-401: data at 330h, status (read) and command (write) at 331h. The `mpu` setting picks the mode: `on` (default) is **intelligent**, the Roland MPU-401's own sequencer and command set that older MT-32 games need, with its tracks, tempo, timebase, conductor, clock to host and requests for the host; `uart` is the plain MIDI port most later games use; `off` fits none. Both send MIDI to the host MIDI output. Status bit 7 reads 0 when a byte waits for the host and 1 when none; bit 6 reads 0 (ready) always. Idle reads BFh.
+An MPU-401: data at 330h, status (read) and command (write) at 331h. The `mpu` setting picks the mode: `on` (default) is **intelligent**, the Roland MPU-401's own sequencer and command set that older MT-32 games need, with its tracks, tempo, timebase, conductor, clock to host and requests for the host; `uart` is the plain MIDI port most later games use; `off` fits none. Both send MIDI to the selected MIDI output, a built-in synth or a host port. Status bit 7 reads 0 when a byte waits for the host and 1 when none; bit 6 reads 0 (ready) always. Idle reads BFh.
 
 - **UART only mode:** FFh resets, leaves UART mode and returns FEh. 3Fh enters UART mode and returns FEh. Before UART mode any other command is acknowledged with FEh and does nothing; in UART mode only FFh is taken. Detection is FFh then a read of FEh. Data written outside UART mode is dropped.
-- **Interrupt:** asserted while a byte waits (the acknowledge counts), cleared by reading the data port. On the **SB16** it is the card's line, shared (mixer 82h bit 2). On any other card, or with None, it is a separate board on IRQ 2, which the AT's second PIC delivers as **IRQ 9**.
+- **Interrupt:** asserted while a byte waits (the acknowledge counts), cleared by reading the data port. On the **SB16 and AWE32** it is the card's line, shared (mixer 82h bit 2). On any other card, or with None, it is a separate board on IRQ 2, which the AT's second PIC delivers as **IRQ 9**.
 - The DSP's MIDI commands (38h and the UART ones) send to the same output.
 
 ---
@@ -194,13 +196,34 @@ An MPU-401: data at 330h, status (read) and command (write) at 331h. The `mpu` s
 
 ---
 
-## 8. Driving it from MCP
+## 8. The AWE32's EMU8000
 
-- `get_sound_status`: the `card`; `opl` per chip (`model`, `status`, `new_mode`, `rhythm`, `timer_1` and `timer_2` with reload, running, masked and flag, `channels` with `f_number`, `block`, `key`, `connection`, `feedback`, `type` 0 2-op, 1 4-op, 2 4-op pair, 3 drum, `envelope`, `output`); `dsp` (`version`, `irq`, `dma_8`, `dma_16`, `speaker`, `rate_hz`, `irq_status` laid out as mixer 82h, `filter_hz`, `midi_uart`, `last_command`, and a `transfer` with active, paused, `format`, `auto_init`, `input`, `high_speed`, `stereo`, `signed`, `block`, `remaining`); `mixer` (`voice`, `fm` and `cd` gains as left and right fractions); `mpu401` (`mode` intelligent or uart_only, `uart`, `pending`, `standalone`, `irq`; when intelligent also `playing`, `recording`, `running`, `tempo`, `relative`, `effective_tempo`, `timebase`, `active_tracks`, `requests`, `counters`, `waiting`, `conductor` and `clock_to_host`); `midi` (`capture`, `messages`, `bytes`, `dropped`, `synth`, `port`).
+A 32-voice wavetable synth with its own sample memory, apart from the DSP: no IRQ and no PC DMA channel. The program moves samples through its ports. General MIDI sent to the MPU-401 does **not** play on it: a game needs its own AWE32 driver.
+
+| Port | Name | Meaning |
+|---|---|---|
+| 620h, 622h | Data 0 | Doubleword registers, low word at 620h, high word at 622h |
+| A20h, A22h | Data 1, Data 2 | One doubleword register, or two word registers |
+| E20h | Data 3 | Word registers |
+| E22h | Pointer | Register number in bits 7-5, voice in bits 4-0 |
+
+- **Access:** write the pointer, then read or write the data port, in words. Write a doubleword low word first, then the high word at the next port two bytes up. Geardox applies the pair on the high write, or a lone low word on the next access to the chip.
+- **Voice registers, by number:** Data 0: 0 CPF (current pitch), 1 PTRX (pitch target, reverb send), 2 CVCF (current volume and cutoff), 3 VTFT (their targets), 6 PSST (pan, loop start), 7 CSL (chorus send, loop end). Data 1 as a doubleword: 0 CCCA (Q, control, current address). Data 1 and 2: 4 ENVVOL and ATKHLDV, 5 DCYSUSV and LFO1VAL, 6 ENVVAL and ATKHLD, 7 DCYSUS and LFO2VAL. Data 3: 0 IP, 1 IFATN, 2 PEFE, 3 FMMOD, 4 TREMFRQ, 5 FM2FRQ2. Unity pitch (44100 Hz) is 4000h in CPF and PTRX, which are linear, and E000h in IP, which is logarithmic. Pan 0 is right, FFh left.
+- **Global registers** are register 1 of Data 1 and 2, where the voice number picks one: 9, 10, 13 HWCF4-6 (doublewords), 20-23 SMALR, SMARR, SMALW, SMARW (sample memory addresses to read and write, left and right), 26 SMLD and SMRD (their data), 27 WC (the 44100 Hz sample counter, at A22h), 29-31 HWCF1-3 (words, at A20h). Writing 4 to HWCF3 turns the output on. Registers 2 and 3 of Data 1 and 2 are the INIT arrays, which set up the reverb, chorus and equalizer.
+- **Sample memory** is addressed in 16-bit words: the 1 MB General MIDI ROM at 000000h, 512 KB of DRAM at 200000h, repeated up to FFFFDFh, which is how programs size it. FFFFE0h-FFFFFFh is reserved. To move samples, give voices to the streams with CCCA bits 26-24 (4 read left, 5 read right, 6 write left, 7 write right), set the address and go through SMLD or SMRD. The address advances by itself. Discard the first word of a read. Bit 31 of an address register reads 1 while its stream is busy: wait for 0 before changing the address or releasing the voice.
+- **Level:** the mixer's MIDI volume scales the EMU8000 as well as the FM. The user's volume for it is `awe32_volume`, apart from `fm_volume`.
+- **The ROM** is the user's, `awe32.raw`. Without it, voices that play ROM samples are silent; `get_sound_status` shows `rom_missing`.
+
+---
+
+## 9. Driving it from MCP
+
+- `get_sound_status`: the `card`; `opl` per chip (`model`, `status`, `new_mode`, `rhythm`, `timer_1` and `timer_2` with reload, running, masked and flag, `channels` with `f_number`, `block`, `key`, `connection`, `feedback`, `type` 0 2-op, 1 4-op, 2 4-op pair, 3 drum, `envelope`, `output`); `dsp` (`version`, `irq`, `dma_8`, `dma_16`, `speaker`, `rate_hz`, `irq_status` laid out as bits 0-2 of mixer 82h, `filter_hz`, `midi_uart`, `last_command`, and a `transfer` with active, paused, `format`, `auto_init`, `input`, `high_speed`, `stereo`, `signed`, `block`, `remaining`); `mixer` (`voice`, `fm` and `cd` gains as left and right fractions); `mpu401` (`mode` intelligent or uart_only, `uart`, `pending`, `standalone`, `irq`; when intelligent also `playing`, `recording`, `running`, `tempo`, `relative`, `effective_tempo`, `timebase`, `active_tracks`, `requests`, `counters`, `waiting`, `conductor` and `clock_to_host`); `awe32` on that card (`rom_crc`, `rom_missing`, `output_enabled`, `muted`, `pointer`, `sample_counter`, `hwcf1` to `hwcf3`, and the stream addresses `read_left`, `read_right`, `write_left` and `write_right`); `midi` (`capture`, `messages`, `bytes`, `dropped`, `synth`, `port`).
 - `get_opl_status` takes `chip` (0 or 1, the Pro's second OPL2; default all) and `channel` (1-9 on an OPL2, 1-18 on an OPL3; default all). Per channel: `f_number`, `block`, `note_hz`, `key`, `type` (2op, 4op, 4op_pair, drum), `connection`, `feedback`, `output`, `muted`, `pan_left` and `pan_right` on the OPL3, `pair_channel` for a 4-op pair, and both operators with their `slot` (1-36), `am`, `vib`, `eg_type`, `ksr`, `mult`, `ksl`, `tl`, `ar`, `dr`, `sl`, `rr`, `waveform`, `key`, `envelope_state`, `envelope` (attenuation, 1FF silent) and `level_percent`. Per chip: `model`, `status`, `address_latch`, `rhythm` (enable, depths and the five drums), `note_select`, `new_mode` on the OPL3, `waveform_enable` and `csm` on an OPL2, and `timers` with `reload`, `period_us`, `running`, `masked` and `flag`.
 - `get_opl_registers` takes `chip` and `bank` (0 is 000h-0FFh, 1 is 100h-1FFh, OPL3 only) and returns every register as last written, with its name, and the address latch: what the game programmed.
-- `set_audio_mute` mutes `source` `fm`, `pcm`, `cdda` or `buzzer` (`mute` true or false) in the debugger only, emulation unchanged. `channel` mutes one FM channel: 1-18 on the OPL3, 1-9 on an OPL2, and on the Pro 1-9 the left chip and 10-18 the right. Mute channels one by one to find the one that makes a sound.
+- `get_awe32_voices` takes `voice` (0-31) or `all`; the default is the voices in use. Per voice: `in_use`, `stream`, `fm`, `address`, `loop_start`, `loop_end`, `rate_hz`, `volume`, `volume_db`, `cutoff`, `q`, `pan`, `reverb`, `chorus`, the `envelope` and `modulation` stages, `ip` and `ifatn`. The sample memory is the areas AWE32 DRAM and AWE32 ROM of `list_memory_areas`.
+- `set_audio_mute` mutes `source` `fm`, `pcm`, `cdda`, `buzzer`, `gus`, `midi` or `awe32` (`mute` true or false) in the debugger only, emulation unchanged. `channel` mutes one FM channel: 1-18 on the OPL3, 1-9 on an OPL2, and on the Pro 1-9 the left chip and 10-18 the right. Mute channels one by one to find the one that makes a sound.
 - `write_io_port` takes `port` (hex), `value` (hex) and `size` 8, 16 or 32: an OUT as the CPU does it, so the device reacts and the `io.writes` trace sees it. Use it to poke an OPL or DSP register.
 - `get_pit_status` shows counter 2 (`mode`, `reload`, `frequency_hz`, `gate`, `out`) and `speaker` (`gate`, `data`, `out2`, `output`, `refresh_toggle`). `get_dma_status` shows the DSP's channel (`mask`, `request`, `auto_initialize`, current and base address and count, `terminal_count`).
-- **Trace filters** for `set_trace_log`: `fm.key`, `fm.frequency`, `fm.channels`, `fm.global`, `fm.timers` and `fm.operators` (the last off by default) log each data write with its chip, register and value; `pcm.commands` each DSP command with its operands, `pcm.transfers` each started transfer (format, flags, length, rate), `pcm.irqs` each IRQ raised and acknowledged (8 or 16); `mixer.volume` and `mixer.control` mixer writes; `midi.data` each MIDI byte (DSP or MPU-401), `midi.commands` MPU-401 commands and `midi.messages` the bytes it queues for the host; `timer.speaker` changes of port 61h bits 0-1; `dma.registers`, `dma.requests`, `dma.ends`; `io.reads`, `io.writes`.
+- **Trace filters** for `set_trace_log`: `fm.key`, `fm.frequency`, `fm.channels`, `fm.global`, `fm.timers` and `fm.operators` (the last off by default) log each data write with its chip, register and value; `pcm.commands` each DSP command with its operands, `pcm.transfers` each started transfer (format, flags, length, rate), `pcm.irqs` each IRQ raised and acknowledged (8 or 16); `mixer.volume` and `mixer.control` mixer writes; `midi.data` each MIDI byte (DSP or MPU-401), `midi.commands` MPU-401 commands and `midi.messages` the bytes it queues for the host; `awe32.registers` each EMU8000 register write by name and voice, except the pointer, `awe32.data` the writes to SMLD and SMRD; `timer.speaker` changes of port 61h bits 0-1; `dma.registers`, `dma.requests`, `dma.ends`; `io.reads`, `io.writes`.
 - **No sound:** is it the card the game expects (`card`, `dsp.version`); does it read AAh after the reset; is a `transfer` active with its DMA channel masked; is `irq_status` stuck at 01h (no acknowledge); is the speaker off; is something muted.
