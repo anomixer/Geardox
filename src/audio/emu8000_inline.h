@@ -55,4 +55,24 @@ INLINE u16 EMU8000::ReadMemory(u32 address) const
     return address < EMU8000_ROM_WORDS ? m_rom[address] : 0xFFFF;
 }
 
+INLINE s16& EMU8000::GetDelayWord(u32 address)
+{
+    return m_state.delay[(address + (u32)m_state.sample_counter) & (EMU8000_DELAY_WORDS - 1)];
+}
+
+INLINE u16 EMU8000::GetEffectAddress(int slot) const
+{
+    return m_state.init[slot / 16][(slot % 16) * 2];
+}
+
+INLINE u8 EMU8000::GetEffectLevel(int slot) const
+{
+    return (u8)m_state.init[slot / 16][((slot % 16) * 2) + 1];
+}
+
+INLINE s32 EMU8000::GetDiffusion(int slot) const
+{
+    return (s8)(GetEffectLevel(slot) & 0xF0);
+}
+
 #endif /* EMU8000_INLINE_H */

@@ -17,7 +17,9 @@
  *
  */
 
+#include <math.h>
 #include "emu8000.h"
+#include "audio_common.h"
 #include "../common/byte_order.h"
 #include "../common/state_serializer.h"
 #include "../media/crc.h"
@@ -25,6 +27,9 @@
 static const u32 k_emu8000_address_mask = 0xFFFFFF;
 static const u16 k_emu8000_id = 0x000C;
 static const u16 k_emu8000_rom_id[2] = { 0x314D, 0x474D };
+static const int k_emu8000_hwcf4 = 9;
+static const int k_emu8000_hwcf5 = 10;
+static const int k_emu8000_hwcf6 = 13;
 static const int k_emu8000_hwcf1 = 29;
 static const int k_emu8000_hwcf2 = 30;
 static const int k_emu8000_hwcf3 = 31;
@@ -32,6 +37,39 @@ static const int k_emu8000_stream_channel = 20;
 static const int k_emu8000_data_channel = 26;
 static const int k_emu8000_counter_channel = 27;
 static const u8 k_emu8000_transfer = 0x04;
+static const u8 k_emu8000_envelope_off = 0x80;
+static const u16 k_emu8000_released = 0x8000;
+static const u16 k_emu8000_delay_end = 0x8000;
+static const u32 k_emu8000_full_attack = 0xFFFC << 8;
+static const u32 k_emu8000_silence = 0xFFFF << 8;
+static const int k_emu8000_hold_ticks = 127;
+static const u32 k_emu8000_attack_scale = 1024;
+static const u32 k_emu8000_decay_scale = 266;
+static const double k_emu8000_pi = 3.14159265358979323846;
+static const int k_emu8000_filter_shift = 24;
+static const int k_emu8000_filter_fraction = 6;
+
+static const int k_emu8000_sides = 2;
+static const int k_emu8000_reverb_taps = 6;
+static const int k_emu8000_bass_corner = 1150;
+static const int k_emu8000_treble_corners[2] = { 14200, 22300 };
+
+static s32 scale_level(s32 sample, s32 level)
+{
+    return (s32)(((s64)sample * level) / 256);
+}
+
+static s32 get_shelf_gain(u16 word, bool boost)
+{
+    int high = (word >> 4) & 0x0F;
+    int low = word & 0x0F;
+    int amount = MIN(high, low);
+
+    if (!boost)
+        return MAX(256 - (amount * 32), 0);
+
+    return 256 + (amount * (abs(high - low) == 4 ? 128 : 64));
+}
 
 static u32 replace_half(u32 previous, bool high, u16 value)
 {
@@ -49,6 +87,12 @@ static bool is_valid_rom(const u16* words)
         ((u16)(words[4] + words[5]) == 0);
 }
 
+static u32 get_rate(u16 value)
+{
+    u32 rate = value & 0x7F;
+    return rate < 32 ? rate : (16 + (rate & 0x0F)) << ((rate >> 4) - 1);
+}
+
 EMU8000::EMU8000()
 {
     InitPointer(m_rom);
@@ -58,6 +102,7 @@ EMU8000::EMU8000()
     m_dirty_tracking = false;
     memset(m_dirty_pages, 0, sizeof(m_dirty_pages));
     memset(&m_state, 0, sizeof(m_state));
+    InitTables();
 }
 
 EMU8000::~EMU8000()
@@ -113,6 +158,7 @@ void EMU8000::Reset()
         m_state.voices[i].envelope[EMU8000_DCYSUSV] = 0x0080;
 
     m_state.config[k_emu8000_hwcf2] = 0x0020;
+    UpdateEqualizer();
 
     if (m_enabled)
         memset(m_dram, 0, EMU8000_DRAM_SIZE);
@@ -198,7 +244,10 @@ void EMU8000::Write(u16 port, u16 value, u8 phase, u32& wait_slots)
             else if (index == 1)
                 WriteGlobalRegister(channel, high, value);
             else if (index < 4)
+            {
                 m_state.init[((index - 2) * 2) + (high ? 1 : 0)][channel] = value;
+                UpdateEqualizer();
+            }
             else
                 WriteEnvelope(voice, ((index - 4) * 2) + (high ? 1 : 0), value);
             break;
@@ -309,7 +358,28 @@ void EMU8000::WriteGlobalRegister(int channel, bool high, u16 value)
 
 void EMU8000::WriteEnvelope(EMU8000_Voice& voice, int index, u16 value)
 {
+    u16 previous = voice.envelope[EMU8000_DCYSUSV];
     voice.envelope[index] = value;
+
+    if (index == EMU8000_DCYSUSV)
+    {
+        if ((value & k_emu8000_released) != 0)
+            ReleaseEnvelope(voice.volume_envelope);
+        else if (((previous & k_emu8000_envelope_off) != 0) && ((value & k_emu8000_envelope_off) == 0))
+        {
+            voice.volume_envelope.stage = EMU8000_STAGE_DELAY;
+            voice.modulation_envelope.stage = EMU8000_STAGE_DELAY;
+        }
+    }
+    else if (index == EMU8000_DCYSUS)
+    {
+        if ((value & k_emu8000_released) != 0)
+            ReleaseEnvelope(voice.modulation_envelope);
+    }
+    else if ((index == EMU8000_ATKHLDV) && ((value & k_emu8000_released) == 0))
+        voice.volume_envelope.stage = EMU8000_STAGE_DELAY;
+    else if ((index == EMU8000_ATKHLD) && ((value & k_emu8000_released) == 0))
+        voice.modulation_envelope.stage = EMU8000_STAGE_DELAY;
 }
 
 u32 EMU8000::FinishTransfer(int type, u64 slot)
@@ -386,12 +456,404 @@ void EMU8000::WriteMemory(u32 address, u16 value)
         m_dirty_pages[(address * 2) >> EMU8000_PAGE_SHIFT] = 1;
 }
 
-void EMU8000::Sample(s16& left, s16& right)
+void EMU8000::Sample(s16 fm_left, s16 fm_right, s16& left, s16& right)
 {
-    left = 0;
-    right = 0;
+    EMU8000_Voice& clocked = m_state.voices[m_state.sample_counter % EMU8000_VOICES];
+    s32 mix_left = 0;
+    s32 mix_right = 0;
+    s32 reverb = 0;
+    s32 chorus = 0;
+
+    if ((clocked.envelope[EMU8000_DCYSUSV] & k_emu8000_envelope_off) == 0)
+        ClockEnvelopes(clocked);
+
+    for (int i = 0; i < EMU8000_VOICES; i++)
+    {
+        EMU8000_Voice& voice = m_state.voices[i];
+
+        if ((voice.control & k_emu8000_transfer) != 0)
+            continue;
+
+        s32 sample = SampleVoice(voice);
+
+        if (voice.address >= k_emu8000_reserved_start)
+        {
+            sample = (voice.address & 0x10) != 0 ? fm_right : fm_left;
+            reverb += scale_level(sample, voice.reverb);
+            chorus += scale_level(sample, voice.chorus);
+            continue;
+        }
+
+        if (sample == 0)
+            continue;
+
+        reverb += scale_level(sample, voice.reverb);
+        chorus += scale_level(sample, voice.chorus);
+        mix_left += (sample * voice.pan) >> 8;
+        mix_right += (sample * (0xFF - voice.pan)) >> 8;
+    }
+
+    SampleChorus(chorus, mix_left, mix_right);
+    SampleReverb(reverb, mix_left, mix_right);
+    mix_left = Equalize(0, mix_left);
+    mix_right = Equalize(1, mix_right);
+
+    bool audible = (m_state.config[k_emu8000_hwcf3] & 0x04) != 0;
+    left = audible ? clamp_s16(mix_left) : 0;
+    right = audible ? clamp_s16(mix_right) : 0;
     CompleteTransfers(GetSlot(0xFF));
     m_state.sample_counter++;
+}
+
+void EMU8000::ClockEnvelopes(EMU8000_Voice& voice)
+{
+    ClockEnvelope(voice.volume_envelope, &voice.envelope[EMU8000_ENVVOL]);
+    ClockEnvelope(voice.modulation_envelope, &voice.envelope[EMU8000_ENVVAL]);
+    ClockLFO(voice.envelope[EMU8000_LFO1VAL], (u8)voice.modulation[EMU8000_TREMFRQ]);
+    ClockLFO(voice.envelope[EMU8000_LFO2VAL], (u8)voice.modulation[EMU8000_FM2FRQ2]);
+    UpdateTargets(voice);
+}
+
+void EMU8000::ClockEnvelope(EMU8000_Envelope& envelope, u16* registers)
+{
+    u16 attack_hold = registers[EMU8000_ATKHLDV];
+    u16 decay_sustain = registers[EMU8000_DCYSUSV];
+
+    if (envelope.stage == EMU8000_STAGE_DELAY)
+    {
+        envelope.level = 0;
+
+        if (registers[EMU8000_ENVVOL] < k_emu8000_delay_end)
+        {
+            registers[EMU8000_ENVVOL]++;
+            return;
+        }
+
+        envelope.level = (u32)(registers[EMU8000_ENVVOL] & 0x3FFF) << 10;
+        envelope.stage = EMU8000_STAGE_ATTACK;
+    }
+
+    if (envelope.stage == EMU8000_STAGE_ATTACK)
+    {
+        envelope.level += get_rate(attack_hold) * k_emu8000_attack_scale;
+
+        if (envelope.level < k_emu8000_full_attack)
+            return;
+
+        envelope.level = 0;
+        envelope.hold = (u16)((0x7F - ((attack_hold >> 8) & 0x7F)) * k_emu8000_hold_ticks);
+        envelope.stage = EMU8000_STAGE_HOLD;
+    }
+
+    if (envelope.stage == EMU8000_STAGE_HOLD)
+    {
+        if (envelope.hold > 0)
+        {
+            envelope.hold--;
+            return;
+        }
+
+        envelope.stage = EMU8000_STAGE_DECAY;
+    }
+
+    u32 sustain = (decay_sustain >> 8) & 0x7F;
+    u32 target = sustain == 0 ? k_emu8000_silence : (0x7F - sustain) << 17;
+
+    if (envelope.level < target)
+        envelope.level = MIN(envelope.level + (get_rate(decay_sustain) * k_emu8000_decay_scale), target);
+}
+
+void EMU8000::ClockLFO(u16& value, u8 frequency)
+{
+    if (value < k_emu8000_delay_end)
+        value++;
+    else
+        value = k_emu8000_delay_end | ((value + frequency) & 0x7FFF);
+}
+
+s32 EMU8000::GetLFO(u16 value) const
+{
+    if (value < k_emu8000_delay_end)
+        return 0;
+
+    s32 phase = value & 0x7FFF;
+
+    if (phase >= 0x6000)
+        return (phase - 0x8000) * 4;
+
+    return phase >= 0x2000 ? (0x4000 - phase) * 4 : phase * 4;
+}
+
+void EMU8000::ReleaseEnvelope(EMU8000_Envelope& envelope)
+{
+    envelope.level = (u32)GetAttenuation(envelope) << 8;
+    envelope.stage = EMU8000_STAGE_DECAY;
+}
+
+u16 EMU8000::GetAttenuation(const EMU8000_Envelope& envelope) const
+{
+    u32 level = envelope.level >> 8;
+
+    if ((envelope.stage == EMU8000_STAGE_HOLD) || (envelope.stage == EMU8000_STAGE_DECAY))
+        return (u16)level;
+
+    if ((envelope.stage == EMU8000_STAGE_DELAY) || (level == 0))
+        return 0xFFFF;
+
+    int exponent = 15;
+
+    while (level < 0x8000)
+    {
+        level <<= 1;
+        exponent--;
+    }
+
+    return (u16)MIN(0x10000 - ((exponent << 12) + m_logarithm[(level & 0x7FFF) >> 7]), 0xFFFF);
+}
+
+void EMU8000::UpdateTargets(EMU8000_Voice& voice)
+{
+    u16 filter_attenuation = voice.modulation[EMU8000_IFATN];
+    s32 lfo1 = GetLFO(voice.envelope[EMU8000_LFO1VAL]);
+    s32 lfo2 = GetLFO(voice.envelope[EMU8000_LFO2VAL]);
+    s32 envelope = 0xFFFF - GetAttenuation(voice.modulation_envelope);
+    s32 pitch = voice.modulation[EMU8000_IP] + (((s8)(voice.modulation[EMU8000_PEFE] >> 8) * envelope) >> 11) +
+        (((s8)(voice.modulation[EMU8000_FMMOD] >> 8) * lfo1) >> 10) +
+        (((s8)(voice.modulation[EMU8000_FM2FRQ2] >> 8) * lfo2) >> 10);
+    s32 volume = 0xFFFF - ((filter_attenuation & 0xFF) << 8) - GetAttenuation(voice.volume_envelope) +
+        (((s8)(voice.modulation[EMU8000_TREMFRQ] >> 8) * lfo1) >> 9);
+    s32 cutoff = (filter_attenuation & 0xFF00) + (((s8)voice.modulation[EMU8000_PEFE] * envelope) >> 7) +
+        (((s8)voice.modulation[EMU8000_FMMOD] * lfo1) >> 7);
+    voice.pitch_target = GetLinear(pitch);
+    voice.volume_target = GetLinear(volume);
+    voice.cutoff_target = (u16)CLAMP(cutoff, 0, 0xFFFF);
+}
+
+u16 EMU8000::GetLinear(s32 value) const
+{
+    if (value <= 0)
+        return 0;
+
+    value = MIN(value, 0xFFFF);
+    return m_exponential[value & 0x0FFF] >> (15 - (value >> 12));
+}
+
+void EMU8000::Slew(u16& current, u16 target)
+{
+    s32 difference = (s32)target - current;
+    current = (u16)(current + ((difference + (difference > 0 ? 15 : -15)) / 16));
+}
+
+s32 EMU8000::SampleVoice(EMU8000_Voice& voice)
+{
+    Slew(voice.pitch, voice.pitch_target);
+    Slew(voice.volume, voice.volume_target);
+    Slew(voice.cutoff, voice.cutoff_target);
+
+    if (voice.volume == 0)
+    {
+        voice.filter[0] = 0;
+        voice.filter[1] = 0;
+        Advance(voice);
+        return 0;
+    }
+
+    s32 sample = Filter(voice, Interpolate(voice));
+    Advance(voice);
+    return (s32)(((s64)sample * voice.volume) >> 16);
+}
+
+s32 EMU8000::Interpolate(const EMU8000_Voice& voice) const
+{
+    const s16* weights = m_interpolation[voice.fraction >> 8];
+    s32 sum = 0;
+
+    for (int i = 0; i < 4; i++)
+        sum += (s16)ReadMemory((voice.address + i) & k_emu8000_address_mask) * weights[i];
+
+    return sum >> 14;
+}
+
+s32 EMU8000::Filter(EMU8000_Voice& voice, s32 sample)
+{
+    int resonance = voice.control >> 4;
+    int cutoff = voice.cutoff >> 8;
+    s32 input = (s32)(((s64)sample * m_filter_gain[resonance]) >> (16 - k_emu8000_filter_fraction));
+
+    if ((resonance == 0) && (cutoff == 0xFF))
+    {
+        voice.filter[0] = 0;
+        voice.filter[1] = input;
+        return sample;
+    }
+
+    const s32* coefficients = m_filter[resonance][cutoff];
+    s64 difference = input - voice.filter[1];
+    s32 band = (s32)((((s64)coefficients[0] * voice.filter[0]) + (coefficients[1] * difference)) >>
+        k_emu8000_filter_shift);
+    s32 low = voice.filter[1] + (s32)((((s64)coefficients[1] * voice.filter[0]) + (coefficients[2] * difference)) >>
+        k_emu8000_filter_shift);
+    voice.filter[0] = (2 * band) - voice.filter[0];
+    voice.filter[1] = (2 * low) - voice.filter[1];
+    return low >> k_emu8000_filter_fraction;
+}
+
+void EMU8000::Advance(EMU8000_Voice& voice)
+{
+    u32 position = voice.fraction + ((u32)voice.pitch << 2);
+    voice.fraction = (u16)position;
+    voice.address = (voice.address + (position >> 16)) & k_emu8000_address_mask;
+
+    if ((voice.address >= voice.loop_end) && (voice.loop_end > voice.loop_start))
+        voice.address -= voice.loop_end - voice.loop_start;
+}
+
+void EMU8000::SampleChorus(s32 input, s32& left, s32& right)
+{
+    m_state.chorus_phase = (m_state.chorus_phase + m_state.config[k_emu8000_hwcf5]) & 0xFFFFFF;
+    s32 delayed_left = ReadChorus(m_state.chorus_phase, 0);
+    s32 delayed_right = ReadChorus(m_state.chorus_phase + (m_state.config[k_emu8000_hwcf6] << 8),
+        m_state.config[k_emu8000_hwcf4]);
+    GetDelayWord(GetEffectAddress(38)) = clamp_s16(input + scale_level(delayed_left, GetEffectLevel(36)));
+    left += delayed_left;
+    right += delayed_right;
+}
+
+s32 EMU8000::ReadChorus(u32 phase, u32 offset) const
+{
+    s32 triangle = (s32)((phase & 0xFFFFFF) >> 8);
+    triangle = triangle < 0x8000 ? triangle : 0xFFFF - triangle;
+    u32 position = (((u32)triangle * GetEffectLevel(49)) >> 7) + offset;
+    u32 address = (position >> 8) + (u32)m_state.sample_counter;
+    s32 previous = m_state.delay[address & (EMU8000_DELAY_WORDS - 1)];
+    s32 next = m_state.delay[(address + 1) & (EMU8000_DELAY_WORDS - 1)];
+    return previous + scale_level(next - previous, position & 0xFF);
+}
+
+void EMU8000::SampleReverb(s32 input, s32& left, s32& right)
+{
+    static const u8 k_tap_reads[k_emu8000_reverb_taps][k_emu8000_sides] =
+        { { 4, 5 }, { 1, 3 }, { 12, 13 }, { 16, 17 }, { 20, 21 }, { 2, 63 } };
+    static const u8 k_tap_levels[k_emu8000_reverb_taps][k_emu8000_sides] =
+        { { 4, 5 }, { 8, 9 }, { 12, 13 }, { 16, 17 }, { 20, 21 }, { 24, 25 } };
+    s32 taps[k_emu8000_sides] = { 0, 0 };
+
+    for (int i = 0; i < k_emu8000_reverb_taps; i++)
+    {
+        for (int side = 0; side < k_emu8000_sides; side++)
+            taps[side] += GetDelayWord(GetEffectAddress(k_tap_reads[i][side])) * (GetEffectLevel(k_tap_levels[i][side]) & 0x0F);
+    }
+
+    s32 first_end = GetDelayWord(GetEffectAddress(12));
+    s32 second_end = GetDelayWord(GetEffectAddress(20));
+    m_state.reverb_input += scale_level(input - m_state.reverb_input, GetEffectLevel(1) + 1);
+
+    s32 sample = SampleDelay(0, 6, scale_level(m_state.reverb_input, GetEffectLevel(3)));
+    sample = SampleAllpass(60, 34, 128, sample);
+    sample = SampleAllpass(63, 35, 128, sample);
+
+    sample = SampleAllpass(1, 7, GetDiffusion(7), sample + scale_level(second_end, GetEffectLevel(63)));
+    sample = SampleDelay(2, 10, sample);
+    sample = SampleAllpass(3, 11, GetDiffusion(11), sample);
+    sample = SampleDelay(4, 14, sample);
+    sample = SampleAllpass(5, 15, GetDiffusion(15), sample);
+    SampleDelay(12, 18, sample);
+
+    sample = SampleAllpass(13, 19, GetDiffusion(19), scale_level(first_end, GetEffectLevel(2)));
+    sample = SampleDelay(17, 22, sample);
+    sample = SampleAllpass(16, 23, GetDiffusion(23), sample);
+    sample = SampleDelay(21, 26, sample);
+    SampleAllpass(20, 27, GetDiffusion(27), sample);
+
+    s32 ends[k_emu8000_sides] = { first_end, second_end };
+    s32 outputs[k_emu8000_sides];
+
+    for (int side = 0; side < k_emu8000_sides; side++)
+    {
+        s32 output = (taps[side] / 16) + scale_level(ends[side], GetEffectLevel(32 + side));
+        s32& history = m_state.reverb_output[side];
+        history = output + scale_level(history - output, GetEffectLevel(30 + side));
+        outputs[side] = history;
+    }
+
+    left += outputs[0];
+    right += outputs[1];
+}
+
+s32 EMU8000::SampleDelay(int read, int write, s32 input)
+{
+    s32 output = GetDelayWord(GetEffectAddress(read));
+    GetDelayWord(GetEffectAddress(write)) = clamp_s16(input);
+    return output;
+}
+
+s32 EMU8000::SampleAllpass(int read, int write, s32 gain, s32 input)
+{
+    s32 delayed = GetDelayWord(GetEffectAddress(read));
+    s16 stored = clamp_s16(input + scale_level(delayed, gain));
+    GetDelayWord(GetEffectAddress(write)) = stored;
+    return delayed - scale_level(stored, gain);
+}
+
+void EMU8000::UpdateEqualizer()
+{
+    static const u8 k_slots[3] = { 48, 41, 54 };
+
+    for (int i = 0; i < 3; i++)
+    {
+        u8 slot = k_slots[i];
+        u16 word = m_state.init[slot / 16][((slot % 16) * 2) + 1];
+        m_equalizer_gain[i] = get_shelf_gain(word, ((word & 0x1000) != 0) == (i > 0)) - 256;
+    }
+}
+
+s32 EMU8000::Equalize(int side, s32 sample)
+{
+    s32* history = m_state.equalizer[side];
+    s32 input = sample * 16;
+    history[0] += (s32)(((s64)(input - history[0]) * k_emu8000_bass_corner) >> 15);
+    s32 output = input + scale_level(history[0], m_equalizer_gain[0]);
+
+    for (int i = 0; i < 2; i++)
+    {
+        history[i + 1] += (s32)(((s64)(output - history[i + 1]) * k_emu8000_treble_corners[i]) >> 15);
+        output += scale_level(output - history[i + 1], m_equalizer_gain[i + 1]);
+    }
+
+    return output / 16;
+}
+
+void EMU8000::InitTables()
+{
+    for (int i = 0; i < 4096; i++)
+        m_exponential[i] = (u16)(32768.0 * pow(2.0, i / 4096.0) + 0.5);
+
+    for (int i = 0; i < 256; i++)
+    {
+        double t = i / 256.0;
+        m_logarithm[i] = (u16)(4096.0 * log(1.0 + t) / log(2.0) + 0.5);
+        m_interpolation[i][0] = (s16)floor(((-0.5 * t) + (t * t) - (0.5 * t * t * t)) * 16384.0 + 0.5);
+        m_interpolation[i][2] = (s16)floor(((0.5 * t) + (2.0 * t * t) - (1.5 * t * t * t)) * 16384.0 + 0.5);
+        m_interpolation[i][3] = (s16)floor(((-0.5 * t * t) + (0.5 * t * t * t)) * 16384.0 + 0.5);
+        m_interpolation[i][1] = 16384 - m_interpolation[i][0] - m_interpolation[i][2] - m_interpolation[i][3];
+    }
+
+    for (int i = 0; i < 16; i++)
+    {
+        double decibels = i * 24.0 / 15.0;
+        double damping = sqrt(2.0) * pow(10.0, -decibels / 20.0);
+        m_filter_gain[i] = (s32)(65536.0 * pow(10.0, -decibels / 40.0) + 0.5);
+
+        for (int j = 0; j < 256; j++)
+        {
+            double frequency = 125.0 * pow(2.0, j * 6.0 / 255.0);
+            double g = tan(k_emu8000_pi * frequency / GDOX_AUDIO_SAMPLE_RATE);
+            double scale = (1 << k_emu8000_filter_shift) / (1.0 + (g * (g + damping)));
+            m_filter[i][j][0] = (s32)(scale + 0.5);
+            m_filter[i][j][1] = (s32)(scale * g + 0.5);
+            m_filter[i][j][2] = (s32)(scale * g * g + 0.5);
+        }
+    }
 }
 
 void EMU8000::SetDirtyTracking(bool enabled)
@@ -462,6 +924,11 @@ void EMU8000::Serialize(StateSerializer& serializer)
     G_SERIALIZE_ARRAY(serializer, &m_state.init[0][0], EMU8000_INIT_ARRAYS * EMU8000_VOICES);
     G_SERIALIZE_ARRAY(serializer, m_state.config, EMU8000_VOICES);
     G_SERIALIZE(serializer, m_state.pointer);
+    G_SERIALIZE(serializer, m_state.chorus_phase);
+    G_SERIALIZE(serializer, m_state.reverb_input);
+    G_SERIALIZE_ARRAY(serializer, m_state.reverb_output, 2);
+    G_SERIALIZE_ARRAY(serializer, &m_state.equalizer[0][0], 6);
+    G_SERIALIZE_ARRAY(serializer, m_state.delay, EMU8000_DELAY_WORDS);
     G_SERIALIZE(serializer, m_state.sample_counter);
     G_SERIALIZE_ARRAY(serializer, m_dram, EMU8000_DRAM_WORDS);
 }
@@ -485,6 +952,8 @@ void EMU8000::SanitizeState()
         m_state.streams[i].address &= k_emu8000_address_mask;
         m_state.streams[i].ready = MIN(m_state.streams[i].ready, last_slot);
     }
+
+    UpdateEqualizer();
 
     memset(m_dirty_pages, 1, sizeof(m_dirty_pages));
 }

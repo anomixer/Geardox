@@ -379,7 +379,7 @@ INLINE void Audio::SampleSources()
         m_ultrasound->Sample(gus_left, gus_right);
 
     if (m_wavetable)
-        m_emu8000->Sample(wavetable_left, wavetable_right);
+        m_emu8000->Sample(fm_left, fm_right, wavetable_left, wavetable_right);
 
     // CD-DA advances one disc sample per output sample since both run at 44.1 kHz
     m_cdrom_audio->Sample(cdda_left, cdda_right);
