@@ -404,6 +404,7 @@ enum GDOX_Audio_Level
     GDOX_AUDIO_LEVEL_CDDA,
     GDOX_AUDIO_LEVEL_BUZZER,
     GDOX_AUDIO_LEVEL_GUS,
+    GDOX_AUDIO_LEVEL_DSS,
     GDOX_AUDIO_LEVEL_MT32,
     GDOX_AUDIO_LEVEL_GM,
     GDOX_AUDIO_LEVEL_AWE32,
@@ -657,6 +658,7 @@ struct GDOX_Machine_Config
     u8 sound_dma;
     u8 mpu;
     u8 gus;
+    u8 dss;
     u8 mouse;
     u8 cdrom;
     u8 cdrom_speed;
@@ -791,6 +793,7 @@ struct GDOX_Machine_Settings
     int sound_dma;
     int mpu;
     int gus;
+    int dss;
     int mouse;
     int cdrom;
     int cdrom_speed;

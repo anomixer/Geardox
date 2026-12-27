@@ -241,6 +241,7 @@ const GDOX_Audio_Level_Info k_audio_levels[GDOX_AUDIO_LEVEL_COUNT] =
     { "CD-DA Volume", "cdda", "cdda_volume", "cdda_mute" },
     { "Buzzer Volume", "buzzer", "buzzer_volume", "buzzer_mute" },
     { "GUS Volume", "gus", "gus_volume", "gus_mute" },
+    { "Disney Sound Source Volume", "dss", "dss_volume", "dss_mute" },
     { "Built-in MT-32 Volume", "mt32", "mt32_volume", "mt32_mute" },
     { "Built-in General MIDI Volume", "gm", "gm_volume", "gm_mute" },
     { "AWE32 Volume", "awe32", "awe32_volume", "awe32_mute" }
@@ -426,6 +427,7 @@ static inline void clear_machine_settings(GDOX_Machine_Settings* settings)
     settings->sound_dma = GDOX_MACHINE_AUTO;
     settings->mpu = GDOX_MACHINE_AUTO;
     settings->gus = GDOX_MACHINE_AUTO;
+    settings->dss = GDOX_MACHINE_AUTO;
     settings->mouse = GDOX_MACHINE_AUTO;
     settings->cdrom = GDOX_MACHINE_AUTO;
     settings->cdrom_speed = GDOX_MACHINE_AUTO;
@@ -449,6 +451,7 @@ static inline void default_machine_settings(GDOX_Machine_Settings* settings)
     settings->sound_card = GDOX_SOUND_CARD_SB16;
     settings->mpu = GDOX_MPU_INTELLIGENT;
     settings->gus = 0;
+    settings->dss = 0;
     settings->mouse = GDOX_MOUSE_PS2;
     settings->cdrom = GDOX_CDROM_SECONDARY_MASTER;
     settings->cdrom_speed = GDOX_CDROM_SPEED_4X;

@@ -96,6 +96,7 @@ static const Descriptor_Key k_descriptor_keys[] =
     { "sound", "mpu", DESCRIPTOR_CHOICE, "on,uart,off", 0, 0 },
     { "sound", "gus", DESCRIPTOR_CHOICE, "on,off", 0, 0 },
     { "sound", "gus_software_file", DESCRIPTOR_PATH, NULL, 0, 0 },
+    { "sound", "dss", DESCRIPTOR_CHOICE, "on,off", 0, 0 },
     { "sound", "midi", DESCRIPTOR_CHOICE, "gm,mt32", 0, 0 },
     { "sound", "midi_out", DESCRIPTOR_CHOICE, "builtin,external", 0, 0 },
     { "sound", "midi_port", DESCRIPTOR_TEXT, NULL, 0, 0 },
@@ -108,6 +109,7 @@ static const Descriptor_Key k_descriptor_keys[] =
     { "sound", "cdda_volume", DESCRIPTOR_NUMBER, NULL, 0, 200 },
     { "sound", "buzzer_volume", DESCRIPTOR_NUMBER, NULL, 0, 200 },
     { "sound", "gus_volume", DESCRIPTOR_NUMBER, NULL, 0, 200 },
+    { "sound", "dss_volume", DESCRIPTOR_NUMBER, NULL, 0, 200 },
     { "sound", "mt32_volume", DESCRIPTOR_NUMBER, NULL, 0, 200 },
     { "sound", "gm_volume", DESCRIPTOR_NUMBER, NULL, 0, 200 },
     { "sound", "awe32_volume", DESCRIPTOR_NUMBER, NULL, 0, 200 },
@@ -116,6 +118,7 @@ static const Descriptor_Key k_descriptor_keys[] =
     { "sound", "cdda_mute", DESCRIPTOR_CHOICE, "on,off", 0, 0 },
     { "sound", "buzzer_mute", DESCRIPTOR_CHOICE, "on,off", 0, 0 },
     { "sound", "gus_mute", DESCRIPTOR_CHOICE, "on,off", 0, 0 },
+    { "sound", "dss_mute", DESCRIPTOR_CHOICE, "on,off", 0, 0 },
     { "sound", "mt32_mute", DESCRIPTOR_CHOICE, "on,off", 0, 0 },
     { "sound", "gm_mute", DESCRIPTOR_CHOICE, "on,off", 0, 0 },
     { "sound", "awe32_mute", DESCRIPTOR_CHOICE, "on,off", 0, 0 },
@@ -914,6 +917,9 @@ void GameDescriptor::GetMachineSettings(GDOX_Machine_Settings* settings) const
 
     if (Has("sound", "gus"))
         settings->gus = Get("sound", "gus") == "on" ? 1 : 0;
+
+    if (Has("sound", "dss"))
+        settings->dss = Get("sound", "dss") == "on" ? 1 : 0;
 
     if (Has("machine", "voodoo"))
         settings->voodoo = Get("machine", "voodoo") == "on" ? GDOX_VOODOO_1 :

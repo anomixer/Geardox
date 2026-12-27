@@ -102,6 +102,7 @@ static bool machine_hardware_differs(const GDOX_Machine_Config& a, const GDOX_Ma
         a.sound_dma != b.sound_dma, "sound card");
     differs |= add_difference(list, a.mpu != b.mpu, "MPU-401");
     differs |= add_difference(list, a.gus != b.gus, "Gravis UltraSound");
+    differs |= add_difference(list, a.dss != b.dss, "Disney Sound Source");
     differs |= add_difference(list, a.mouse != b.mouse, "mouse");
     differs |= add_difference(list, a.cdrom != b.cdrom || a.cdrom_speed != b.cdrom_speed, "CD-ROM drive");
     differs |= add_difference(list, a.drive_timing != b.drive_timing, "drive timing");
@@ -2667,6 +2668,11 @@ void GeardoxCore::Serialize(StateSerializer& serializer, GDOX_Machine_Config& co
 
     if (version >= GDOX_SAVESTATE_PREFETCH_VERSION)
         G_SERIALIZE(serializer, config.prefetch);
+
+    if (version >= GDOX_SAVESTATE_DSS_VERSION)
+        G_SERIALIZE(serializer, config.dss);
+    else
+        config.dss = 0;
 }
 
 void GeardoxCore::SerializeMedia(StateSerializer& serializer, GDOX_SaveState_Media& media, u32 version)
@@ -2720,6 +2726,7 @@ void GeardoxCore::SanitizeMachineConfig(GDOX_Machine_Config& config)
     config.gus = config.gus != 0 ? 1 : 0;
     config.voodoo = config.voodoo < GDOX_VOODOO_COUNT ? config.voodoo : (u8)GDOX_VOODOO_1;
     config.voodoo = (profile.features & GDOX_MACHINE_FEATURE_PCI) != 0 ? config.voodoo : (u8)GDOX_VOODOO_NONE;
+    config.dss = config.dss != 0 ? 1 : 0;
     config.prefetch = (config.prefetch != 0) && (k_machine_cpus[profile.cpu].family < 5) ? 1 : 0;
     config.mouse = config.mouse < GDOX_MOUSE_TYPE_COUNT ? config.mouse : (u8)GDOX_MOUSE_PS2;
     config.cdrom = config.cdrom < GDOX_CDROM_POSITION_COUNT ? config.cdrom : (u8)GDOX_CDROM_SECONDARY_MASTER;
@@ -3033,6 +3040,7 @@ void GeardoxCore::ResolveMachineConfig()
     int mpu = pick_setting(game.mpu, user.mpu, -1, &source);
     config.mpu = (mpu >= 0) && (mpu < GDOX_MPU_MODE_COUNT) ? (u8)mpu : (u8)GDOX_MPU_INTELLIGENT;
     config.gus = pick_setting(game.gus, user.gus, -1, &source) > 0 ? 1 : 0;
+    config.dss = pick_setting(game.dss, user.dss, -1, &source) > 0 ? 1 : 0;
     int voodoo = pick_setting(game.voodoo, user.voodoo, -1, &source);
     config.voodoo = voodoo > 0 ? (u8)MIN(voodoo, GDOX_VOODOO_COUNT - 1) : (u8)GDOX_VOODOO_NONE;
     config.prefetch = pick_setting(game.prefetch, user.prefetch, -1, &source) > 0 ? 1 : 0;
@@ -3197,6 +3205,7 @@ void GeardoxCore::ApplyMachineConfig()
         m_audio->SetCard(m_machine_config.sound_card, m_machine_config.sound_irq, m_machine_config.sound_dma,
             m_machine_config.mpu);
         m_audio->SetGUS(m_machine_config.gus != 0);
+        m_audio->SetDSS(m_machine_config.dss != 0);
     }
 
     if (IsValidPointer(m_video))
