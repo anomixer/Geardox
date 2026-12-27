@@ -24,6 +24,7 @@
 #include "../media/media_file.h"
 #include "../system/dma.h"
 #include "../system/machine_profiles.h"
+#include "../system/parallel_port.h"
 #include "../system/pic.h"
 #include "../system/scheduler.h"
 #include "../common/trace_logger.h"
@@ -41,6 +42,7 @@ Audio::Audio()
     InitPointer(m_midi_synth);
     InitPointer(m_ultrasound);
     InitPointer(m_emu8000);
+    InitPointer(m_ics2001);
     InitPointer(m_dma);
     InitPointer(m_cdrom_audio);
     InitPointer(m_pic);
@@ -55,6 +57,7 @@ Audio::Audio()
     m_cdda_volume = 1.0f;
     m_buzzer_volume = 1.0f;
     m_gus_volume = 1.0f;
+    m_dss_volume = 1.0f;
     m_mt32_volume = 1.0f;
     m_gm_volume = 1.0f;
     m_wavetable_volume = 1.0f;
@@ -67,6 +70,7 @@ Audio::Audio()
     m_mpu_irq = false;
     m_gus = false;
     m_wavetable = false;
+    m_dss = false;
     m_pcm_cutoff = -1.0f;
     m_pcm_lowpass_alpha_q15 = 32768;
     m_fm_gain_left = 32768;
@@ -100,6 +104,7 @@ Audio::Audio()
     memset(m_cdda_buffer, 0, sizeof(m_cdda_buffer));
     memset(m_buzzer_buffer, 0, sizeof(m_buzzer_buffer));
     memset(m_gus_buffer, 0, sizeof(m_gus_buffer));
+    memset(m_dss_buffer, 0, sizeof(m_dss_buffer));
     memset(m_midi_buffer, 0, sizeof(m_midi_buffer));
     memset(m_wavetable_buffer, 0, sizeof(m_wavetable_buffer));
     m_midi_rendered = false;
@@ -109,6 +114,7 @@ Audio::Audio()
 Audio::~Audio()
 {
     SafeDelete(m_emu8000);
+    SafeDelete(m_ics2001);
     SafeDelete(m_ultrasound);
     SafeDelete(m_mpu401);
     SafeDelete(m_midi_synth);
@@ -151,10 +157,14 @@ void Audio::Init(Scheduler* scheduler, CdRomAudio* cdrom_audio, PIC* pic, PIT* p
     if (!IsValidPointer(m_emu8000))
         m_emu8000 = new EMU8000();
 
+    if (!IsValidPointer(m_ics2001))
+        m_ics2001 = new ICS2001();
+
     m_mpu401->Init(m_midi_out);
     m_midi_synth->Init(m_midi_out);
     m_sound_blaster->Init(pic, dma, m_midi_out);
     m_sound_blaster->SetTraceClocks(&m_state.clocks);
+    m_ics2001->SetTraceClocks(&m_state.clocks);
     m_ultrasound->Init(pic, dma, m_midi_out, system_control);
 
     for (int i = 0; i < 8; i++)
@@ -171,6 +181,7 @@ void Audio::SetTraceLogger(TraceLogger* trace_logger)
     m_mpu401->SetTraceLogger(trace_logger);
     m_midi_out->SetTraceLogger(trace_logger);
     m_ultrasound->SetTraceLogger(trace_logger);
+    m_ics2001->SetTraceLogger(trace_logger);
 }
 
 void Audio::SetCard(int card, int irq, int dma, int mpu)
@@ -200,6 +211,11 @@ void Audio::SetGUS(bool enabled)
     m_gus = enabled;
     m_ultrasound->SetEnabled(enabled);
     UpdateDMARouting();
+}
+
+void Audio::SetDSS(bool enabled)
+{
+    m_dss = enabled;
 }
 
 void Audio::UpdateDMARouting()
@@ -258,6 +274,7 @@ void Audio::Reset()
     m_sound_blaster->Reset(clocks);
     m_ultrasound->Reset();
     m_emu8000->Reset();
+    m_ics2001->Reset();
     m_mpu401->Reset();
     m_midi_out->Reset();
     UpdateMPUInterrupt();
@@ -592,6 +609,34 @@ u64 Audio::GetReadStableUntil(u16 port) const
     return m_sound_blaster->GetReadStableUntil(port);
 }
 
+void Audio::WriteDSS(u8 control, u8 data, u64 clocks)
+{
+    Synchronize(clocks);
+    m_ics2001->SetSelect((control & k_parallel_port_select) == 0, data);
+}
+
+bool Audio::IsDSSBusy(u64 clocks) const
+{
+    return m_ics2001->IsBusy(clocks > m_state.clocks ? clocks - m_state.clocks : 0);
+}
+
+ICS2001 Audio::PeekDSS(u64 clocks) const
+{
+    ICS2001 device = *m_ics2001;
+    device.SetTraceLogger(NULL);
+
+    if (clocks > m_state.clocks)
+        device.Clock((u32)(clocks - m_state.clocks));
+
+    return device;
+}
+
+u64 Audio::GetDSSStableUntil(u64 clocks) const
+{
+    u64 stable = m_ics2001->GetBusyStableUntil(clocks > m_state.clocks ? clocks - m_state.clocks : 0);
+    return stable == GDOX_NO_EVENT ? GDOX_NO_EVENT : m_state.clocks + stable;
+}
+
 // One value per channel and output sample for the debugger scopes, only while they are enabled
 void Audio::CaptureChannels(int index)
 {
@@ -728,6 +773,7 @@ void Audio::EndFrame(s16* sample_buffer, int* sample_count)
     float buzzer_volume = m_source_mute[AUDIO_SOURCE_BUZZER] ? 0.0f : m_buzzer_volume;
     float gus_volume = m_source_mute[AUDIO_SOURCE_GUS] ? 0.0f : m_gus_volume;
     float wavetable_volume = m_source_mute[AUDIO_SOURCE_WAVETABLE] ? 0.0f : m_wavetable_volume;
+    float dss_volume = m_source_mute[AUDIO_SOURCE_DSS] ? 0.0f : m_dss_volume;
     float midi_volume = m_source_mute[AUDIO_SOURCE_MIDI] ? 0.0f :
         (m_midi_synth->GetEngine() == GDOX_MIDI_ENGINE_MT32) ? m_mt32_volume : m_gm_volume;
 
@@ -736,14 +782,15 @@ void Audio::EndFrame(s16* sample_buffer, int* sample_count)
 
     // No source gives the relative levels: FM, PCM and CD-DA all enter at full scale
     if ((m_master_volume == 1.0f) && (fm_volume == 1.0f) && (pcm_volume == 1.0f) && (cdda_volume == 1.0f) &&
-        (buzzer_volume == 1.0f) && (gus_volume == 1.0f) && (midi_volume == 1.0f) && (wavetable_volume == 1.0f))
+        (buzzer_volume == 1.0f) && (gus_volume == 1.0f) && (dss_volume == 1.0f) && (midi_volume == 1.0f) &&
+        (wavetable_volume == 1.0f))
     {
         for (int i = 0; i < samples; i += 2)
         {
             s32 left = (s32)m_fm_buffer[i] + m_pcm_buffer[i] + m_cdda_buffer[i] + m_buzzer_buffer[i] + m_gus_buffer[i] +
-                m_midi_buffer[i] + m_wavetable_buffer[i];
+                m_dss_buffer[i] + m_midi_buffer[i] + m_wavetable_buffer[i];
             s32 right = (s32)m_fm_buffer[i + 1] + m_pcm_buffer[i + 1] + m_cdda_buffer[i + 1] + m_buzzer_buffer[i + 1] +
-                m_gus_buffer[i + 1] + m_midi_buffer[i + 1] + m_wavetable_buffer[i + 1];
+                m_gus_buffer[i + 1] + m_dss_buffer[i + 1] + m_midi_buffer[i + 1] + m_wavetable_buffer[i + 1];
             left = HighPass(dc_left, left);
             right = HighPass(dc_right, right);
             sample_buffer[i] = clamp_s16(left);
@@ -756,12 +803,12 @@ void Audio::EndFrame(s16* sample_buffer, int* sample_count)
         {
             float left = (float)m_fm_buffer[i] * fm_volume + (float)m_pcm_buffer[i] * pcm_volume +
                 (float)m_cdda_buffer[i] * cdda_volume + (float)m_buzzer_buffer[i] * buzzer_volume +
-                (float)m_gus_buffer[i] * gus_volume + (float)m_midi_buffer[i] * midi_volume +
-                (float)m_wavetable_buffer[i] * wavetable_volume;
+                (float)m_gus_buffer[i] * gus_volume + (float)m_dss_buffer[i] * dss_volume +
+                (float)m_midi_buffer[i] * midi_volume + (float)m_wavetable_buffer[i] * wavetable_volume;
             float right = (float)m_fm_buffer[i + 1] * fm_volume + (float)m_pcm_buffer[i + 1] * pcm_volume +
                 (float)m_cdda_buffer[i + 1] * cdda_volume + (float)m_buzzer_buffer[i + 1] * buzzer_volume +
-                (float)m_gus_buffer[i + 1] * gus_volume + (float)m_midi_buffer[i + 1] * midi_volume +
-                (float)m_wavetable_buffer[i + 1] * wavetable_volume;
+                (float)m_gus_buffer[i + 1] * gus_volume + (float)m_dss_buffer[i + 1] * dss_volume +
+                (float)m_midi_buffer[i + 1] * midi_volume + (float)m_wavetable_buffer[i + 1] * wavetable_volume;
             s32 out_left = (s32)((float)HighPass(dc_left, (s32)left) * m_master_volume);
             s32 out_right = (s32)((float)HighPass(dc_right, (s32)right) * m_master_volume);
             sample_buffer[i] = clamp_s16(out_left);
@@ -788,6 +835,9 @@ void Audio::SaveState(std::ostream& stream)
 
     if (m_wavetable)
         m_emu8000->SaveState(stream);
+
+    if (m_dss)
+        m_ics2001->SaveState(stream);
 }
 
 void Audio::LoadState(std::istream& stream, int version)
@@ -805,6 +855,9 @@ void Audio::LoadState(std::istream& stream, int version)
 
     if (m_wavetable && (version >= GDOX_SAVESTATE_AWE32_VERSION))
         m_emu8000->LoadState(stream);
+
+    if (m_dss)
+        m_ics2001->LoadState(stream);
 
     SanitizeState();
 }

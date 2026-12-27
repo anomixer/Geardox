@@ -67,6 +67,8 @@ public:
 
 private:
     u8 ReadPort(u16 port, GDOX_Bus_Access_Context& context);
+    u8 ReadParallelPort(u16 port, u64 clocks) const;
+    void WriteParallelPort(u16 port, u8 value, u64 clocks);
     bool EventsChanged(u64 next_event, bool interrupt) const;
     u16 ReadIDEData(u16 port, GDOX_Bus_Access_Context& context);
     void WriteIDEData(u16 port, u16 value, GDOX_Bus_Access_Context& context);

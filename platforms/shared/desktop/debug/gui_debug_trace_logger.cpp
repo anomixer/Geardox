@@ -979,6 +979,8 @@ static void trace_logger_menu_filters(void)
         trace_logger_menu_event_filter("Data", &config_debug.trace_parallel_events, TRACE_PARALLEL_EVENT_DATA);
         trace_logger_menu_event_filter("Control", &config_debug.trace_parallel_events, TRACE_PARALLEL_EVENT_CONTROL);
         trace_logger_menu_event_filter("Strobes", &config_debug.trace_parallel_events, TRACE_PARALLEL_EVENT_STROBE);
+        trace_logger_menu_event_filter("Disney Sound Source", &config_debug.trace_parallel_events,
+            TRACE_PARALLEL_EVENT_DSS);
         ImGui::EndDisabled();
         ImGui::EndMenu();
     }

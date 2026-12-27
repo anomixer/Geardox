@@ -27,6 +27,7 @@
 #include "mpu401.h"
 #include "ultrasound.h"
 #include "emu8000.h"
+#include "ics2001.h"
 #include "midi_out.h"
 #include "midi_synth.h"
 #include "vgm_recorder.h"
@@ -52,6 +53,7 @@ public:
         AUDIO_SOURCE_CDDA,
         AUDIO_SOURCE_BUZZER,
         AUDIO_SOURCE_GUS,
+        AUDIO_SOURCE_DSS,
         AUDIO_SOURCE_MIDI,
         AUDIO_SOURCE_WAVETABLE,
         AUDIO_SOURCE_COUNT
@@ -78,6 +80,7 @@ public:
     void SetTraceLogger(TraceLogger* trace_logger);
     void SetCard(int card, int irq, int dma, int mpu);
     void SetGUS(bool enabled);
+    void SetDSS(bool enabled);
     void Reset();
     void Mute(bool mute);
     void SetMasterVolume(float volume);
@@ -87,6 +90,7 @@ public:
     void SetCDDAGains(const s32* gains);
     void SetBuzzerVolume(float volume);
     void SetGUSVolume(float volume);
+    void SetDSSVolume(float volume);
     void SetMT32Volume(float volume);
     void SetGMVolume(float volume);
     void SetWavetableVolume(float volume);
@@ -105,6 +109,10 @@ public:
     u16 ReadWavetable(u16 port, u64 clocks, u32& wait_clocks);
     u16 PeekWavetable(u16 port) const;
     void WriteWavetable(u16 port, u16 value, u64 clocks, u32& wait_clocks);
+    void WriteDSS(u8 control, u8 data, u64 clocks);
+    bool IsDSSBusy(u64 clocks) const;
+    u64 GetDSSStableUntil(u64 clocks) const;
+    ICS2001 PeekDSS(u64 clocks) const;
     void EndFrame(s16* sample_buffer, int* sample_count);
     OPL* GetOPL(int chip);
     int GetOPLChips() const;
@@ -117,6 +125,7 @@ public:
     bool HasGUS() const;
     bool HasWavetable() const;
     bool IsWavetableROMMissing() const;
+    bool HasDSS() const;
     bool HasMPU() const;
     bool IsMPUStandalone() const;
     Audio_State* GetState();
@@ -167,6 +176,7 @@ private:
     MidiSynth* m_midi_synth;
     UltraSound* m_ultrasound;
     EMU8000* m_emu8000;
+    ICS2001* m_ics2001;
     DMA* m_dma;
     int m_dma_routes[8];
     CdRomAudio* m_cdrom_audio;
@@ -185,6 +195,7 @@ private:
     bool m_gus;
     bool m_wavetable;
     std::string m_wavetable_rom_path;
+    bool m_dss;
     bool m_mute;
     float m_master_volume;
     float m_fm_volume;
@@ -192,6 +203,7 @@ private:
     float m_cdda_volume;
     float m_buzzer_volume;
     float m_gus_volume;
+    float m_dss_volume;
     float m_mt32_volume;
     float m_gm_volume;
     float m_wavetable_volume;
@@ -211,6 +223,7 @@ private:
     s16 m_cdda_buffer[GDOX_AUDIO_BUFFER_SIZE];
     s16 m_buzzer_buffer[GDOX_AUDIO_BUFFER_SIZE];
     s16 m_gus_buffer[GDOX_AUDIO_BUFFER_SIZE];
+    s16 m_dss_buffer[GDOX_AUDIO_BUFFER_SIZE];
     s16 m_midi_buffer[GDOX_AUDIO_BUFFER_SIZE];
     s16 m_wavetable_buffer[GDOX_AUDIO_BUFFER_SIZE];
     bool m_midi_rendered;

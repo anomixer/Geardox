@@ -1661,7 +1661,7 @@ void gui_debug_window_sound_control(void)
 
     ImGui::PopFont();
 
-    static const char* sources[Audio::AUDIO_SOURCE_COUNT] = { "FM", "PCM", "CD-DA", "Buzzer", "GUS", "MIDI", "AWE32" };
+    static const char* sources[Audio::AUDIO_SOURCE_COUNT] = { "FM", "PCM", "CD-DA", "Buzzer", "GUS", "DSS", "MIDI", "AWE32" };
 
     if (ImGui::BeginTable("##debugger_mutes", 2, flags))
     {

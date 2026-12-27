@@ -2351,6 +2351,19 @@ static void format_parallel(const GDOX_Trace_Entry& entry, char* buffer, size_t 
             format_event(buffer, size, "LPT", "STROBE", "$%03X  Byte:$%02X '%c'", entry.parallel.port, value,
                 printable_char(value));
             break;
+        case TRACE_PARALLEL_DSS_POWER:
+            format_event(buffer, size, "DSS", value != 0 ? "ON" : "OFF", "");
+            break;
+        case TRACE_PARALLEL_DSS_SAMPLE:
+        case TRACE_PARALLEL_DSS_DROP:
+        case TRACE_PARALLEL_DSS_READY:
+        case TRACE_PARALLEL_DSS_EMPTY:
+        {
+            static const char* const k_names[4] = { "SAMPLE", "DROPPED", "READY", "EMPTY" };
+            format_event(buffer, size, "DSS", k_names[entry.event - TRACE_PARALLEL_DSS_SAMPLE], "$%02X  FIFO:%u", value,
+                entry.parallel.data);
+            break;
+        }
         default:
             format_event(buffer, size, "LPT", "CONTROL", "$%03X <- $%02X  STROBE:%u AUTOFEED:%u INIT:%u SELECT:%u IRQ:%u",
                 entry.parallel.port, value, value & 0x01, (value >> 1) & 0x01, (value >> 2) & 0x01 ? 0 : 1,

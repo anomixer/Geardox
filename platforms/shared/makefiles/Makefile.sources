@@ -171,6 +171,7 @@ SOURCES_CXX := \
     $(SRC_DIR)/common/profiler.cpp \
     $(SRC_DIR)/common/trace_logger.cpp \
     $(SRC_DIR)/audio/audio.cpp \
+    $(SRC_DIR)/audio/ics2001.cpp \
     $(SRC_DIR)/audio/midi_out.cpp \
     $(SRC_DIR)/audio/midi_synth.cpp \
     $(SRC_DIR)/audio/midi_synth_host.cpp \

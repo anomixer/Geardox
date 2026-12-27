@@ -196,6 +196,25 @@ void IO::AddWait(u32 clocks, GDOX_Bus_Access_Context& context)
     context.end_batch = true;
 }
 
+u8 IO::ReadParallelPort(u16 port, u64 clocks) const
+{
+    u8 value = m_parallel_port->Read(port);
+
+    if (!m_audio->HasDSS() || (port != k_parallel_port_bases[0] + 1))
+        return value;
+
+    bool ack = ((m_parallel_port->GetState()->ports[0].control & k_parallel_port_init) != 0) && m_audio->IsDSSBusy(clocks);
+    return ack ? value : (u8)(value & ~k_parallel_port_ack);
+}
+
+void IO::WriteParallelPort(u16 port, u8 value, u64 clocks)
+{
+    m_parallel_port->Write(port, value);
+
+    if (m_audio->HasDSS() && (port == k_parallel_port_bases[0] + 2))
+        m_audio->WriteDSS(value, m_parallel_port->GetState()->ports[0].data, clocks);
+}
+
 // Board ports decode all 16 address lines, ISA cards only the low 10, so they repeat every 400h
 u8 IO::ReadPort(u16 port, GDOX_Bus_Access_Context& context)
 {
@@ -312,7 +331,7 @@ u8 IO::ReadPort(u16 port, GDOX_Bus_Access_Context& context)
                 return m_game_port->Read(context.clocks);
 
             if (m_parallel_port->Decodes(port & k_io_isa_mask))
-                return m_parallel_port->Read(port & k_io_isa_mask);
+                return ReadParallelPort(port & k_io_isa_mask, context.clocks);
 
             if (m_ne2000->Decodes(port & k_io_isa_mask))
                 return m_ne2000->Read(port & k_io_isa_mask, context.clocks);
@@ -428,7 +447,7 @@ bool IO::Peek(u16 port, u64 clocks, u8& value) const
 
             if (m_parallel_port->Decodes(port & k_io_isa_mask))
             {
-                value = m_parallel_port->Read(port & k_io_isa_mask);
+                value = ReadParallelPort(port & k_io_isa_mask, clocks);
                 return true;
             }
 
@@ -527,7 +546,8 @@ u64 IO::GetReadStableUntil(u16 port, int width, u64 clocks) const
                 return m_game_port->GetReadStableUntil(clocks);
 
             if (m_parallel_port->Decodes(port & k_io_isa_mask))
-                return GDOX_NO_EVENT;
+                return m_audio->HasDSS() && ((port & k_io_isa_mask) == k_parallel_port_bases[0] + 1) ?
+                    m_audio->GetDSSStableUntil(clocks) : GDOX_NO_EVENT;
 
             if (m_ne2000->Decodes(port & k_io_isa_mask))
                 return m_ne2000->GetReadStableUntil(port & k_io_isa_mask);
@@ -688,7 +708,7 @@ void IO::Write8(u16 port, u8 value, GDOX_Bus_Access_Context& context)
             else if (m_game_port->Decodes(port & k_io_isa_mask))
                 m_game_port->Write(context.clocks);
             else if (m_parallel_port->Decodes(port & k_io_isa_mask))
-                m_parallel_port->Write(port & k_io_isa_mask, value);
+                WriteParallelPort(port & k_io_isa_mask, value, context.clocks);
             else if (m_ne2000->Decodes(port & k_io_isa_mask))
                 m_ne2000->Write(port & k_io_isa_mask, value, context.clocks);
             else

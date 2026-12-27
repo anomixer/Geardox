@@ -27,6 +27,7 @@
 #include "mpu401.h"
 #include "ultrasound.h"
 #include "emu8000.h"
+#include "ics2001.h"
 #include "../cdrom/cdrom_audio.h"
 #include "../system/pit.h"
 
@@ -38,7 +39,7 @@ static const u64 k_audio_buzzer_max_ticks = 64;
 static const int k_audio_dc_shift = 10;
 static const int k_audio_dc_fraction = 12;
 static const s32 k_audio_dc_round = 1 << (k_audio_dc_fraction - 1);
-static const s32 k_audio_dc_limit = 1 << 30;
+static const s32 k_audio_dc_limit = 0x7FFFFFFF - k_audio_dc_round;
 static const u16 k_audio_fm_port = 0x0388;
 static const s32 k_audio_fm_gain_q15 = 65536;
 
@@ -75,6 +76,11 @@ INLINE void Audio::SetBuzzerVolume(float volume)
 INLINE void Audio::SetGUSVolume(float volume)
 {
     m_gus_volume = volume;
+}
+
+INLINE void Audio::SetDSSVolume(float volume)
+{
+    m_dss_volume = volume;
 }
 
 INLINE void Audio::SetMT32Volume(float volume)
@@ -147,6 +153,11 @@ INLINE bool Audio::IsWavetableROMMissing() const
     return m_wavetable && (m_emu8000->GetROMCRC() == 0);
 }
 
+INLINE bool Audio::HasDSS() const
+{
+    return m_dss;
+}
+
 INLINE bool Audio::HasMPU() const
 {
     return m_mpu;
@@ -195,6 +206,8 @@ INLINE const s16* Audio::GetSourceBuffer(int source) const
             return m_cdda_buffer;
         case AUDIO_SOURCE_GUS:
             return m_gus_buffer;
+        case AUDIO_SOURCE_DSS:
+            return m_dss_buffer;
         case AUDIO_SOURCE_MIDI:
             return m_midi_buffer;
         case AUDIO_SOURCE_WAVETABLE:
@@ -345,6 +358,9 @@ INLINE void Audio::ClockSources(u32 clocks)
     if (m_gus)
         m_ultrasound->Clock(clocks);
 
+    if (m_dss)
+        m_ics2001->Clock(clocks);
+
     if (m_mpu && m_mpu401->IsClockRunning())
     {
         m_midi_out->SetPosition(m_buffer_index >> 1);
@@ -385,6 +401,8 @@ INLINE void Audio::SampleSources()
 
     if (m_wavetable)
         m_emu8000->Sample(fm_left, fm_right, wavetable_left, wavetable_right);
+
+    s16 dss = m_dss ? m_ics2001->Sample() : 0;
 
     // CD-DA advances one disc sample per output sample since both run at 44.1 kHz
     m_cdrom_audio->Sample(cdda_left, cdda_right);
@@ -429,6 +447,8 @@ INLINE void Audio::SampleSources()
     m_gus_buffer[m_buffer_index + 1] = gus_right;
     m_wavetable_buffer[m_buffer_index + 0] = clamp_s16(((s64)wavetable_left * m_wavetable_gain_left) >> 15);
     m_wavetable_buffer[m_buffer_index + 1] = clamp_s16(((s64)wavetable_right * m_wavetable_gain_right) >> 15);
+    m_dss_buffer[m_buffer_index + 0] = dss;
+    m_dss_buffer[m_buffer_index + 1] = dss;
     m_buffer_index += 2;
 }
 
@@ -473,7 +493,7 @@ INLINE void Audio::AccumulateBuzzer(u64 tick)
 
 INLINE s32 Audio::HighPass(s32& dc, s32 sample)
 {
-    dc += ((sample * (1 << k_audio_dc_fraction)) - dc) >> k_audio_dc_shift;
+    dc += (s32)((((s64)sample * (1 << k_audio_dc_fraction)) - dc) >> k_audio_dc_shift);
     return sample - ((dc + k_audio_dc_round) >> k_audio_dc_fraction);
 }
 

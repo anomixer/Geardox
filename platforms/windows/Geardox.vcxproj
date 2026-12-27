@@ -20,6 +20,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\..\src\audio\audio.cpp" />
+    <ClCompile Include="..\..\src\audio\ics2001.cpp" />
     <ClCompile Include="..\..\src\audio\midi_out.cpp" />
     <ClCompile Include="..\..\src\audio\midi_synth.cpp" />
     <ClCompile Include="..\..\src\audio\midi_synth_host.cpp" />
@@ -604,6 +605,8 @@
   <ItemGroup>
     <ClInclude Include="..\..\src\audio\audio.h" />
     <ClInclude Include="..\..\src\audio\audio_common.h" />
+    <ClInclude Include="..\..\src\audio\ics2001.h" />
+    <ClInclude Include="..\..\src\audio\ics2001_inline.h" />
     <ClInclude Include="..\..\src\audio\midi_out.h" />
     <ClInclude Include="..\..\src\audio\midi_out_inline.h" />
     <ClInclude Include="..\..\src\audio\mpu401.h" />

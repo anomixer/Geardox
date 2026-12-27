@@ -28,7 +28,7 @@
 class StateSerializer;
 class TraceLogger;
 
-// The board's port at 378h and the one on a Hercules card at 3BCh, output only with nothing on their connectors
+// The board's port at 378h and the one on a Hercules card at 3BCh, output only
 class ParallelPort
 {
 public:
@@ -70,5 +70,8 @@ private:
 
 static const u16 k_parallel_port_bases[PARALLEL_PORT_COUNT] = { 0x0378, 0x03BC };
 static const u8 k_parallel_port_status_empty = 0x7F;
+static const u8 k_parallel_port_ack = 0x40;
+static const u8 k_parallel_port_init = 0x04;
+static const u8 k_parallel_port_select = 0x08;
 
 #endif /* PARALLEL_PORT_H */
