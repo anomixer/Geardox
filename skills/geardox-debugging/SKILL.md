@@ -75,10 +75,10 @@ MS-DOS PC hardware documentation is available in the [references/](references/) 
 | PC/AT Board | [references/pc_at_board.md](references/pc_at_board.md) | Memory map, A20, I/O map, 8259A pair, 8254, resets, SeaBIOS, firmware config, MC146818 CMOS |
 | Pentium and PCI | [references/pentium_pci.md](references/pentium_pci.md) | Pentium, Pentium MMX and Pentium II: CPUID, CR4, RDTSC and MSRs, MMX, timing, PCI configuration, 430FX and PIIX, 440FX and PIIX3, PCI GD5446 |
 | Video | [references/pc_video.md](references/pc_video.md) | CGA, EGA, VGA and Hercules ports, Cirrus GD5428 and GD5446 extensions, VBE |
-| Sound | [references/pc_sound.md](references/pc_sound.md) | OPL2 and OPL3, Sound Blaster DSP and mixers, AWE32 EMU8000, MPU-401, PC speaker |
+| Sound | [references/pc_sound.md](references/pc_sound.md) | OPL2 and OPL3, Sound Blaster DSP and mixers, AWE32 EMU8000, MPU-401, PC speaker, Gravis UltraSound and Disney Sound Source settings |
 | Floppy and DMA | [references/pc_floppy_dma.md](references/pc_floppy_dma.md) | 82077 floppy controller, commands, disk images, 8237A DMA channels and pages |
 | IDE and CD-ROM | [references/pc_ide_cdrom.md](references/pc_ide_cdrom.md) | IDE registers, ATAPI packet protocol and commands, tray and disc, CD audio |
-| Input, Serial, Parallel | [references/pc_input_serial_parallel.md](references/pc_input_serial_parallel.md) | PS/2 and serial mouse, 16550A serial ports, game port joysticks, parallel port |
+| Input, Serial, Parallel | [references/pc_input_serial_parallel.md](references/pc_input_serial_parallel.md) | PS/2 and serial mouse, 16550A serial ports, game port joysticks, parallel port and Disney Sound Source |
 | BIOS and DOS Services | [references/dos_bios_services.md](references/dos_bios_services.md) | IVT, BIOS data area, INT 10h-1Ah, INT 21h, XMS, EMS, DPMI, PSP, MCB chain, memory managers, boot order |
 
 ---
@@ -197,7 +197,7 @@ Tracing is essential for understanding timing-sensitive code, interrupt handlers
 - `set_turbo` — the board's Turbo button: `turbo: false` runs the CPU at a third of its clock without a reset, useful for games that run too fast
 - `get_keyboard_status` — 8042 and MF2 keyboard: status, command byte, ports, output buffer, A20 sources, scan code set, LEDs, queued bytes and held keys
 - `get_serial_status` — both 16550A serial ports: what is attached, divisor and baud, all registers decoded, FIFOs and the IRQ line
-- `get_parallel_status` — the parallel port's data latch, status and control, and the Hercules card's own port
+- `get_parallel_status` — the parallel port's data latch, status and control, and the Disney Sound Source when attached (power, FIFO, DAC), and the Hercules card's own port
 - `get_bios_log` — what SeaBIOS wrote to the debug console at port 0402 (POST messages, boot attempts, option ROMs); `max_bytes` returns the tail
 
 ### Video (VGA, Cirrus, CGA, EGA, Hercules)
@@ -212,13 +212,14 @@ Tracing is essential for understanding timing-sensitive code, interrupt handlers
 - `get_text_screen` — a text mode screen as rows of characters, with cursor and `attributes`
 - `get_screenshot` — the current rendered frame as PNG
 
-### Audio (OPL, Sound Blaster, AWE32, MPU-401, PC Speaker)
+### Audio (OPL, Sound Blaster, AWE32, Gravis UltraSound, Disney Sound Source, MPU-401, PC Speaker)
 
-- `get_sound_status` — the sound card: OPL chips, the Sound Blaster DSP (version, IRQ, DMA, speaker, sample rate, the transfer in progress with format, auto-init, high-speed, stereo, block size), mixer levels (`voice`, `fm`, `cd`), the AWE32's EMU8000, the MPU-401 and MIDI out (messages sent, SysEx log, synth and port)
+- `get_sound_status` — the sound card: OPL chips, the Sound Blaster DSP (version, IRQ, DMA, speaker, sample rate, the transfer in progress with format, auto-init, high-speed, stereo, block size), mixer levels (`voice`, `fm`, `cd`), the AWE32's EMU8000, the MPU-401 and MIDI out (messages sent, SysEx log, synth and port), and the Gravis UltraSound (`gus`) and Disney Sound Source (`dss`) when fitted
 - `get_opl_status` — OPL2 or OPL3: timers, rhythm, and per channel frequency, note, key, type (2op, 4op, drum), connection, feedback, pan and both operators' parameters, envelope and level (`chip`, `channel` optional)
 - `get_opl_registers` — one OPL register bank as last written, with register names (`chip`, `bank`)
 - `get_awe32_voices` — the voices of the AWE32's EMU8000: sample addresses, rate, volume, filter, pan, effect sends and envelope stages (`voice` or `all` optional)
-- `set_audio_mute` — mute `fm` (or one `channel`), `pcm` (the Sound Blaster DSP's digital audio), `cdda`, `buzzer` (the PC speaker) or `awe32` (the EMU8000) in the debugger without changing emulated state; useful to isolate a sound source
+- `get_gus_voices` — the Gravis UltraSound's voices: sample addresses, rate, volume, pan and wave and ramp controls (`voice` or `all` optional)
+- `set_audio_mute` — mute `fm` (or one `channel`), `pcm` (the Sound Blaster DSP's digital audio), `cdda`, `buzzer` (the PC speaker), `gus`, `dss`, `midi` (the built-in synths) or `awe32` (the EMU8000) in the debugger without changing emulated state; useful to isolate a sound source
 - `get_pit_status` shows counter 2 and port 0061, which drive the PC speaker
 
 ### CD-ROM, Floppy and Hard Disks
@@ -296,7 +297,7 @@ DOS runs in real mode, and a game built for DOS/4GW, DJGPP (CWSDPMI), PMODE/W or
 3. Set an I/O breakpoint (`space: io`) on the DSP ports 226h (reset) and 22Ch (write) to find the detection routine; 388h and 389h are the OPL address and data ports
 4. `set_trace_log` with `filters: ["io.writes", "pcm", "dma", "fm"]` to follow the DSP commands, the 8237 setup and the register writes
 5. `get_dma_status` for the DSP's channel, address and count; `get_pic_status` for the IRQ
-6. `get_opl_status` / `get_opl_registers` — see which FM channels play and their notes; `set_audio_mute` to isolate FM, digital audio, CD audio or the PC speaker
+6. `get_opl_status` / `get_opl_registers` — see which FM channels play and their notes; `set_audio_mute` to isolate FM, digital audio, CD audio, the PC speaker, the UltraSound, the Sound Source or the MIDI synths
 7. `get_sound_status` also reports the MPU-401 and MIDI out: messages sent and the SysEx log show what a game sends to a General MIDI or MT-32 synth
 8. For AWE32 music, `get_sound_status` must show the card `Sound Blaster AWE32`, with `output_enabled` true, and `rom_missing` false unless the game loads all its own samples. `get_awe32_voices` shows what plays, and the `awe32` trace group follows the register writes
 

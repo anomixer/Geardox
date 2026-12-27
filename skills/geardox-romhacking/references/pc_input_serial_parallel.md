@@ -9,7 +9,7 @@ The machine has one mouse, one joystick, two serial ports and one parallel port,
 | Mouse | PS/2 on the 8042 auxiliary port (IRQ 12), or Microsoft serial on COM1 | Machine setting, applied at reset. None, PS/2 (default) or Serial |
 | Joystick | Game port at 201h | Input setting, applied at once. None, Joystick, Gamepad or Flight stick |
 | COM1, COM2 | 3F8h IRQ 4, 2F8h IRQ 3 | Two 16550A. Nothing on COM2, the serial mouse on COM1 when chosen |
-| LPT1 | 378h IRQ 7 | Output only. Nothing attached. LPT2 with a Hercules card, whose own port at 3BCh is LPT1 (default) or a Disney Sound Source, a machine setting applied at reset |
+| LPT1 | 378h IRQ 7 | Output only. Nothing attached (default) or a Disney Sound Source, a machine setting applied at reset. LPT2 with a Hercules card, whose own port at 3BCh is LPT1 |
 
 The built-in disks load CTMOUSE from `AUTOEXEC.BAT`, which finds either mouse. With no mouse it prints one line at boot.
 
