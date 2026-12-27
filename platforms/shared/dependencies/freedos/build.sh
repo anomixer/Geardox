@@ -292,7 +292,7 @@ def jemm_without_messages(name, data):
     data[system] = 0
     return bytes(data)
 
-def udvd2_without_messages():
+def udvd2_patched():
     data = bytearray(read_member("udvd2", "UDVD2.SYS"))
 
     def find(pattern, what):
@@ -313,6 +313,8 @@ def udvd2_without_messages():
     rejected = find(rb"\xba" + bad + rb"\xe8..\xba" + controller + rb"\xe8..\xeb", "controller message call")
     data[pci:pci + 6] = b"\x90" * 6
     data[rejected:rejected + 12] = b"\x90" * 12
+    limit = find(rb"\x66\xba" + re.escape(struct.pack("<I", 99 * 60 * 75 + 59 * 75 + 74 - 150)), "audio end limit")
+    struct.pack_into("<I", data, limit + 2, 255 * 60 * 75 + 59 * 75 + 74 - 150)
     return bytes(data)
 
 def ctmouse_with_ril():
@@ -370,7 +372,7 @@ def member(package, name):
         return jemm_without_messages(name, jemm_vcpi_entry(name, jemm_keeping_dx(name)))
 
     if name == "UDVD2.SYS":
-        return udvd2_without_messages()
+        return udvd2_patched()
 
     return ctmouse_with_ril() if name == "CTMOUSE.EXE" else read_member(package, name)
 
