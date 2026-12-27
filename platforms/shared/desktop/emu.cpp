@@ -1165,6 +1165,7 @@ void emu_audio_update_levels(void)
     audio->SetCDDAVolume(levels[GDOX_AUDIO_LEVEL_CDDA]);
     audio->SetBuzzerVolume(levels[GDOX_AUDIO_LEVEL_BUZZER]);
     audio->SetGUSVolume(levels[GDOX_AUDIO_LEVEL_GUS]);
+    audio->SetDSSVolume(levels[GDOX_AUDIO_LEVEL_DSS]);
     audio->SetMT32Volume(levels[GDOX_AUDIO_LEVEL_MT32]);
     audio->SetGMVolume(levels[GDOX_AUDIO_LEVEL_GM]);
     audio->SetWavetableVolume(levels[GDOX_AUDIO_LEVEL_AWE32]);
@@ -1292,6 +1293,7 @@ void emu_merge_state_machine(GDOX_Machine_Settings* settings)
     settings->sound_dma = machine.sound_dma;
     settings->mpu = machine.mpu;
     settings->gus = machine.gus;
+    settings->dss = machine.dss;
     settings->video_card = machine.video_card;
     settings->voodoo = machine.voodoo;
     settings->prefetch = machine.prefetch;

@@ -1087,9 +1087,9 @@ json McpServer::BuildToolList()
         empty_schema()));
 
     tools.push_back(make_tool("get_parallel_status", "Get Parallel Status",
-        "Read the printer port at 0378 (IRQ 7, nothing attached): data latch, status (7F with nothing attached) and "
-        "control, with the bits decoded. A Hercules card adds its own at 03BC in video_card_port.", k_mcp_tool_read,
-        empty_schema()));
+        "Read the printer port at 0378 (IRQ 7): data latch, status (7F with nothing attached) and control, with the "
+        "bits decoded, and the Disney Sound Source when it is attached. A Hercules card adds its own port at 03BC in "
+        "video_card_port.", k_mcp_tool_read, empty_schema()));
 
     tools.push_back(make_tool("get_bios_log", "Get BIOS Log",
         "Read what the BIOS wrote to the debug console at port 0402: SeaBIOS's POST messages since power "
@@ -1223,9 +1223,9 @@ json McpServer::BuildToolList()
 
     // Audio tools
     tools.push_back(make_tool("get_sound_status", "Get Sound Status",
-        "Read the sound card: OPL, the DSP's transfer, IRQ and DMA, mixer, MPU-401, AWE32, Gravis UltraSound, MIDI "
-        "out with its synth and the detected kind of music, and each source's volume and mute.", k_mcp_tool_read,
-        empty_schema()));
+        "Read the sound card: OPL, the DSP's transfer, IRQ and DMA, mixer, MPU-401, AWE32, Gravis UltraSound, Disney "
+        "Sound Source, MIDI out with its synth and the detected kind of music, and each source's volume and mute.",
+        k_mcp_tool_read, empty_schema()));
 
     tools.push_back(make_tool("get_opl_status", "Get OPL Status",
         "Read the OPL FM chips: status, address latch, mode, rhythm, timers, and each channel's frequency, "
@@ -1334,7 +1334,7 @@ json McpServer::BuildToolList()
             {"properties", {
                 {"source", {
                     {"type", "string"},
-                    {"enum", json::array({"fm", "pcm", "cdda", "buzzer", "gus", "midi", "awe32"})}
+                    {"enum", json::array({"fm", "pcm", "cdda", "buzzer", "gus", "dss", "midi", "awe32"})}
                 }},
                 {"channel", {
                     {"type", "integer"},

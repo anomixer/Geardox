@@ -314,6 +314,7 @@ static inline void process(config_Operation operation)
         k_sound_card_dmas[1]);
     CONFIG_INT_RANGE("Machine", "MPU401", config_machine.mpu, GDOX_MPU_INTELLIGENT, 0, GDOX_MPU_MODE_COUNT - 1);
     CONFIG_BOOL("Machine", "GUS", config_machine.gus, false);
+    CONFIG_BOOL("Machine", "DSS", config_machine.dss, false);
     process_machine_voodoo(operation, &config_machine.voodoo);
     CONFIG_BOOL("Machine", "VoodooThread", config_machine.voodoo_thread, true);
     CONFIG_INT_RANGE("Machine", "Video", config_machine.video_card, GDOX_MACHINE_AUTO, GDOX_MACHINE_AUTO,
@@ -401,6 +402,7 @@ static inline void process(config_Operation operation)
     CONFIG_FLOAT_RANGE("Audio", "CDDAVolume", config_audio.volumes[GDOX_AUDIO_LEVEL_CDDA], 1.0f, 0.0f, 2.0f);
     CONFIG_FLOAT_RANGE("Audio", "BuzzerVolume", config_audio.volumes[GDOX_AUDIO_LEVEL_BUZZER], 1.0f, 0.0f, 2.0f);
     CONFIG_FLOAT_RANGE("Audio", "GUSVolume", config_audio.volumes[GDOX_AUDIO_LEVEL_GUS], 1.0f, 0.0f, 2.0f);
+    CONFIG_FLOAT_RANGE("Audio", "DSSVolume", config_audio.volumes[GDOX_AUDIO_LEVEL_DSS], 1.0f, 0.0f, 2.0f);
     CONFIG_FLOAT_RANGE("Audio", "MT32Volume", config_audio.volumes[GDOX_AUDIO_LEVEL_MT32], 1.0f, 0.0f, 2.0f);
     CONFIG_FLOAT_RANGE("Audio", "GMVolume", config_audio.volumes[GDOX_AUDIO_LEVEL_GM], 1.0f, 0.0f, 2.0f);
     CONFIG_FLOAT_RANGE("Audio", "AWE32Volume", config_audio.volumes[GDOX_AUDIO_LEVEL_AWE32], 1.0f, 0.0f, 2.0f);
@@ -409,6 +411,7 @@ static inline void process(config_Operation operation)
     CONFIG_BOOL("Audio", "CDDAMute", config_audio.mutes[GDOX_AUDIO_LEVEL_CDDA], false);
     CONFIG_BOOL("Audio", "BuzzerMute", config_audio.mutes[GDOX_AUDIO_LEVEL_BUZZER], false);
     CONFIG_BOOL("Audio", "GUSMute", config_audio.mutes[GDOX_AUDIO_LEVEL_GUS], false);
+    CONFIG_BOOL("Audio", "DSSMute", config_audio.mutes[GDOX_AUDIO_LEVEL_DSS], false);
     CONFIG_BOOL("Audio", "MT32Mute", config_audio.mutes[GDOX_AUDIO_LEVEL_MT32], false);
     CONFIG_BOOL("Audio", "GMMute", config_audio.mutes[GDOX_AUDIO_LEVEL_GM], false);
     CONFIG_BOOL("Audio", "AWE32Mute", config_audio.mutes[GDOX_AUDIO_LEVEL_AWE32], false);

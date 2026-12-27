@@ -28,6 +28,9 @@
 #include "input/ps2_mouse.h"
 #include "input/serial_mouse.h"
 #include "input/game_port.h"
+#include "audio/audio.h"
+#include "system/io.h"
+#include "system/scheduler.h"
 #include "system/system_control.h"
 #include "system/serial_ports.h"
 #include "system/uart.h"
@@ -45,7 +48,8 @@
 static void draw_mouse(GeardoxCore* core);
 static void draw_joystick(GeardoxCore* core);
 static void draw_uart(SerialPorts* ports, int index);
-static void draw_parallel_port(ParallelPort* port, int index);
+static void draw_parallel_port(GeardoxCore* core, int index);
+static void draw_sound_source(Audio* audio, u64 clocks);
 static void draw_flag(const char* name, bool on);
 static void draw_ne2000_card(NE2000* card, bool present);
 static void draw_ne2000_registers(NE2000* card);
@@ -106,20 +110,22 @@ void gui_debug_window_parallel_port(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(280, 219), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(279, 202), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(279, 274), ImGuiCond_FirstUseEver);
     ImGui::Begin("Parallel Port", &config_debug.show_parallel_port);
 
     ImGui::PushFont(gui_default_font);
 
-    ParallelPort* port = emu_get_core()->GetParallelPort();
+    GeardoxCore* core = emu_get_core();
 
     for (int i = 0; i < PARALLEL_PORT_COUNT; i++)
     {
         if (i > 0)
             ImGui::NewLine();
 
-        draw_parallel_port(port, i);
+        draw_parallel_port(core, i);
     }
+
+    draw_sound_source(core->GetAudio(), core->GetScheduler()->GetClocks());
 
     ImGui::PopFont();
 
@@ -484,16 +490,21 @@ static void draw_joystick(GeardoxCore* core)
     ImGui::EndTable();
 }
 
-static void draw_parallel_port(ParallelPort* port, int index)
+static void draw_parallel_port(GeardoxCore* core, int index)
 {
+    ParallelPort* port = core->GetParallelPort();
     float character = ImGui::CalcTextSize("0").x;
     float space = ImGui::CalcTextSize(" ").x;
     ImGuiTableFlags flags = ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX;
     char table_id[32];
     u16 base = k_parallel_port_bases[index];
     bool present = port->Decodes(base);
-    u8 status = port->Read(base + 1);
+    bool sound_source = index == 0 && core->GetAudio()->HasDSS();
+    u8 status = k_parallel_port_status_empty;
     u8 control = port->Read(base + 2);
+
+    if (present)
+        core->GetIO()->Peek(base + 1, core->GetScheduler()->GetClocks(), status);
 
     ImGui::BeginDisabled(!present);
 
@@ -513,7 +524,7 @@ static void draw_parallel_port(ParallelPort* port, int index)
         ImGui::TableNextRow();
         gui_debug_grid_label("STATUS");
         ImGui::TextColored(white, "$%02X", status); ImGui::SameLine(0.0f, space);
-        ImGui::TextColored(gray, "NOTHING ATTACHED");
+        ImGui::TextColored(gray, sound_source ? "SOUND SOURCE" : "NOTHING ATTACHED");
 
         ImGui::TableNextRow();
         gui_debug_grid_label("CONTROL");
@@ -612,6 +623,49 @@ static void draw_uart(SerialPorts* ports, int index)
     ImGui::TextColored(white, "$%02X", state->scr);
 
     ImGui::EndTable();
+}
+
+static void draw_sound_source(Audio* audio, u64 clocks)
+{
+    bool present = audio->HasDSS();
+    ICS2001 device = audio->PeekDSS(clocks);
+    ICS2001::ICS2001_State* state = device.GetState();
+    float character = ImGui::CalcTextSize("0").x;
+    float space = ImGui::CalcTextSize(" ").x;
+
+    ImGui::BeginDisabled(!present);
+    ImGui::NewLine();
+    ImGui::TextColored(cyan, "DISNEY SOUND SOURCE"); ImGui::Separator();
+
+    if (ImGui::BeginTable("##dss", 2, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX))
+    {
+        ImGui::TableSetupColumn(NULL, ImGuiTableColumnFlags_WidthFixed, character * 9);
+        ImGui::TableSetupColumn(NULL, ImGuiTableColumnFlags_WidthFixed, character * 26);
+
+        ImGui::TableNextRow();
+        gui_debug_grid_label("FIFO");
+
+        if (present)
+            ImGui::TextColored(white, "%2u/%d", state->fifo_count, ICS2001_FIFO_SIZE);
+        else
+            ImGui::TextColored(gray, "--/--");
+
+        ImGui::SameLine(0.0f, space * 2.0f);
+        draw_flag("POWER", present && state->running); ImGui::SameLine(0.0f, space);
+        draw_flag("FULL", present && (state->fifo_count == ICS2001_FIFO_SIZE));
+
+        ImGui::TableNextRow();
+        gui_debug_grid_label("DAC");
+
+        if (present)
+            ImGui::TextColored(white, "$%02X", state->dac);
+        else
+            ImGui::TextColored(gray, "--");
+
+        ImGui::EndTable();
+    }
+
+    ImGui::EndDisabled();
 }
 
 static void draw_flag(const char* name, bool on)

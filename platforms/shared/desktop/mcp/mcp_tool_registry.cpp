@@ -643,7 +643,7 @@ std::string McpToolRegistry::AliasesForTool(const std::string& tool_name) const
     if (StringContains(name, "cdrom"))
         aliases += " atapi tray disc drive ide cd audio";
     if (StringContains(name, "parallel"))
-        aliases += " lpt1 printer centronics";
+        aliases += " lpt1 printer centronics dss disney sound source";
     if (StringContains(name, "video_recording"))
         aliases += " record movie clip capture avi mjpeg gameplay";
     if (StringContains(name, "rewind"))

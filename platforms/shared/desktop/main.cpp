@@ -50,6 +50,7 @@ static Machine_Override fpu_override = { false, GDOX_MACHINE_AUTO, GDOX_MACHINE_
 static Machine_Override sound_override = { false, GDOX_SOUND_CARD_SB16, GDOX_SOUND_CARD_SB16 };
 static Machine_Override video_override = { false, GDOX_MACHINE_AUTO, GDOX_MACHINE_AUTO };
 static Machine_Override gus_override = { false, 0, 0 };
+static Machine_Override dss_override = { false, 0, 0 };
 static Machine_Override mouse_override = { false, GDOX_MOUSE_PS2, GDOX_MOUSE_PS2 };
 static Machine_Override cdrom_override = { false, GDOX_CDROM_SECONDARY_MASTER, GDOX_CDROM_SECONDARY_MASTER };
 static Machine_Override joystick_override = { false, GDOX_JOYSTICK_NONE, GDOX_JOYSTICK_NONE };
@@ -58,7 +59,7 @@ static bool option_has_value(const char* option);
 static const char* option_value(int argc, char* argv[], int* i);
 static bool parse_fpu(const char* text, int* fpu);
 static bool parse_video(const char* text, int* card);
-static bool parse_gus(const char* text, int* gus);
+static bool parse_switch(const char* text, int* value);
 static bool parse_number(const char* text, const int* values, int count, int* value, bool model_default);
 static void apply_override(Machine_Override& override, int* setting);
 static void restore_override(const Machine_Override& override, int* setting);
@@ -291,7 +292,8 @@ int main(int argc, char* argv[])
             }
             else if ((strcmp(argv[i], "--model") == 0) || (strcmp(argv[i], "--cpu-mhz") == 0) ||
                 (strcmp(argv[i], "--ram") == 0) || (strcmp(argv[i], "--fpu") == 0) ||
-                (strcmp(argv[i], "--sound") == 0) || (strcmp(argv[i], "--gus") == 0) || (strcmp(argv[i], "--video") == 0) ||
+                (strcmp(argv[i], "--sound") == 0) || (strcmp(argv[i], "--gus") == 0) ||
+                (strcmp(argv[i], "--dss") == 0) || (strcmp(argv[i], "--video") == 0) ||
                 (strcmp(argv[i], "--mouse") == 0) || (strcmp(argv[i], "--cdrom") == 0) ||
                 (strcmp(argv[i], "--joystick") == 0))
             {
@@ -323,7 +325,12 @@ int main(int argc, char* argv[])
                 else if (strcmp(option, "--gus") == 0)
                 {
                     override = &gus_override;
-                    valid = parse_gus(value, &override->value);
+                    valid = parse_switch(value, &override->value);
+                }
+                else if (strcmp(option, "--dss") == 0)
+                {
+                    override = &dss_override;
+                    valid = parse_switch(value, &override->value);
                 }
                 else if (strcmp(option, "--video") == 0)
                 {
@@ -601,8 +608,9 @@ static bool is_port(const char* text)
 static bool option_has_value(const char* option)
 {
     static const char* const k_options[] = { "--mcp-http-port", "--mcp-http-address", "--cd", "--fd1", "--fd2",
-        "--load-state", "--target", "--model", "--cpu-mhz", "--ram", "--fpu", "--sound", "--gus", "--video", "--mouse",
-        "--cdrom", "--joystick", "--run", "--timeout", "--boot-speed", "--speed", "--gdb-port", "--join", "--host-address" };
+        "--load-state", "--target", "--model", "--cpu-mhz", "--ram", "--fpu", "--sound", "--gus", "--dss", "--video",
+        "--mouse", "--cdrom", "--joystick", "--run", "--timeout", "--boot-speed", "--speed",
+        "--gdb-port", "--join", "--host-address" };
 
     for (size_t i = 0; i < sizeof(k_options) / sizeof(k_options[0]); i++)
     {
@@ -624,12 +632,12 @@ static const char* option_value(int argc, char* argv[], int* i)
     return argv[++(*i)];
 }
 
-static bool parse_gus(const char* text, int* gus)
+static bool parse_switch(const char* text, int* value)
 {
     if (strcmp(text, "off") == 0)
-        *gus = 0;
+        *value = 0;
     else if (strcmp(text, "on") == 0)
-        *gus = 1;
+        *value = 1;
     else
         return false;
 
@@ -711,6 +719,9 @@ static void apply_machine_overrides(void)
     int gus = config_machine.gus ? 1 : 0;
     apply_override(gus_override, &gus);
     config_machine.gus = gus != 0;
+    int dss = config_machine.dss ? 1 : 0;
+    apply_override(dss_override, &dss);
+    config_machine.dss = dss != 0;
     apply_override(video_override, &config_machine.video_card);
     apply_override(mouse_override, &config_machine.mouse);
     apply_override(cdrom_override, &config_machine.cdrom);
@@ -727,6 +738,9 @@ static void restore_machine_settings(void)
     int gus = config_machine.gus ? 1 : 0;
     restore_override(gus_override, &gus);
     config_machine.gus = gus != 0;
+    int dss = config_machine.dss ? 1 : 0;
+    restore_override(dss_override, &dss);
+    config_machine.dss = dss != 0;
     restore_override(video_override, &config_machine.video_card);
     restore_override(mouse_override, &config_machine.mouse);
     restore_override(cdrom_override, &config_machine.cdrom);
@@ -810,6 +824,7 @@ static void print_usage(const char* program)
     print_wrapped("      --fpu FPU", "none, 80387");
     print_wrapped("      --sound CARD", "none, adlib, sb15, sb20, sbpro, sbpro2, sb16, awe32");
     print_wrapped("      --gus STATE", "off, on (Gravis UltraSound at 240h)");
+    print_wrapped("      --dss STATE", "off, on (Disney Sound Source at 378h)");
     print_wrapped("      --video CARD", "auto, cga, ega, vga, gd5428, gd5428_vlb, gd5446, hercules");
     print_wrapped("      --mouse MOUSE", "none, ps2, serial");
     print_wrapped("      --cdrom DRIVE", "none, pm, ps, sm, ss (primary or secondary, master or slave)");

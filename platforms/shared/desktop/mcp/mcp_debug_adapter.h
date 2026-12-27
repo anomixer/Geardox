@@ -129,6 +129,7 @@ static const McpTraceFilter k_mcp_trace_filters[] =
     { "parallel.data", TRACE_PARALLEL, TRACE_PARALLEL_EVENT_DATA },
     { "parallel.control", TRACE_PARALLEL, TRACE_PARALLEL_EVENT_CONTROL },
     { "parallel.strobes", TRACE_PARALLEL, TRACE_PARALLEL_EVENT_STROBE },
+    { "parallel.dss", TRACE_PARALLEL, TRACE_PARALLEL_EVENT_DSS },
     { "system.reset", TRACE_SYSTEM, TRACE_SYSTEM_EVENT_RESET },
     { "system.a20", TRACE_SYSTEM, TRACE_SYSTEM_EVENT_MEMORY },
     { "system.control", TRACE_SYSTEM, TRACE_SYSTEM_EVENT_CONTROL },
@@ -417,6 +418,7 @@ private:
     void ApplyJoystickState();
     json GetMouseState();
     json GetJoystickState();
+    json GetSoundSourceStatus();
     std::string Hex(u32 value, int digits) const;
     json VideoRegisterArray(const u8* values, int count) const;
     std::string Hex32(u32 value) const;

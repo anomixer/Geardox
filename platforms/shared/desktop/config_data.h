@@ -166,6 +166,7 @@ struct config_Machine
     int sound_dma;
     int mpu;
     bool gus;
+    bool dss;
     int video_card;
     int voodoo;
     bool voodoo_thread;

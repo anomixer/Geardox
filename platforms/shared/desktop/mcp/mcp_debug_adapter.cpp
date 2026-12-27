@@ -3835,6 +3835,18 @@ json DebugAdapter::GetNetworkStatus()
     };
 }
 
+json DebugAdapter::GetSoundSourceStatus()
+{
+    Audio* audio = m_core->GetAudio();
+    ICS2001 device = audio->PeekDSS(m_core->GetScheduler()->GetClocks());
+    ICS2001::ICS2001_State* state = device.GetState();
+
+    return {{"power", state->running}, {"fifo", state->fifo_count}, {"full", state->fifo_count == ICS2001_FIFO_SIZE},
+        {"dac", Hex(state->dac, 2)}, {"rate_hz", k_ics2001_sample_rate},
+        {"next_tick_clocks", state->running ? device.GetClocksToTick() : 0}, {"power_off_clocks", state->low_clocks},
+        {"muted", audio->IsSourceMuted(Audio::AUDIO_SOURCE_DSS)}};
+}
+
 json DebugAdapter::GetParallelStatus()
 {
     ParallelPort* port = m_core->GetParallelPort();
@@ -3848,14 +3860,15 @@ json DebugAdapter::GetParallelStatus()
             continue;
 
         u8 data = port->Read(base);
-        u8 status = port->Read(base + 1);
+        u8 status = 0;
+        m_core->GetIO()->Peek(base + 1, m_core->GetScheduler()->GetClocks(), status);
         u8 control = port->Read(base + 2);
 
         json status_json = {
             {"port", i == 0 && port->Decodes(k_parallel_port_bases[1]) ? "LPT2" : "LPT1"},
             {"base", Hex(base, 4)},
             {"irq", 7},
-            {"attached", "none"},
+            {"attached", (i == 0) && m_core->GetAudio()->HasDSS() ? "disney_sound_source" : "none"},
             {"data", Hex(data, 2)},
             {"status", Hex(status, 2)},
             {"control", Hex(control, 2)},
@@ -3871,6 +3884,9 @@ json DebugAdapter::GetParallelStatus()
         else
             result["video_card_port"] = status_json;
     }
+
+    if (m_core->GetAudio()->HasDSS())
+        result["dss"] = GetSoundSourceStatus();
 
     return result;
 }
@@ -4089,6 +4105,9 @@ json DebugAdapter::GetSoundStatus()
             {"write_left", Hex(awe32->streams[EMU8000::EMU8000_STREAM_LEFT_WRITE].address, 6)},
             {"write_right", Hex(awe32->streams[EMU8000::EMU8000_STREAM_RIGHT_WRITE].address, 6)}};
     }
+
+    if (audio->HasDSS())
+        result["dss"] = GetSoundSourceStatus();
 
     if (audio->HasGUS())
     {
@@ -4493,8 +4512,8 @@ json DebugAdapter::SetAudioMute(const std::string& source, int channel, bool mut
     Audio* audio = m_core->GetAudio();
 
     if ((source != "fm") && (source != "pcm") && (source != "cdda") && (source != "buzzer") && (source != "gus") &&
-        (source != "midi") && (source != "awe32"))
-        return {{"error", "source must be fm, pcm, cdda, buzzer, gus, midi or awe32"}};
+        (source != "dss") && (source != "midi") && (source != "awe32"))
+        return {{"error", "source must be fm, pcm, cdda, buzzer, gus, dss, midi or awe32"}};
 
     if ((source != "fm") && (channel != 0))
         return {{"error", "Only fm has channels"}};
@@ -4522,6 +4541,8 @@ json DebugAdapter::SetAudioMute(const std::string& source, int channel, bool mut
         audio->SetSourceMute(Audio::AUDIO_SOURCE_CDDA, mute);
     else if (source == "gus")
         audio->SetSourceMute(Audio::AUDIO_SOURCE_GUS, mute);
+    else if (source == "dss")
+        audio->SetSourceMute(Audio::AUDIO_SOURCE_DSS, mute);
     else if (source == "midi")
         audio->SetSourceMute(Audio::AUDIO_SOURCE_MIDI, mute);
     else if (source == "awe32")
@@ -6130,7 +6151,8 @@ json DebugAdapter::GetGameInfo()
         { "machine", "floppy_a_type" }, { "machine", "floppy_b_type" }, { "machine", "cdrom_speed" },
         { "machine", "drive_timing" }, { "machine", "video" }, { "machine", "voodoo" },
         { "machine", "prefetch" }, { "sound", "card" },
-        { "sound", "irq" }, { "sound", "dma" }, { "sound", "mpu" }, { "sound", "gus" }, { "sound", "midi" },
+        { "sound", "irq" }, { "sound", "dma" }, { "sound", "mpu" }, { "sound", "gus" }, { "sound", "dss" },
+        { "sound", "midi" },
         { "sound", "midi_out" }, { "sound", "midi_port" }, { "network", "card" }, { "network", "port" },
         { "network", "irq" }, { "sound", "mt32_rom_dir" }, { "sound", "gm_soundfont_file" },
         { "sound", "mt32_model" }, { "input", "mouse" }, { "input", "joystick" }, { "dos", "memory" }, { "dos", "ems_kb" }, { "dos", "ems_frame" }, { "dos", "files" },
@@ -6175,7 +6197,7 @@ json DebugAdapter::GetGameInfo()
             {"fpu", config.fpu}, {"fpu_source", k_mcp_machine_sources[report.fpu]}, {"turbo", m_core->IsTurbo()},
             {"sound_card", k_sound_cards[config.sound_card].id}, {"sound_irq", config.sound_irq},
             {"sound_dma", config.sound_dma}, {"mpu", k_mcp_mpu_modes[config.mpu < GDOX_MPU_MODE_COUNT ? config.mpu : 0]},
-            {"gus", config.gus != 0}, {"prefetch", config.prefetch != 0},
+            {"gus", config.gus != 0}, {"dss", config.dss != 0}, {"prefetch", config.prefetch != 0},
             {"network", config.network_card == GDOX_NETWORK_CARD_NE2000 ? json({{"card", "ne2000"},
                 {"port", Hex(config.network_base, 3)}, {"irq", config.network_irq}}) : json("none")},
             {"video", k_video_cards[config.video_card].id},

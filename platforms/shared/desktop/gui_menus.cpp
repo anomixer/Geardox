@@ -128,6 +128,7 @@ static float get_combo_items_width(const char* items);
 static bool menu_machine_sound_resource(const char* name, const char* id, const char* key, const u8* values, int* setting,
     int base, bool enabled);
 static bool menu_machine_sound_mpu(int card);
+static bool menu_machine_sound_toggle(const char* name, const char* key, const char* tooltip, bool* setting);
 static ImVec4 get_game_source_color(int source);
 static bool begin_game_menu(const char* label, int source, bool enabled = true);
 static bool begin_game_combo(const char* id, const char* preview, int source);
@@ -1393,10 +1394,10 @@ static bool menu_machine_sound(void)
 {
     int source = emu_game_get_source("sound", "card");
     int mpu_source = emu_game_get_source("sound", "mpu");
-    int gus_source = emu_game_get_source("sound", "gus");
+    int toggle_source = MAX(emu_game_get_source("sound", "gus"), emu_game_get_source("sound", "dss"));
     int resource_source = MAX(emu_game_get_source("sound", "irq"), emu_game_get_source("sound", "dma"));
 
-    if (!begin_game_menu("Sound Card", MAX(MAX(source, gus_source), MAX(mpu_source, resource_source))))
+    if (!begin_game_menu("Sound Card", MAX(MAX(source, toggle_source), MAX(mpu_source, resource_source))))
         return false;
 
     bool changed = false;
@@ -1457,27 +1458,34 @@ static bool menu_machine_sound(void)
     if (menu_machine_sound_mpu(card))
         changed = true;
 
-    bool gus = menu_settings->gus;
-    bool gus_pushed = gui_push_game_source_color(gus_source);
-
-    if (ImGui::MenuItem("Gravis UltraSound", "", &gus))
-    {
-        menu_settings->gus = gus;
+    if (menu_machine_sound_toggle("Gravis UltraSound", "gus", "At 240h. Reset to apply.", &menu_settings->gus))
         changed = true;
-    }
 
-    if (gus_pushed)
+    if (menu_machine_sound_toggle("Disney Sound Source", "dss", "On LPT1, or LPT2 with a Hercules card. Reset to apply.",
+        &menu_settings->dss))
+        changed = true;
+
+    ImGui::EndMenu();
+    return changed;
+}
+
+static bool menu_machine_sound_toggle(const char* name, const char* key, const char* tooltip, bool* setting)
+{
+    int source = emu_game_get_source("sound", key);
+    bool pushed = gui_push_game_source_color(source);
+    bool changed = ImGui::MenuItem(name, "", setting);
+
+    if (pushed)
         ImGui::PopStyleColor();
 
     if (ImGui::IsItemHovered())
     {
         ImGui::BeginTooltip();
-        ImGui::Text("At 240h. Reset to apply.");
-        gui_draw_game_source_tooltip(gus_source);
+        ImGui::Text("%s", tooltip);
+        gui_draw_game_source_tooltip(source);
         ImGui::EndTooltip();
     }
 
-    ImGui::EndMenu();
     return changed;
 }
 
@@ -2302,6 +2310,16 @@ static void get_machine_hardware(const GDOX_Machine_Config& config, char* text, 
             strncat_fit(sound_text, ", ", sizeof(sound_text));
             strncat_fit(sound_text, gus_text, sizeof(sound_text));
         }
+    }
+
+    if (config.dss)
+    {
+        if ((config.sound_card == GDOX_SOUND_CARD_NONE) && !config.gus)
+            sound_text[0] = 0;
+        else
+            strncat_fit(sound_text, ", ", sizeof(sound_text));
+
+        strncat_fit(sound_text, "Disney Sound Source", sizeof(sound_text));
     }
 
     const char* mpu_text = config.mpu == GDOX_MPU_INTELLIGENT ? "MPU-401" :

@@ -64,10 +64,10 @@ static std::string game_midi_port;
 static std::string base_midi_port;
 static int game_mt32_model = -1;
 static int base_mt32_model = -1;
-static int game_volumes[GDOX_AUDIO_LEVEL_COUNT] = { -1, -1, -1, -1, -1, -1, -1, -1, -1 };
-static int base_volumes[GDOX_AUDIO_LEVEL_COUNT] = { -1, -1, -1, -1, -1, -1, -1, -1, -1 };
-static int game_mutes[GDOX_AUDIO_LEVEL_COUNT] = { -1, -1, -1, -1, -1, -1, -1, -1, -1 };
-static int base_mutes[GDOX_AUDIO_LEVEL_COUNT] = { -1, -1, -1, -1, -1, -1, -1, -1, -1 };
+static int game_volumes[GDOX_AUDIO_LEVEL_COUNT] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
+static int base_volumes[GDOX_AUDIO_LEVEL_COUNT] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
+static int game_mutes[GDOX_AUDIO_LEVEL_COUNT] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
+static int base_mutes[GDOX_AUDIO_LEVEL_COUNT] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
 static bool preparing = false;
 static bool prepared = false;
 static GDOX_Machine_Config prepare_config;
@@ -93,7 +93,7 @@ static const char* const k_game_keys[][2] = {
     { "machine", "voodoo" }, { "machine", "prefetch" }, { "network", "card" }, { "network", "port" },
     { "network", "irq" }, { "network", "com1" }, { "network", "com2" },
     { "sound", "card" }, { "sound", "irq" }, { "sound", "dma" }, { "sound", "mpu" }, { "sound", "gus" },
-    { "sound", "midi" }, { "sound", "midi_out" }, { "sound", "midi_port" }, { "sound", "mt32_model" },
+    { "sound", "dss" }, { "sound", "midi" }, { "sound", "midi_out" }, { "sound", "midi_port" }, { "sound", "mt32_model" },
     { "input", "mouse" }, { "input", "joystick" } };
 
 static bool is_cdrom_replaced(void);
@@ -643,6 +643,9 @@ void emu_game_apply_machine(void)
     if (m.gus != b.gus)
         overrides.Set("sound", "gus", m.gus ? "on" : "off");
 
+    if (m.dss != b.dss)
+        overrides.Set("sound", "dss", m.dss ? "on" : "off");
+
     if (m.voodoo != b.voodoo)
         overrides.Set("machine", "voodoo", k_voodoos[m.voodoo]);
 
@@ -1089,6 +1092,7 @@ bool emu_game_save_image_descriptor(const char* image, std::string* path, std::s
     out.Set("sound", "dma", std::to_string(machine.sound_dma).c_str());
     out.Set("sound", "mpu", k_mpus[machine.mpu]);
     out.Set("sound", "gus", machine.gus ? "on" : "off");
+    out.Set("sound", "dss", emu_get_core()->GetMachineConfig().dss ? "on" : "off");
 
     if (machine.network_card == GDOX_NETWORK_CARD_NE2000)
     {
@@ -1541,6 +1545,7 @@ void emu_game_config_to_settings(const config_Machine& machine, GDOX_Machine_Set
     settings->sound_dma = machine.sound_dma;
     settings->mpu = machine.mpu;
     settings->gus = machine.gus ? 1 : 0;
+    settings->dss = machine.dss ? 1 : 0;
     settings->video_card = machine.video_card;
     settings->voodoo = machine.voodoo;
     settings->prefetch = machine.prefetch ? 1 : 0;
@@ -1571,6 +1576,7 @@ static void overlay_settings(config_Machine* machine, const GDOX_Machine_Setting
     machine->sound_dma = game.sound_dma > 0 ? game.sound_dma : machine->sound_dma;
     machine->mpu = game.mpu >= 0 ? game.mpu : machine->mpu;
     machine->gus = game.gus >= 0 ? game.gus != 0 : machine->gus;
+    machine->dss = game.dss >= 0 ? game.dss != 0 : machine->dss;
     machine->video_card = game.video_card >= 0 ? game.video_card : machine->video_card;
     machine->voodoo = game.voodoo >= 0 ? game.voodoo : machine->voodoo;
     machine->prefetch = game.prefetch >= 0 ? game.prefetch != 0 : machine->prefetch;
