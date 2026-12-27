@@ -4,7 +4,7 @@
 
 A DOS game talks to the machine through software interrupts. The BIOS answers INT 10h to 1Ah, DOS answers INT 20h to 2Fh, and the drivers DOS loads add INT 33h, INT 67h and more. Geardox has no DOS in its core. What runs is the built-in SeaBIOS with SeaVGABIOS, and the DOS on the C: disk: FreeDOS 1.4, or the user's own MS-DOS imported from Setup disks, with the drivers its `CONFIG.SYS` and `AUTOEXEC.BAT` load. The chips are in `pc_at_board`, `pc_video`, `pc_input_serial_parallel`, `pc_ide_cdrom` and `i386_cpu`. This resource is about the software on top of them.
 
-- **Who answers what:** SeaBIOS the vectors up to 1Ah (INT 10h is the card's VGA BIOS at C000h), the DOS kernel INT 20h to 2Fh, CTMOUSE INT 33h, MSCDEX or SHSUCDX the CD-ROM part of INT 2Fh, HIMEM or HIMEMX the XMS part, EMM386 or JEMMEX INT 67h and INT 4Bh. No DPMI host is built in (section 5.2).
+- **Who answers what:** SeaBIOS the vectors up to 1Ah (INT 10h is the card's VGA BIOS at C000h, or at C800h on a CGA or a Hercules), the DOS kernel INT 20h to 2Fh, CTMOUSE INT 33h, MSCDEX or SHSUCDX the CD-ROM part of INT 2Fh, HIMEM or HIMEMX the XMS part, EMM386 or JEMMEX INT 67h and INT 4Bh. No DPMI host is built in (section 5.2).
 - **The mode:** real mode, or virtual-8086 under EMM386 or JEMMEX; both use the IVT at linear 0. A DOS extender goes to protected mode, where its own IDT answers. `debug_get_status` shows `real`, `vm86` or `protected`.
 
 ---
@@ -13,7 +13,7 @@ A DOS game talks to the machine through software interrupts. The BIOS answers IN
 
 ### 2.1 Interrupt Vector Table
 
-1024 bytes at 0000:0000, four bytes a vector, offset then segment, INT n at linear n × 4: INT 21h at 84h, INT 33h at CCh. SeaBIOS fills it at POST and DOS and drivers hook it as they load. The segment of a vector says who answers: F000h the BIOS, C000h the video BIOS, a low segment DOS or a resident program.
+1024 bytes at 0000:0000, four bytes a vector, offset then segment, INT n at linear n × 4: INT 21h at 84h, INT 33h at CCh. SeaBIOS fills it at POST and DOS and drivers hook it as they load. The segment of a vector says who answers: F000h the BIOS, C000h the video BIOS (C800h with a CGA or a Hercules, entered through F000:F065), a low segment DOS or a resident program.
 
 - **Tables, not code:** INT 1Dh video parameters, 1Eh diskette parameters, 1Fh the 8x8 font (characters 128–255 in modes 4–6), 41h and 46h the fixed disk parameters, 43h the graphics font a game replaces to draw its own glyphs.
 - **Finding a hook:** a write breakpoint on a vector (section 7) stops the program that hooks it, right after the store.
@@ -42,7 +42,7 @@ A DOS game talks to the machine through software interrupts. The BIOS answers IN
 
 - **Keyboard:** empty when head equals tail; INT 16h AH=00h advances the head by 2 and wraps at the end. A game that polls the keyboard itself reads 0040:001A and 0040:001C.
 - **Timer:** INT 08h increments the dword at 46Ch; a read breakpoint on 0040:006C finds a game's delay loops.
-- **Equipment word:** bit 0 floppy drives, bit 1 coprocessor, bits 5–4 initial video (00 for a VGA or EGA), bits 7–6 floppy drives minus one, bits 11–9 serial ports, bit 12 game port, bits 15–14 parallel ports. Here SeaBIOS sets bit 1 only when an 80387 answers and bit 12 when port 201h's axis bits read 0, as a game port's do.
+- **Equipment word:** bit 0 floppy drives, bit 1 coprocessor, bits 5–4 initial video (the video BIOS sets 11 for a Hercules and 10 for every other card, whatever CMOS 14h says), bits 7–6 floppy drives minus one, bits 11–9 serial ports, bit 12 game port, bits 15–14 parallel ports. Here SeaBIOS sets bit 1 only when an 80387 answers and bit 12 when port 201h's axis bits read 0, as a game port's do.
 
 - **EBDA:** where a BIOS allocates one, it takes it from the top of conventional memory and lowers 0040:0013 by its size. The word at 0040:000E is its segment and its first byte its size in KB. Read both when memory looks short of 640 KB.
 

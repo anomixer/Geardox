@@ -43,7 +43,7 @@ Claude Code, Codex and GitHub Copilot CLI can also install the [Geardox plugin](
 - Setting execution, read, write, access, I/O port, range, interrupt and IRQ breakpoints
 - Stepping through code (into, over, out, frame, run-to)
 - Execution tracing with interleaved hardware events (interrupts, DOS and BIOS calls, I/O, DMA, FM, CD-ROM, floppy, IDE, keyboard)
-- Hardware inspection: 8259A pair, 8254, 8237 pair, MC146818, 8042, VGA, Cirrus GD5428 and GD5446, CGA and EGA video, OPL2 and OPL3, Sound Blaster DSP and mixers, MPU-401 and MIDI out, PC speaker, ATAPI CD-ROM, 82077 floppy, IDE disks, serial ports
+- Hardware inspection: 8259A pair, 8254, 8237 pair, MC146818, 8042, VGA, Cirrus GD5428 and GD5446, CGA, EGA and Hercules video, OPL2 and OPL3, Sound Blaster DSP and mixers, MPU-401 and MIDI out, PC speaker, ATAPI CD-ROM, 82077 floppy, IDE disks, serial ports
 - Reading DOS text screens, decoding video memory and capturing screenshots
 - Common scenarios: SeaBIOS boot path, INT 21h and BIOS handlers, DOS extenders (DOS/4GW, DJGPP, PMODE/W), EMS and XMS, Sound Blaster detection, VESA mode sets, CD and floppy games
 - Call stack analysis and CPU profiling

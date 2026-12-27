@@ -202,7 +202,7 @@ For a game opened from a folder, the text files are on the host: search them the
 3. `get_palettes` for the 16 attribute colors and the 256 DAC entries; many games change the palette by writing to ports 3C8h and 3C9h, so an I/O write breakpoint there finds the routine and the palette data
 4. `read_memory` on the VGA planes and the CPU's video window (`list_memory_areas`) to analyze pixel data; in mode 13h each byte is a pixel at `A000:0000 + y * 320 + x`
 5. Set write breakpoints on video memory to find the code that draws graphics, and read breakpoints on the source data to find where graphics are loaded from. Sprites on the PC are drawn by the CPU, so the blit routine is where to look
-6. In text modes the screen is at `B800:0000` as character and attribute byte pairs; `get_text_screen` with `attributes` shows both. Game fonts in graphics modes are bitmaps in the data files or in the game's RAM, commonly 8x8 or 8x16 bytes per glyph; the BIOS font a game copies from INT 10h is in the video BIOS
+6. In text modes the screen is at `B800:0000` (`B000:0000` with a Hercules) as character and attribute byte pairs; `get_text_screen` with `attributes` shows both. Game fonts in graphics modes are bitmaps in the data files or in the game's RAM, commonly 8x8 or 8x16 bytes per glyph; the BIOS font a game copies from INT 10h is in the video BIOS
 7. `get_screenshot` before/after modifications to see visual changes
 
 Reference the video doc ([references/pc_video.md](references/pc_video.md)) for plane layout, modes and VBE.
@@ -254,7 +254,7 @@ The most powerful cheat-finding technique:
 ### 1. Identify the Text System
 
 1. `get_text_screen` or `get_screenshot` of a screen with text
-2. Find text rendering code by setting write breakpoints on video memory (`B800:0000` in text modes, the VGA window in graphics modes), or breakpoints on INT 21h function 09h and INT 10h teletype calls (`breakpoints` `set`, `source: software`) when the game prints through DOS or the BIOS
+2. Find text rendering code by setting write breakpoints on video memory (`B800:0000` in text modes, `B000:0000` with a Hercules, the VGA window in graphics modes), or breakpoints on INT 21h function 09h and INT 10h teletype calls (`breakpoints` `set`, `source: software`) when the game prints through DOS or the BIOS
 3. Trace back to find the character code and the routine that converts it to a glyph or a font table entry
 4. `get_frame_buffer` and `read_memory` to inspect the glyph bitmaps the game draws or keeps in RAM
 5. `symbols` `add` to label the font routine and the text drawing routine
@@ -321,6 +321,7 @@ Use `list_memory_areas` to get the full list with IDs and sizes. Common areas:
 | Main RAM | System RAM at physical 0 (1 to 128 MB) | Game variables, code, data, stack, extended memory |
 | LINEAR / PHYSICAL | 4GB address spaces | Read/write by program address; translate with `translate_address` |
 | VGA Plane 0-3 / VGA Window | VGA video memory | Pixels, tiles, text screens at B800h |
+| CGA Memory / Hercules Memory | A CGA's or a Hercules' video memory | Pixels, text screens at B800h or B000h |
 | Linear VRAM | Cirrus linear aperture (when on) | High color and VESA linear modes |
 | CMOS RAM | MC146818 battery backed RAM | System settings, clock |
 | Upper Memory / Shadow ROMs | UMB area, option ROM and BIOS shadow | Drivers loaded high, video BIOS |

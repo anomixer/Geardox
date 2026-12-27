@@ -32,14 +32,14 @@
     },
     {
       "uri": "pc_video",
-      "title": "CGA, EGA, VGA and the Cirrus Logic Cards — What MS-DOS Software Relies On",
-      "description": "The six video cards and Auto, the VGA ports and modes, the CL-GD5428 on the ISA and VL-Bus (unlock, banking, the linear aperture, clocks and the hidden DAC), the CGA and its composite output, the write-only EGA, the VBE BIOS, and the debugger and MCP tools that show them",
+      "title": "CGA, EGA, VGA, Hercules and the Cirrus Logic Cards — What MS-DOS Software Relies On",
+      "description": "The seven video cards and Auto, the VGA ports and modes, the CL-GD5428 on the ISA and VL-Bus (unlock, banking, the linear aperture, clocks and the hidden DAC), the CGA and its composite output, the write-only EGA, the Hercules and its pages, the VBE BIOS, and the debugger and MCP tools that show them",
       "mimeType": "text/markdown"
     },
     {
       "uri": "pc_input_serial_parallel",
       "title": "Mouse, Joystick, Serial and Parallel Ports — What MS-DOS Software Relies On",
-      "description": "The PS/2 and serial mouse, the game port and its joysticks, the two 16550A COM ports and LPT1, with the MCP tools and trace filters that drive and watch them",
+      "description": "The PS/2 and serial mouse, the game port and its joysticks, the two 16550A COM ports, LPT1 and the Hercules card's printer port, with the MCP tools and trace filters that drive and watch them",
       "mimeType": "text/markdown"
     },
     {

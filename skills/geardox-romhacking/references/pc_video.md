@@ -1,4 +1,4 @@
-# CGA, EGA, VGA and the Cirrus Logic Cards — What MS-DOS Software Relies On
+# CGA, EGA, VGA, Hercules and the Cirrus Logic Cards — What MS-DOS Software Relies On
 
 ## 1. Overview
 
@@ -12,10 +12,11 @@ The machine has one video card, picked by the Video Card machine setting and app
 | `gd5428` | Cirrus Logic CL-GD5428 | ISA | 2 MB | The 386s |
 | `gd5428_vlb` | Cirrus Logic CL-GD5428 | VL-Bus | 2 MB | The 486s |
 | `gd5446` | Cirrus Logic CL-GD5446 | PCI | 2 MB | The Pentiums |
+| `hercules` | Hercules Graphics Card (GB101) | 8-bit ISA | 64 KB | — |
 
-- **Command line:** `--video auto|cga|ega|vga|gd5428|gd5428_vlb|gd5446`. **Libretro:** `geardox_video_card`. **Menu:** Emulator, Machine, Video Card.
+- **Command line:** `--video auto|cga|ega|vga|gd5428|gd5428_vlb|gd5446|hercules`. **Libretro:** `geardox_video_card`. **Menu:** Emulator, Machine, Video Card.
 - **The VL-Bus card needs a 486 and the PCI card a Pentium.** On other models the machine falls back to the ISA GD5428 and `get_system_status` lists a warning.
-- **The CGA and the EGA** are covered in §4. The GD5446 is the GD5428 of §3 with 2 MB on the PCI bus; its configuration space, aperture and extra VBE modes are in the `pentium_pci` resource.
+- **The CGA, the EGA and the Hercules** are covered in §4. The GD5446 is the GD5428 of §3 with 2 MB on the PCI bus; its configuration space, aperture and extra VBE modes are in the `pentium_pci` resource.
 - **The VGA card is today's VGA bit for bit.** The 5428 is a VGA superset: every standard mode works the same, plus the extended registers, 2 MB of memory, banking, a linear aperture and 8, 15, 16 and 24 bpp modes.
 - `get_system_status` reports the card under `machine.video` (`card`, `id`, `vram_kb`) and the setting under `machine.settings.video`.
 
@@ -102,17 +103,31 @@ The VGA and ISA cards use the model's fitted VGA wait states. The VL-Bus card ha
 
 ---
 
-## 4. The CGA and the EGA
+## 4. The CGA, the EGA and the Hercules
 
 - **CGA:** 16 KB at B8000h, a Motorola 6845 CRTC at 3D4h/3D5h (R0–R17), the mode register at 3D8h, the colour register at 3D9h and the status at 3DAh. Modes 0–6 only: 40 and 80 column text, 320x200 in four colours and 640x200 in two. Its BIOS is SeaVGABIOS's CGA INT 10h, which SeaBIOS places at C8000h; nothing answers at C000:0000h.
 - **CGA output:** Video, CGA Output picks Auto (the default), RGB Monitor or Composite Monitor, at once. Auto shows a composite monitor's artifact colours in 640x200 graphics with the colour burst on, and RGB otherwise. Libretro has `geardox_cga_output`.
 - **EGA:** 256 KB in four planes at A0000h, the EGA's registers at the VGA's ports, with an Enhanced Color Display: 350-line modes in 64 colours, 200-line modes in 16. There is no DAC; the attribute palette picks monitor colours. **Its registers are write only:** only CR0C–CR0F, the input status registers and the light pen read back, so the BIOS and drivers keep their own copies. The switch setting reads through input status 0. Its BIOS answers the EGA Register Interface (INT 10h AH=F0h–F7h and FAh) of EGA.SYS and Microsoft's mouse driver with the card's real values, read through port 409h, and CuteMouse saves and restores a game's registers through it.
+- **Hercules:** a monochrome card with 64 KB at B0000h–BFFFFh and a 6845 at 3B4h/3B5h. The first 4 KB are always there and hold the text; the rest reads FFh until the configuration register allows it. Nothing answers at A0000h–AFFFFh, at C000:0000h or at the 3Dxh ports.
+
+| Port | Access | Meaning |
+|---|---|---|
+| 3B4h–3B5h | 6845 index, data | R0–R17. The index is write-only. R14–R15 read and write, R16–R17 only read, the rest read 00h. Repeated over 3B0h–3B7h |
+| 3B8h | Write | Mode: bit 1 graphics, bit 3 video on, bit 5 blink, bit 7 page 1 (B8000h). Bits 1 and 7 stay 0 while 3BFh doesn't allow them |
+| 3BAh | Read | Status: bit 0 horizontal sync, bit 3 the video signal of the dot on the screen (dark for an intensity-only one), bit 7 is 0 during vertical sync and 1 the rest of the time. Programs tell the card from an MDA by watching bit 7 change |
+| 3BCh–3BEh | Data, status, control | The card's printer port, see `pc_input_serial_parallel` |
+| 3BFh | Write | Configuration: bit 0 allows graphics and the rest of the first 32 KB, bit 1 allows page 1 at B8000h–BFFFFh. 0 after a reset. Taking a permission away clears its bit in 3B8h, and giving it back needs a new write to 3B8h |
+
+  - **Text:** 80x25 in 9x14 cells, with the MDA's attributes: normal, bright, underline (attribute bits 2–0 = 001b), reverse (70h) and blink.
+  - **Graphics:** 720x348, one bit per pixel, bit 7 on the left, 90 bytes a line. With the usual 6845 values and start address 0, the byte is at `(y & 3) x 2000h + (y >> 2) x 90 + (x >> 3)` in its page. The dot clock is 16 MHz and the usual values give about 50 frames per second. Programs set the 6845 themselves and can use other sizes, such as 640x300.
+  - **BIOS:** SeaVGABIOS's monochrome INT 10h, at C8000h like the CGA's. The equipment word (0040:0010h bits 5–4) picks the display at each mode set, as on an AT: with 11b any mode becomes mode 7, and with a color value the BIOS sets modes 0–6 on the 3Dxh ports, which this card doesn't have. It still clears 16 KB at B8000h, which is page 1 when 3BFh allows it. It has no graphics mode of its own for the card.
+  - **GDXHGC.COM** writes 03h to 3BFh. A game disk made with this card runs it from AUTOEXEC.BAT; the built-in disks only include it.
 
 ---
 
 ## 5. The VGA BIOS and VBE
 
-The built-in firmware carries a VGA BIOS per card: SeaVGABIOS for a plain VGA, its EGA and CGA builds, its Cirrus build for the 5428, which sits at C0000h and ends lower in upper memory, and a PCI Cirrus build for the GD5446. `get_system_status` (`bios`) tells which one is loaded.
+The built-in firmware carries a VGA BIOS per card: SeaVGABIOS for a plain VGA, its EGA, CGA and monochrome builds, its Cirrus build for the 5428, which sits at C0000h and ends lower in upper memory, and a PCI Cirrus build for the GD5446. `get_system_status` (`bios`) tells which one is loaded.
 
 - **Plain VGA build:** VBE 3.0 code with the VGA's own modes only, no banks and no linear buffer.
 - **Cirrus builds:** they answer INT 10h AH=12h as Cirrus's own BIOSes do, the GD5428 build as the CL-GD542x BIOS 1.41 and the GD5446 build as the CL-GD5436/46 PCI BIOS 1.25 (CL-GD542x TRM Appendix E1, CL-GD5446 TRM Appendix C3):
@@ -145,9 +160,12 @@ The built-in firmware carries a VGA BIOS per card: SeaVGABIOS for a plain VGA, i
 
 ## 6. Debugging It
 
-- **VGA window:** display and beam state for every card. With a Cirrus card it adds a CIRRUS section: the card, locked or unlocked, extended mode, SR07 decoded, the four VCLKs in MHz with the selected one highlighted, the bank offsets and dual page, the aperture base or off, the hidden DAC and its format, the extended start, offset and pitch, the wide counter, and a mode line with resolution, depth and refresh. A BITBLT section shows the engine's state, the decoded registers, the bytes fed to a system memory blit, and the blits and remaps of the last frame. A HARDWARE CURSOR section shows its position, size, pattern address and colours, and draws the pattern (magenta for inverted pixels).
-- **VGA Registers window:** the VGA registers, plus SR05–SR1F, GR09–GR11 and GR20–GR3A, and CR19–CR1D, CR25–CR27 with a Cirrus card. All of them are editable.
-- **VRAM Viewer:** the plane, planar, 256 color and text tabs read the first 256 KB. The Linear tab decodes all the card's memory from a start byte with a pitch in bytes, at 8 bpp (DAC palette), 15 bpp 5:5:5, 16 bpp 5:6:5 or 24 bpp 8:8:8. Auto follows the current extended mode.
+- **VGA window:** display and beam state for the EGA, the VGA and the Cirrus cards.
+- **Cirrus Logic window:** the card, locked or unlocked, extended mode, SR07 decoded, the four VCLKs in MHz with the selected one highlighted, the bank offsets and dual page, the aperture base or off, the hidden DAC and its format, the extended start, offset and pitch, the wide counter, and a mode line with resolution, depth and refresh. A BITBLT section shows the engine's state, the decoded registers, the bytes fed to a system memory blit, and the blits and remaps of the last frame. A HARDWARE CURSOR section shows its position, size, pattern address and colours, and draws the pattern (magenta for inverted pixels).
+- **VGA Registers window:** the VGA registers.
+- **Cirrus Registers window:** SR05–SR1F, GR09–GR11, GR20–GR39, CR19–CR1D and CR25–CR27. CR25–CR27 are read-only.
+- **CGA and Hercules windows:** the 6845 with its beam, the card's mode, color or configuration registers and their bits. The registers window edits them. The VGA windows are grayed out with these cards.
+- **VRAM Viewer:** with a CGA or a Hercules, one tab decodes the card's memory in the current mode. On a Hercules that is the 4 KB of text, or both graphics pages; the "Hercules VRAM" region of the memory editor has all 64 KB, the part hidden from the CPU included. With the other cards the plane, planar, 256 color and text tabs read the first 256 KB. The Linear tab decodes all the card's memory from a start byte with a pitch in bytes, at 8 bpp (DAC palette), 15 bpp 5:5:5, 16 bpp 5:6:5 or 24 bpp 8:8:8. Auto follows the current extended mode.
 - **Memory editor:** the "Linear VRAM" region when the aperture is on.
 - **MCP:**
   - `get_system_status`: the card and its memory.
@@ -155,7 +173,8 @@ The built-in firmware carries a VGA BIOS per card: SeaVGABIOS for a plain VGA, i
   - `get_vga_registers`: with a Cirrus card a `cirrus` object with `unlocked`, `sequencer` (SR00–SR1F), `graphics` (GR00–GR3F), `crtc` (CR19–CR27, from `crtc_first`) and `hidden_dac`. A `blt` object decodes the engine: `state` (`idle`, `busy`, `waiting_cpu`), `status`, `mode`, `rop`, `width_bytes`, `height`, `bytes_per_pixel`, `source`, `destination`, both pitches, `line`, `bytes_fed`, `bytes_needed`, `started`, `handlers` (the CPU's writes go through the engine) and `last_frame` (blits by kind and remaps in the frame before). A `cursor` object gives `enabled`, `size`, `x`, `y`, `pattern_address` and its two `colors`.
   - `get_frame_buffer`: buffer `linear` takes `format` (8, 15, 16 or 24), `pitch` in bytes and `start` as a byte offset, and each defaults to the current mode.
   - `get_crtc_status`, `get_crtc_registers`, `get_palettes` and `get_text_screen` are the VGA's.
-  - On a CGA, `get_crtc_status`, `get_crtc_registers` and `write_crtc_register` take the 6845 (R0–R17); `get_video_output_status` drops the VGA's memory, pipeline, attribute and DAC parts for a `cga` object (`mode`, `color`, the decoded mode bits, `color_index`, `intense_palette`, `palette`, `output` and `output_setting`); `get_vga_registers` returns `card`, `crtc6845`, `mode` and `color`; `get_palettes` returns the 16 `cga` colours; `get_text_screen` reads its text.
+  - On a CGA, `get_crtc_status`, `get_crtc_registers` and `write_crtc_register` take the 6845 (R0–R17, writes up to R15); `get_video_output_status` drops the VGA's memory, pipeline, attribute and DAC parts for a `cga` object (`mode`, `color`, the decoded mode bits, `color_index`, `intense_palette`, `palette`, `output` and `output_setting`); `get_vga_registers` returns `card`, `crtc6845`, `mode` and `color`; `get_palettes` returns the 16 `cga` colours; `get_text_screen` reads its text.
+  - On a Hercules, the CRTC tools take the same 6845, with `block` `mono` in `get_crtc_status`; `get_video_output_status` has a `hercules` object (`mode`, `config`, `graphics`, `video_enabled`, `blink`, `page`, `graphics_allowed`, `upper_page_enabled`, `status`); `get_vga_registers` returns `card`, `crtc6845`, `mode` and `config`; `get_palettes` returns the 4 `hercules` levels; `get_text_screen` reads its text.
   - On an EGA, `get_video_output_status` adds an `ega` object (`monitor_lines`, `monitor_colors`, `switches`, `sensed_switch`, `status_mux`, `graphics_position`, `dot_clock_hz`), `get_vga_registers` an `ega` object with what reads back, and `get_palettes` a `monitor` list (64 or 16 colours) with `monitor_lines`.
   - `list_memory_areas` and the memory tools see "Linear VRAM".
 - **Trace:** the Video group's Sequencer, Graphics, Attribute events record register writes with their index, the extended ones included. Its BitBLT event records each blit's start: size, source, destination, mode, ROP and the 5446's GR33.

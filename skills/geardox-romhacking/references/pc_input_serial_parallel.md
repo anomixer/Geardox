@@ -2,14 +2,14 @@
 
 ## 1. Overview
 
-The machine has one mouse, one joystick, two serial ports and one parallel port. The mouse and the joystick are fed by the host (a mouse and a gamepad) or by the MCP tools `mouse_move`, `mouse_click` and `joystick_set`. Read their state with `get_input_state`, `get_serial_status` and `get_parallel_status`.
+The machine has one mouse, one joystick, two serial ports and one parallel port, or two with a Hercules card. The mouse and the joystick are fed by the host (a mouse and a gamepad) or by the MCP tools `mouse_move`, `mouse_click` and `joystick_set`. Read their state with `get_input_state`, `get_serial_status` and `get_parallel_status`.
 
 | Device | Where | Choice |
 |---|---|---|
 | Mouse | PS/2 on the 8042 auxiliary port (IRQ 12), or Microsoft serial on COM1 | Machine setting, applied at reset. None, PS/2 (default) or Serial |
 | Joystick | Game port at 201h | Input setting, applied at once. None, Joystick, Gamepad or Flight stick |
 | COM1, COM2 | 3F8h IRQ 4, 2F8h IRQ 3 | Two 16550A. Nothing on COM2, the serial mouse on COM1 when chosen |
-| LPT1 | 378h IRQ 7 | Output only, nothing attached |
+| LPT1 | 378h IRQ 7 | Output only, nothing attached. LPT2 with a Hercules card, whose own port at 3BCh is LPT1 |
 
 The built-in disks load CTMOUSE from `AUTOEXEC.BAT`, which finds either mouse. With no mouse it prints one line at boot.
 
@@ -182,14 +182,15 @@ One port at 201h, decoded at 200h–207h (a Sound Blaster's game port is the sam
 
 ## 5. Parallel Port
 
-LPT1 at 378h–37Ah, IRQ 7 (vector 0Fh), output only, **nothing attached**. SeaBIOS probes 378h and 278h and stores the base at 40:08h.
+LPT1 at 378h–37Ah, IRQ 7 (vector 0Fh), output only, **nothing attached**. SeaBIOS probes 3BCh, 378h and 278h, in that order, and stores the bases it finds from 40:08h.
 
 | Port | Register | Behaviour |
 |---|---|---|
 | 378h | Data | A latch that reads back the last write, which is how BIOSes detect the port |
 | 379h | Status | **7Fh** with nothing attached: bit 7 (BUSY, inverted) reads 0, the pulled-up lines read 1 |
-| 37Ah | Control | Bits 0-3 strobe, autofeed, -init, select-in (all but -init inverted at the connector), bit 4 IRQ enable, bits 6-7 read 1 |
+| 37Ah | Control | Bits 0-3 strobe, autofeed, -init, select-in (all but -init inverted at the connector), bit 4 IRQ enable, bits 5-7 read 1 |
 
+- **Hercules card:** its printer port has the same three registers at 3BCh–3BEh, with nothing attached. It is there only with that card, and it becomes LPT1 and the board's port LPT2.
 - **No interrupt:** with nothing attached ACK never pulses, so IRQ 7 never fires even with control bit 4 set. A sound card on IRQ 7 can't clash.
-- **Printing:** INT 17h AH=02h returns 30h (out of paper, selected), which DOS reads as no printer. AH=00h waits for status bit 6 and times out after about 1.1 s, so `COPY FILE PRN` gives DOS's "not ready" prompt.
-- `get_parallel_status` shows the three registers and their bits. Trace `parallel.data` and `parallel.control`.
+- **Printing:** INT 17h AH=02h returns 37h (busy, out of paper, selected), which DOS reads as no printer. AH=00h waits for status bit 6 and times out after about 1.1 s, so `COPY FILE PRN` gives DOS's "not ready" prompt.
+- `get_parallel_status` shows the three registers and their bits, and the Hercules card's in `video_card_port`. Trace `parallel.data` and `parallel.control`.

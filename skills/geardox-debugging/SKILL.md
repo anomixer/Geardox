@@ -74,7 +74,7 @@ MS-DOS PC hardware documentation is available in the [references/](references/) 
 | x87 FPU | [references/x87_fpu.md](references/x87_fpu.md) | 80387 and integrated FPU, register stack, control and status words, IRQ13 path, FPU detection |
 | PC/AT Board | [references/pc_at_board.md](references/pc_at_board.md) | Memory map, A20, I/O map, 8259A pair, 8254, resets, SeaBIOS, firmware config, MC146818 CMOS |
 | Pentium and PCI | [references/pentium_pci.md](references/pentium_pci.md) | Pentium, Pentium MMX and Pentium II: CPUID, CR4, RDTSC and MSRs, MMX, timing, PCI configuration, 430FX and PIIX, 440FX and PIIX3, PCI GD5446 |
-| Video | [references/pc_video.md](references/pc_video.md) | CGA, EGA, VGA ports, Cirrus GD5428 and GD5446 extensions, VBE |
+| Video | [references/pc_video.md](references/pc_video.md) | CGA, EGA, VGA and Hercules ports, Cirrus GD5428 and GD5446 extensions, VBE |
 | Sound | [references/pc_sound.md](references/pc_sound.md) | OPL2 and OPL3, Sound Blaster DSP and mixers, MPU-401, PC speaker |
 | Floppy and DMA | [references/pc_floppy_dma.md](references/pc_floppy_dma.md) | 82077 floppy controller, commands, disk images, 8237A DMA channels and pages |
 | IDE and CD-ROM | [references/pc_ide_cdrom.md](references/pc_ide_cdrom.md) | IDE registers, ATAPI packet protocol and commands, tray and disc, CD audio |
@@ -197,15 +197,15 @@ Tracing is essential for understanding timing-sensitive code, interrupt handlers
 - `set_turbo` — the board's Turbo button: `turbo: false` runs the CPU at a third of its clock without a reset, useful for games that run too fast
 - `get_keyboard_status` — 8042 and MF2 keyboard: status, command byte, ports, output buffer, A20 sources, scan code set, LEDs, queued bytes and held keys
 - `get_serial_status` — both 16550A serial ports: what is attached, divisor and baud, all registers decoded, FIFOs and the IRQ line
-- `get_parallel_status` — LPT1 data latch, status and control
+- `get_parallel_status` — the parallel port's data latch, status and control, and the Hercules card's own port
 - `get_bios_log` — what SeaBIOS wrote to the debug console at port 0402 (POST messages, boot attempts, option ROMs); `max_bytes` returns the tail
 
-### Video (VGA, Cirrus, CGA, EGA)
+### Video (VGA, Cirrus, CGA, EGA, Hercules)
 
-- `get_crtc_status` — mode, timing, frame size, beam position, cursor and the vertical interrupt (a CGA's 6845 has none)
+- `get_crtc_status` — mode, timing, frame size, beam position, cursor and the vertical interrupt (the 6845 of a CGA or a Hercules has none)
 - `get_crtc_registers` — the CRTC registers with names and the CR00-CR07 write protection
 - `write_crtc_register` — write a CRTC register like the CPU does
-- `get_video_output_status` — the VGA paths around the CRTC: memory window, chain-4, odd/even, write pipeline, attribute controller, DAC. With a Cirrus card (GD5428 on ISA or VL-Bus, GD5446 on PCI) it adds the extended mode, pixel format, clocks, banks, linear aperture, pitch and start; EGA and CGA have their own objects
+- `get_video_output_status` — the VGA paths around the CRTC: memory window, chain-4, odd/even, write pipeline, attribute controller, DAC. With a Cirrus card (GD5428 on ISA or VL-Bus, GD5446 on PCI) it adds the extended mode, pixel format, clocks, banks, linear aperture, pitch and start; EGA, CGA and Hercules have their own objects
 - `get_vga_registers` — miscellaneous, sequencer, graphics, CRTC and attribute registers (plus the Cirrus extensions)
 - `get_palettes` — the 16 attribute colors and the 256 DAC entries as RGB888 (`palette`: `all`, `attribute`, `dac`)
 - `get_frame_buffer` — decode video memory as PNG (`buffer`: `plane0`-`plane3`, `planar`, `256`, `text`, `linear`, with `pitch`; `linear` on a Cirrus card also takes `format` 8, 15, 16 or 24 and `start`); shows off-screen graphics that the screenshot does not. There are no sprites on the PC: games draw into video memory
@@ -306,7 +306,7 @@ DOS runs in real mode, and a game built for DOS/4GW, DJGPP (CWSDPMI), PMODE/W or
 4. `get_screenshot` and `get_frame_buffer` (`planar`, `256`, `linear`) — compare what is on screen with what is in video memory, including off-screen areas used for page flips
 5. For a VESA mode set, break on `INT 10h` (vector 16, `source: software`) and read AX (4F02h is the mode set) and BX (the mode number, bit 14 for the linear frame buffer); `get_disassembly` with `detailed` names the function
 6. Set write breakpoints on VGA memory (use `list_memory_areas` for the planes, the window and the Cirrus "Linear VRAM") to catch the corruption source
-7. Pick the video card in the machine settings or with `--video` (`cga`, `ega`, `vga`, `gd5428`, `gd5428_vlb`, `gd5446`) when a game depends on one; see [references/pc_video.md](references/pc_video.md)
+7. Pick the video card in the machine settings or with `--video` (`cga`, `ega`, `vga`, `gd5428`, `gd5428_vlb`, `gd5446`, `hercules`) when a game depends on one; see [references/pc_video.md](references/pc_video.md)
 
 ### Analyzing a Subroutine
 
@@ -383,7 +383,8 @@ Use `list_memory_areas` to get the full list with IDs, sizes and the `physical_b
 | System BIOS / BIOS Copy | SeaBIOS image at the top of the address space and its copy below 1 MB | 64-256KB |
 | CMOS RAM | MC146818 battery backed RAM | 114 bytes |
 | VGA Plane 0-3 | The four VGA planes | 256KB |
-| VGA Window / CGA Memory | The CPU's window onto video memory at A0000h-BFFFFh | Varies |
+| VGA Window / CGA Memory / Hercules Memory | The CPU's window onto video memory: A0000h-BFFFFh, B8000h-BFFFFh with a CGA, B0000h-BFFFFh with a Hercules | Varies |
+| CGA VRAM / Hercules VRAM | All the memory of the card | 16KB / 64KB |
 | Linear VRAM | Cirrus linear aperture (only when it is on) | 1-2MB |
 | Shadow ROMs / Shadow BIOS | Shadow RAM over the option ROM and BIOS areas | Varies |
 | Upper Memory | UMB area between the video BIOS and the BIOS copy | Varies |
@@ -391,7 +392,7 @@ Use `list_memory_areas` to get the full list with IDs, sizes and the `physical_b
 | Floppy N Image | Inserted floppy images | Varies |
 | IDE Disk N Buffer | The sector buffer of an IDE disk | Varies |
 
-Offsets in region areas are 0-based. ROMs, media images and I/O PORTS cannot be written. Real-mode data lives low: the IVT is 1024 bytes at 0, the BIOS data area is at `0040:0000` and the text screen is at `B800:0000`. See [references/dos_bios_services.md](references/dos_bios_services.md) for the layout of low memory and [references/pc_at_board.md](references/pc_at_board.md) for the physical map.
+Offsets in region areas are 0-based. ROMs, media images and I/O PORTS cannot be written. Real-mode data lives low: the IVT is 1024 bytes at 0, the BIOS data area is at `0040:0000` and the text screen is at `B800:0000`, or `B000:0000` with a Hercules. See [references/dos_bios_services.md](references/dos_bios_services.md) for the layout of low memory and [references/pc_at_board.md](references/pc_at_board.md) for the physical map.
 
 ---
 

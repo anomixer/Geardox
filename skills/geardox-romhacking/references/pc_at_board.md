@@ -12,7 +12,7 @@ Geardox emulates an IBM PC/AT compatible. The 386 and 486 models are ISA boards 
 |---|---|---|
 | 00000h–9FFFFh | Conventional RAM | 640 KB |
 | A0000h–BFFFFh | Video aperture | The video card's window, see the `pc_video` resource. Open bus (FFh) with no card |
-| C0000h–DFFFFh | Upper memory | Board RAM, with the card's VGA BIOS copied to C0000h (a CGA's BIOS goes to C8000h and nothing answers at C0000h). Locked at the end of POST, see §7 |
+| C0000h–DFFFFh | Upper memory | Board RAM, with the card's VGA BIOS copied to C0000h (a CGA's or a Hercules' BIOS goes to C8000h and nothing answers at C0000h). Locked at the end of POST, see §7 |
 | E0000h–FFFFFh | BIOS copy | Board RAM filled from the BIOS image at power on. Writable during POST, the F segment read-only once locked |
 | 100000h–top of RAM | Extended RAM | Absent with 1 MB of RAM. On the AT boards, with a GD5428 (ISA or VL-Bus) and 16 MB or more, E00000h–FFFFFFh is a hole for the card's linear frame buffer and that RAM is lost. The PCI GD5446 maps its buffer at BAR0 instead |
 | Top of address space | System BIOS ROM | The pristine image, 64, 128 or 256 KB, ending at FFFFFFFFh (FFFFFFh on a 386SX) |
@@ -64,7 +64,7 @@ Two 8259A PICs, the slave cascaded on the master's IR2, edge triggered. The BIOS
 | 0Ah | 2 | Slave PIC (cascade) |
 | 0Bh | 3 | COM2 |
 | 0Ch | 4 | COM1 |
-| 0Dh | 5 | LPT2, often a sound card |
+| 0Dh | 5 | LPT2 on an AT, often a sound card. The printer ports here never interrupt |
 | 0Eh | 6 | Floppy disk |
 | 0Fh | 7 | LPT1 |
 | 70h | 8 | Real-time clock |
@@ -111,12 +111,12 @@ After a CPU reset the BIOS reads the CMOS shutdown code to decide whether to run
 
 ## 7. BIOS
 
-The BIOS is built in, SeaBIOS with SeaVGABIOS; there is no other. The 386 and 486 boards run its ISA build, the Pentium models a second image with the PCI BIOS (INT 1Ah B1h) and a $PIR table. The VGA BIOS is one per video card: the plain SeaVGABIOS for the VGA, its Cirrus build for the CL-GD5428 cards (larger, so less upper memory is left), a PCI Cirrus build for the CL-GD5446, an EGA build, and for the CGA an INT 10h that SeaBIOS places at C8000h and enters from F000:F065, where an AT keeps its video BIOS.
+The BIOS is built in, SeaBIOS with SeaVGABIOS; there is no other. The 386 and 486 boards run its ISA build, the Pentium models a second image with the PCI BIOS (INT 1Ah B1h) and a $PIR table. The VGA BIOS is one per video card: the plain SeaVGABIOS for the VGA, its Cirrus build for the CL-GD5428 cards (larger, so less upper memory is left), a PCI Cirrus build for the CL-GD5446, an EGA build, and for the CGA and the Hercules an INT 10h each that SeaBIOS places at C8000h and enters from F000:F065, where an AT keeps its video BIOS.
 
 | Item | What the board gives SeaBIOS |
 |---|---|
 | Upper memory and BIOS copy | Writable RAM during POST. At the end of POST SeaBIOS locks them through the shadow register at 404h–407h: the option ROMs and the F segment become read-only and the free space between the option ROMs and SeaBIOS's low zone has nothing there, so UMB managers find it free |
-| VGA BIOS | Firmware config file `vgaroms/vgabios.bin`, or `pci1013,00b8.rom` for the GD5446, copied to C0000h by SeaBIOS |
+| VGA BIOS | Firmware config file `vgaroms/vgabios.bin`, or `pci1013,00b8.rom` for the GD5446, copied to C0000h by SeaBIOS. For the CGA and the Hercules, `opt/geardox/videobios.bin`, placed at C8000h and entered through F000:F065 |
 | Firmware config (510h–511h) | The fw_cfg interface SeaBIOS reads, a subset: signature, ID 1 (no DMA), file directory, VGA BIOS, boot menu settings, the game target, and `etc/e820` with the RAM around the 15–16 MB hole when there is one |
 | Debug console (402h) | SeaBIOS messages, read with `get_bios_log` |
 | CMOS | Generated at every power on, see §8 |
@@ -134,7 +134,7 @@ SeaBIOS has no setup screen, so with it the board writes these bytes at power on
 | 0Fh | Shutdown status 0 |
 | 10h | Floppy drive types, drive A in bits 7–4 and B in bits 3–0: 0 none, 1 360 KB, 2 1.2 MB, 3 720 KB, 4 1.44 MB, 5 2.88 MB |
 | 12h, 19h–1Ah | Hard disks 0 and 1: Fh in their nibble of 12h and type 47 in 19h and 1Ah |
-| 14h | Equipment: bit 0 floppy drives fitted, bits 7–6 their count less one, bit 1 coprocessor, bits 5–4 display (00b EGA or VGA, 10b CGA) |
+| 14h | Equipment: bit 0 floppy drives fitted, bits 7–6 their count less one, bit 1 coprocessor, bits 5–4 display (00b EGA or VGA, 10b CGA, 11b Hercules) |
 | 15h–16h | Base memory, 640 KB |
 | 17h–18h, 30h–31h | Extended memory in KB, up to 63 MB, or 13 MB below the 14–16 MB hole |
 | 2Eh–2Fh | Checksum of 10h–2Dh, high byte first |

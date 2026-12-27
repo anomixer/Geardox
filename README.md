@@ -107,7 +107,7 @@ Don't hesitate to report bugs or ask for new features by [opening an issue](http
 - 386SX-20 and 386DX-33 (ISA), 486DX-33, 486SX-33, 486DX2-66 and 486DX4-100 (VL-Bus), Pentium 75 to 200 and Pentium MMX 166 to 233 (Intel 430FX PCI), and Pentium II 233 to 300 (Intel 440FX PCI) machines, with selectable CPU speed, RAM, FPU and Turbo.
 - Built-in SeaBIOS, SeaVGABIOS and FreeDOS: no BIOS or DOS files needed. Optional import of [MS-DOS](https://github.com/drhelius/Geardox/wiki/Built-in-DOS-and-MS-DOS#importing-ms-dos) 5.0-6.22.
 - [Game descriptors](https://github.com/drhelius/Geardox/wiki/Game-Descriptors) (`gdox`) and a built-in [database](https://github.com/drhelius/Geardox/wiki/Game-Database) with hundreds of games: open a game folder or ZIP and it runs on the right machine and DOS.
-- IBM CGA, IBM EGA, VGA, and Cirrus Logic GD5428 (ISA, VL-Bus) and GD5446 (PCI) SVGA.
+- IBM CGA, IBM EGA, VGA, Hercules Graphics Card, and Cirrus Logic GD5428 (ISA, VL-Bus) and GD5446 (PCI) SVGA.
 - Windows 3.1, Windows for Workgroups 3.11, [Windows 95 and Windows 98](https://github.com/drhelius/Geardox/wiki/Windows-3.11-and-Windows-95) with the Cirrus Logic accelerated display drivers, and DirectDraw and Direct3D games under DirectX.
 - [3dfx Voodoo](https://github.com/drhelius/Geardox/wiki/3dfx-Voodoo) Graphics (4 MB) or Voodoo2 (12 MB) as a second PCI card.
 - PC speaker, AdLib, Sound Blaster 1.5, 2.0, Pro, Pro 2 and 16 (OPL2, dual OPL2, OPL3), [Gravis UltraSound](https://github.com/drhelius/Geardox/wiki/Gravis-UltraSound), CD audio, and MPU-401 with built-in MT-32 and [General MIDI](https://github.com/drhelius/Geardox/wiki/Audio-and-MIDI#midi-music) (SoundFont) synths or MIDI out to host synths on Windows, macOS and Linux.
