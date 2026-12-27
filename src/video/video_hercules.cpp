@@ -276,8 +276,13 @@ void Video::TraceHerculesWrite(u16 port, u8 value, u64 clocks)
         return;
     }
 
-    if (port == 0x3B8)
-        TraceEvent(TRACE_VIDEO_OUTPUT, 0, m_state.hercules_mode, value, TRACE_VIDEO_BANK_HERCULES, 0, clocks);
-    else if (port == 0x3BF)
-        TraceEvent(TRACE_VIDEO_OUTPUT, 1, m_state.hercules_config, value, TRACE_VIDEO_BANK_HERCULES, 0, clocks);
+    if (port != 0x3B8 && port != 0x3BF)
+        return;
+
+    u8 reg = port == 0x3BF ? 1 : 0;
+    u8 kept = reg != 0 ? m_state.hercules_config : m_state.hercules_mode;
+    GDOX_Trace_Entry* entry = TraceEvent(TRACE_VIDEO_OUTPUT, reg, kept, value, TRACE_VIDEO_BANK_HERCULES, 0, clocks);
+
+    if (IsValidPointer(entry) && kept != value)
+        entry->flags |= TRACE_ENTRY_IGNORED;
 }
