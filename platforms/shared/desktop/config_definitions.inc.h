@@ -399,6 +399,7 @@ static inline void process(config_Operation operation)
     CONFIG_FLOAT_RANGE("Audio", "GUSVolume", config_audio.volumes[GDOX_AUDIO_LEVEL_GUS], 1.0f, 0.0f, 2.0f);
     CONFIG_FLOAT_RANGE("Audio", "MT32Volume", config_audio.volumes[GDOX_AUDIO_LEVEL_MT32], 1.0f, 0.0f, 2.0f);
     CONFIG_FLOAT_RANGE("Audio", "GMVolume", config_audio.volumes[GDOX_AUDIO_LEVEL_GM], 1.0f, 0.0f, 2.0f);
+    CONFIG_FLOAT_RANGE("Audio", "AWE32Volume", config_audio.volumes[GDOX_AUDIO_LEVEL_AWE32], 1.0f, 0.0f, 2.0f);
     CONFIG_BOOL("Audio", "FMMute", config_audio.mutes[GDOX_AUDIO_LEVEL_FM], false);
     CONFIG_BOOL("Audio", "PCMMute", config_audio.mutes[GDOX_AUDIO_LEVEL_PCM], false);
     CONFIG_BOOL("Audio", "CDDAMute", config_audio.mutes[GDOX_AUDIO_LEVEL_CDDA], false);
@@ -406,6 +407,7 @@ static inline void process(config_Operation operation)
     CONFIG_BOOL("Audio", "GUSMute", config_audio.mutes[GDOX_AUDIO_LEVEL_GUS], false);
     CONFIG_BOOL("Audio", "MT32Mute", config_audio.mutes[GDOX_AUDIO_LEVEL_MT32], false);
     CONFIG_BOOL("Audio", "GMMute", config_audio.mutes[GDOX_AUDIO_LEVEL_GM], false);
+    CONFIG_BOOL("Audio", "AWE32Mute", config_audio.mutes[GDOX_AUDIO_LEVEL_AWE32], false);
     CONFIG_INT("Audio", "BufferCount", config_audio.buffer_count, 3);
     CONFIG_INT_RANGE("Audio", "MIDIGMOut", config_audio.midi_gm_out, GDOX_MIDI_OUT_BUILTIN, 0, GDOX_MIDI_OUT_COUNT - 1);
     CONFIG_STRING("Audio", "MIDIGMPort", config_audio.midi_gm_port, "");

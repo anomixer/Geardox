@@ -54,7 +54,7 @@ struct Rewind_Snapshot
 #endif
 };
 
-#define REWIND_DIRTY_REGIONS 5
+#define REWIND_DIRTY_REGIONS 6
 
 struct Rewind_Dirty_Region
 {
@@ -264,6 +264,21 @@ void rewind_push(bool frame_completed)
             dirty_regions[3 + i].page_shift = 12;
             dirty_regions[3 + i].name = "Voodoo texture memory";
         }
+    }
+
+    EMU8000* wavetable = audio->GetWavetable();
+    wavetable->SetDirtyTracking(audio->HasWavetable());
+    memset(&dirty_regions[5], 0, sizeof(dirty_regions[5]));
+
+    if (audio->HasWavetable())
+    {
+        dirty_regions[5].data = (const u8*)wavetable->GetDRAM();
+        dirty_regions[5].size = EMU8000_DRAM_SIZE;
+        dirty_regions[5].pages = wavetable->GetDirtyPages();
+        dirty_regions[5].mask = 0xFF;
+        dirty_regions[5].page_count = EMU8000_PAGES;
+        dirty_regions[5].page_shift = EMU8000_PAGE_SHIFT;
+        dirty_regions[5].name = "AWE32 DRAM";
     }
 
     GDOX_Runtime_Info runtime;
@@ -1112,6 +1127,7 @@ static void set_dirty_tracking(bool enabled)
     Video* video = emu_get_core()->GetVideo();
     emu_get_core()->GetMemory()->SetDirtyTracking(k_memory_dirty_rewind, enabled);
     audio->GetUltraSound()->SetDirtyTracking(enabled && audio->HasGUS());
+    audio->GetWavetable()->SetDirtyTracking(enabled && audio->HasWavetable());
 
     if (video->HasVoodoo())
         video->GetVoodoo()->SetDirtyTracking(enabled);
@@ -1125,6 +1141,9 @@ static void clear_dirty_pages(void)
 
     if (audio->HasGUS())
         audio->GetUltraSound()->ClearDirtyPages();
+
+    if (audio->HasWavetable())
+        audio->GetWavetable()->ClearDirtyPages();
 
     if (video->HasVoodoo())
         video->GetVoodoo()->ClearDirtyPages();

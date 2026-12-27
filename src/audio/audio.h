@@ -90,6 +90,7 @@ public:
     void SetMT32Volume(float volume);
     void SetGMVolume(float volume);
     void SetWavetableVolume(float volume);
+    void SetWavetableROM(const char* path);
     void Synchronize(u64 clocks);
     void SynchronizeBuzzer(u64 clocks);
     void SynchronizeDMA(u64 clocks);
@@ -115,6 +116,7 @@ public:
     EMU8000* GetWavetable();
     bool HasGUS() const;
     bool HasWavetable() const;
+    bool IsWavetableROMMissing() const;
     bool HasMPU() const;
     bool IsMPUStandalone() const;
     Audio_State* GetState();
@@ -142,6 +144,7 @@ private:
     bool IsMPUPort(u16 port) const;
     void UpdateMPUInterrupt();
     bool IsGUSPort(u16 port) const;
+    void LoadWavetableROM();
     u8 GetWavetablePhase() const;
     u32 GetWavetableWait(u32 slots) const;
     void UpdateDMARouting();
@@ -180,6 +183,7 @@ private:
     bool m_mpu_irq;
     bool m_gus;
     bool m_wavetable;
+    std::string m_wavetable_rom_path;
     bool m_mute;
     float m_master_volume;
     float m_fm_volume;

@@ -142,6 +142,11 @@ INLINE bool Audio::HasWavetable() const
     return m_wavetable;
 }
 
+INLINE bool Audio::IsWavetableROMMissing() const
+{
+    return m_wavetable && (m_emu8000->GetROMCRC() == 0);
+}
+
 INLINE bool Audio::HasMPU() const
 {
     return m_mpu;

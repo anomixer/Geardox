@@ -1167,6 +1167,7 @@ void emu_audio_update_levels(void)
     audio->SetGUSVolume(levels[GDOX_AUDIO_LEVEL_GUS]);
     audio->SetMT32Volume(levels[GDOX_AUDIO_LEVEL_MT32]);
     audio->SetGMVolume(levels[GDOX_AUDIO_LEVEL_GM]);
+    audio->SetWavetableVolume(levels[GDOX_AUDIO_LEVEL_AWE32]);
 }
 
 float emu_audio_get_volume(int level)

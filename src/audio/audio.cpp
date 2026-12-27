@@ -21,6 +21,7 @@
 #include "audio.h"
 #include "audio_common.h"
 #include "../cdrom/cdrom_audio.h"
+#include "../media/media_file.h"
 #include "../system/dma.h"
 #include "../system/machine_profiles.h"
 #include "../system/pic.h"
@@ -186,6 +187,7 @@ void Audio::SetCard(int card, int irq, int dma, int mpu)
     m_wavetable = card == GDOX_SOUND_CARD_AWE32;
     m_sound_blaster->SetCard(card, irq, dma);
     m_emu8000->SetEnabled(m_wavetable);
+    LoadWavetableROM();
 
     for (int i = 0; i < AUDIO_OPL_CHIPS; i++)
         m_opl[i]->SetModel(m_opl3 ? OPL::OPL_MODEL_OPL3 : OPL::OPL_MODEL_OPL2);
@@ -429,6 +431,23 @@ void Audio::WriteChip(int chip, u8 port, u8 value)
 
     if (unlikely(traced))
         TraceFM(chip, value, previous);
+}
+
+void Audio::SetWavetableROM(const char* path)
+{
+    m_wavetable_rom_path = path;
+    LoadWavetableROM();
+}
+
+void Audio::LoadWavetableROM()
+{
+    std::vector<u8> data;
+
+    if (!IsWavetableROMMissing() || !MediaFile::ReadFile(m_wavetable_rom_path.c_str(), EMU8000_ROM_SIZE, &data))
+        return;
+
+    if (!m_emu8000->LoadROM(&data[0], (u32)data.size()))
+        Log("Invalid AWE32 ROM: %s", m_wavetable_rom_path.c_str());
 }
 
 u8 Audio::GetWavetablePhase() const

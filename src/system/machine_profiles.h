@@ -242,7 +242,8 @@ const GDOX_Audio_Level_Info k_audio_levels[GDOX_AUDIO_LEVEL_COUNT] =
     { "Buzzer Volume", "buzzer", "buzzer_volume", "buzzer_mute" },
     { "GUS Volume", "gus", "gus_volume", "gus_mute" },
     { "Built-in MT-32 Volume", "mt32", "mt32_volume", "mt32_mute" },
-    { "Built-in General MIDI Volume", "gm", "gm_volume", "gm_mute" }
+    { "Built-in General MIDI Volume", "gm", "gm_volume", "gm_mute" },
+    { "AWE32 Volume", "awe32", "awe32_volume", "awe32_mute" }
 };
 
 const GDOX_Joystick_Info k_joysticks[GDOX_JOYSTICK_TYPE_COUNT] =

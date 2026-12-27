@@ -34,12 +34,16 @@ static const char* const k_emu_synth_labels[GDOX_MIDI_ENGINE_COUNT] = { "None", 
 static MidiSynthHost emu_synth_host;
 static std::string game_mt32_dir;
 static std::string game_soundfont;
+static std::string awe32_rom_path;
+static bool awe32_rom_missing = false;
 static char emu_synth_mt32_status[256] = "";
 static char emu_synth_soundfont_status[256] = "";
 static char emu_synth_playing[GDOX_MIDI_ENGINE_COUNT][MIDI_SYNTH_NAME_SIZE + 64];
 
 static int get_wanted_mt32(void);
 static bool open_mt32(void);
+static void init_awe32(void);
+static void update_awe32(void);
 static void add_folder(std::vector<std::string>& folders, const char* base, const char* component);
 static void create_folder(int engine, const char* component);
 static void update_mt32_status(void);
@@ -51,6 +55,7 @@ void emu_synth_init(void)
     create_folder(GDOX_MIDI_ENGINE_SOUNDFONT, "SoundFonts");
     emu_synth_scan_mt32();
     emu_synth_find_soundfont();
+    init_awe32();
 }
 
 void emu_synth_update_game(void)
@@ -137,6 +142,7 @@ void emu_synth_find_soundfont(void)
 void emu_synth_update(void)
 {
     MidiSynth* synth = emu_synth_get_midi_synth();
+    update_awe32();
 
     if (IsValidPointer(synth) && synth->IsOpen(GDOX_MIDI_ENGINE_MT32) &&
         (get_wanted_mt32() != emu_synth_host.GetMT32Index()))
@@ -300,6 +306,28 @@ static bool open_mt32(void)
     emu_synth_host.UseFallback(GDOX_MIDI_ENGINE_MT32);
     update_mt32_status();
     return false;
+}
+
+static void init_awe32(void)
+{
+    if (config_system_path[0] == 0)
+        return;
+
+    awe32_rom_path = config_system_path;
+    append_path_component(awe32_rom_path, "AWE32");
+    MediaFile::MakeDirectories(awe32_rom_path.c_str());
+    append_path_component(awe32_rom_path, "awe32.raw");
+    emu_get_core()->GetAudio()->SetWavetableROM(awe32_rom_path.c_str());
+}
+
+static void update_awe32(void)
+{
+    bool missing = emu_get_core()->GetAudio()->IsWavetableROMMissing();
+
+    if (missing && !awe32_rom_missing)
+        gui_notify(gui_NotificationWarning, ICON_MD_MUSIC_NOTE, "The AWE32 has no usable ROM", awe32_rom_path.c_str());
+
+    awe32_rom_missing = missing;
 }
 
 static void add_folder(std::vector<std::string>& folders, const char* base, const char* component)

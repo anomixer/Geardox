@@ -107,8 +107,8 @@ static GDOX_Runtime_Info runtime_info;
 static u8* frame_buffer;
 static s16 audio_buf[GDOX_AUDIO_BUFFER_SIZE];
 static int audio_sample_count = 0;
-static const size_t k_state_device_capacity = VIDEO_VRAM_SIZE + ULTRASOUND_DRAM_SIZE + VOODOO_FB_SIZE +
-    VOODOO_TREX_MEMORY_SIZE + VOODOO_QUEUE_SIZE * sizeof(Voodoo::Voodoo_Entry) + NE2000_RAM_SIZE + 512 * 1024;
+static const size_t k_state_device_capacity = VIDEO_VRAM_SIZE + ULTRASOUND_DRAM_SIZE + EMU8000_DRAM_SIZE +
+    VOODOO_FB_SIZE + VOODOO_TREX_MEMORY_SIZE + VOODOO_QUEUE_SIZE * sizeof(Voodoo::Voodoo_Entry) + NE2000_RAM_SIZE + 512 * 1024;
 static const size_t k_state_voodoo2_capacity = k_state_device_capacity + VOODOO2_FB_SIZE + VOODOO2_TEXTURE_SIZE -
     VOODOO_FB_SIZE - VOODOO_TREX_MEMORY_SIZE + 64 * 1024;
 static size_t savestate_capacity = 0;
@@ -245,6 +245,7 @@ static void midi_end_frame(int av_enable, int frame_samples);
 static void midi_write(MidiOut* midi);
 static void midi_create_folders(const std::string& mt32, const std::string& soundfonts);
 static void midi_scan(void);
+static void awe32_find_rom(void);
 static int midi_get_kind(void);
 static bool midi_is_builtin(void);
 static int midi_get_engine(void);
@@ -1184,6 +1185,7 @@ static bool load_content(const char* path)
         return report_error("Geardox could not start the machine.");
     }
 
+    awe32_find_rom();
     report_machine();
     key_map_load();
     content_loaded = true;
@@ -1451,6 +1453,21 @@ static void midi_create_folders(const std::string& mt32, const std::string& soun
 
     if (MidiSynth::IsAvailable(GDOX_MIDI_ENGINE_SOUNDFONT))
         MediaFile::MakeDirectory(soundfonts.c_str());
+}
+
+static void awe32_find_rom(void)
+{
+    if (retro_system_directory[0] == 0)
+        return;
+
+    std::string path(retro_system_directory);
+    append_path_component(path, "geardox");
+    append_path_component(path, "awe32");
+    append_path_component(path, "awe32.raw");
+    core->GetAudio()->SetWavetableROM(path.c_str());
+
+    if (core->GetAudio()->IsWavetableROMMissing())
+        show_message("The AWE32 needs its ROM in <system>/geardox/awe32/awe32.raw", 4, RETRO_LOG_WARN);
 }
 
 static void midi_scan(void)
@@ -2817,6 +2834,14 @@ static void check_variables(void)
     if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
     {
         core->GetAudio()->SetGMVolume((float)CLAMP(atoi(var.value), 0, 200) / 100.0f);
+    }
+
+    var.key = "geardox_awe32_volume";
+    var.value = NULL;
+
+    if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
+    {
+        core->GetAudio()->SetWavetableVolume((float)CLAMP(atoi(var.value), 0, 200) / 100.0f);
     }
 
     var.key = "geardox_cdrom_preload";
