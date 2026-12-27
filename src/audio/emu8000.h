@@ -126,6 +126,8 @@ public:
         u16 init[EMU8000_INIT_ARRAYS][EMU8000_VOICES];
         u32 config[EMU8000_VOICES];
         u8 pointer;
+        u16 low_word;
+        u16 low_word_port;
         u32 chorus_phase;
         s32 reverb_input;
         s32 reverb_output[2];
@@ -157,7 +159,10 @@ private:
     u32 GetSoundRegister(const EMU8000_Voice& voice, int index) const;
     void SetSoundRegister(EMU8000_Voice& voice, int index, u32 value);
     u32 GetGlobalRegister(int channel, u64 slot) const;
-    void WriteGlobalRegister(int channel, bool high, u16 value);
+    bool IsDoubleRegister(u16 port) const;
+    u32 GetDoubleRegister(u16 port) const;
+    void SetDoubleRegister(u16 port, u32 value, u64 slot);
+    void CommitLowWord(u64 slot);
     void WriteEnvelope(EMU8000_Voice& voice, int index, u16 value);
     void ClockEnvelopes(EMU8000_Voice& voice);
     void ClockEnvelope(EMU8000_Envelope& envelope, u16* registers);
@@ -169,7 +174,9 @@ private:
     u16 GetLinear(s32 value) const;
     void InitTables();
     void Slew(u16& current, u16 target);
+    void SlewVoice(EMU8000_Voice& voice);
     s32 SampleVoice(EMU8000_Voice& voice);
+    void ClearDelay();
     void SampleChorus(s32 input, s32& left, s32& right);
     s32 ReadChorus(u32 phase, u32 offset) const;
     void SampleReverb(s32 input, s32& left, s32& right);
@@ -177,6 +184,7 @@ private:
     s32 SampleAllpass(int read, int write, s32 gain, s32 input);
     s16& GetDelayWord(u32 address);
     u16 GetEffectAddress(int slot) const;
+    u16 GetEffectWord(int slot) const;
     u8 GetEffectLevel(int slot) const;
     s32 GetDiffusion(int slot) const;
     void UpdateEqualizer();

@@ -97,6 +97,7 @@ SoundBlaster::SoundBlaster()
     m_version_major = 0;
     m_version_minor = 0;
     m_mixer_type = k_sound_blaster_mixer_none;
+    m_mixer_revision = 0;
     m_asserted_line = -1;
     memset(&m_state, 0, sizeof(m_state));
     memset(m_gain, 0, sizeof(m_gain));
@@ -132,6 +133,7 @@ void SoundBlaster::SetCard(int card, int irq, int dma)
     m_version_major = info.dsp_major;
     m_version_minor = info.dsp_minor;
     m_mixer_type = info.mixer;
+    m_mixer_revision = card == GDOX_SOUND_CARD_AWE32 ? 0x80 : 0;
     m_state.irq_line = irq;
     m_state.dma_8 = dma;
     m_state.dma_16 = 5;
@@ -1344,7 +1346,7 @@ u8 SoundBlaster::ReadMixer() const
         case 0x81:
             return mixer[index];
         case 0x82:
-            return GetInterruptStatus();
+            return m_mixer_revision | GetInterruptStatus();
         default:
             return (index >= 0x30) && (index <= 0x47) ? mixer[index] : 0xFF;
     }

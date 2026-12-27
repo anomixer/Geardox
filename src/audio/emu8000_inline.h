@@ -65,9 +65,14 @@ INLINE u16 EMU8000::GetEffectAddress(int slot) const
     return m_state.init[slot / 16][(slot % 16) * 2];
 }
 
+INLINE u16 EMU8000::GetEffectWord(int slot) const
+{
+    return m_state.init[slot / 16][((slot % 16) * 2) + 1];
+}
+
 INLINE u8 EMU8000::GetEffectLevel(int slot) const
 {
-    return (u8)m_state.init[slot / 16][((slot % 16) * 2) + 1];
+    return (u8)GetEffectWord(slot);
 }
 
 INLINE s32 EMU8000::GetDiffusion(int slot) const

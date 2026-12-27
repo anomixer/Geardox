@@ -42,6 +42,7 @@ static const u16 k_emu8000_released = 0x8000;
 static const u16 k_emu8000_delay_end = 0x8000;
 static const u32 k_emu8000_full_attack = 0xFFFC << 8;
 static const u32 k_emu8000_silence = 0xFFFF << 8;
+static const s32 k_emu8000_history_limit = 1 << 28;
 static const int k_emu8000_hold_ticks = 127;
 static const u32 k_emu8000_attack_scale = 1024;
 static const u32 k_emu8000_decay_scale = 266;
@@ -49,14 +50,24 @@ static const double k_emu8000_pi = 3.14159265358979323846;
 static const int k_emu8000_filter_shift = 24;
 static const int k_emu8000_filter_fraction = 6;
 
+static const u16 k_emu8000_effect_read = 0x8000;
+static const int k_emu8000_effect_slots = 64;
 static const int k_emu8000_sides = 2;
 static const int k_emu8000_reverb_taps = 6;
-static const int k_emu8000_bass_corner = 1150;
-static const int k_emu8000_treble_corners[2] = { 14200, 22300 };
+static const int k_emu8000_bass_corner = 573;
+static const int k_emu8000_treble_corners[2] = { 7424, 12797 };
 
 static s32 scale_level(s32 sample, s32 level)
 {
     return (s32)(((s64)sample * level) / 256);
+}
+
+static s32 filter_low(s32& history, s32 input, s32 corner)
+{
+    s32 step = (s32)(((s64)(input - history) * corner) >> 15);
+    s32 output = history + step;
+    history = output + step;
+    return output;
 }
 
 static s32 get_shelf_gain(u16 word, bool boost)
@@ -170,6 +181,7 @@ u16 EMU8000::Read(u16 port, u8 phase, u32& wait_slots)
 {
     u64 slot = GetSlot(phase);
     CompleteTransfers(slot);
+    CommitLowWord(slot);
 
     if (((port & 0x0C00) != 0x0800) || (m_state.pointer != ((1 << 5) | k_emu8000_data_channel)))
         return Peek(port, phase);
@@ -221,43 +233,96 @@ void EMU8000::Write(u16 port, u16 value, u8 phase, u32& wait_slots)
     EMU8000_Voice& voice = m_state.voices[channel];
     CompleteTransfers(slot);
 
-    switch (port & 0x0C00)
+    if (IsDoubleRegister(port))
     {
-        case 0x0400:
-            SetSoundRegister(voice, index, replace_half(GetSoundRegister(voice, index), high, value));
-            break;
-        case 0x0800:
-            if (index == 0)
-            {
-                u32 address = replace_half(((u32)voice.control << 24) | voice.address, high, value);
-                voice.address = address & k_emu8000_address_mask;
-                voice.control = (u8)(address >> 24);
-                RescheduleTransfers(slot);
-            }
-            else if ((index == 1) && (channel == k_emu8000_data_channel))
-            {
-                int type = high ? EMU8000_STREAM_RIGHT_WRITE : EMU8000_STREAM_LEFT_WRITE;
-                wait_slots = FinishTransfer(type, slot);
-                m_state.streams[type].data = value;
-                m_state.streams[type].ready = FindTransferSlot(type, slot + wait_slots);
-            }
-            else if (index == 1)
-                WriteGlobalRegister(channel, high, value);
-            else if (index < 4)
-            {
-                m_state.init[((index - 2) * 2) + (high ? 1 : 0)][channel] = value;
-                UpdateEqualizer();
-            }
-            else
-                WriteEnvelope(voice, ((index - 4) * 2) + (high ? 1 : 0), value);
-            break;
-        default:
-            if (high)
-                m_state.pointer = (u8)value;
-            else
-                voice.modulation[index] = value;
-            break;
+        if (!high)
+        {
+            m_state.low_word = value;
+            m_state.low_word_port = port;
+            return;
+        }
+
+        u16 low = m_state.low_word_port == (port & ~0x02) ? m_state.low_word : (u16)GetDoubleRegister(port);
+        m_state.low_word_port = 0;
+        SetDoubleRegister(port, ((u32)value << 16) | low, slot);
+        return;
     }
+
+    CommitLowWord(slot);
+
+    if ((port & 0x0C00) == 0x0C00)
+    {
+        if (high)
+            m_state.pointer = (u8)value;
+        else
+            voice.modulation[index] = value;
+    }
+    else if ((index == 1) && (channel == k_emu8000_data_channel))
+    {
+        int type = high ? EMU8000_STREAM_RIGHT_WRITE : EMU8000_STREAM_LEFT_WRITE;
+        wait_slots = FinishTransfer(type, slot);
+        m_state.streams[type].data = value;
+        m_state.streams[type].ready = FindTransferSlot(type, slot + wait_slots);
+    }
+    else if (index == 1)
+        m_state.config[channel] = replace_half(m_state.config[channel], high, value);
+    else if (index < 4)
+    {
+        m_state.init[((index - 2) * 2) + (high ? 1 : 0)][channel] = value;
+        UpdateEqualizer();
+    }
+    else
+        WriteEnvelope(voice, ((index - 4) * 2) + (high ? 1 : 0), value);
+}
+
+bool EMU8000::IsDoubleRegister(u16 port) const
+{
+    int bank = port & 0x0C00;
+    int index = m_state.pointer >> 5;
+    return (bank == 0x0400) || ((bank == 0x0800) && ((index == 0) ||
+        ((index == 1) && ((m_state.pointer & 0x1F) < k_emu8000_data_channel))));
+}
+
+u32 EMU8000::GetDoubleRegister(u16 port) const
+{
+    int channel = m_state.pointer & 0x1F;
+    int index = m_state.pointer >> 5;
+    const EMU8000_Voice& voice = m_state.voices[channel];
+
+    if ((port & 0x0C00) == 0x0400)
+        return GetSoundRegister(voice, index);
+
+    return index == 0 ? ((u32)voice.control << 24) | voice.address : GetGlobalRegister(channel, 0);
+}
+
+void EMU8000::SetDoubleRegister(u16 port, u32 value, u64 slot)
+{
+    int channel = m_state.pointer & 0x1F;
+    int index = m_state.pointer >> 5;
+    int stream = channel - k_emu8000_stream_channel;
+    EMU8000_Voice& voice = m_state.voices[channel];
+
+    if ((port & 0x0C00) == 0x0400)
+        SetSoundRegister(voice, index, value);
+    else if (index == 0)
+    {
+        voice.address = value & k_emu8000_address_mask;
+        voice.control = (u8)(value >> 24);
+        RescheduleTransfers(slot);
+    }
+    else if ((stream >= 0) && (stream < EMU8000_STREAM_COUNT))
+        m_state.streams[stream].address = value & k_emu8000_address_mask;
+    else
+        m_state.config[channel] = value;
+}
+
+void EMU8000::CommitLowWord(u64 slot)
+{
+    u16 port = m_state.low_word_port;
+    m_state.low_word_port = 0;
+
+    if (port != 0)
+        SetDoubleRegister(port, replace_half(GetDoubleRegister(port), false, m_state.low_word), slot);
 }
 
 u32 EMU8000::GetSoundRegister(const EMU8000_Voice& voice, int index) const
@@ -343,23 +408,11 @@ u32 EMU8000::GetGlobalRegister(int channel, u64 slot) const
     }
 }
 
-void EMU8000::WriteGlobalRegister(int channel, bool high, u16 value)
-{
-    int stream = channel - k_emu8000_stream_channel;
-
-    if ((stream >= 0) && (stream < EMU8000_STREAM_COUNT))
-    {
-        u32 address = replace_half(m_state.streams[stream].address, high, value);
-        m_state.streams[stream].address = address & k_emu8000_address_mask;
-    }
-    else
-        m_state.config[channel] = replace_half(m_state.config[channel], high, value);
-}
-
 void EMU8000::WriteEnvelope(EMU8000_Voice& voice, int index, u16 value)
 {
     u16 previous = voice.envelope[EMU8000_DCYSUSV];
-    voice.envelope[index] = value;
+    bool plain = (index == EMU8000_ATKHLDV) || (index == EMU8000_ATKHLD) || (index == EMU8000_DCYSUS);
+    voice.envelope[index] = plain ? value & ~k_emu8000_envelope_off : value;
 
     if (index == EMU8000_DCYSUSV)
     {
@@ -474,15 +527,17 @@ void EMU8000::Sample(s16 fm_left, s16 fm_right, s16& left, s16& right)
         if ((voice.control & k_emu8000_transfer) != 0)
             continue;
 
-        s32 sample = SampleVoice(voice);
-
         if (voice.address >= k_emu8000_reserved_start)
         {
-            sample = (voice.address & 0x10) != 0 ? fm_right : fm_left;
-            reverb += scale_level(sample, voice.reverb);
-            chorus += scale_level(sample, voice.chorus);
+            s32 fm = (voice.address & 0x10) != 0 ? fm_right : fm_left;
+            reverb += scale_level(fm, voice.reverb);
+            chorus += scale_level(fm, voice.chorus);
+            SlewVoice(voice);
+            Advance(voice);
             continue;
         }
+
+        s32 sample = SampleVoice(voice);
 
         if (sample == 0)
             continue;
@@ -493,8 +548,14 @@ void EMU8000::Sample(s16 fm_left, s16 fm_right, s16& left, s16& right)
         mix_right += (sample * (0xFF - voice.pan)) >> 8;
     }
 
-    SampleChorus(chorus, mix_left, mix_right);
-    SampleReverb(reverb, mix_left, mix_right);
+    if ((GetEffectWord(0) & k_emu8000_effect_read) != 0)
+    {
+        SampleChorus(chorus, mix_left, mix_right);
+        SampleReverb(reverb, mix_left, mix_right);
+    }
+    else
+        ClearDelay();
+
     mix_left = Equalize(0, mix_left);
     mix_right = Equalize(1, mix_right);
 
@@ -620,12 +681,13 @@ void EMU8000::UpdateTargets(EMU8000_Voice& voice)
     s32 pitch = voice.modulation[EMU8000_IP] + (((s8)(voice.modulation[EMU8000_PEFE] >> 8) * envelope) >> 11) +
         (((s8)(voice.modulation[EMU8000_FMMOD] >> 8) * lfo1) >> 10) +
         (((s8)(voice.modulation[EMU8000_FM2FRQ2] >> 8) * lfo2) >> 10);
-    s32 volume = 0xFFFF - ((filter_attenuation & 0xFF) << 8) - GetAttenuation(voice.volume_envelope) +
+    u16 attenuation = GetAttenuation(voice.volume_envelope);
+    s32 volume = 0xFFFF - ((filter_attenuation & 0xFF) << 8) - attenuation +
         (((s8)(voice.modulation[EMU8000_TREMFRQ] >> 8) * lfo1) >> 9);
     s32 cutoff = (filter_attenuation & 0xFF00) + (((s8)voice.modulation[EMU8000_PEFE] * envelope) >> 7) +
         (((s8)voice.modulation[EMU8000_FMMOD] * lfo1) >> 7);
     voice.pitch_target = GetLinear(pitch);
-    voice.volume_target = GetLinear(volume);
+    voice.volume_target = attenuation == 0xFFFF ? 0 : GetLinear(volume);
     voice.cutoff_target = (u16)CLAMP(cutoff, 0, 0xFFFF);
 }
 
@@ -644,11 +706,16 @@ void EMU8000::Slew(u16& current, u16 target)
     current = (u16)(current + ((difference + (difference > 0 ? 15 : -15)) / 16));
 }
 
-s32 EMU8000::SampleVoice(EMU8000_Voice& voice)
+void EMU8000::SlewVoice(EMU8000_Voice& voice)
 {
     Slew(voice.pitch, voice.pitch_target);
     Slew(voice.volume, voice.volume_target);
     Slew(voice.cutoff, voice.cutoff_target);
+}
+
+s32 EMU8000::SampleVoice(EMU8000_Voice& voice)
+{
+    SlewVoice(voice);
 
     if (voice.volume == 0)
     {
@@ -705,7 +772,17 @@ void EMU8000::Advance(EMU8000_Voice& voice)
     voice.address = (voice.address + (position >> 16)) & k_emu8000_address_mask;
 
     if ((voice.address >= voice.loop_end) && (voice.loop_end > voice.loop_start))
-        voice.address -= voice.loop_end - voice.loop_start;
+        voice.address = voice.loop_start + ((voice.address - voice.loop_start) % (voice.loop_end - voice.loop_start));
+}
+
+void EMU8000::ClearDelay()
+{
+    for (int i = 0; i < k_emu8000_effect_slots; i++)
+        GetDelayWord(GetEffectAddress(i)) = 0;
+
+    m_state.reverb_input = 0;
+    m_state.reverb_output[0] = 0;
+    m_state.reverb_output[1] = 0;
 }
 
 void EMU8000::SampleChorus(s32 input, s32& left, s32& right)
@@ -745,10 +822,15 @@ void EMU8000::SampleReverb(s32 input, s32& left, s32& right)
     }
 
     s32 first_end = GetDelayWord(GetEffectAddress(12));
-    s32 second_end = GetDelayWord(GetEffectAddress(20));
     m_state.reverb_input += scale_level(input - m_state.reverb_input, GetEffectLevel(1) + 1);
 
-    s32 sample = SampleDelay(0, 6, scale_level(m_state.reverb_input, GetEffectLevel(3)));
+    s32 sample = SampleAllpass(13, 19, GetDiffusion(19), scale_level(first_end, GetEffectLevel(2)));
+    sample = SampleDelay(17, 22, sample);
+    sample = SampleAllpass(16, 23, GetDiffusion(23), sample);
+    sample = SampleDelay(21, 26, sample);
+    s32 second_end = SampleAllpass(20, 27, GetDiffusion(27), sample);
+
+    sample = SampleDelay(0, 6, scale_level(m_state.reverb_input, GetEffectLevel(3)));
     sample = SampleAllpass(60, 34, 128, sample);
     sample = SampleAllpass(63, 35, 128, sample);
 
@@ -758,12 +840,6 @@ void EMU8000::SampleReverb(s32 input, s32& left, s32& right)
     sample = SampleDelay(4, 14, sample);
     sample = SampleAllpass(5, 15, GetDiffusion(15), sample);
     SampleDelay(12, 18, sample);
-
-    sample = SampleAllpass(13, 19, GetDiffusion(19), scale_level(first_end, GetEffectLevel(2)));
-    sample = SampleDelay(17, 22, sample);
-    sample = SampleAllpass(16, 23, GetDiffusion(23), sample);
-    sample = SampleDelay(21, 26, sample);
-    SampleAllpass(20, 27, GetDiffusion(27), sample);
 
     s32 ends[k_emu8000_sides] = { first_end, second_end };
     s32 outputs[k_emu8000_sides];
@@ -802,7 +878,7 @@ void EMU8000::UpdateEqualizer()
     for (int i = 0; i < 3; i++)
     {
         u8 slot = k_slots[i];
-        u16 word = m_state.init[slot / 16][((slot % 16) * 2) + 1];
+        u16 word = GetEffectWord(slot);
         m_equalizer_gain[i] = get_shelf_gain(word, ((word & 0x1000) != 0) == (i > 0)) - 256;
     }
 }
@@ -811,13 +887,12 @@ s32 EMU8000::Equalize(int side, s32 sample)
 {
     s32* history = m_state.equalizer[side];
     s32 input = sample * 16;
-    history[0] += (s32)(((s64)(input - history[0]) * k_emu8000_bass_corner) >> 15);
-    s32 output = input + scale_level(history[0], m_equalizer_gain[0]);
+    s32 output = input + scale_level(filter_low(history[0], input, k_emu8000_bass_corner), m_equalizer_gain[0]);
 
     for (int i = 0; i < 2; i++)
     {
-        history[i + 1] += (s32)(((s64)(output - history[i + 1]) * k_emu8000_treble_corners[i]) >> 15);
-        output += scale_level(output - history[i + 1], m_equalizer_gain[i + 1]);
+        s32 high = output - filter_low(history[i + 1], output, k_emu8000_treble_corners[i]);
+        output += scale_level(high, m_equalizer_gain[i + 1]);
     }
 
     return output / 16;
@@ -924,6 +999,8 @@ void EMU8000::Serialize(StateSerializer& serializer)
     G_SERIALIZE_ARRAY(serializer, &m_state.init[0][0], EMU8000_INIT_ARRAYS * EMU8000_VOICES);
     G_SERIALIZE_ARRAY(serializer, m_state.config, EMU8000_VOICES);
     G_SERIALIZE(serializer, m_state.pointer);
+    G_SERIALIZE(serializer, m_state.low_word);
+    G_SERIALIZE(serializer, m_state.low_word_port);
     G_SERIALIZE(serializer, m_state.chorus_phase);
     G_SERIALIZE(serializer, m_state.reverb_input);
     G_SERIALIZE_ARRAY(serializer, m_state.reverb_output, 2);
@@ -944,7 +1021,26 @@ void EMU8000::SanitizeState()
         voice.loop_end &= k_emu8000_address_mask;
         voice.address &= k_emu8000_address_mask;
         voice.volume_envelope.stage %= EMU8000_STAGE_COUNT;
+        voice.volume_envelope.level = MIN(voice.volume_envelope.level, k_emu8000_silence);
         voice.modulation_envelope.stage %= EMU8000_STAGE_COUNT;
+        voice.modulation_envelope.level = MIN(voice.modulation_envelope.level, k_emu8000_silence);
+
+        for (int j = 0; j < 2; j++)
+            voice.filter[j] = CLAMP(voice.filter[j], -k_emu8000_history_limit, k_emu8000_history_limit);
+    }
+
+    m_state.reverb_input = CLAMP(m_state.reverb_input, -k_emu8000_history_limit, k_emu8000_history_limit);
+
+    for (int i = 0; i < k_emu8000_sides; i++)
+    {
+        s32& output = m_state.reverb_output[i];
+        output = CLAMP(output, -k_emu8000_history_limit, k_emu8000_history_limit);
+
+        for (int j = 0; j < 3; j++)
+        {
+            s32& history = m_state.equalizer[i][j];
+            history = CLAMP(history, -k_emu8000_history_limit, k_emu8000_history_limit);
+        }
     }
 
     for (int i = 0; i < EMU8000_STREAM_COUNT; i++)

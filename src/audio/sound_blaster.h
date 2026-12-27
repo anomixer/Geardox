@@ -237,6 +237,7 @@ private:
     u8 m_version_major;
     u8 m_version_minor;
     int m_mixer_type;
+    u8 m_mixer_revision;
     int m_asserted_line;
     s32 m_gain[SOUND_BLASTER_SOURCE_COUNT][2];
 };
