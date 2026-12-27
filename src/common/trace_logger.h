@@ -904,6 +904,7 @@ struct GDOX_Trace_Entry
             u32 frame;
             u16 first_line;
             u16 last_line;
+            u16 port;
         } status;
 
         struct

@@ -219,7 +219,8 @@ EXTERN bool emu_get_start_paused(void);
 EXTERN void emu_debug_state_restored(void);
 EXTERN void emu_input_state_restored(void);
 EXTERN void emu_debug_update(void);
-EXTERN void emu_debug_decode_buffer(int buffer, int pitch, int format, int start, u8* output, Emu_Debug_Buffer_Info& info);
+EXTERN u32 emu_debug_get_6845_offset(const Emu_Debug_Buffer_Info& info, int x, int y);
+void emu_debug_decode_buffer(int buffer, int pitch, int format, int start, u8* output, Emu_Debug_Buffer_Info& info);
 EXTERN int emu_get_debug_buffer_png(int buffer, int pitch, int format, int start, unsigned char** out_buffer,
     Emu_Debug_Buffer_Info& info);
 

@@ -90,7 +90,9 @@ static const stDebugPortLabel k_debug_port_labels[] =
     { 0x00F1, "FPU_RESET", "Resets the coprocessor" },
     { 0x03B4, "CRTC_M_IDX", "VGA CRTC index, monochrome block" },
     { 0x03B5, "CRTC_M_DATA", "VGA CRTC data, monochrome block" },
-    { 0x03BA, "VGA_STAT_M", "VGA input status 1 and feature control, monochrome block" },
+    { 0x03B8, "HGC_MODE", "Hercules mode control" },
+    { 0x03BA, "VGA_STAT_M", "VGA input status 1 and feature control, monochrome block, or Hercules status" },
+    { 0x03BF, "HGC_CONFIG", "Hercules graphics and page 1 enable" },
     { 0x03C0, "ATTR_INDEX", "VGA attribute index and data, by flip-flop" },
     { 0x03C1, "ATTR_DATA", "VGA attribute data read" },
     { 0x03C2, "VGA_MISC_W", "VGA input status 0 and miscellaneous output" },
@@ -407,6 +409,11 @@ static const char* const k_debug_mc6845_register_names[18] =
 static const char* const k_debug_cga_register_names[2] =
 {
     "MODE", "COLOR"
+};
+
+static const char* const k_debug_hercules_register_names[2] =
+{
+    "MODE", "CONFIG"
 };
 
 static const char* const k_debug_attribute_register_names[21] =

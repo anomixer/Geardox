@@ -39,9 +39,11 @@ static const char k_vram_viewer_linear_items[] = "Auto\0" "8 bpp\0" "15 bpp 5:5:
 static void draw_controls(void);
 static void draw_linear_controls(void);
 static void draw_linear_tooltip(const Emu_Debug_Buffer_Info& info, int x, int y, u32 color);
+static void draw_6845_tooltip(const Emu_Debug_Buffer_Info& info, int x, int y, u32 color);
+static void draw_tooltip_color(u32 color);
 static void draw_image(const Emu_Debug_Buffer_Info& info);
 static void draw_visible_area(const Emu_Debug_Buffer_Info& info, ImVec2 position, float zoom);
-static void goto_plane(int plane, u32 offset);
+static void goto_region(int region, u32 offset);
 
 void gui_debug_window_vram_viewer(void)
 {
@@ -50,11 +52,13 @@ void gui_debug_window_vram_viewer(void)
     ImGui::SetNextWindowSize(ImVec2(690, 589), ImGuiCond_FirstUseEver);
     ImGui::Begin("VRAM Viewer", &config_debug.show_vram_viewer);
 
-    if (emu_get_core()->GetVideo()->IsCGA())
+    Video* video = emu_get_core()->GetVideo();
+
+    if (video->Uses6845())
     {
         if (ImGui::BeginTabBar("##vram_viewer_cga_tabs"))
         {
-            if (ImGui::BeginTabItem("CGA MEMORY"))
+            if (ImGui::BeginTabItem(video->IsHercules() ? "HERCULES MEMORY" : "CGA MEMORY"))
             {
                 draw_controls();
                 ImGui::Separator();
@@ -109,13 +113,16 @@ static void draw_controls(void)
     ImGui::SetNextItemWidth(ImGui::CalcTextSize("0x").x + ImGui::GetFrameHeight() + style.FramePadding.x * 2.0f);
     ImGui::Combo("##vram_viewer_zoom", &config_debug.vram_viewer_zoom, k_vram_viewer_zoom_items);
 
-    if (config_debug.vram_viewer_tab == Emu_Debug_Buffer_Linear)
+    bool mc6845 = emu_get_core()->GetVideo()->Uses6845();
+
+    if (!mc6845 && config_debug.vram_viewer_tab == Emu_Debug_Buffer_Linear)
     {
         draw_linear_controls();
         return;
     }
 
     ImGui::SameLine();
+    ImGui::BeginDisabled(mc6845);
     ImGui::TextUnformatted(" Pitch"); ImGui::SameLine();
     ImGui::SetNextItemWidth(ImGui::CalcTextSize("0000").x + (ImGui::GetFrameHeight() + style.ItemInnerSpacing.x) * 2.0f +
         style.FramePadding.x * 2.0f);
@@ -126,6 +133,7 @@ static void draw_controls(void)
         emu_debug_update();
     }
 
+    ImGui::EndDisabled();
     gui_debug_tooltip("CRTC addresses per row, 0 follows the offset register");
 
     ImGui::SameLine();
@@ -212,6 +220,13 @@ static void draw_image(const Emu_Debug_Buffer_Info& info)
         int y = CLAMP((int)((mouse.y - position.y) / zoom), 0, info.height - 1);
         Video* video = emu_get_core()->GetVideo();
 
+        if (video->Uses6845())
+        {
+            draw_6845_tooltip(info, x, y, ((u32*)emu_debug_framebuffer)[y * EMU_DEBUG_FRAMEBUFFER_WIDTH + x]);
+            ImGui::EndChild();
+            return;
+        }
+
         if (config_debug.vram_viewer_tab == Emu_Debug_Buffer_Linear)
         {
             draw_linear_tooltip(info, x, y, ((u32*)emu_debug_framebuffer)[y * EMU_DEBUG_FRAMEBUFFER_WIDTH + x]);
@@ -225,8 +240,6 @@ static void draw_image(const Emu_Debug_Buffer_Info& info)
         int plane = plane_view ? config_debug.vram_viewer_tab :
             (config_debug.vram_viewer_tab == Emu_Debug_Buffer_256 ? x & 0x03 : 0);
         u32 color = ((u32*)emu_debug_framebuffer)[y * EMU_DEBUG_FRAMEBUFFER_WIDTH + x];
-        float swatch = ImGui::GetTextLineHeight();
-        ImVec4 pixel = ImVec4((color & 0xFF) / 255.0f, ((color >> 8) & 0xFF) / 255.0f, ((color >> 16) & 0xFF) / 255.0f, 1.0f);
 
         ImGui::BeginTooltip();
         ImGui::TextColored(violet, "X,Y    "); ImGui::SameLine();
@@ -237,14 +250,11 @@ static void draw_image(const Emu_Debug_Buffer_Info& info)
         ImGui::TextColored(cyan, "%d:$%04X", plane, offset);
         ImGui::TextColored(violet, "VALUE  "); ImGui::SameLine();
         ImGui::TextColored(white, "$%02X", video->PeekPlane(plane, offset));
-        ImGui::TextColored(violet, "COLOR  "); ImGui::SameLine();
-        ImGui::ColorButton("##pixel", pixel, ImGuiColorEditFlags_NoTooltip | ImGuiColorEditFlags_NoDragDrop,
-            ImVec2(swatch, swatch)); ImGui::SameLine();
-        ImGui::TextColored(white, "#%02X%02X%02X", color & 0xFF, (color >> 8) & 0xFF, (color >> 16) & 0xFF);
+        draw_tooltip_color(color);
         ImGui::EndTooltip();
 
         if (ImGui::IsMouseClicked(0))
-            goto_plane(plane, offset);
+            goto_region(GDOX_DEBUG_REGION_VGA_PLANE_0 + plane, offset);
     }
 
     ImGui::EndChild();
@@ -254,8 +264,6 @@ static void draw_linear_tooltip(const Emu_Debug_Buffer_Info& info, int x, int y,
 {
     const u8* vram = emu_get_core()->GetVideo()->GetState()->vram;
     u32 address = info.start + (u32)y * (u32)info.pitch + (u32)x * (u32)info.bytes_per_pixel;
-    float swatch = ImGui::GetTextLineHeight();
-    ImVec4 pixel = ImVec4((color & 0xFF) / 255.0f, ((color >> 8) & 0xFF) / 255.0f, ((color >> 16) & 0xFF) / 255.0f, 1.0f);
 
     ImGui::BeginTooltip();
     ImGui::TextColored(violet, "X,Y    "); ImGui::SameLine();
@@ -271,11 +279,37 @@ static void draw_linear_tooltip(const Emu_Debug_Buffer_Info& info, int x, int y,
     else
         ImGui::TextColored(white, "$%06X", vram[address] | (vram[address + 1] << 8) | (vram[address + 2] << 16));
 
+    draw_tooltip_color(color);
+    ImGui::EndTooltip();
+}
+
+static void draw_6845_tooltip(const Emu_Debug_Buffer_Info& info, int x, int y, u32 color)
+{
+    u32 offset = emu_debug_get_6845_offset(info, x, y);
+
+    ImGui::BeginTooltip();
+    ImGui::TextColored(violet, "X,Y    "); ImGui::SameLine();
+    ImGui::TextColored(white, "%d,%d", x, y);
+    ImGui::TextColored(violet, "ADDRESS"); ImGui::SameLine();
+    ImGui::TextColored(cyan, "$%04X", offset);
+    ImGui::TextColored(violet, "VALUE  "); ImGui::SameLine();
+    ImGui::TextColored(white, "$%02X", emu_get_core()->GetVideo()->GetVRAM()[offset]);
+    draw_tooltip_color(color);
+    ImGui::EndTooltip();
+
+    if (ImGui::IsMouseClicked(0))
+        goto_region(GDOX_DEBUG_REGION_VRAM, offset);
+}
+
+static void draw_tooltip_color(u32 color)
+{
+    float swatch = ImGui::GetTextLineHeight();
+    ImVec4 pixel = ImVec4((color & 0xFF) / 255.0f, ((color >> 8) & 0xFF) / 255.0f, ((color >> 16) & 0xFF) / 255.0f, 1.0f);
+
     ImGui::TextColored(violet, "COLOR  "); ImGui::SameLine();
     ImGui::ColorButton("##pixel", pixel, ImGuiColorEditFlags_NoTooltip | ImGuiColorEditFlags_NoDragDrop,
         ImVec2(swatch, swatch)); ImGui::SameLine();
     ImGui::TextColored(white, "#%02X%02X%02X", color & 0xFF, (color >> 8) & 0xFF, (color >> 16) & 0xFF);
-    ImGui::EndTooltip();
 }
 
 static void draw_visible_area(const Emu_Debug_Buffer_Info& info, ImVec2 position, float zoom)
@@ -289,9 +323,9 @@ static void draw_visible_area(const Emu_Debug_Buffer_Info& info, ImVec2 position
     draw_list->PopClipRect();
 }
 
-static void goto_plane(int plane, u32 offset)
+static void goto_region(int region, u32 offset)
 {
     GDOX_Debug_Memory_Address target = debug_memory_address(GDOX_DEBUG_MEMORY_REGION, offset);
-    target.region = GDOX_DEBUG_REGION_VGA_PLANE_0 + plane;
+    target.region = region;
     gui_debug_memory_goto(target);
 }

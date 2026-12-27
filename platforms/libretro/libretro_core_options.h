@@ -626,7 +626,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
         "geardox_video_card",
         "Video Card (Close and Reopen)",
         NULL,
-        "The video card in the machine. Model Default fits a Cirrus Logic GD5428, on the VL-Bus in the 486, and a PCI GD5446 in the Pentiums. The VL-Bus and PCI cards fall back to the ISA one on models without their slot. The IBM CGA and EGA are 8-bit cards for older games.",
+        "The video card in the machine. Model Default fits a Cirrus Logic GD5428, on the VL-Bus in the 486, and a PCI GD5446 in the Pentiums. The VL-Bus and PCI cards fall back to the ISA one on models without their slot. The IBM CGA and EGA are 8-bit cards for older games. The Hercules is monochrome, for games that support it.",
         NULL,
         "system",
         {
@@ -637,6 +637,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
             { "gd5428",     "SVGA Cirrus GD5428 ISA" },
             { "gd5428_vlb", "SVGA Cirrus GD5428 VL-Bus" },
             { "gd5446",     "SVGA Cirrus GD5446 PCI" },
+            { "hercules",   "Hercules Graphics Card" },
             { NULL, NULL },
         },
         "auto"

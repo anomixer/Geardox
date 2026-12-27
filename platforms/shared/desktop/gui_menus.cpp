@@ -1671,6 +1671,7 @@ static bool menu_machine_video(void)
         ImGui::Text("A GD5428 on the VL-Bus on 486s, on ISA on 386s.");
         ImGui::Text("Without the card's slot, the ISA card is used.");
         ImGui::Text("The IBM CGA and EGA: 8-bit cards for older games.");
+        ImGui::Text("Hercules: monochrome, for games that support it.");
         ImGui::Text("Reset the emulator to apply changes.");
         gui_draw_game_source_tooltip(source);
         ImGui::EndTooltip();
@@ -3912,8 +3913,8 @@ static void menu_debug(void)
 
         if (ImGui::BeginMenu("Video", config_debug.debug))
         {
-            ImGui::MenuItem("Show CGA", "", &config_debug.show_cga);
-            ImGui::MenuItem("Show CGA Registers", "", &config_debug.show_cga_registers);
+            ImGui::MenuItem("Show CGA and Hercules", "", &config_debug.show_cga);
+            ImGui::MenuItem("Show CGA and Hercules Registers", "", &config_debug.show_cga_registers);
             ImGui::MenuItem("Show VGA", "", &config_debug.show_vga);
             ImGui::MenuItem("Show VGA Registers", "", &config_debug.show_vga_registers);
             ImGui::MenuItem("Show Cirrus Logic", "", &config_debug.show_cirrus);

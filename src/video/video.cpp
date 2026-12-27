@@ -1950,6 +1950,7 @@ void Video::TraceFrameStart(u64 clocks)
         entry->status.frame = m_state.frame_count;
         entry->status.first_line = m_trace.status_first_line;
         entry->status.last_line = m_trace.status_last_line;
+        entry->status.port = m_hercules ? 0x3BA : 0x3DA;
     }
 
     m_trace.status_reads = 0;

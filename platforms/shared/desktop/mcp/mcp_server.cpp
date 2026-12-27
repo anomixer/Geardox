@@ -1105,21 +1105,21 @@ json McpServer::BuildToolList()
     // Video tools
     tools.push_back(make_tool("get_crtc_status", "Get CRTC Status",
         "Read the CRTC: mode, timing, frame size, beam position, scanout counters, cursor and vertical "
-        "interrupt. With a CGA it reads the 6845, which has no vertical interrupt.", k_mcp_tool_read, empty_schema()));
+        "interrupt. With a CGA or a Hercules it reads the 6845, which has no vertical interrupt.", k_mcp_tool_read, empty_schema()));
 
     tools.push_back(make_tool("get_crtc_registers", "Get CRTC Registers",
         "Read the 25 CRTC registers with their names, the index and the CR00-CR07 write protection. With "
-        "a CGA, the 6845's 18 registers.", k_mcp_tool_read, empty_schema()));
+        "a CGA or a Hercules, the 6845's 18 registers.", k_mcp_tool_read, empty_schema()));
 
     tools.push_back(make_tool("write_crtc_register", "Write CRTC Register",
         "Write a CRTC register like the CPU, so the write protection, timing and trace logger see it. "
-        "With a CGA, R0-R17 of the 6845.", k_mcp_tool_destructive_idempotent,
+        "With a CGA or a Hercules, R0-R15 of the 6845.", k_mcp_tool_destructive_idempotent,
         {
             {"type", "object"},
             {"properties", {
                 {"register", {
                     {"type", "integer"},
-                    {"description", "CR00-CR18, or R0-R17 with a CGA."},
+                    {"description", "CR00-CR18, or R0-R15 with a CGA or a Hercules."},
                     {"minimum", 0},
                     {"maximum", 24}
                 }},
@@ -1134,7 +1134,7 @@ json McpServer::BuildToolList()
     tools.push_back(make_tool("get_video_output_status", "Get Video Output Status",
         "Read the video card's paths around the CRTC: memory window, chain-4, odd/even, write pipeline, "
         "attribute controller and DAC; a Cirrus card adds its extended mode, clocks, banks and linear aperture, an "
-        "EGA or CGA its own registers and output.",
+        "EGA, CGA or Hercules its own registers and output.",
         k_mcp_tool_read, empty_schema()));
 
     tools.push_back(make_tool("get_voodoo_status", "Get Voodoo Status",
@@ -1158,12 +1158,12 @@ json McpServer::BuildToolList()
 
     tools.push_back(make_tool("get_vga_registers", "Get VGA Registers",
         "Read the miscellaneous, feature, sequencer, graphics, CRTC and attribute registers as hex arrays. A "
-        "Cirrus card adds its extended registers, BitBLT engine and hardware cursor; a CGA has its 6845, mode and "
-        "color registers instead.", k_mcp_tool_read, empty_schema()));
+        "Cirrus card adds its extended registers, BitBLT engine and hardware cursor; a CGA or a Hercules has its 6845 "
+        "and card registers instead.", k_mcp_tool_read, empty_schema()));
 
     tools.push_back(make_tool("get_palettes", "Get Palettes",
         "Read the 16 attribute colors as they reach the screen and the 256 DAC entries, in RGB888 and 6-bit "
-        "components; an EGA gives its monitor's 64 colors, a CGA its 16.", k_mcp_tool_read,
+        "components; an EGA gives its monitor's 64 colors, a CGA its 16, a Hercules its 4 levels.", k_mcp_tool_read,
         {
             {"type", "object"},
             {"properties", {
@@ -1177,7 +1177,7 @@ json McpServer::BuildToolList()
 
     tools.push_back(make_tool("get_frame_buffer", "Get Frame Buffer",
         "Decode all video memory from CRTC address 0 as a PNG, to find off-screen graphics: one plane, "
-        "planar, 256 colors or text; a CGA decodes in its current mode. linear decodes a Cirrus card's memory byte by "
+        "planar, 256 colors or text; a CGA or a Hercules decodes in its current mode. linear decodes a Cirrus card's memory byte by "
         "byte from start; format, pitch and start default to the current mode.", k_mcp_tool_read,
         {
             {"type", "object"},

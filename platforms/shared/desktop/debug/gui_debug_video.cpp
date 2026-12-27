@@ -63,11 +63,13 @@ static void draw_cga_display(Video* video, bool present);
 static void draw_cga_beam(Video* video);
 static void draw_cga_6845(Video* video);
 static void draw_cga_registers(Video* video);
+static void draw_hercules_registers(Video* video);
 static void draw_cirrus(Video* video, bool present);
 static void draw_cirrus_blt(Video* video);
 static void draw_cirrus_cursor(Video* video);
 static void mc6845_write_callback(u16 address, u8 value, void* user_data);
 static void cga_write_callback(u16 address, u8 value, void* user_data);
+static void hercules_write_callback(u16 address, u8 value, void* user_data);
 static void draw_palette_indices(void);
 static void draw_color(int index, u32 color, const u8* components);
 static ImVec4 to_imgui_color(u32 color);
@@ -120,7 +122,7 @@ void gui_debug_window_vga(void)
     ImGui::PushFont(gui_default_font);
 
     Video* video = emu_get_core()->GetVideo();
-    bool present = !video->IsCGA();
+    bool present = !video->Uses6845();
 
     draw_video_card(video, present ? mode_name(video) : NULL);
     ImGui::BeginDisabled(!present);
@@ -143,20 +145,25 @@ void gui_debug_window_cga(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(170, 186), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(498, 455), ImGuiCond_FirstUseEver);
-    ImGui::Begin("CGA", &config_debug.show_cga);
+    ImGui::SetNextWindowSize(ImVec2(498, 521), ImGuiCond_FirstUseEver);
+    ImGui::Begin("CGA and Hercules", &config_debug.show_cga);
 
     ImGui::PushFont(gui_default_font);
 
     Video* video = emu_get_core()->GetVideo();
-    bool present = video->IsCGA();
+    bool present = video->Uses6845();
 
     draw_video_card(video, present ? cga_mode_name(video) : NULL);
     ImGui::BeginDisabled(!present);
     draw_cga_display(video, present);
     draw_cga_beam(video);
     draw_cga_6845(video);
+    ImGui::EndDisabled();
+    ImGui::BeginDisabled(!video->IsCGA());
     draw_cga_registers(video);
+    ImGui::EndDisabled();
+    ImGui::BeginDisabled(!video->IsHercules());
+    draw_hercules_registers(video);
     ImGui::EndDisabled();
 
     ImGui::PopFont();
@@ -196,15 +203,15 @@ void gui_debug_window_cga_registers(void)
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(211, 153), ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowSize(ImVec2(460, 409), ImGuiCond_FirstUseEver);
-    ImGui::Begin("CGA Registers", &config_debug.show_cga_registers);
+    ImGui::Begin("CGA and Hercules Registers", &config_debug.show_cga_registers);
 
     ImGui::PushFont(gui_default_font);
 
     Video* video = emu_get_core()->GetVideo();
     Video::Video_State* state = video->GetState();
     MC6845::MC6845_State* crtc = video->GetMC6845()->GetState();
-    bool present = video->IsCGA();
-    u8 status = video->Peek(0x3DA, emu_get_core()->GetScheduler()->GetClocks());
+    bool present = video->Uses6845();
+    u64 clocks = emu_get_core()->GetScheduler()->GetClocks();
     ImGuiTableFlags flags = ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX;
 
     draw_video_card(video, present ? cga_mode_name(video) : NULL);
@@ -214,20 +221,36 @@ void gui_debug_window_cga_registers(void)
     {
         ImGui::TableNextRow();
         ImGui::TableNextColumn();
-        draw_register_title("6845 3D4h", crtc->index, "");
+        draw_register_title(video->IsHercules() ? "6845 3B4h" : "6845 3D4h", crtc->index, "");
         draw_register_file("##cga_6845", "R", k_debug_mc6845_register_names, crtc->registers, 0, MC6845_REGISTER_COUNT,
             crtc->index, mc6845_write_callback, video);
 
         ImGui::TableNextColumn();
-        draw_register_title("CARD", -1, "");
+        ImGui::BeginDisabled(!video->IsCGA());
+        draw_register_title("CGA", -1, "");
 
         if (begin_register_table("##cga_card"))
         {
             draw_register_row("3D8h", "MODE", 0, state->cga_mode, false, cga_write_callback, video);
             draw_register_row("3D9h", "COLOR", 1, state->cga_color, false, cga_write_callback, video);
-            draw_register_row("3DAh", "STATUS", 2, status, false, NULL, video);
+            draw_register_row("3DAh", "STATUS", 2, video->Peek(0x3DA, clocks), false, NULL, video);
             ImGui::EndTable();
         }
+
+        ImGui::EndDisabled();
+        ImGui::NewLine();
+        ImGui::BeginDisabled(!video->IsHercules());
+        draw_register_title("HERCULES", -1, "");
+
+        if (begin_register_table("##hercules_card"))
+        {
+            draw_register_row("3B8h", "MODE", 0, state->hercules_mode, false, hercules_write_callback, video);
+            draw_register_row("3BFh", "CONFIG", 7, state->hercules_config, false, hercules_write_callback, video);
+            draw_register_row("3BAh", "STATUS", 2, video->Peek(0x3BA, clocks), false, NULL, video);
+            ImGui::EndTable();
+        }
+
+        ImGui::EndDisabled();
 
         ImGui::EndTable();
     }
@@ -250,7 +273,7 @@ void gui_debug_window_vga_registers(void)
 
     Video* video = emu_get_core()->GetVideo();
     Video::Video_State* state = video->GetState();
-    bool present = !video->IsCGA();
+    bool present = !video->Uses6845();
     bool color = (state->misc & 0x01) != 0;
     u8 status = video->Peek(color ? 0x3DA : 0x3BA, emu_get_core()->GetScheduler()->GetClocks());
     ImGuiTableFlags flags = ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX;
@@ -377,6 +400,11 @@ void gui_debug_window_palettes(void)
         ImGui::TextColored(violet, " OUTPUT"); ImGui::SameLine();
         ImGui::TextColored(white, "%s", video->IsCGAComposite() ? "COMPOSITE" : "RGB");
     }
+    else if (video->IsHercules())
+    {
+        ImGui::TextColored(violet, "MONITOR"); ImGui::SameLine();
+        ImGui::TextColored(white, "MONOCHROME, 4 LEVELS");
+    }
     else if (video->IsEGA())
     {
         ImGui::TextColored(violet, "MONITOR"); ImGui::SameLine();
@@ -396,9 +424,9 @@ void gui_debug_window_palettes(void)
 
     ImGui::PushStyleVar(ImGuiStyleVar_CellPadding, ImVec2(2.0f, 2.0f));
 
-    if (video->IsCGA() && ImGui::BeginTabBar("##cga_palette_tabs"))
+    if (video->Uses6845() && ImGui::BeginTabBar("##cga_palette_tabs"))
     {
-        if (ImGui::BeginTabItem("IRGB"))
+        if (ImGui::BeginTabItem(video->IsHercules() ? "LEVELS" : "IRGB"))
         {
             ImGui::PushFont(gui_default_font);
 
@@ -413,10 +441,10 @@ void gui_debug_window_palettes(void)
                 ImGui::TableNextRow();
                 ImGui::TableNextColumn();
 
-                for (int i = 0; i < 16; i++)
+                for (int i = 0; i < (video->IsHercules() ? 4 : 16); i++)
                 {
                     ImGui::TableNextColumn();
-                    draw_color(i, video->GetCGAColor(i), NULL);
+                    draw_color(i, video->IsHercules() ? Video::GetHerculesColor(i) : video->GetCGAColor(i), NULL);
                 }
 
                 ImGui::EndTable();
@@ -428,7 +456,7 @@ void gui_debug_window_palettes(void)
 
         ImGui::EndTabBar();
     }
-    else if (!video->IsCGA() && ImGui::BeginTabBar("##palette_tabs"))
+    else if (!video->Uses6845() && ImGui::BeginTabBar("##palette_tabs"))
     {
         if (ImGui::BeginTabItem("ATTRIBUTE"))
         {
@@ -576,17 +604,25 @@ static void crtc_write_callback(u16 address, u8 value, void* user_data)
 static void mc6845_write_callback(u16 address, u8 value, void* user_data)
 {
     Video* video = (Video*)user_data;
-    u64 clocks = emu_get_core()->GetScheduler()->GetClocks();
+    GeardoxCore* core = emu_get_core();
     u8 saved = video->GetMC6845()->GetIndex();
+    u16 port = video->IsHercules() ? 0x3B4 : 0x3D4;
 
-    video->Write(0x3D4, (u8)address, clocks);
-    video->Write(0x3D5, value, clocks);
-    video->Write(0x3D4, saved, clocks);
+    core->DebugWritePort(port, address, 8);
+    core->DebugWritePort((u16)(port + 1), value, 8);
+    core->DebugWritePort(port, saved, 8);
 }
 
 static void cga_write_callback(u16 address, u8 value, void* user_data)
 {
-    ((Video*)user_data)->Write((u16)(0x3D8 + address), value, emu_get_core()->GetScheduler()->GetClocks());
+    UNUSED(user_data);
+    emu_get_core()->DebugWritePort((u16)(0x3D8 + address), value, 8);
+}
+
+static void hercules_write_callback(u16 address, u8 value, void* user_data)
+{
+    UNUSED(user_data);
+    emu_get_core()->DebugWritePort((u16)(0x3B8 + address), value, 8);
 }
 
 static void misc_write_callback(u16 address, u8 value, void* user_data)
@@ -657,6 +693,9 @@ static void draw_register_file(const char* id, const char* prefix, const char* c
 
 static const char* cga_mode_name(Video* video)
 {
+    if (video->IsHercules())
+        return video->IsHerculesGraphics() ? "GRAPHICS" : "80X25 TEXT";
+
     u8 mode = video->GetState()->cga_mode;
 
     if ((mode & 0x02) == 0)
@@ -931,11 +970,11 @@ static void draw_ega(Video* video)
 static void draw_cga_display(Video* video, bool present)
 {
     Video::Video_State* state = video->GetState();
-    u8 mode = state->cga_mode;
+    u8 mode = video->IsHercules() ? state->hercules_mode : state->cga_mode;
     bool running = state->running;
     double dot_clock = state->frame_dot_clock / 1000000.0;
 
-    ImGui::TextColored(cyan, "%s", present ? "DISPLAY" : "NO CGA"); ImGui::Separator();
+    ImGui::TextColored(cyan, "%s", present ? "DISPLAY" : "NO CGA OR HERCULES"); ImGui::Separator();
 
     if (!ImGui::BeginTable("##cga_display", 6, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX))
         return;
@@ -948,7 +987,7 @@ static void draw_cga_display(Video* video, bool present)
     gui_debug_grid_label("VIDEO");
     draw_flag((mode & 0x08) != 0);
     gui_debug_grid_label("OUTPUT");
-    ImGui::TextColored(white, "%s", video->IsCGAComposite() ? "COMPOSITE" : "RGB");
+    ImGui::TextColored(white, "%s", video->IsHercules() ? "MONO" : (video->IsCGAComposite() ? "COMPOSITE" : "RGB"));
 
     ImGui::TableNextRow();
     gui_debug_grid_label("FRAME");
@@ -1067,7 +1106,7 @@ static void draw_cga_registers(Video* video)
     u8 mode = state->cga_mode;
     u8 color = state->cga_color;
 
-    ImGui::NewLine(); ImGui::TextColored(cyan, "MODE $%02X, COLOR $%02X", mode, color); ImGui::Separator();
+    ImGui::NewLine(); ImGui::TextColored(cyan, "CGA MODE $%02X, COLOR $%02X", mode, color); ImGui::Separator();
 
     if (!ImGui::BeginTable("##cga_registers", 6, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX))
         return;
@@ -1096,6 +1135,36 @@ static void draw_cga_registers(Video* video)
         ImGuiColorEditFlags_NoDragDrop, ImVec2(ImGui::GetTextLineHeight(), ImGui::GetTextLineHeight()));
     gui_debug_grid_label("PALETTE");
     ImGui::TextColored(white, "%u", (color >> 5) & 0x01);
+
+    ImGui::EndTable();
+}
+
+static void draw_hercules_registers(Video* video)
+{
+    Video::Video_State* state = video->GetState();
+    u8 mode = state->hercules_mode;
+    u8 config = state->hercules_config;
+
+    ImGui::NewLine(); ImGui::TextColored(cyan, "HERCULES MODE $%02X, CONFIG $%02X", mode, config); ImGui::Separator();
+
+    if (!ImGui::BeginTable("##hercules_registers", 6, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX))
+        return;
+
+    setup_video_columns();
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("GRAPHICS");
+    draw_flag((mode & 0x02) != 0);
+    gui_debug_grid_label("BLINK");
+    draw_flag((mode & 0x20) != 0);
+    gui_debug_grid_label("PAGE");
+    ImGui::TextColored(white, "%u", mode >> 7);
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("ALLOW GFX");
+    draw_flag((config & 0x01) != 0);
+    gui_debug_grid_label("UPPER PAGE");
+    draw_flag((config & 0x02) != 0);
 
     ImGui::EndTable();
 }

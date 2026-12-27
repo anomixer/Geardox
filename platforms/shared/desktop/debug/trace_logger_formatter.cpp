@@ -813,13 +813,18 @@ static void format_dma(const GDOX_Trace_Entry& entry, char* buffer, size_t size)
     }
 }
 
+static bool uses_6845(u8 adapter)
+{
+    return adapter == TRACE_VIDEO_ADAPTER_CGA || adapter == TRACE_VIDEO_ADAPTER_HERCULES;
+}
+
 static const char* video_register_name(u8 event, u8 bank, u8 reg, u8 adapter)
 {
     bool cirrus = adapter == TRACE_VIDEO_ADAPTER_CIRRUS;
 
     if (event == TRACE_VIDEO_CRTC)
     {
-        if (adapter == TRACE_VIDEO_ADAPTER_CGA)
+        if (uses_6845(adapter))
             return reg < 18 ? k_debug_mc6845_register_names[reg] : "INVALID";
 
         if (reg < 25)
@@ -856,6 +861,8 @@ static const char* video_register_name(u8 event, u8 bank, u8 reg, u8 adapter)
             return reg < 21 ? k_debug_attribute_register_names[reg] : "INVALID";
         case TRACE_VIDEO_BANK_CGA:
             return k_debug_cga_register_names[reg & 1];
+        case TRACE_VIDEO_BANK_HERCULES:
+            return k_debug_hercules_register_names[reg & 1];
         case TRACE_VIDEO_BANK_EGA_POSITION:
             return reg != 0 ? "POSITION 2" : "POSITION 1";
         default:
@@ -890,11 +897,11 @@ static const char* blt_rop_name(u8 rop)
 static void format_video(const GDOX_Trace_Entry& entry, char* buffer, size_t size)
 {
     static const char* const k_bank_tags[4] = { "SR", "GR", "AR", "" };
-    static const char* const k_adapters[4] = { "VGA", "EGA", "CIRRUS", "CGA" };
+    static const char* const k_adapters[5] = { "VGA", "EGA", "CIRRUS", "CGA", "HERCULES" };
     char beam[32] = "CRTC stopped";
     char kept[24] = "";
     u8 raw = entry.video.raw;
-    u8 adapter = MIN(entry.video.adapter, (u8)3);
+    u8 adapter = MIN(entry.video.adapter, (u8)4);
 
     if (entry.video.line != 0xFFFF)
         snprintf(beam, sizeof(beam), "Line:%u Dot:%u", entry.video.line, entry.video.dot);
@@ -905,7 +912,7 @@ static void format_video(const GDOX_Trace_Entry& entry, char* buffer, size_t siz
     switch (entry.event)
     {
         case TRACE_VIDEO_CRTC:
-            format_event(buffer, size, "VIDEO", "CRTC", "%s%02X %-12s <- $%02X%s  %s", adapter == 3 ? "R" : "CR",
+            format_event(buffer, size, "VIDEO", "CRTC", "%s%02X %-12s <- $%02X%s  %s", uses_6845(adapter) ? "R" : "CR",
                 entry.video.reg, video_register_name(entry.event, 0, entry.video.reg, adapter), raw, kept, beam);
             break;
         case TRACE_VIDEO_OUTPUT:
@@ -924,7 +931,8 @@ static void format_video(const GDOX_Trace_Entry& entry, char* buffer, size_t siz
 
             if (entry.video.bank == TRACE_VIDEO_BANK_MISC)
                 format_event(buffer, size, "VIDEO", tag, "MISC <- $%02X%s  %s", raw, kept, beam);
-            else if (entry.video.bank == TRACE_VIDEO_BANK_CGA || entry.video.bank == TRACE_VIDEO_BANK_EGA_POSITION)
+            else if (entry.video.bank == TRACE_VIDEO_BANK_CGA || entry.video.bank == TRACE_VIDEO_BANK_EGA_POSITION ||
+                entry.video.bank == TRACE_VIDEO_BANK_HERCULES)
                 format_event(buffer, size, "VIDEO", tag, "%s <- $%02X%s  %s", name, raw, kept, beam);
             else
                 format_event(buffer, size, "VIDEO", tag, "%s%02X %-12s <- $%02X%s%s%s  %s",
@@ -1008,7 +1016,7 @@ static void format_video(const GDOX_Trace_Entry& entry, char* buffer, size_t siz
         }
         case TRACE_VIDEO_MODE:
         {
-            static const char* const k_formats[6] = { "TEXT", "PLANAR 16", "CGA 4", "256", "CGA", "EXTENDED" };
+            static const char* const k_formats[7] = { "TEXT", "PLANAR 16", "CGA 4", "256", "CGA", "EXTENDED", "HERCULES" };
             u32 hz = entry.mode.refresh;
             char text[24] = "";
 
@@ -1016,10 +1024,10 @@ static void format_video(const GDOX_Trace_Entry& entry, char* buffer, size_t siz
                 snprintf(text, sizeof(text), "  Char:%ux%u", entry.mode.char_width, entry.mode.char_height);
 
             format_event(buffer, size, "VIDEO", "MODE", "%s %ux%u %s%s%s  %u.%02u Hz  Offset:%u  %s:$%02X%s",
-                k_adapters[MIN(entry.mode.adapter, (u8)3)], entry.mode.width, entry.mode.height,
-                k_formats[MIN(entry.mode.format, (u8)5)], entry.mode.format == 5 ? " " : "",
+                k_adapters[MIN(entry.mode.adapter, (u8)4)], entry.mode.width, entry.mode.height,
+                k_formats[MIN(entry.mode.format, (u8)6)], entry.mode.format == 5 ? " " : "",
                 entry.mode.format == 5 ? k_debug_extended_format_names[MIN(entry.mode.extended, (u8)7)] : "", hz / 100,
-                hz % 100, entry.mode.offset, entry.mode.adapter == TRACE_VIDEO_ADAPTER_CGA ? "MODE" : "MISC",
+                hz % 100, entry.mode.offset, uses_6845(entry.mode.adapter) ? "MODE" : "MISC",
                 entry.mode.misc, text);
             break;
         }
@@ -1036,8 +1044,8 @@ static void format_video(const GDOX_Trace_Entry& entry, char* buffer, size_t siz
             break;
         }
         case TRACE_VIDEO_STATUS:
-            format_event(buffer, size, "VIDEO", "STATUS", "Frame:%u  %u reads of $03DA  Retrace:%u  Display off:%u  Lines:%u-%u",
-                entry.status.frame, entry.status.reads, entry.status.retrace, entry.status.display_off,
+            format_event(buffer, size, "VIDEO", "STATUS", "Frame:%u  %u reads of $%04X  Retrace:%u  Display off:%u  Lines:%u-%u",
+                entry.status.frame, entry.status.reads, entry.status.port, entry.status.retrace, entry.status.display_off,
                 entry.status.first_line, entry.status.last_line);
             break;
         default:

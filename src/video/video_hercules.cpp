@@ -28,6 +28,11 @@ static const u32 k_video_hercules_underline_row = 12;
 
 static const u32 k_video_hercules_colors[4] = { 0xFF000000, 0xFF555555, 0xFFAAAAAA, 0xFFFFFFFF };
 
+u32 Video::GetHerculesColor(int level)
+{
+    return k_video_hercules_colors[level & 0x03];
+}
+
 u8 Video::ReadHerculesCallback(void* device, u32 offset)
 {
     const Video* video = (const Video*)device;
@@ -118,14 +123,14 @@ u8 Video::GetHerculesStatus(u64 clocks) const
     if (!m_state.running)
         return 0x80;
 
-    u32 line = m_state.event_line;
+    u32 line = GetBeamLine(clocks);
     u32 dot = GetBeamDot(clocks);
     u8 status = (line >= m_state.retrace_start && line < m_state.retrace_end) ? 0x00 : 0x80;
 
     if ((dot + m_state.frame_line_dots - m_state.frame_sync_start) % m_state.frame_line_dots < m_state.frame_sync_dots)
         status |= 0x01;
 
-    if (line >= m_state.display_lines || dot >= m_state.frame_display_dots || IsScreenBlank())
+    if (line >= m_state.display_lines || line != m_state.event_line || dot >= m_state.frame_display_dots || IsScreenBlank())
         return status;
 
     bool lit = false;

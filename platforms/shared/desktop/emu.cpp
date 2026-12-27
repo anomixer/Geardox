@@ -1907,6 +1907,58 @@ static void debug_decode_text(u32* pixels, const Emu_Debug_Buffer_Info& info)
     }
 }
 
+u32 emu_debug_get_6845_offset(const Emu_Debug_Buffer_Info& info, int x, int y)
+{
+    u32 column = (u32)x >> 3;
+
+    if (info.cell_height > 1)
+        return ((u32)(y / info.cell_height) * (u32)info.pitch + column) * 2;
+
+    if (geardox->GetVideo()->IsCGA())
+        return (((u32)y & 0x01) << 13) + ((u32)y >> 1) * (u32)info.pitch + column;
+
+    u32 page_lines = (u32)info.height / 2;
+    u32 line = (u32)y % page_lines;
+    return ((u32)y / page_lines) * 0x8000 + (line & 0x03) * 0x2000 + (line >> 2) * (u32)info.pitch + column;
+}
+
+static void debug_decode_hercules(u32* pixels, Emu_Debug_Buffer_Info& info)
+{
+    Video* video = geardox->GetVideo();
+    Video::Video_State* state = video->GetState();
+    int columns = MAX((int)video->GetMC6845()->GetHorizontalDisplayed(), 1);
+    bool graphics = video->IsHerculesGraphics();
+    int stride = graphics ? columns * 2 : columns;
+    int page_lines = MIN(0x2000 / stride * 4, EMU_DEBUG_FRAMEBUFFER_HEIGHT / 2);
+
+    memset(&info, 0, sizeof(info));
+    info.cell_width = 8;
+    info.cell_height = graphics ? 1 : 14;
+    info.pitch = stride;
+    info.width = MIN(stride * 8, EMU_DEBUG_FRAMEBUFFER_WIDTH);
+    info.height = graphics ? page_lines * 2 : MIN(0x1000 / (columns * 2), EMU_DEBUG_FRAMEBUFFER_HEIGHT / 14) * 14;
+    info.window_y = graphics && (state->hercules_mode & 0x80) != 0 ? page_lines : 0;
+    info.window_width = info.width;
+    info.window_height = (int)state->display_lines;
+
+    for (int y = 0; y < info.height; y++)
+    {
+        u32* line = pixels + y * EMU_DEBUG_FRAMEBUFFER_WIDTH;
+
+        for (int x = 0; x < info.width; x++)
+        {
+            u32 offset = emu_debug_get_6845_offset(info, x, y);
+            u8 data = state->vram[offset];
+            u8 attribute = graphics ? 0x0F : state->vram[offset + 1];
+            u8 bits = graphics ? data : k_osd_font_14[data * 14 + y % 14];
+            bool reverse = (attribute & 0x77) == 0x70;
+            bool lit = ((bits >> (7 - (x & 0x07))) & 0x01) != 0;
+
+            line[x] = debug_rgba(Video::GetHerculesColor(lit != reverse ? 2 + ((attribute >> 3) & 0x01) : 0));
+        }
+    }
+}
+
 static void debug_decode_cga(u32* pixels, Emu_Debug_Buffer_Info& info)
 {
     Video* video = geardox->GetVideo();
@@ -1992,6 +2044,12 @@ void emu_debug_decode_buffer(int buffer, int pitch, int format, int start, u8* o
     if (geardox->GetVideo()->IsCGA())
     {
         debug_decode_cga(pixels, info);
+        return;
+    }
+
+    if (geardox->GetVideo()->IsHercules())
+    {
+        debug_decode_hercules(pixels, info);
         return;
     }
 

@@ -240,6 +240,7 @@ public:
     bool IsCGAComposite() const;
     bool IsHerculesGraphics() const;
     bool IsHerculesMapped(u32 offset) const;
+    static u32 GetHerculesColor(int level);
     bool IsUnlocked() const;
     u32 GetVRAMSize() const;
     u32 GetApertureSize() const;

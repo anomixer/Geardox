@@ -2494,6 +2494,9 @@ json DebugAdapter::GetPITStatus()
 
 static const char* video_mode_name(Video* video)
 {
+    if (video->IsHercules())
+        return video->IsHerculesGraphics() ? "graphics" : "text_80";
+
     if (video->IsCGA())
     {
         u8 mode = video->GetState()->cga_mode;
@@ -2586,20 +2589,20 @@ json DebugAdapter::GetCRTCStatus()
         }}
     };
 
-    if (video->IsCGA())
-        return GetCGACRTCStatus(result);
+    if (video->Uses6845())
+        return Get6845CRTCStatus(result);
 
     return result;
 }
 
-json DebugAdapter::GetCGACRTCStatus(json result)
+json DebugAdapter::Get6845CRTCStatus(json result)
 {
     Video* video = m_core->GetVideo();
     Video::Video_State* state = video->GetState();
     MC6845* mc6845 = video->GetMC6845();
     const u8* r = mc6845->GetState()->registers;
 
-    result["block"] = "color";
+    result["block"] = video->IsHercules() ? "mono" : "color";
     result["scanout"] = {
         {"start_address", Hex(mc6845->GetStartAddress(), 4)},
         {"latched_start", Hex(state->start_address, 4)},
@@ -2623,7 +2626,7 @@ json DebugAdapter::GetCRTCRegisters()
     Video::Video_State* state = video->GetState();
     json registers = json::array();
 
-    if (video->IsCGA())
+    if (video->Uses6845())
     {
         const MC6845::MC6845_State* crtc = video->GetMC6845()->GetState();
 
@@ -2649,17 +2652,18 @@ json DebugAdapter::WriteCRTCRegister(int reg, u8 value)
     Video* video = m_core->GetVideo();
     u64 clocks = m_core->GetScheduler()->GetClocks();
 
-    if (video->IsCGA())
+    if (video->Uses6845())
     {
-        if (reg < 0 || reg >= MC6845_REGISTER_COUNT)
-            return {{"error", "Register must be 0-17"}};
+        if (reg < 0 || reg >= k_mc6845_pen_high)
+            return {{"error", "Register must be 0-15"}};
 
         MC6845* mc6845 = video->GetMC6845();
         u8 saved = mc6845->GetIndex();
+        u16 port = video->IsHercules() ? 0x3B4 : 0x3D4;
 
-        video->Write(0x3D4, (u8)reg, clocks);
-        video->Write(0x3D5, value, clocks);
-        video->Write(0x3D4, saved, clocks);
+        video->Write(port, (u8)reg, clocks);
+        video->Write((u16)(port + 1), value, clocks);
+        video->Write(port, saved, clocks);
 
         return {
             {"success", true},
@@ -2761,15 +2765,37 @@ json DebugAdapter::GetVideoOutputStatus()
         };
     }
 
+    if (video->Uses6845())
+    {
+        result.erase("memory");
+        result.erase("pipeline");
+        result.erase("attribute");
+        result.erase("dac");
+    }
+
+    if (video->IsHercules())
+    {
+        u8 mode = state->hercules_mode;
+        u8 config = state->hercules_config;
+
+        result["hercules"] = {
+            {"mode", Hex(mode, 2)},
+            {"config", Hex(config, 2)},
+            {"graphics", (mode & 0x02) != 0},
+            {"video_enabled", (mode & 0x08) != 0},
+            {"blink", (mode & 0x20) != 0},
+            {"page", mode >> 7},
+            {"graphics_allowed", (config & 0x01) != 0},
+            {"upper_page_enabled", (config & 0x02) != 0},
+            {"status", Hex(video->Peek(0x3BA, m_core->GetScheduler()->GetClocks()), 2)}
+        };
+    }
+
     if (video->IsCGA())
     {
         u8 mode = state->cga_mode;
         u8 color = state->cga_color;
 
-        result.erase("memory");
-        result.erase("pipeline");
-        result.erase("attribute");
-        result.erase("dac");
         result["cga"] = {
             {"mode", Hex(mode, 2)},
             {"color", Hex(color, 2)},
@@ -2826,16 +2852,17 @@ json DebugAdapter::GetVGARegisters()
     Video* video = m_core->GetVideo();
     Video::Video_State* state = video->GetState();
 
-    if (video->IsCGA())
+    if (video->Uses6845())
     {
         const MC6845::MC6845_State* crtc = video->GetMC6845()->GetState();
+        bool hercules = video->IsHercules();
 
         return {
             {"card", k_video_cards[video->GetCard()].id},
             {"crtc6845", {{"index", Hex(crtc->index, 2)}, {"registers", VideoRegisterArray(crtc->registers,
                 MC6845_REGISTER_COUNT)}}},
-            {"mode", Hex(state->cga_mode, 2)},
-            {"color", Hex(state->cga_color, 2)}
+            {"mode", Hex(hercules ? state->hercules_mode : state->cga_mode, 2)},
+            {hercules ? "config" : "color", Hex(hercules ? state->hercules_config : state->cga_color, 2)}
         };
     }
 
@@ -2921,18 +2948,23 @@ json DebugAdapter::GetPalettes(const std::string& palette)
     if (palette != "all" && palette != "attribute" && palette != "dac")
         return {{"error", "palette must be all, attribute or dac"}};
 
-    if (video->IsCGA())
+    if (video->Uses6845())
     {
         json entries = json::array();
+        bool hercules = video->IsHercules();
 
-        for (int i = 0; i < 16; i++)
+        for (int i = 0; i < (hercules ? 4 : 16); i++)
         {
-            snprintf(color, sizeof(color), "#%06X", video->GetCGAColor(i) & 0xFFFFFF);
+            snprintf(color, sizeof(color), "#%06X", (hercules ? Video::GetHerculesColor(i) : video->GetCGAColor(i)) &
+                0xFFFFFF);
             entries.push_back({{"index", i}, {"rgb", color}});
         }
 
-        result["cga"] = entries;
-        result["color"] = Hex(state->cga_color, 2);
+        result[hercules ? "hercules" : "cga"] = entries;
+
+        if (!hercules)
+            result["color"] = Hex(state->cga_color, 2);
+
         return result;
     }
 
@@ -3230,8 +3262,8 @@ json DebugAdapter::GetTextScreen(bool attributes)
     Video* video = m_core->GetVideo();
     Video::Video_State* state = video->GetState();
 
-    if (video->IsCGA())
-        return GetCGATextScreen(attributes);
+    if (video->Uses6845())
+        return Get6845TextScreen(attributes);
 
     if (!state->running || !video->IsTextMode())
         return {{"error", "The VGA is not in a text mode"}};
@@ -3260,16 +3292,17 @@ json DebugAdapter::GetTextScreen(bool attributes)
     return build_text_screen(screen, attributes);
 }
 
-json DebugAdapter::GetCGATextScreen(bool attributes)
+json DebugAdapter::Get6845TextScreen(bool attributes)
 {
     Video* video = m_core->GetVideo();
     Video::Video_State* state = video->GetState();
     MC6845* mc6845 = video->GetMC6845();
 
-    if (!state->running || video->IsCGAGraphics())
-        return {{"error", "The CGA is not in a text mode"}};
+    if (!state->running || (video->IsHercules() ? video->IsHerculesGraphics() : video->IsCGAGraphics()))
+        return {{"error", "The video card is not in a text mode"}};
 
     const u8* vram = video->GetVRAM();
+    u32 mask = (video->IsHercules() ? k_video_hercules_text_size : VIDEO_CGA_VRAM_SIZE) - 1;
     u32 start = mc6845->GetStartAddress();
     u32 cursor = mc6845->GetCursorAddress();
     McpTextScreen screen;
@@ -3283,7 +3316,7 @@ json DebugAdapter::GetCGATextScreen(bool attributes)
     {
         for (int column = 0; column < screen.columns; column++)
         {
-            u32 offset = ((start + (u32)(row * screen.columns + column)) * 2) & (VIDEO_CGA_VRAM_SIZE - 1);
+            u32 offset = ((start + (u32)(row * screen.columns + column)) * 2) & mask;
             screen.cells.push_back((u16)(vram[offset] | (vram[offset + 1] << 8)));
         }
     }
