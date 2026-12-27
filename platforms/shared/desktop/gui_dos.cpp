@@ -103,13 +103,14 @@ void gui_dos_dialog_import_glide(const char* path)
         gui_notify(gui_NotificationError, NULL, "3dfx Voodoo driver not imported", message.c_str());
 }
 
-void gui_dos_remove_glide(void)
+void gui_dos_remove_glide(int model)
 {
-    if (emu_dos_remove_glide())
+    if (emu_dos_remove_glide(model))
         gui_notify(gui_NotificationInfo, ICON_MD_VIDEOGAME_ASSET, "3dfx Voodoo driver removed",
             "Games with the 3dfx Voodoo have no driver from the next game or reset. Your files aren't touched.");
     else
-        gui_notify(gui_NotificationError, NULL, "Unable to remove the 3dfx Voodoo driver", emu_dos_get_glide_path().c_str());
+        gui_notify(gui_NotificationError, NULL, "Unable to remove the 3dfx Voodoo driver",
+            emu_dos_get_glide_path(model).c_str());
 }
 
 static void menu_game(bool loading)

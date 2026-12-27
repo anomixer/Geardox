@@ -669,6 +669,14 @@ struct GDOX_Machine_Config
     u8 com_link[2];
 };
 
+enum GDOX_Voodoo_Model
+{
+    GDOX_VOODOO_NONE = 0,
+    GDOX_VOODOO_1,
+    GDOX_VOODOO_2,
+    GDOX_VOODOO_COUNT
+};
+
 enum GDOX_Network_Card
 {
     GDOX_NETWORK_CARD_NONE = 0,

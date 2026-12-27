@@ -25,6 +25,7 @@ static void process_machine_model(config_Operation operation, int* model);
 static void process_machine_value(config_Operation operation, const char* key, int* value, const int* values, int count);
 static void process_machine_ram(config_Operation operation, int* ram_mb);
 static void process_machine_fpu(config_Operation operation, int* fpu);
+static void process_machine_voodoo(config_Operation operation, int* voodoo);
 static void process_gamepad_choice(config_Operation operation, const char* section, const char* key, int* value,
     const GDOX_Gamepad_Info* infos, int count, int default_value);
 static void process_gamepad_target(config_Operation operation, const char* section, int input, int* target);
@@ -309,7 +310,7 @@ static inline void process(config_Operation operation)
         k_sound_card_dmas[1]);
     CONFIG_INT_RANGE("Machine", "MPU401", config_machine.mpu, GDOX_MPU_INTELLIGENT, 0, GDOX_MPU_MODE_COUNT - 1);
     CONFIG_BOOL("Machine", "GUS", config_machine.gus, false);
-    CONFIG_BOOL("Machine", "Voodoo", config_machine.voodoo, false);
+    process_machine_voodoo(operation, &config_machine.voodoo);
     CONFIG_BOOL("Machine", "VoodooThread", config_machine.voodoo_thread, true);
     CONFIG_INT_RANGE("Machine", "Video", config_machine.video_card, GDOX_MACHINE_AUTO, GDOX_MACHINE_AUTO,
         GDOX_VIDEO_CARD_COUNT - 1);
@@ -674,6 +675,19 @@ static void process_machine_fpu(config_Operation operation, int* fpu)
     std::string text = *fpu == 0 ? "none" : "80387";
     process_string(operation, "Machine", "FPU", &text, "80387", false);
     *fpu = text == "none" ? 0 : 1;
+}
+
+static void process_machine_voodoo(config_Operation operation, int* voodoo)
+{
+    std::string text = std::to_string(*voodoo);
+    int parsed = GDOX_VOODOO_NONE;
+    bool enabled = false;
+    process_string(operation, "Machine", "Voodoo", &text, "0", false);
+
+    if (!parse_int_string(text, &parsed) && parse_bool_string(text, &enabled))
+        parsed = enabled ? GDOX_VOODOO_1 : GDOX_VOODOO_NONE;
+
+    *voodoo = CLAMP(parsed, (int)GDOX_VOODOO_NONE, GDOX_VOODOO_COUNT - 1);
 }
 
 static void sync_shader_preset_parameter_defaults(void)

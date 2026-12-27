@@ -166,7 +166,8 @@ static void menu_boot(bool enabled)
     {
         const GDOX_Machine_Profile& profile = k_machine_profiles[emu_get_core()->GetPendingMachineConfig().model];
         bool pci = (profile.features & GDOX_MACHINE_FEATURE_PCI) != 0;
-        bool driver = !disk->VoodooProgramNeedsDriver() || (emu_dos_get_glide_name()[0] != 0);
+        int card = emu_game_get_machine()->voodoo == GDOX_VOODOO_2 ? GDOX_VOODOO_2 : GDOX_VOODOO_1;
+        bool driver = !disk->VoodooProgramNeedsDriver() || (emu_dos_get_glide_name(card)[0] != 0);
         std::string name = program_name(info.voodoo_exe);
         source = chosen ? emu_game_get_source("run", "program") : (int)Emu_Game_Source_User;
         pushed = gui_push_game_source_color(source);
@@ -185,7 +186,7 @@ static void menu_boot(bool enabled)
                 ImGui::Text("The 3dfx Voodoo needs a Pentium machine.");
             else if (!driver)
             {
-                ImGui::Text("%s needs the 3dfx Voodoo driver.", name.c_str());
+                ImGui::Text("%s needs the %s driver.", name.c_str(), card == GDOX_VOODOO_2 ? "3dfx Voodoo2" : "3dfx Voodoo");
                 ImGui::Text("Import it in Video > 3dfx Voodoo Driver.");
             }
             else

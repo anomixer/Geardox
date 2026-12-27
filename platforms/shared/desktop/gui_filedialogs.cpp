@@ -473,7 +473,7 @@ void gui_file_dialog_import_glide(void)
         return;
 
     static const SDL_DialogFileFilter filters[] = {
-        { "ZIP Files and GLIDE2X.OVL", "zip;ovl;ov_" },
+        { "3dfx Driver Packages and GLIDE2X.OVL", "zip;exe;ovl;ov_" },
         { "All Files", "*" }
     };
     show_open_file_dialog(FileDialog_ImportGlide, filters, 2);

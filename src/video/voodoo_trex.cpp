@@ -26,7 +26,11 @@ VoodooTrex::VoodooTrex()
 {
     memset(&m_state, 0, sizeof(m_state));
     memset(&m_texture, 0, sizeof(m_texture));
-    memset(m_dirty_pages, 0, sizeof(m_dirty_pages));
+    m_model = GDOX_VOODOO_1;
+    InitPointer(m_memory);
+    m_memory_size = 0;
+    m_pages = 0;
+    InitPointer(m_dirty_pages);
     m_texture_dirty = true;
     m_dirty_tracking = false;
     BuildLookups();
@@ -36,24 +40,29 @@ VoodooTrex::~VoodooTrex()
 {
 }
 
-void VoodooTrex::Init()
+void VoodooTrex::Init(int model, u8* memory, u8* dirty_pages)
 {
+    m_model = model;
+    m_memory = memory;
+    m_memory_size = model == GDOX_VOODOO_2 ? VOODOO2_TREX_MEMORY_SIZE : VOODOO_TREX_MEMORY_SIZE;
+    m_pages = m_memory_size >> 12;
+    m_dirty_pages = dirty_pages;
     Reset();
 }
 
 void VoodooTrex::Reset()
 {
     memset(&m_state, 0, sizeof(m_state));
+    memset(m_memory, 0, m_memory_size);
 
-    for (int i = 0; i < 256; i++)
-        m_lookup_palette[i] = 0xFF000000;
+    for (u32 i = 0; i < 256; i++)
+        WritePalette(i, 0);
 
     UpdateNCC(0);
     UpdateNCC(1);
     m_texture_dirty = true;
 
-    for (int i = 0; i < VOODOO_TREX_PAGES; i++)
-        m_dirty_pages[i] = 1;
+    memset(m_dirty_pages, 1, m_pages);
 }
 
 void VoodooTrex::BuildLookups()
@@ -150,7 +159,7 @@ void VoodooTrex::WriteRegister(int reg, u32 value)
             m_texture_dirty = true;
             break;
         case k_voodoo_tdetail:
-            m_state.tdetail = value & 0x1FFFF;
+            m_state.tdetail = value & (m_model == GDOX_VOODOO_2 ? 0x3FFFFF : 0x1FFFF);
             m_texture_dirty = true;
             break;
         case k_voodoo_tex_base_addr:
@@ -163,6 +172,7 @@ void VoodooTrex::WriteRegister(int reg, u32 value)
         case k_voodoo_trex_init0:
         case k_voodoo_trex_init1:
             m_state.trex_init[reg - k_voodoo_trex_init0] = value;
+            m_texture_dirty = true;
             break;
         default:
             if ((reg >= k_voodoo_ncc_table0) && (reg <= k_voodoo_ncc_table_end))
@@ -173,8 +183,7 @@ void VoodooTrex::WriteRegister(int reg, u32 value)
                 if ((table == 0) && (word >= 4) && ((value & 0x80000000) != 0))
                 {
                     u32 index = ((value >> 23) & 0xFE) | (u32)(word & 0x01);
-                    m_state.palette[index] = value & 0x00FFFFFF;
-                    m_lookup_palette[index] = 0xFF000000 | m_state.palette[index];
+                    WritePalette(index, value & 0x00FFFFFF);
                     break;
                 }
 
@@ -183,6 +192,41 @@ void VoodooTrex::WriteRegister(int reg, u32 value)
             }
             break;
     }
+}
+
+void VoodooTrex::WritePalette(u32 index, u32 value)
+{
+    m_state.palette[index] = value;
+    m_lookup_palette[index] = 0xFF000000 | value;
+    m_lookup_palette_alpha[index] = pack_argb(expand_6(value >> 18), expand_6((value >> 12) & 0x3F),
+        expand_6((value >> 6) & 0x3F), expand_6(value & 0x3F));
+}
+
+u32 VoodooTrex::GetConfigOutput() const
+{
+    if (m_model != GDOX_VOODOO_2)
+        return 0x11;
+
+    switch ((m_state.trex_init[1] >> k_voodoo_config_select_shift) & 0x07)
+    {
+        case 0:
+            return k_voodoo2_config_chain;
+        case 5:
+            return k_voodoo2_config_revision;
+        default:
+            return 0;
+    }
+}
+
+u8 VoodooTrex::GetCombineForm(u32 field, bool alpha, bool trilinear)
+{
+    if (((field & 0x1C3) == 0x041) || (alpha && ((field & 0x103) == 0x001) && ((field & 0xC0) != 0)))
+        return k_voodoo_trex_local;
+
+    if (trilinear)
+        return k_voodoo_trex_general;
+
+    return field == 0x000 ? k_voodoo_trex_other : field == 0x024 ? k_voodoo_trex_modulate : k_voodoo_trex_general;
 }
 
 void VoodooTrex::UpdateNCC(int table)
@@ -260,6 +304,9 @@ void VoodooTrex::UpdateTexture()
         case 14:
             m_texture.lookup = m_lookup_palette;
             break;
+        case 6:
+            m_texture.lookup = m_model == GDOX_VOODOO_2 ? m_lookup_palette_alpha : m_lookup_zero;
+            break;
         case 10:
             m_texture.lookup = m_lookup_565;
             break;
@@ -275,7 +322,11 @@ void VoodooTrex::UpdateTexture()
     }
 
     u32 shift = format >= 8 ? 1 : 0;
-    u32 mask = VOODOO_TREX_MEMORY_SIZE - 1;
+    u32 mask = m_memory_size - 1;
+
+    if ((m_model == GDOX_VOODOO_2) && ((m_state.trex_init[0] & k_voodoo2_trex_second_ras) == 0))
+        mask >>= 1;
+
     u32 base = m_state.tex_base[0] << 3;
 
     m_texture.lod_offset[0] = base & mask;
@@ -311,12 +362,19 @@ void VoodooTrex::UpdateTexture()
 
     m_texture.replace = ((mode & 0x001C3000) == 0x00041000) && ((mode & 0x20600000) == 0x00200000) &&
         ((mode & 0x18000000) != 0);
-    m_texture.dynamic_lookup = (format == 1) || (format == 5) || (format == 9) || (format == 14);
+    m_texture.dynamic_lookup = (format == 1) || (format == 5) || (format == 9) || (format == 14) ||
+        ((format == 6) && (m_model == GDOX_VOODOO_2));
 
     u32 detail = m_state.tdetail;
     m_texture.detail_max = (s32)(detail & 0xFF);
     m_texture.detail_bias = (s32)(s8)(((detail >> 8) & 0x3F) << 2) * 64;
     m_texture.detail_scale = (s32)((detail >> 14) & 0x07);
+
+    bool trilinear = (mode & 0x40000000) != 0;
+    m_texture.rgb_form = GetCombineForm((mode >> 12) & 0x1FF, false, trilinear);
+    m_texture.alpha_form = GetCombineForm((mode >> 21) & 0x1FF, true, trilinear);
+    m_texture.split_filter = (detail & 0x200000) != 0 ? ((detail >> 17) & 0x0F) | 0x10 : 0;
+    m_texture.zero_fraction = (tlod & 0x800000) != 0;
 }
 
 u32 VoodooTrex::DecodeTextureWrite(u32 offset, u32& value, u32& start, bool& wide)
@@ -348,14 +406,14 @@ u32 VoodooTrex::DecodeTextureWrite(u32 offset, u32& value, u32& start, bool& wid
 void VoodooTrex::SetDirtyTracking(bool enabled)
 {
     if (enabled && !m_dirty_tracking)
-        memset(m_dirty_pages, 1, sizeof(m_dirty_pages));
+        memset(m_dirty_pages, 1, m_pages);
 
     m_dirty_tracking = enabled;
 }
 
 void VoodooTrex::ClearDirtyPages()
 {
-    memset(m_dirty_pages, 0, sizeof(m_dirty_pages));
+    memset(m_dirty_pages, 0, m_pages);
 }
 
 void VoodooTrex::SaveState(std::ostream& stream)
@@ -389,22 +447,19 @@ void VoodooTrex::Serialize(StateSerializer& serializer)
     G_SERIALIZE(serializer, m_state.dsdy);
     G_SERIALIZE(serializer, m_state.dtdy);
     G_SERIALIZE(serializer, m_state.dwdy);
-    G_SERIALIZE_ARRAY(serializer, m_state.memory, VOODOO_TREX_MEMORY_SIZE);
+    G_SERIALIZE_ARRAY(serializer, m_memory, m_memory_size);
 }
 
 void VoodooTrex::SanitizeState()
 {
     m_state.tlod &= 0x0FFFFFFF;
-    m_state.tdetail &= 0x1FFFF;
+    m_state.tdetail &= m_model == GDOX_VOODOO_2 ? 0x3FFFFF : 0x1FFFF;
 
     for (int i = 0; i < 4; i++)
         m_state.tex_base[i] &= 0x7FFFF;
 
-    for (int i = 0; i < 256; i++)
-    {
-        m_state.palette[i] &= 0x00FFFFFF;
-        m_lookup_palette[i] = 0xFF000000 | m_state.palette[i];
-    }
+    for (u32 i = 0; i < 256; i++)
+        WritePalette(i, m_state.palette[i] & 0x00FFFFFF);
 
     UpdateNCC(0);
     UpdateNCC(1);

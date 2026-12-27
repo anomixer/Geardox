@@ -85,6 +85,7 @@ static bool cdrom_loaded = false;
 static GameDisk_Found current_found;
 static std::vector<std::pair<std::string, std::string> > game_keys;
 static const char k_empty_overrides[] = "[geardox]\nversion = 1\n";
+static const char* const k_voodoos[GDOX_VOODOO_COUNT] = { "off", "on", "voodoo2" };
 static const char* const k_game_keys[][2] = {
     { "machine", "model" }, { "machine", "cpu_mhz" }, { "machine", "turbo" }, { "machine", "ram_mb" },
     { "machine", "fpu" }, { "machine", "floppy_a_type" }, { "machine", "floppy_b_type" },
@@ -133,8 +134,8 @@ bool emu_game_open(const GameDisk_Found& found, int game_target, int program)
 
     if (!disk.Open(found, emu_get_save_folder(Save_Folder_Games, NULL).c_str(), config_temp_path, true,
         config_game.write_back == 0, emu_dos_get_msdos_path().c_str(), emu_dos_get_ultrasnd_path().c_str(),
-        emu_dos_get_glide_path().c_str(), emu_get_save_folder(Save_Folder_Disks, NULL).c_str(),
-        emu_dev_get_session().no_write_back))
+        emu_dos_get_glide_path(GDOX_VOODOO_1).c_str(), emu_get_save_folder(Save_Folder_Disks, NULL).c_str(),
+        emu_dev_get_session().no_write_back, emu_dos_get_glide_path(GDOX_VOODOO_2).c_str()))
     {
         error_text = disk.GetError();
         disk.Close();
@@ -643,7 +644,7 @@ void emu_game_apply_machine(void)
         overrides.Set("sound", "gus", m.gus ? "on" : "off");
 
     if (m.voodoo != b.voodoo)
-        overrides.Set("machine", "voodoo", m.voodoo ? "on" : "off");
+        overrides.Set("machine", "voodoo", k_voodoos[m.voodoo]);
 
     if (m.prefetch != b.prefetch)
         overrides.Set("machine", "prefetch", m.prefetch ? "on" : "off");
@@ -1081,7 +1082,7 @@ bool emu_game_save_image_descriptor(const char* image, std::string* path, std::s
     out.Set("game", "name", disk.GetName());
     out.Set("game", "source", path_filename(image).c_str());
     out.Set("machine", "ram_mb", std::to_string(machine.ram_size / (1024 * 1024)).c_str());
-    out.Set("machine", "voodoo", machine.voodoo ? "on" : "off");
+    out.Set("machine", "voodoo", k_voodoos[machine.voodoo]);
     out.Set("machine", "prefetch", machine.prefetch ? "on" : "off");
     out.Set("sound", "card", k_sound_cards[machine.sound_card].id);
     out.Set("sound", "irq", std::to_string(machine.sound_irq).c_str());
@@ -1541,7 +1542,7 @@ void emu_game_config_to_settings(const config_Machine& machine, GDOX_Machine_Set
     settings->mpu = machine.mpu;
     settings->gus = machine.gus ? 1 : 0;
     settings->video_card = machine.video_card;
-    settings->voodoo = machine.voodoo ? 1 : 0;
+    settings->voodoo = machine.voodoo;
     settings->prefetch = machine.prefetch ? 1 : 0;
     settings->mouse = machine.mouse;
     settings->cdrom = machine.cdrom;
@@ -1571,7 +1572,7 @@ static void overlay_settings(config_Machine* machine, const GDOX_Machine_Setting
     machine->mpu = game.mpu >= 0 ? game.mpu : machine->mpu;
     machine->gus = game.gus >= 0 ? game.gus != 0 : machine->gus;
     machine->video_card = game.video_card >= 0 ? game.video_card : machine->video_card;
-    machine->voodoo = game.voodoo >= 0 ? game.voodoo != 0 : machine->voodoo;
+    machine->voodoo = game.voodoo >= 0 ? game.voodoo : machine->voodoo;
     machine->prefetch = game.prefetch >= 0 ? game.prefetch != 0 : machine->prefetch;
     machine->mouse = game.mouse >= 0 ? game.mouse : machine->mouse;
     machine->cdrom = game.cdrom >= 0 ? game.cdrom : machine->cdrom;
@@ -1620,7 +1621,10 @@ static void update_machines(void)
     GameDisk::GetGameSettings(stripped, user, &without, disk.GetSystem());
     base_machine = config_machine;
     overlay_settings(&base_machine, without);
-    base_machine.voodoo = base_machine.voodoo || disk.IsVoodooChosen();
+
+    if ((base_machine.voodoo == GDOX_VOODOO_NONE) && disk.IsVoodooChosen())
+        base_machine.voodoo = GDOX_VOODOO_1;
+
     game_joystick = disk.GetDescriptor().GetInfo().joystick;
     base_joystick = stripped.GetInfo().joystick;
     game_cga_output = disk.GetDescriptor().GetInfo().cga_output;

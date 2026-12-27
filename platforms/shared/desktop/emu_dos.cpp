@@ -32,7 +32,7 @@ static bool msdos_checked = false;
 static std::string ultrasnd_name;
 static int ultrasnd_patches = 0;
 static bool ultrasnd_checked = false;
-static std::string glide_name;
+static std::string glide_names[GDOX_VOODOO_COUNT];
 static bool glide_checked = false;
 
 std::string emu_dos_get_msdos_path(void)
@@ -159,46 +159,65 @@ bool emu_dos_remove_ultrasnd(void)
     return removed;
 }
 
-std::string emu_dos_get_glide_path(void)
+std::string emu_dos_get_glide_path(int model)
 {
     char path[GDOX_MAX_PATH];
-    join_path(config_system_path, k_glide_import_file, path, sizeof(path));
+    join_path(config_system_path, k_glide_import_files[model], path, sizeof(path));
     return path;
 }
 
-const char* emu_dos_get_glide_name(void)
+const char* emu_dos_get_glide_name(int model)
 {
     if (!glide_checked)
     {
-        std::string data;
         glide_checked = true;
-        glide_name.clear();
-        GlideImport::Load(emu_dos_get_glide_path().c_str(), &data, &glide_name);
+
+        for (int i = GDOX_VOODOO_1; i < GDOX_VOODOO_COUNT; i++)
+        {
+            std::string data;
+            glide_names[i].clear();
+            GlideImport::Load(emu_dos_get_glide_path(i).c_str(), i, &data, &glide_names[i]);
+        }
     }
 
-    return glide_name.c_str();
+    return glide_names[model].c_str();
 }
 
 bool emu_dos_import_glide(const char* path, std::string* message)
 {
-    GlideImport import;
+    bool imported = false;
     message->clear();
     MediaFile::MakeDirectories(config_system_path);
 
-    if (import.Import(path, emu_dos_get_glide_path().c_str()) != GLIDE_IMPORT_DONE)
+    for (int i = GDOX_VOODOO_1; i < GDOX_VOODOO_COUNT; i++)
     {
-        *message = import.GetError();
-        return false;
+        GlideImport import;
+
+        if ((import.Find(path, i) != GLIDE_IMPORT_DONE) || ((i != GDOX_VOODOO_1) && (import.GetModel() != i)))
+        {
+            if (message->empty())
+                *message = import.GetError();
+
+            continue;
+        }
+
+        if (import.Write(emu_dos_get_glide_path(i).c_str()) != GLIDE_IMPORT_DONE)
+        {
+            *message = import.GetError();
+            return false;
+        }
+
+        *message = imported ? *message + "\n" + import.GetMessage() : std::string(import.GetMessage());
+        imported = true;
+        glide_checked = false;
     }
 
-    glide_checked = false;
-    *message = import.GetMessage();
-    return true;
+    return imported;
 }
 
-bool emu_dos_remove_glide(void)
+bool emu_dos_remove_glide(int model)
 {
-    bool removed = MediaFile::RemoveFile(emu_dos_get_glide_path().c_str());
+    bool removed = MediaFile::RemoveFile(emu_dos_get_glide_path(model).c_str());
     glide_checked = false;
     return removed;
 }

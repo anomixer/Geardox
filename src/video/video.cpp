@@ -185,26 +185,29 @@ void Video::Init(PIC* pic, Scheduler* scheduler, Memory* memory)
     m_mc6845->Init();
 
     if (IsValidPointer(m_voodoo))
-        m_voodoo->Init(this, scheduler, memory);
+        m_voodoo->Init(this, scheduler, memory, pic);
 
     Reset();
 }
 
-void Video::SetVoodoo(bool enabled)
+void Video::SetVoodoo(int model)
 {
-    m_voodoo_enabled = enabled;
+    m_voodoo_enabled = model != GDOX_VOODOO_NONE;
 
-    if (!enabled)
+    if (IsValidPointer(m_voodoo) && (m_voodoo->GetModel() != model))
     {
+        m_voodoo->SetEnabled(false);
         SafeDelete(m_voodoo);
-        return;
     }
+
+    if (!m_voodoo_enabled)
+        return;
 
     if (!IsValidPointer(m_voodoo))
     {
-        m_voodoo = new Voodoo();
+        m_voodoo = new Voodoo(model);
         m_voodoo->SetTraceLogger(m_trace_logger);
-        m_voodoo->Init(this, m_scheduler, m_memory);
+        m_voodoo->Init(this, m_scheduler, m_memory, m_pic);
         m_voodoo->SetThreaded(m_voodoo_threaded);
     }
 

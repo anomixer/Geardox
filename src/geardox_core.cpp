@@ -2718,7 +2718,8 @@ void GeardoxCore::SanitizeMachineConfig(GDOX_Machine_Config& config)
     config.sound_dma = config.sound_dma == k_sound_card_dmas[1] ? k_sound_card_dmas[1] : k_sound_card_dmas[0];
     config.mpu = config.mpu < GDOX_MPU_MODE_COUNT ? config.mpu : (u8)GDOX_MPU_INTELLIGENT;
     config.gus = config.gus != 0 ? 1 : 0;
-    config.voodoo = (config.voodoo != 0) && ((profile.features & GDOX_MACHINE_FEATURE_PCI) != 0) ? 1 : 0;
+    config.voodoo = config.voodoo < GDOX_VOODOO_COUNT ? config.voodoo : (u8)GDOX_VOODOO_1;
+    config.voodoo = (profile.features & GDOX_MACHINE_FEATURE_PCI) != 0 ? config.voodoo : (u8)GDOX_VOODOO_NONE;
     config.prefetch = (config.prefetch != 0) && (k_machine_cpus[profile.cpu].family < 5) ? 1 : 0;
     config.mouse = config.mouse < GDOX_MOUSE_TYPE_COUNT ? config.mouse : (u8)GDOX_MOUSE_PS2;
     config.cdrom = config.cdrom < GDOX_CDROM_POSITION_COUNT ? config.cdrom : (u8)GDOX_CDROM_SECONDARY_MASTER;
@@ -3031,7 +3032,7 @@ void GeardoxCore::ResolveMachineConfig()
     config.mpu = (mpu >= 0) && (mpu < GDOX_MPU_MODE_COUNT) ? (u8)mpu : (u8)GDOX_MPU_INTELLIGENT;
     config.gus = pick_setting(game.gus, user.gus, -1, &source) > 0 ? 1 : 0;
     int voodoo = pick_setting(game.voodoo, user.voodoo, -1, &source);
-    config.voodoo = voodoo > 0 ? 1 : 0;
+    config.voodoo = voodoo > 0 ? (u8)MIN(voodoo, GDOX_VOODOO_COUNT - 1) : (u8)GDOX_VOODOO_NONE;
     config.prefetch = pick_setting(game.prefetch, user.prefetch, -1, &source) > 0 ? 1 : 0;
     config.mouse = (mouse >= 0) && (mouse < GDOX_MOUSE_TYPE_COUNT) ? (u8)mouse : (u8)GDOX_MOUSE_PS2;
     config.cdrom = (cdrom >= 0) && (cdrom < GDOX_CDROM_POSITION_COUNT) ? (u8)cdrom : (u8)GDOX_CDROM_SECONDARY_MASTER;
@@ -3199,7 +3200,7 @@ void GeardoxCore::ApplyMachineConfig()
     if (IsValidPointer(m_video))
     {
         m_video->SetCard(m_machine_config.video_card);
-        m_video->SetVoodoo(m_machine_config.voodoo != 0);
+        m_video->SetVoodoo(m_machine_config.voodoo);
     }
 
     if (IsValidPointer(m_pci_bus))

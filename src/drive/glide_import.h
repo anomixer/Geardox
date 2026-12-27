@@ -35,16 +35,20 @@ class GlideImport
 public:
     GlideImport();
     ~GlideImport();
-    GlideImport_Result Import(const char* source, const char* destination);
-    GlideImport_Result Find(const char* source);
+    GlideImport_Result Find(const char* source, int model = GDOX_VOODOO_NONE);
     GlideImport_Result Write(const char* destination);
     bool IsImported(const char* path) const;
+    int GetModel() const;
     const char* GetError() const;
     const char* GetMessage() const;
     static bool IsOverlay(const std::string& data);
     static bool IsStub(const std::string& data);
     static bool ImportsOverlay(const std::string& data);
-    static bool Load(const char* path, std::string* data, std::string* name);
+    static int GetModel(const std::string& data);
+    static bool IsOverlayFor(const std::string& data, int model);
+    static bool IsUnusableOnVoodoo1(const std::string& data);
+    static bool IsUnusableOnVoodoo2(const std::string& data);
+    static bool Load(const char* path, int model, std::string* data, std::string* name);
     static const char* GetName(const std::string& data);
 
 private:
@@ -56,9 +60,11 @@ private:
     std::string m_overlay;
     std::string m_message;
     std::string m_error;
+    int m_model;
     bool m_stub;
+    bool m_other;
 };
 
-static const char k_glide_import_file[] = "GLIDE2X.OVL";
+static const char* const k_glide_import_files[GDOX_VOODOO_COUNT] = { "", "GLIDE2X.OVL", "VOODOO2.OVL" };
 
 #endif /* GLIDE_IMPORT_H */

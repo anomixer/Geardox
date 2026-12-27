@@ -83,6 +83,9 @@ static void draw_voodoo_counter_value(Voodoo* voodoo, int index);
 static void draw_voodoo_triangle_value(Voodoo* voodoo, int index);
 static void draw_voodoo_fbi_value(Voodoo* voodoo, int index);
 static void draw_voodoo_trex_value(Voodoo* voodoo, int index);
+static void draw_voodoo2_value(Voodoo* voodoo, int index);
+static void draw_voodoo2_trex_value(Voodoo* voodoo, int index);
+static void draw_trex_value(const VoodooTrex::VoodooTrex_State* trex, int index);
 
 static const char* const k_voodoo_functions[8] = { "NEVER", "<", "==", "<=", ">", "!=", ">=", "ALWAYS" };
 static const char* const k_voodoo_formats[16] = { "RGB332", "YIQ422", "A8", "I8", "AI44", "P8", "RSVD6", "RSVD7",
@@ -1377,10 +1380,15 @@ void gui_debug_window_voodoo(void)
     };
     static const char* const k_counters[5] = { "PIXELS IN", "PIXELS OUT", "Z FAIL", "CHROMA FAIL", "A FAIL" };
     static const char* const k_triangle[5] = { "VERTEX A", "VERTEX B", "VERTEX C", "W START", "RGBA START" };
+    static const char* const k_voodoo2[18] =
+    {
+        "fbiInit5", "fbiInit6", "fbiInit7", "CMDFIFO", "READ", "DEPTH", "HOLES", "PACKET", "WORDS", "intrCtrl", "IRQ",
+        "SWAP HIST", "sSetupMode", "TRIANGLES", "AUX BUFFER", "bltCommand", "bltDstXY", "bltSize"
+    };
 
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(180, 120), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(583, 447), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(583, 583), ImGuiCond_FirstUseEver);
     ImGui::Begin("Voodoo", &config_debug.show_voodoo);
 
     ImGui::PushFont(gui_default_font);
@@ -1396,6 +1404,13 @@ void gui_debug_window_voodoo(void)
     draw_voodoo_grid("##voodoo_counters", k_counters, 5, 3, k_widths, voodoo, draw_voodoo_counter_value);
     ImGui::NewLine(); ImGui::TextColored(cyan, "LAST TRIANGLE"); ImGui::Separator();
     draw_voodoo_grid("##voodoo_triangle", k_triangle, 5, 2, k_triangle_widths, voodoo, draw_voodoo_triangle_value);
+    ImGui::EndDisabled();
+
+    Voodoo* voodoo2 = IsValidPointer(voodoo) && (voodoo->GetModel() == GDOX_VOODOO_2) ? voodoo : NULL;
+
+    ImGui::BeginDisabled(!IsValidPointer(voodoo2));
+    ImGui::NewLine(); ImGui::TextColored(cyan, "VOODOO2"); ImGui::Separator();
+    draw_voodoo_grid("##voodoo2", k_voodoo2, 18, 3, k_widths, voodoo2, draw_voodoo2_value);
     ImGui::EndDisabled();
 
     ImGui::PopFont();
@@ -1415,7 +1430,7 @@ void gui_debug_window_voodoo_pipeline(void)
 
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(194, 134), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(456, 362), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(456, 465), ImGuiCond_FirstUseEver);
     ImGui::Begin("Voodoo Pipeline", &config_debug.show_voodoo_pipeline);
 
     ImGui::PushFont(gui_default_font);
@@ -1427,6 +1442,13 @@ void gui_debug_window_voodoo_pipeline(void)
     draw_voodoo_grid("##voodoo_fbi", k_fbi, 10, 1, k_widths, voodoo, draw_voodoo_fbi_value);
     ImGui::NewLine(); ImGui::TextColored(cyan, "TREX"); ImGui::Separator();
     draw_voodoo_grid("##voodoo_trex", k_trex, 5, 1, k_widths, voodoo, draw_voodoo_trex_value);
+    ImGui::EndDisabled();
+
+    Voodoo* voodoo2 = IsValidPointer(voodoo) && (voodoo->GetModel() == GDOX_VOODOO_2) ? voodoo : NULL;
+
+    ImGui::BeginDisabled(!IsValidPointer(voodoo2));
+    ImGui::NewLine(); ImGui::TextColored(cyan, "TREX 1"); ImGui::Separator();
+    draw_voodoo_grid("##voodoo2_trex", k_trex, 5, 1, k_widths, voodoo2, draw_voodoo2_trex_value);
     ImGui::EndDisabled();
 
     ImGui::PopFont();
@@ -1730,9 +1752,67 @@ static void draw_voodoo_fbi_value(Voodoo* voodoo, int index)
     }
 }
 
+static void draw_voodoo2_value(Voodoo* voodoo, int index)
+{
+    static const int k_registers[18] =
+    {
+        k_voodoo_fbi_init5, k_voodoo_fbi_init6, k_voodoo_fbi_init7, -1, k_voodoo_cmd_fifo_read, -1, -1, -1, -1,
+        k_voodoo_intr_ctrl, -1, -1, k_voodoo_setup_mode, -1, -1, k_voodoo_blt_command, k_voodoo_blt_dst_xy,
+        k_voodoo_blt_size
+    };
+    const u32* regs = voodoo->GetState()->regs;
+    const Voodoo::Voodoo_Extended* extended = voodoo->GetExtended();
+
+    switch (index)
+    {
+        case 3:
+            draw_flag(voodoo->IsCommandFifo());
+            break;
+        case 5:
+            ImGui::TextColored(white, "%u", regs[k_voodoo_cmd_fifo_depth]);
+            break;
+        case 6:
+            ImGui::TextColored(white, "%u", regs[k_voodoo_cmd_fifo_holes]);
+            break;
+        case 7:
+            if (extended->packet.type == k_voodoo_packet_none)
+                ImGui::TextColored(gray, "NONE");
+            else
+                ImGui::TextColored(yellow, "TYPE %u", extended->packet.type);
+            break;
+        case 8:
+            ImGui::TextColored(white, "%u", extended->packet.remaining);
+            break;
+        case 10:
+            ImGui::TextColored(extended->interrupt_active ? green : gray, "INTA#");
+            break;
+        case 11:
+            ImGui::TextColored(white, "$%08X", extended->swap_history);
+            break;
+        case 13:
+            ImGui::TextColored(white, "%u", extended->triangles_out);
+            break;
+        case 14:
+            ImGui::TextColored(white, "%d", voodoo->GetAuxBuffer());
+            break;
+        default:
+            ImGui::TextColored(white, "$%08X", regs[k_registers[index]]);
+            break;
+    }
+}
+
 static void draw_voodoo_trex_value(Voodoo* voodoo, int index)
 {
-    const VoodooTrex::VoodooTrex_State* trex = voodoo->GetTrex()->GetState();
+    draw_trex_value(voodoo->GetTrex()->GetState(), index);
+}
+
+static void draw_voodoo2_trex_value(Voodoo* voodoo, int index)
+{
+    draw_trex_value(voodoo->GetTrex(1)->GetState(), index);
+}
+
+static void draw_trex_value(const VoodooTrex::VoodooTrex_State* trex, int index)
+{
     u32 mode = trex->texture_mode;
     float space = ImGui::CalcTextSize(" ").x;
 

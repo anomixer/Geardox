@@ -23,25 +23,37 @@
 #include "voodoo_trex.h"
 #include "video.h"
 #include "../system/memory.h"
+#include "../system/pic.h"
 #include "../system/scheduler.h"
 #include "../common/state_serializer.h"
 #include "../common/trace_logger.h"
 
 static const int k_voodoo_param_index[5] = { 0, 1, 2, 4, 3 };
+static const u64 k_voodoo_state_limit = (u64)GDOX_MACHINE_CLOCK_RATE * 3600;
 
 static INLINE u32 swap_bytes(u32 value)
 {
     return ((value >> 24) & 0xFF) | ((value >> 8) & 0xFF00) | ((value << 8) & 0xFF0000) | (value << 24);
 }
 
-Voodoo::Voodoo()
+Voodoo::Voodoo(int model)
 {
+    bool extended = model == GDOX_VOODOO_2;
+
     InitPointer(m_video);
     InitPointer(m_scheduler);
     InitPointer(m_memory);
+    InitPointer(m_pic);
+    m_model = model;
+    m_frame_buffer_pixels = extended ? VOODOO2_FB_PIXELS : VOODOO_FB_PIXELS;
+    m_frame_buffer = new u16[m_frame_buffer_pixels];
+    m_texture_memory = new u8[extended ? VOODOO2_TEXTURE_SIZE : VOODOO_TREX_MEMORY_SIZE];
     m_trace_logger = TraceLogger::GetDisabled();
     m_dac = new VoodooDac();
-    m_trex = new VoodooTrex();
+
+    for (int i = 0; i < VOODOO2_TREX_UNITS; i++)
+        m_trex[i] = i < GetTrexCount() ? new VoodooTrex() : NULL;
+
     m_raster = new VoodooRaster();
     m_enabled = false;
     m_thread_requested = false;
@@ -50,6 +62,15 @@ Voodoo::Voodoo()
     m_fbi_ratio = 0;
     m_fbi_clock = 0;
     m_dirty_tracking = false;
+    m_dual_texture = false;
+    m_fifo_check = 0;
+    m_packet_value_count = 0;
+    m_interrupt_clocks = GDOX_NO_EVENT;
+    m_interrupt_line = -1;
+    memset(m_frame_buffer, 0, GetFrameBufferSize());
+    memset(&m_extended, 0, sizeof(m_extended));
+    memset(m_packet_values, 0, sizeof(m_packet_values));
+    memset(m_texture_pages, 0, sizeof(m_texture_pages));
     memset(&m_state, 0, sizeof(m_state));
     memset(&m_video_timing, 0, sizeof(m_video_timing));
     memset(&m_pipeline, 0, sizeof(m_pipeline));
@@ -66,6 +87,10 @@ Voodoo::Voodoo()
             flags = k_voodoo_reg_fbi | k_voodoo_reg_fifo;
         else if ((reg >= k_voodoo_texture_mode) && (reg <= k_voodoo_ncc_table_end))
             flags = k_voodoo_reg_trex | k_voodoo_reg_fifo;
+        else if (extended && ((reg == k_voodoo_clut_data) ||
+            ((reg >= k_voodoo_setup_mode) && (reg <= k_voodoo_setup_begin)) ||
+            ((reg >= k_voodoo_blt_src_base) && (reg <= k_voodoo_blt_data))))
+            flags = k_voodoo_reg_fbi | k_voodoo_reg_fifo;
 
         if (param && ((reg & 0x07) >= 5))
             flags = k_voodoo_reg_trex | k_voodoo_reg_fifo | ((reg & 0x07) == 7 ? k_voodoo_reg_fbi : 0);
@@ -86,18 +111,28 @@ Voodoo::Voodoo()
 Voodoo::~Voodoo()
 {
     SafeDelete(m_raster);
-    SafeDelete(m_trex);
+
+    for (int i = 0; i < VOODOO2_TREX_UNITS; i++)
+        SafeDelete(m_trex[i]);
+
     SafeDelete(m_dac);
+    SafeDeleteArray(m_texture_memory);
+    SafeDeleteArray(m_frame_buffer);
 }
 
-void Voodoo::Init(Video* video, Scheduler* scheduler, Memory* memory)
+void Voodoo::Init(Video* video, Scheduler* scheduler, Memory* memory, PIC* pic)
 {
     m_video = video;
     m_scheduler = scheduler;
     m_memory = memory;
+    m_pic = pic;
     m_dac->Init();
-    m_trex->Init();
-    m_raster->Init(m_state.fb, VOODOO_FB_PIXELS, m_trex->GetMemory(), m_trex->GetDirtyPages(), m_state.counters,
+
+    for (int i = 0; i < GetTrexCount(); i++)
+        m_trex[i]->Init(m_model, m_texture_memory + i * VOODOO2_TREX_MEMORY_SIZE,
+            m_texture_pages + i * (VOODOO2_TREX_MEMORY_SIZE >> 12));
+
+    m_raster->Init(m_model, m_frame_buffer, m_frame_buffer_pixels, m_texture_memory, m_texture_pages, m_state.counters,
         m_dirty_pages);
 }
 
@@ -111,7 +146,11 @@ void Voodoo::SetEnabled(bool enabled)
     m_enabled = enabled;
 
     if (!enabled)
+    {
         m_event_clocks = GDOX_NO_EVENT;
+        m_interrupt_clocks = GDOX_NO_EVENT;
+        UpdateInterrupt();
+    }
 
     UpdateThread();
 }
@@ -147,6 +186,8 @@ void Voodoo::Reset()
 {
     m_raster->Sync();
     memset(&m_state, 0, sizeof(m_state));
+    memset(&m_extended, 0, sizeof(m_extended));
+    memset(m_frame_buffer, 0, GetFrameBufferSize());
     m_state.pci_base = k_voodoo_base_mask;
     m_state.pci_line = 0x05;
     m_state.front_buffer = 0;
@@ -159,12 +200,26 @@ void Voodoo::Reset()
     m_state.regs[k_voodoo_fbi_init3] = 0x001E4000 | k_voodoo_init3_strap_values;
     m_state.regs[k_voodoo_fbi_init4] = 0x00000001;
 
+    if (m_model == GDOX_VOODOO_2)
+    {
+        m_state.init_enable = k_voodoo2_enable_revision;
+        m_state.regs[k_voodoo_fbi_init5] = k_voodoo2_init5_strap_values;
+        m_state.regs[k_voodoo_fbi_init7] = k_voodoo2_init7_strap_values;
+        ResetFifo();
+        UpdateInterrupt();
+    }
+
+    m_interrupt_clocks = GDOX_NO_EVENT;
+
     for (int i = 0; i < 32; i++)
         m_state.clut[i] = expand_5((u32)i) * 0x010101;
 
     m_state.clut[32] = 0x00FFFFFF;
     m_dac->Reset();
-    m_trex->Reset();
+
+    for (int i = 0; i < GetTrexCount(); i++)
+        m_trex[i]->Reset();
+
     m_raster->Reload();
     memset(m_dirty_pages, 1, sizeof(m_dirty_pages));
     m_pipeline_dirty = true;
@@ -185,11 +240,15 @@ u64 Voodoo::GetAccessClocks()
 
 void Voodoo::Synchronize(u64 clocks)
 {
-    while (m_event_clocks <= clocks)
+    while (GetEventClocks() <= clocks)
     {
-        u64 retrace = m_event_clocks;
-        RunQueue(retrace);
-        Retrace(retrace);
+        u64 event = GetEventClocks();
+        RunQueue(event);
+
+        if (m_interrupt_clocks <= event)
+            ScheduleInterrupts(event);
+        else
+            Retrace(event);
     }
 
     RunQueue(clocks);
@@ -220,15 +279,51 @@ void Voodoo::Drain()
     m_raster->Sync();
 }
 
+void Voodoo::WaitIdle(u64 clocks, u32 limit)
+{
+    u64 time = clocks;
+    RunQueue(time);
+
+    while (!m_extended.interrupt_waiting)
+    {
+        bool idle = !m_state.swap_waiting && (m_state.queue_count == 0) && (m_state.busy_clocks <= time) &&
+            (!IsCommandFifo() || (m_state.regs[k_voodoo_cmd_fifo_depth] == 0));
+
+        if (idle || ((limit > 0) && (m_state.queue_count <= limit)))
+            break;
+
+        if (m_state.swap_waiting && (m_event_clocks == GDOX_NO_EVENT))
+        {
+            m_state.swap_waiting = false;
+            ApplySwap();
+            continue;
+        }
+
+        time = MAX(time, m_state.swap_waiting ? m_event_clocks : m_state.busy_clocks);
+        Synchronize(time);
+    }
+
+    GDOX_Bus_Access_Context* context = m_memory->GetAccessContext();
+
+    if (IsValidPointer(context) && (time > clocks))
+        context->wait_cycles += m_scheduler->GetSliceCycles((u32)MIN(time - clocks, (u64)GDOX_MACHINE_CLOCK_RATE));
+
+    if (IsValidPointer(m_video))
+        m_video->ScheduleEvent();
+}
+
 void Voodoo::RunQueue(u64 clocks)
 {
-    while ((m_state.queue_count > 0) && !m_state.swap_waiting && (m_state.busy_clocks <= clocks))
+    while ((m_state.queue_count > 0) && !IsStalled() && (m_state.busy_clocks <= clocks))
     {
         Voodoo_Entry entry = m_queue[m_state.queue_read];
         m_state.queue_read = (m_state.queue_read + 1) % VOODOO_QUEUE_SIZE;
         m_state.queue_count--;
         RunEntry(entry.address, entry.data);
     }
+
+    if (IsCommandFifo() && (m_state.queue_count == 0))
+        RunFifo(clocks);
 }
 
 u32 Voodoo::GetQueueCapacity() const
@@ -248,13 +343,16 @@ u32 Voodoo::GetQueueCapacity() const
 
 void Voodoo::Push(u32 address, u32 data, u64 clocks)
 {
-    if ((m_state.queue_count == 0) && !m_state.swap_waiting && (m_state.busy_clocks <= clocks))
+    if ((m_state.queue_count == 0) && !IsStalled() && (m_state.busy_clocks <= clocks))
     {
         m_state.busy_clocks = clocks;
         m_state.busy_fraction = 0;
         RunEntry(address, data);
         return;
     }
+
+    if ((m_model == GDOX_VOODOO_2) && (m_state.queue_count >= GetQueueCapacity()))
+        WaitIdle(clocks, GetQueueCapacity() - 1);
 
     if (m_state.queue_count >= GetQueueCapacity())
     {
@@ -312,15 +410,16 @@ void Voodoo::RenderBuffer(int buffer, u32* destination, u32 width, u32 height) c
     m_raster->Sync();
     u32 base = GetBufferBase(buffer);
     u32 row_pixels = GetRowPixels();
+    bool depth = m_model == GDOX_VOODOO_2 ? base == GetAuxBase() : buffer == 2;
 
     for (u32 y = 0; y < height; y++)
     {
         for (u32 x = 0; x < width; x++)
         {
             u64 pixel = (u64)base + (u64)y * row_pixels + x;
-            u16 value = pixel < VOODOO_FB_PIXELS ? m_state.fb[pixel] : 0;
+            u16 value = pixel < m_frame_buffer_pixels ? m_frame_buffer[pixel] : 0;
 
-            if (buffer == 2)
+            if (depth)
                 destination[y * width + x] = 0xFF000000 | ((u32)(value >> 8) * 0x010101);
             else
                 destination[y * width + x] = m_clut_colors[value];
@@ -330,6 +429,14 @@ void Voodoo::RenderBuffer(int buffer, u32* destination, u32 width, u32 height) c
 
 void Voodoo::RunEntry(u32 address, u32 data)
 {
+    if ((address & k_voodoo2_queue_command) != 0)
+    {
+        RunCommand(data);
+        AddBusy(MAX(m_extended.fifo_words, 1U));
+        m_extended.fifo_words = 0;
+        return;
+    }
+
     u32 offset = address & 0x00FFFFFF;
 
     if (offset < k_voodoo_lfb_base)
@@ -345,16 +452,45 @@ void Voodoo::RunEntry(u32 address, u32 data)
     else
     {
         AddBusy(1);
+        WriteTexture(offset - k_voodoo_texture_base, data);
+    }
+}
 
-        if (((offset >> 21) & 0x03) != 0)
-            return;
+void Voodoo::WriteTexture(u32 offset, u32 data, u32 disabled)
+{
+    int unit = (int)((offset >> 21) & 0x03);
 
-        u32 start = 0;
-        bool wide = false;
-        u32 count = m_trex->DecodeTextureWrite(offset & 0x1FFFFF, data, start, wide);
+    if (unit >= GetTrexCount())
+        return;
 
-        if (count > 0)
-            m_raster->WriteTexture(start, data, count, wide);
+    u32 start = 0;
+    bool wide = false;
+    u32 count = m_trex[unit]->DecodeTextureWrite(offset & 0x1FFFFF, data, start, wide);
+
+    if (count == 0)
+        return;
+
+    if (m_model == GDOX_VOODOO_2)
+        start = (start & (VOODOO2_TREX_MEMORY_SIZE - 1)) | ((u32)unit * VOODOO2_TREX_MEMORY_SIZE);
+
+    if (likely(disabled == 0))
+    {
+        m_raster->WriteTexture(start, data, count, wide);
+        return;
+    }
+
+    u32 lanes = 0;
+
+    for (int i = 0; i < 4; i++)
+        lanes |= ((disabled >> i) & 0x01) != 0 ? 0 : 0xFFU << (i * 8);
+
+    count = m_trex[unit]->DecodeTextureWrite(offset & 0x1FFFFF, lanes, start, wide) * (wide ? 2 : 1);
+    start = (start & (VOODOO2_TREX_MEMORY_SIZE - 1)) | ((u32)unit * VOODOO2_TREX_MEMORY_SIZE);
+
+    for (u32 i = 0; i < count; i++)
+    {
+        if (((lanes >> (i * 8)) & 0xFF) != 0)
+            m_raster->WriteTexture(start + i, data >> (i * 8), 1, false);
     }
 }
 
@@ -371,20 +507,34 @@ void Voodoo::WriteFifoRegister(u32 address, u32 value)
 
     u32 chip = (address >> 10) & 0x0F;
 
+    if ((m_model == GDOX_VOODOO_2) && ((address & 0x80000) != 0))
+        reg = k_voodoo_blt_data;
+
+    WriteChipRegister(chip, reg, value);
+}
+
+void Voodoo::WriteChipRegister(u32 chip, int reg, u32 value)
+{
     if (chip == 0)
         chip = 0x0F;
 
     u8 flags = m_reg_flags[reg];
 
-    if (((flags & k_voodoo_reg_trex) != 0) && ((chip & 0x02) != 0))
+    if ((flags & k_voodoo_reg_trex) != 0)
     {
-        m_trex->WriteRegister(reg, value);
+        for (int i = 0; i < GetTrexCount(); i++)
+        {
+            if ((chip & (0x02U << i)) != 0)
+                m_trex[i]->WriteRegister(reg, value);
+        }
 
-        if (reg >= k_voodoo_texture_mode)
+        if (((chip & 0x0E) != 0) && (reg >= k_voodoo_texture_mode))
             m_pipeline_dirty = true;
     }
 
-    if (((flags & k_voodoo_reg_fbi) != 0) && ((chip & 0x01) != 0))
+    u32 owners = (reg < k_voodoo_setup_w0) || (reg > k_voodoo_setup_tw1) ? 0x01 : reg < k_voodoo_setup_w1 ? 0x0E : 0x04;
+
+    if (((flags & k_voodoo_reg_fbi) != 0) && ((chip & owners) != 0))
         WriteFbiRegister(reg, value);
 }
 
@@ -449,6 +599,17 @@ void Voodoo::WriteFbiRegister(int reg, u32 value)
         return;
     }
 
+    bool extended = m_model == GDOX_VOODOO_2;
+
+    if (extended && (reg >= k_voodoo_setup_mode))
+    {
+        if (reg <= k_voodoo_setup_begin)
+            WriteSetupRegister(reg, value);
+        else
+            WriteBlitRegister(reg, value);
+        return;
+    }
+
     switch (reg)
     {
         case k_voodoo_triangle_cmd:
@@ -461,6 +622,9 @@ void Voodoo::WriteFbiRegister(int reg, u32 value)
 
             if ((value & 0x01) != 0)
                 m_raster->ResetCounters();
+
+            if (extended && ((value & 0x02) != 0))
+                m_extended.triangles_out = 0;
             return;
         case k_voodoo_fastfill_cmd:
             FastFill();
@@ -473,14 +637,24 @@ void Voodoo::WriteFbiRegister(int reg, u32 value)
             return;
         case k_voodoo_status:
             return;
+        case k_voodoo_user_intr_cmd:
+            if (extended)
+            {
+                WriteUserInterrupt(value);
+                return;
+            }
+            break;
+        case k_voodoo_clut_data:
+            WriteClut(value);
+            return;
         case k_voodoo_fbz_color_path:
-            value &= 0x0FFFFFFF;
+            value &= extended ? 0x3FFFFFFF : 0x0FFFFFFF;
             break;
         case k_voodoo_fog_mode:
-            value &= 0x3F;
+            value &= extended ? 0xFF : 0x3F;
             break;
         case k_voodoo_fbz_mode:
-            value &= 0x1FFFFF;
+            value &= extended ? 0x3FFFFF : 0x1FFFFF;
             break;
         case k_voodoo_lfb_mode:
             value &= 0x1FFFF;
@@ -497,7 +671,7 @@ void Voodoo::UpdatePipeline()
 {
     const u32* regs = m_state.regs;
     VoodooRaster::VoodooRaster_Pipeline& p = m_pipeline;
-    u32 init2 = regs[k_voodoo_fbi_init2];
+    s32 clip_mask = m_model == GDOX_VOODOO_2 ? 0xFFF : 0x3FF;
     u32 fbz_mode = regs[k_voodoo_fbz_mode];
 
     m_pipeline_dirty = false;
@@ -511,20 +685,24 @@ void Voodoo::UpdatePipeline()
     p.chroma_key = regs[k_voodoo_chroma_key];
     p.fog_color = regs[k_voodoo_fog_color];
     p.za_color = regs[k_voodoo_za_color];
-    p.clip_left = (s32)((regs[k_voodoo_clip_left_right] >> 16) & 0x3FF);
-    p.clip_right = (s32)(regs[k_voodoo_clip_left_right] & 0x3FF);
-    p.clip_top = (s32)((regs[k_voodoo_clip_low_y_high_y] >> 16) & 0x3FF);
-    p.clip_bottom = (s32)(regs[k_voodoo_clip_low_y_high_y] & 0x3FF);
+    p.clip_left = (s32)(regs[k_voodoo_clip_left_right] >> 16) & clip_mask;
+    p.clip_right = (s32)regs[k_voodoo_clip_left_right] & clip_mask;
+    p.clip_top = (s32)(regs[k_voodoo_clip_low_y_high_y] >> 16) & clip_mask;
+    p.clip_bottom = (s32)regs[k_voodoo_clip_low_y_high_y] & clip_mask;
     p.row_pixels = GetRowPixels();
     p.y_origin = (s32)((regs[k_voodoo_fbi_init3] >> 22) & 0x3FF);
     p.texture = ((p.fbz_color_path & k_voodoo_fbz_cp_texture) != 0) &&
         ((regs[k_voodoo_fbi_init3] & k_voodoo_init3_no_texture) == 0);
-    p.send_config = (m_trex->GetState()->trex_init[1] & 0x40000) != 0;
+    p.send_config = m_trex[0]->IsConfigOutput();
+    p.config_color = m_trex[0]->GetConfigOutput();
+    p.chroma_range = regs[k_voodoo_chroma_range];
+    p.texture_base = 0;
+    p.upstream_base = VOODOO2_TREX_MEMORY_SIZE;
 
     u32 draw = (fbz_mode >> 14) & 0x03;
     p.draw_base = draw == 0 ? GetBufferBase(m_state.front_buffer) :
         draw == 1 ? GetBufferBase(m_state.back_buffer) : VOODOO_RASTER_NO_BUFFER;
-    p.aux_base = (init2 & k_voodoo_init2_triple) != 0 ? VOODOO_RASTER_NO_BUFFER : GetBufferBase(2);
+    p.aux_base = GetAuxBase();
 
     for (int i = 0; i < 32; i++)
     {
@@ -535,7 +713,22 @@ void Voodoo::UpdatePipeline()
         p.fog_blend[i * 2 + 1] = (u8)(word >> 24);
     }
 
-    m_raster->SetState(&m_pipeline, p.texture ? m_trex->GetTexture() : NULL);
+    const VoodooTrex::VoodooTrex_Texture* texture = p.texture ? m_trex[0]->GetTexture() : NULL;
+    const VoodooTrex::VoodooTrex_Texture* upstream = NULL;
+
+    if ((m_model == GDOX_VOODOO_2) && p.texture && !p.send_config)
+    {
+        if ((texture->rgb_form == k_voodoo_trex_other) && (texture->alpha_form == k_voodoo_trex_other))
+        {
+            texture = m_trex[1]->GetTexture();
+            p.texture_base = VOODOO2_TREX_MEMORY_SIZE;
+        }
+        else if (VoodooTrex::NeedsUpstream(*texture))
+            upstream = m_trex[1]->GetTexture();
+    }
+
+    m_dual_texture = IsValidPointer(upstream);
+    m_raster->SetState(&m_pipeline, texture, upstream);
 }
 
 u32 Voodoo::GetBufferBase(int buffer) const
@@ -561,26 +754,43 @@ void Voodoo::Triangle(u32 sign)
         return;
     }
 
-    VoodooTrex::VoodooTrex_State* trex = m_trex->GetState();
-
     if (subpixel)
+        CorrectSubpixel();
+
+    DrawTriangle(sign, subpixel);
+}
+
+void Voodoo::CorrectSubpixel()
+{
+    Voodoo_Params& params = m_state.params;
+    s64 dx = 8 - (params.vertex[0] & 15);
+    s64 dy = 8 - (params.vertex[1] & 15);
+
+    for (int i = 0; i < 5; i++)
+        params.start[i] += (u32)((dy * (s32)params.dy[i] + dx * (s32)params.dx[i]) >> 4);
+
+    params.start_w += (dy * params.dwdy + dx * params.dwdx) >> 4;
+
+    for (int i = 0; i < GetTrexCount(); i++)
     {
-        s64 dx = 8 - (v[0] & 15);
-        s64 dy = 8 - (v[1] & 15);
-
-        for (int i = 0; i < 5; i++)
-            params.start[i] += (u32)((dy * (s32)params.dy[i] + dx * (s32)params.dx[i]) >> 4);
-
-        params.start_w += (dy * params.dwdy + dx * params.dwdx) >> 4;
+        VoodooTrex::VoodooTrex_State* trex = m_trex[i]->GetState();
         trex->start_s += (dy * trex->dsdy + dx * trex->dsdx) >> 4;
         trex->start_t += (dy * trex->dtdy + dx * trex->dtdx) >> 4;
         trex->start_w += (dy * trex->dwdy + dx * trex->dwdx) >> 4;
     }
+}
+
+void Voodoo::DrawTriangle(u32 sign, bool subpixel)
+{
+    const Voodoo_Params& params = m_state.params;
+    const s32* v = params.vertex;
 
     if (m_pipeline_dirty)
         UpdatePipeline();
 
+    const VoodooTrex::VoodooTrex_State* trex = m_trex[m_pipeline.texture_base != 0 ? 1 : 0]->GetState();
     VoodooRaster::VoodooRaster_Triangle triangle;
+    VoodooRaster::VoodooRaster_Coordinates upstream;
     triangle.ax = v[0];
     triangle.ay = v[1];
 
@@ -606,10 +816,25 @@ void Voodoo::Triangle(u32 sign)
     triangle.lod_base = m_pipeline.texture ? VoodooTrex::GetLodBase(trex->dsdx, trex->dsdy, trex->dtdx, trex->dtdy) : 0;
     triangle.stipple = m_state.regs[k_voodoo_stipple];
 
+    if (m_dual_texture)
+    {
+        const VoodooTrex::VoodooTrex_State* other = m_trex[1]->GetState();
+        upstream.start_s = other->start_s;
+        upstream.start_t = other->start_t;
+        upstream.start_w = other->start_w;
+        upstream.dsdx = other->dsdx;
+        upstream.dtdx = other->dtdx;
+        upstream.dwdx = other->dwdx;
+        upstream.dsdy = other->dsdy;
+        upstream.dtdy = other->dtdy;
+        upstream.dwdy = other->dwdy;
+        upstream.lod_base = VoodooTrex::GetLodBase(other->dsdx, other->dsdy, other->dtdx, other->dtdy);
+    }
+
     s64 pixels = 0;
     int count = VoodooRaster::WalkEdges(v, m_spans, pixels);
 
-    m_raster->DrawTriangle(triangle, v, m_spans, count);
+    m_raster->DrawTriangle(triangle, v, m_spans, count, m_dual_texture ? &upstream : NULL);
 
     if (unlikely(m_trace_logger->IsEventEnabled(TRACE_VOODOO, TRACE_VOODOO_COMMAND)))
         TraceEvent(TRACE_VOODOO_COMMAND, TRACE_VOODOO_TRIANGLE, sign, 0, (u32)MIN(pixels, (s64)0xFFFFFFFF),
@@ -622,6 +847,15 @@ void Voodoo::Triangle(u32 sign)
 
         if (amount != 0)
             m_state.regs[k_voodoo_stipple] = (stipple << amount) | (stipple >> (32 - amount));
+    }
+
+    if (m_model == GDOX_VOODOO_2)
+    {
+        m_extended.triangles_out = (m_extended.triangles_out + 1) & 0x00FFFFFF;
+        s64 cost = MAX(pixels, (s64)MAX(k_voodoo2_triangle_floor, m_extended.fifo_words));
+        m_extended.fifo_words = 0;
+        AddBusy((u32)MIN(cost, (s64)0x7FFFFFFF));
+        return;
     }
 
     u32 fbz_mode = m_state.regs[k_voodoo_fbz_mode];
@@ -646,15 +880,24 @@ void Voodoo::FastFill()
         TraceEvent(TRACE_VOODOO_COMMAND, TRACE_VOODOO_FAST_FILL, 0, 0, (u32)lines * (u32)width,
             (u8)((m_state.regs[k_voodoo_fbz_mode] >> 14) & 0x03));
 
-    AddBusy((u32)lines * k_voodoo_fastfill_line + (((u32)lines * (u32)width) >> 1));
+    AddBusy((m_model == GDOX_VOODOO_2 ? 0 : (u32)lines * k_voodoo_fastfill_line) + (((u32)lines * (u32)width) >> 1));
 }
 
 void Voodoo::Swap(u32 value)
 {
     u64 clocks = m_state.busy_clocks;
 
+    if (m_model == GDOX_VOODOO_2)
+        m_state.swap_command = value;
+
     if ((value & 0x01) == 0)
     {
+        if (m_extended.flip_pending)
+        {
+            m_extended.flip_pending = false;
+            ApplySwap();
+        }
+
         ApplySwap();
         return;
     }
@@ -667,13 +910,32 @@ void Voodoo::Swap(u32 value)
         return;
     }
 
+    if ((m_model == GDOX_VOODOO_2) && IsTriple() && ((value & k_voodoo2_swap_disable) == 0) && !m_extended.flip_pending)
+    {
+        StartFlip();
+        return;
+    }
+
     m_state.swap_waiting = true;
     m_state.swap_command = value;
 }
 
+void Voodoo::StartFlip()
+{
+    m_extended.flip_pending = true;
+    m_state.back_buffer = (u8)((m_state.back_buffer + 1) % 3);
+    m_pipeline_dirty = true;
+}
+
 void Voodoo::ApplySwap()
 {
-    if ((m_state.regs[k_voodoo_fbi_init2] & k_voodoo_init2_triple) != 0)
+    if (m_model == GDOX_VOODOO_2)
+        AddSwapHistory();
+
+    if ((m_model == GDOX_VOODOO_2) && ((m_state.swap_command & k_voodoo2_swap_disable) != 0))
+    {
+    }
+    else if (IsTriple())
     {
         m_state.front_buffer = (u8)((m_state.front_buffer + 1) % 3);
         m_state.back_buffer = (u8)((m_state.front_buffer + 1) % 3);
@@ -704,19 +966,43 @@ void Voodoo::Retrace(u64 clocks)
     if (m_state.retrace_count < 0xFF)
         m_state.retrace_count++;
 
-    if (m_state.swap_waiting && (m_state.retrace_count > ((m_state.swap_command >> 1) & 0xFF)))
+    if (m_extended.flip_pending)
+    {
+        u8 back = m_state.back_buffer;
+        ApplySwap();
+        m_state.back_buffer = back;
+        m_extended.flip_pending = false;
+
+        if (m_state.swap_waiting)
+        {
+            m_state.swap_waiting = false;
+            StartFlip();
+            ResumeQueue(clocks);
+        }
+    }
+    else if (m_state.swap_waiting && (m_state.retrace_count > MIN((m_state.swap_command >> 1) & 0xFF, 0xFEU)))
     {
         m_state.swap_waiting = false;
         ApplySwap();
-
-        if (m_state.busy_clocks < clocks)
-        {
-            m_state.busy_clocks = clocks;
-            m_state.busy_fraction = 0;
-        }
+        ResumeQueue(clocks);
     }
 
     ScheduleRetrace();
+
+    if (m_model == GDOX_VOODOO_2)
+    {
+        RaiseInterrupt(k_voodoo2_intr_vsync_start);
+        ScheduleInterrupts(clocks);
+    }
+}
+
+void Voodoo::ResumeQueue(u64 clocks)
+{
+    if (m_state.busy_clocks < clocks)
+    {
+        m_state.busy_clocks = clocks;
+        m_state.busy_fraction = 0;
+    }
 }
 
 void Voodoo::ScheduleRetrace()
@@ -764,16 +1050,21 @@ void Voodoo::UpdateVideo(u64 clocks)
     u32 h_sync = regs[k_voodoo_h_sync];
     u32 v_sync = regs[k_voodoo_v_sync];
     u32 dimensions = regs[k_voodoo_video_dimensions];
-    u32 divider = ((regs[k_voodoo_fbi_init1] >> 20) & 0x03) == 1 ? 2 : 1;
+    bool extended = m_model == GDOX_VOODOO_2;
+    bool half = (((regs[k_voodoo_fbi_init1] >> 20) & 0x03) == 1) ||
+        (extended && ((regs[k_voodoo_fbi_init1] & k_voodoo2_init1_24bpp) != 0));
+    u32 divider = half ? 2 : 1;
+    u32 v_mask = extended ? 0x1FFF : 0xFFF;
+    u32 size_mask = extended ? 0x7FF : 0x3FF;
 
     video.clock = m_dac->GetVideoClock() / divider;
-    video.h_total = (h_sync & 0xFF) + 1 + ((h_sync >> 16) & 0x3FF) + 1;
-    video.v_total = (v_sync & 0xFFF) + ((v_sync >> 16) & 0xFFF);
-    video.v_sync = v_sync & 0xFFF;
-    video.width = MIN((dimensions & 0x3FF) + 1, (u32)GDOX_MAX_FRAME_BUFFER_WIDTH);
-    video.height = MIN((dimensions >> 16) & 0x3FF, (u32)GDOX_MAX_FRAME_BUFFER_HEIGHT);
+    video.h_total = (h_sync & (extended ? 0x1FF : 0xFF)) + 1 + ((h_sync >> 16) & size_mask) + 1;
+    video.v_total = (v_sync & v_mask) + ((v_sync >> 16) & v_mask);
+    video.v_sync = v_sync & v_mask;
+    video.width = MIN((dimensions & size_mask) + 1, (u32)GDOX_MAX_FRAME_BUFFER_WIDTH);
+    video.height = MIN((dimensions >> 16) & size_mask, (u32)GDOX_MAX_FRAME_BUFFER_HEIGHT);
     video.running = ((regs[k_voodoo_fbi_init1] & k_voodoo_init1_video_reset) == 0) && (video.clock >= 1000000) &&
-        (h_sync != 0) && (video.v_total > video.v_sync) && (video.height > 0) && ((dimensions & 0x3FF) != 0);
+        (h_sync != 0) && (video.v_total > video.v_sync) && (video.height > 0) && ((dimensions & size_mask) != 0);
 
     if (video.running)
     {
@@ -787,6 +1078,7 @@ void Voodoo::UpdateVideo(u64 clocks)
         m_state.frame_start_clocks = clocks;
         m_state.frame_fraction = 0;
         ScheduleRetrace();
+        ScheduleInterrupts(clocks);
 
         if (IsValidPointer(m_video))
             m_video->ScheduleEvent();
@@ -837,9 +1129,14 @@ void Voodoo::RenderFrame(u32* destination)
         for (int x = 0; x < width; x++)
         {
             u64 pixel = row + (u64)x;
-            line[x] = blank || (pixel >= VOODOO_FB_PIXELS) ? 0xFF000000 : m_clut_colors[m_state.fb[pixel]];
+            line[x] = blank || (pixel >= m_frame_buffer_pixels) ? 0xFF000000 : m_clut_colors[m_frame_buffer[pixel]];
         }
     }
+}
+
+static INLINE u8 interpolate_clut(u32 low, u32 high, u32 fraction, int mask)
+{
+    return (u8)((s32)low + (((((s32)high - (s32)low) & mask) * (s32)fraction) >> 3));
 }
 
 void Voodoo::UpdateClutColors()
@@ -847,25 +1144,21 @@ void Voodoo::UpdateClutColors()
     u8 red[32];
     u8 green[64];
     u8 blue[32];
+    int mask = m_model == GDOX_VOODOO_2 ? 0xFF : -1;
 
     for (u32 i = 0; i < 64; i++)
     {
-        u32 c = i < 32 ? expand_5(i) : 0;
         u32 g = expand_6(i);
-        u32 index = c >> 3;
-        u32 fraction = c & 7;
-        u32 g_index = g >> 3;
-        u32 g_fraction = g & 7;
+        green[i] = interpolate_clut(color_g(m_state.clut[g >> 3]), color_g(m_state.clut[(g >> 3) + 1]), g & 7, mask);
 
         if (i < 32)
         {
-            red[i] = (u8)(((color_r(m_state.clut[index]) * (8 - fraction)) +
-                (color_r(m_state.clut[index + 1]) * fraction)) >> 3);
-            blue[i] = (u8)(((color_b(m_state.clut[index]) * (8 - fraction)) + (color_b(m_state.clut[index + 1]) * fraction)) >> 3);
+            u32 c = expand_5(i);
+            u32 low = m_state.clut[c >> 3];
+            u32 high = m_state.clut[(c >> 3) + 1];
+            red[i] = interpolate_clut(color_r(low), color_r(high), c & 7, mask);
+            blue[i] = interpolate_clut(color_b(low), color_b(high), c & 7, mask);
         }
-
-        green[i] = (u8)(((color_g(m_state.clut[g_index]) * (8 - g_fraction)) +
-            (color_g(m_state.clut[g_index + 1]) * g_fraction)) >> 3);
     }
 
     for (u32 pixel = 0; pixel < 65536; pixel++)
@@ -907,6 +1200,16 @@ void Voodoo::ResetGraphics()
     m_state.front_buffer = 0;
     m_state.back_buffer = 1;
     m_pipeline_dirty = true;
+
+    if (m_model == GDOX_VOODOO_2)
+    {
+        m_state.regs[k_voodoo_chroma_range] = 0;
+        m_extended.flip_pending = false;
+        m_extended.interrupt_waiting = false;
+        m_extended.setup_count = 0;
+        m_extended.blit_active = false;
+        ResetFifo();
+    }
 }
 
 void Voodoo::WriteInit(int reg, u32 value, u64 clocks)
@@ -976,8 +1279,24 @@ void Voodoo::WriteInit(int reg, u32 value, u64 clocks)
 void Voodoo::WriteRegister(u32 offset, u32 value, u64 clocks)
 {
     int reg = (int)((offset >> 2) & 0xFF);
+    bool data = (m_model == GDOX_VOODOO_2) && ((offset & 0x80000) != 0);
 
-    if ((reg >= k_voodoo_fbi_init4) && (reg <= k_voodoo_max_rgb_delta))
+    if (m_model == GDOX_VOODOO_2)
+    {
+        if (!data && IsImmediateRegister(reg))
+        {
+            WriteExtendedInit(reg, value, clocks);
+            return;
+        }
+
+        if (IsCommandFifo())
+        {
+            if (!data && (reg == k_voodoo_swapbuffer_cmd) && (m_state.swaps_pending < 7))
+                m_state.swaps_pending++;
+            return;
+        }
+    }
+    else if ((reg >= k_voodoo_fbi_init4) && (reg <= k_voodoo_max_rgb_delta))
     {
         u32 chip = (offset >> 10) & 0x0F;
 
@@ -986,13 +1305,13 @@ void Voodoo::WriteRegister(u32 offset, u32 value, u64 clocks)
         return;
     }
 
-    if ((m_reg_flags[reg] & k_voodoo_reg_fifo) == 0)
+    if (((m_reg_flags[reg] & k_voodoo_reg_fifo) == 0) && !data)
         return;
 
     if ((m_state.init_enable & k_voodoo_enable_fifo_writes) == 0)
         return;
 
-    if (reg == k_voodoo_swapbuffer_cmd)
+    if ((reg == k_voodoo_swapbuffer_cmd) && !data)
     {
         u32 chip = (offset >> 10) & 0x0F;
 
@@ -1017,7 +1336,9 @@ u32 Voodoo::GetStatus(u64 clocks) const
     if (!IsInRetrace(clocks))
         status |= k_voodoo_status_vretrace;
 
-    if ((count > 0) || m_state.swap_waiting || (m_state.busy_clocks > clocks))
+    bool commands = IsCommandFifo() && (m_state.regs[k_voodoo_cmd_fifo_depth] > 0);
+
+    if ((count > 0) || commands || IsStalled() || (m_state.busy_clocks > clocks))
         status |= k_voodoo_status_fbi_busy | k_voodoo_status_trex_busy | k_voodoo_status_busy;
 
     status |= (u32)m_state.front_buffer << 10;
@@ -1039,6 +1360,13 @@ u32 Voodoo::PeekRegister(int reg) const
             return (m_state.init_enable & k_voodoo_enable_dac_read) != 0 ? m_state.dac_read : m_state.regs[reg];
         case k_voodoo_fbi_init3:
             return (m_state.init_enable & k_voodoo_enable_dac_read) != 0 ? 0 : m_state.regs[reg];
+        case k_voodoo_swap_history:
+            return m_model == GDOX_VOODOO_2 ? m_extended.swap_history : m_state.regs[reg];
+        case k_voodoo_triangles_out:
+            return m_model == GDOX_VOODOO_2 ? m_extended.triangles_out : m_state.regs[reg];
+        case k_voodoo_intr_ctrl:
+            return (m_model == GDOX_VOODOO_2) && !m_extended.interrupt_active ?
+                m_state.regs[reg] | k_voodoo2_intr_inactive : m_state.regs[reg];
         default:
             return m_state.regs[reg];
     }
@@ -1054,12 +1382,17 @@ u32 Voodoo::ReadRegister(u32 offset, u64 clocks)
             return GetStatus(clocks);
         case k_voodoo_v_retrace:
             return GetVRetrace(clocks);
+        case k_voodoo_hv_retrace:
+            return m_model == GDOX_VOODOO_2 ? GetHVRetrace(clocks) : PeekRegister(reg);
         case k_voodoo_fbi_pixels_in:
         case k_voodoo_fbi_chroma_fail:
         case k_voodoo_fbi_zfunc_fail:
         case k_voodoo_fbi_afunc_fail:
         case k_voodoo_fbi_pixels_out:
-            Drain();
+            if (m_model == GDOX_VOODOO_2)
+                m_raster->Sync();
+            else
+                Drain();
             return PeekRegister(reg);
         default:
             return PeekRegister(reg);
@@ -1269,7 +1602,13 @@ u32 Voodoo::ReadLFB(u32 offset)
     if ((m_state.regs[k_voodoo_fbi_init1] & k_voodoo_init1_lfb_reads) == 0)
         return 0xFFFFFFFF;
 
-    Drain();
+    if (m_model == GDOX_VOODOO_2)
+    {
+        WaitIdle(m_scheduler->GetClocks());
+        m_raster->Sync();
+    }
+    else
+        Drain();
 
     u32 lfb_mode = m_state.regs[k_voodoo_lfb_mode];
     u32 select = (lfb_mode >> 6) & 0x03;
@@ -1278,7 +1617,7 @@ u32 Voodoo::ReadLFB(u32 offset)
         return 0xFFFFFFFF;
 
     u32 base = select == 0 ? GetBufferBase(m_state.front_buffer) : select == 1 ? GetBufferBase(m_state.back_buffer) :
-        ((m_state.regs[k_voodoo_fbi_init2] & k_voodoo_init2_triple) != 0 ? VOODOO_RASTER_NO_BUFFER : GetBufferBase(2));
+        GetAuxBase();
     s32 x = (s32)((offset >> 1) & 0x3FE);
     s32 y = (s32)((offset >> 11) & 0x3FF);
 
@@ -1296,8 +1635,8 @@ u32 Voodoo::ReadLFB(u32 offset)
         {
             u64 address = (u64)base + (u64)(u32)y * row_pixels + (u64)(x + i);
 
-            if (address < VOODOO_FB_PIXELS)
-                pixel = m_state.fb[address];
+            if (address < m_frame_buffer_pixels)
+                pixel = m_frame_buffer[address];
         }
 
         if ((select != 2) && ((lfb_mode & 0x200) != 0))
@@ -1322,7 +1661,12 @@ u32 Voodoo::Read32(u32 offset)
     offset &= k_voodoo_window_size - 1;
 
     if (offset < k_voodoo_lfb_base)
+    {
+        if (IsCommandFifo() && (offset >= k_voodoo2_fifo_base))
+            return 0xFFFFFFFF;
+
         return ReadRegister(offset, clocks);
+    }
 
     if (offset >= k_voodoo_texture_base)
         return 0xFFFFFFFF;
@@ -1354,9 +1698,16 @@ u32 Voodoo::Peek32(u32 offset) const
 
 void Voodoo::Write32(u32 offset, u32 value)
 {
+    offset &= k_voodoo_window_size - 1;
+
+    if (IsCommandFifo() && (offset >= k_voodoo2_fifo_base) && (offset < k_voodoo_lfb_base))
+    {
+        WriteCommandFifo(offset, value);
+        return;
+    }
+
     u64 clocks = GetAccessClocks();
     Synchronize(clocks);
-    offset &= k_voodoo_window_size - 1;
 
     if (offset < k_voodoo_lfb_base)
     {
@@ -1366,6 +1717,9 @@ void Voodoo::Write32(u32 offset, u32 value)
 
     if ((m_state.init_enable & k_voodoo_enable_fifo_writes) == 0)
         return;
+
+    if (IsCommandFifo())
+        WaitIdle(clocks);
 
     if (offset < k_voodoo_texture_base)
         Push((offset & ~0x03U) | (0x03U << 24), value, clocks);
@@ -1386,6 +1740,9 @@ void Voodoo::Write16(u32 offset, u16 value)
     if ((m_state.init_enable & k_voodoo_enable_fifo_writes) == 0)
         return;
 
+    if (IsCommandFifo())
+        WaitIdle(clocks);
+
     bool high = (offset & 0x02) != 0;
     Push((offset & ~0x03U) | ((high ? 0x02U : 0x01U) << 24), high ? (u32)value << 16 : value, clocks);
 }
@@ -1402,12 +1759,15 @@ u8 Voodoo::ReadConfig(u8 function, u8 offset)
         case 0x01:
             return 0x12;
         case 0x02:
-            return 0x01;
+            return m_model == GDOX_VOODOO_2 ? 0x02 : 0x01;
         case 0x04:
             return m_state.pci_command;
         case 0x08:
             return 0x02;
+        case 0x0B:
+            return m_model == GDOX_VOODOO_2 ? 0x04 : 0x00;
         case 0x10:
+            return m_model == GDOX_VOODOO_2 ? (u8)k_voodoo2_base_flags : (u8)m_state.pci_base;
         case 0x11:
         case 0x12:
         case 0x13:
@@ -1430,6 +1790,16 @@ u8 Voodoo::ReadConfig(u8 function, u8 offset)
             Synchronize(clocks);
             return (u8)(GetStatus(clocks) >> ((offset - 0x4C) * 8));
         }
+        case 0x50:
+        case 0x51:
+        case 0x52:
+        case 0x53:
+            return m_model == GDOX_VOODOO_2 ? (u8)(m_extended.config_scratch >> ((offset - 0x50) * 8)) : 0x00;
+        case 0x54:
+        case 0x55:
+        case 0x56:
+        case 0x57:
+            return m_model == GDOX_VOODOO_2 ? (u8)(ReadSiliconProcess() >> ((offset - 0x54) * 8)) : 0x00;
         default:
             return 0x00;
     }
@@ -1452,6 +1822,7 @@ void Voodoo::WriteConfig(u8 function, u8 offset, u8 value)
             break;
         case 0x3C:
             m_state.pci_line = value;
+            UpdateInterrupt();
             break;
         case 0x40:
         case 0x41:
@@ -1459,7 +1830,38 @@ void Voodoo::WriteConfig(u8 function, u8 offset, u8 value)
         case 0x43:
         {
             u32 shift = (u32)(offset - 0x40) * 8;
-            m_state.init_enable = (m_state.init_enable & ~(0xFFU << shift)) | ((u32)value << shift);
+            u32 enable = (m_state.init_enable & ~(0xFFU << shift)) | ((u32)value << shift);
+
+            if (m_model == GDOX_VOODOO_2)
+                enable = (enable & ~k_voodoo2_enable_read_only) | k_voodoo2_enable_revision;
+
+            m_state.init_enable = enable;
+            UpdateInterrupt();
+            break;
+        }
+        case 0x50:
+        case 0x51:
+        case 0x52:
+        case 0x53:
+        {
+            if (m_model != GDOX_VOODOO_2)
+                break;
+
+            u32 shift = (u32)(offset - 0x50) * 8;
+            m_extended.config_scratch = (m_extended.config_scratch & ~(0xFFU << shift)) | ((u32)value << shift);
+            break;
+        }
+        case 0x54:
+        case 0x55:
+        case 0x56:
+        case 0x57:
+        {
+            if (m_model != GDOX_VOODOO_2)
+                break;
+
+            u32 shift = (u32)(offset - 0x54) * 8;
+            m_extended.silicon_process = (m_extended.silicon_process & ~(0xFFU << shift)) | ((u32)value << shift);
+            m_extended.silicon_clocks = m_scheduler->GetClocks();
             break;
         }
         default:
@@ -1514,7 +1916,14 @@ u16 Voodoo::Read16Callback(void* device, u32 offset)
 
 u32 Voodoo::Read32Callback(void* device, u32 offset)
 {
-    return ((Voodoo*)device)->Read32(offset);
+    Voodoo* voodoo = (Voodoo*)device;
+    u32 shift = (offset & (k_voodoo_window_size - 1)) < k_voodoo_lfb_base ? 0 : (offset & 0x03) * 8;
+    u32 value = voodoo->Read32(offset & ~0x03U);
+
+    if (shift != 0)
+        value = (value >> shift) | (voodoo->Read32((offset & ~0x03U) + 4) << (32 - shift));
+
+    return value;
 }
 
 void Voodoo::Write16Callback(void* device, u32 offset, u16 value)
@@ -1524,7 +1933,15 @@ void Voodoo::Write16Callback(void* device, u32 offset, u16 value)
 
 void Voodoo::Write32Callback(void* device, u32 offset, u32 value)
 {
-    ((Voodoo*)device)->Write32(offset, value);
+    Voodoo* voodoo = (Voodoo*)device;
+
+    if (((offset & 0x03) == 0x02) && ((offset & (k_voodoo_window_size - 1)) >= k_voodoo_lfb_base))
+    {
+        voodoo->Write16(offset, (u16)value);
+        voodoo->Write16(offset + 2, (u16)(value >> 16));
+    }
+    else
+        voodoo->Write32(offset, value);
 }
 
 void Voodoo::TraceEvent(u8 event, u8 command, u32 value, u32 data, u32 pixels, u8 buffer)
@@ -1546,14 +1963,18 @@ void Voodoo::SetDirtyTracking(bool enabled)
         memset(m_dirty_pages, 1, sizeof(m_dirty_pages));
 
     m_dirty_tracking = enabled;
-    m_trex->SetDirtyTracking(enabled);
+
+    for (int i = 0; i < GetTrexCount(); i++)
+        m_trex[i]->SetDirtyTracking(enabled);
 }
 
 void Voodoo::ClearDirtyPages()
 {
     m_raster->Sync();
     memset(m_dirty_pages, 0, sizeof(m_dirty_pages));
-    m_trex->ClearDirtyPages();
+
+    for (int i = 0; i < GetTrexCount(); i++)
+        m_trex[i]->ClearDirtyPages();
 }
 
 void Voodoo::SaveState(std::ostream& stream)
@@ -1562,7 +1983,9 @@ void Voodoo::SaveState(std::ostream& stream)
     StateSerializer serializer(stream);
     Serialize(serializer);
     m_dac->SaveState(stream);
-    m_trex->SaveState(stream);
+
+    for (int i = 0; i < GetTrexCount(); i++)
+        m_trex[i]->SaveState(stream);
 }
 
 void Voodoo::LoadState(std::istream& stream)
@@ -1571,7 +1994,10 @@ void Voodoo::LoadState(std::istream& stream)
     StateSerializer serializer(stream);
     Serialize(serializer);
     m_dac->LoadState(stream);
-    m_trex->LoadState(stream);
+
+    for (int i = 0; i < GetTrexCount(); i++)
+        m_trex[i]->LoadState(stream);
+
     m_raster->Reload();
     SanitizeState();
 }
@@ -1607,7 +2033,10 @@ void Voodoo::Serialize(StateSerializer& serializer)
     G_SERIALIZE(serializer, m_state.frame_count);
     G_SERIALIZE_ARRAY(serializer, m_state.counters, VOODOO_COUNTERS);
     G_SERIALIZE_ARRAY(serializer, m_state.clut, VOODOO_CLUT_SIZE);
-    G_SERIALIZE_ARRAY(serializer, m_state.fb, VOODOO_FB_PIXELS);
+    G_SERIALIZE_ARRAY(serializer, m_frame_buffer, m_frame_buffer_pixels);
+
+    if (m_model == GDOX_VOODOO_2)
+        SerializeExtended(serializer);
 
     if (serializer.IsLoading())
     {
@@ -1647,17 +2076,27 @@ void Voodoo::SanitizeState()
     for (int i = 0; i < VOODOO_CLUT_SIZE; i++)
         m_state.clut[i] &= 0x00FFFFFF;
 
+    if (m_model == GDOX_VOODOO_2)
+        SanitizeExtended();
+
     m_pipeline_dirty = true;
     memset(m_dirty_pages, 1, sizeof(m_dirty_pages));
     UpdateFbiClock();
     UpdateClutColors();
 
+    u64 clocks = m_scheduler->GetClocks();
     u64 start = m_state.frame_start_clocks;
     u32 fraction = m_state.frame_fraction;
+    m_state.busy_clocks = MIN(m_state.busy_clocks, clocks + k_voodoo_state_limit);
     m_video_timing.running = false;
     UpdateVideo(start);
+
+    if (m_video_timing.running && ((start > clocks + k_voodoo_state_limit) || (clocks > start + k_voodoo_state_limit)))
+        start = clocks;
+
     m_state.frame_start_clocks = start;
     m_state.frame_fraction = fraction;
     ScheduleRetrace();
+    ScheduleInterrupts(clocks);
     UpdateWindow();
 }

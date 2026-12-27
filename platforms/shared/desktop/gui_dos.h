@@ -31,7 +31,7 @@ EXTERN void gui_dos_dialog_import_msdos(const char* path);
 EXTERN void gui_dos_dialog_import_ultrasnd(const char* path);
 EXTERN void gui_dos_remove_ultrasnd(void);
 EXTERN void gui_dos_dialog_import_glide(const char* path);
-EXTERN void gui_dos_remove_glide(void);
+EXTERN void gui_dos_remove_glide(int model);
 
 #undef GUI_DOS_IMPORT
 #undef EXTERN

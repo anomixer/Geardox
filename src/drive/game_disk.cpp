@@ -127,14 +127,14 @@ static std::string program_name(const std::string& command)
     return slash == std::string::npos ? program : program.substr(slash + 1);
 }
 
-static bool has_game_overlay(FatImage* image, const std::string& path)
+static bool has_game_overlay(FatImage* image, const std::string& path, int model)
 {
     size_t slash = path.find_last_of('/');
     std::string folder = slash == std::string::npos ? std::string() : path.substr(0, slash + 1);
     std::string overlay;
 
-    return (image->GetFile((folder + k_dos_glide_overlay).c_str(), &overlay) && GlideImport::IsOverlay(overlay)) ||
-        (image->GetFile(k_dos_glide_overlay, &overlay) && GlideImport::IsOverlay(overlay));
+    return (image->GetFile((folder + k_dos_glide_overlay).c_str(), &overlay) && GlideImport::IsOverlayFor(overlay, model)) ||
+        (image->GetFile(k_dos_glide_overlay, &overlay) && GlideImport::IsOverlayFor(overlay, model));
 }
 
 static bool sort_found(const std::pair<std::string, GameDisk_Found>& a, const std::pair<std::string, GameDisk_Found>& b)
@@ -346,7 +346,7 @@ GameDisk::GameDisk()
     m_msdos.cache = false;
     m_msdos.crc = 0;
     m_ultrasnd_loaded = false;
-    m_glide_loaded = false;
+    m_glide_model = GDOX_VOODOO_NONE;
     m_voodoo_release = false;
     m_program = -1;
     m_exit = -1;
@@ -635,14 +635,17 @@ bool GameDisk::OpenFromDatabase(const GameDisk_Found& found)
 
 bool GameDisk::Open(const GameDisk_Found& found, const char* save_directory, const char* temp_directory, bool settings,
     bool write_to_folder, const char* msdos_path, const char* ultrasnd_path, const char* glide_path,
-    const char* disks_directory, bool no_write_back)
+    const char* disks_directory, bool no_write_back, const char* glide2_path)
 {
     Close();
     m_error.clear();
     m_msdos_path = (IsValidPointer(msdos_path) && MediaFile::Exists(msdos_path)) ? std::string(msdos_path) : std::string();
     m_ultrasnd_path = (IsValidPointer(ultrasnd_path) && MediaFile::Exists(ultrasnd_path)) ? std::string(ultrasnd_path) :
         std::string();
-    m_glide_path = (IsValidPointer(glide_path) && MediaFile::Exists(glide_path)) ? std::string(glide_path) : std::string();
+    m_glide_paths[GDOX_VOODOO_1] = (IsValidPointer(glide_path) && MediaFile::Exists(glide_path)) ? std::string(glide_path) :
+        std::string();
+    m_glide_paths[GDOX_VOODOO_2] = (IsValidPointer(glide2_path) && MediaFile::Exists(glide2_path)) ? std::string(glide2_path) :
+        std::string();
     m_descriptor_path = found.path;
     m_save_directory = IsValidPointer(save_directory) ? trim_trailing_separators(save_directory) : std::string();
     m_disks_directory = (IsValidPointer(disks_directory) && (disks_directory[0] != 0)) ?
@@ -864,10 +867,11 @@ void GameDisk::Close()
     m_ultrasnd.zip.clear();
     m_ultrasnd.name.clear();
     m_ultrasnd_loaded = false;
-    m_glide_path.clear();
+    m_glide_paths[GDOX_VOODOO_1].clear();
+    m_glide_paths[GDOX_VOODOO_2].clear();
     m_glide.clear();
     m_glide_name.clear();
-    m_glide_loaded = false;
+    m_glide_model = GDOX_VOODOO_NONE;
     m_voodoo_release = false;
     m_program = -1;
     m_exit = -1;
@@ -1007,8 +1011,10 @@ void GameDisk::GetGameSettings(const GDOX_Machine_Settings& user, GDOX_Machine_S
 {
     GetGameSettings(m_descriptor, user, game, GetSystem());
 
-    if (IsVoodooChosen())
-        game->voodoo = 1;
+    int voodoo = game->voodoo >= 0 ? game->voodoo : user.voodoo;
+
+    if (IsVoodooChosen() && (voodoo <= GDOX_VOODOO_NONE))
+        game->voodoo = GDOX_VOODOO_1;
 }
 
 // The game's own choice, then MS-DOS when the user imported it, then FreeDOS
@@ -1077,10 +1083,11 @@ bool GameDisk::UseVoodooExe(FatImage* image, const GDOX_Machine_Config& machine)
     std::string data;
     bool readable = offered && program_path(info.folder, info.voodoo_exe, &path);
     m_voodoo_program = offered && (!readable || image->GetFile(path.c_str(), &data));
-    m_voodoo_driver = readable && m_voodoo_program && GlideImport::ImportsOverlay(data) && !has_game_overlay(image, path);
+    m_voodoo_driver = readable && m_voodoo_program && GlideImport::ImportsOverlay(data) && !has_game_overlay(image, path, machine.voodoo);
     m_voodoo_note.title.clear();
     m_voodoo_note.detail.clear();
-    bool voodoo = chosen && m_voodoo_program && machine.voodoo && (!m_voodoo_driver || LoadGlide());
+    const char* needs = machine.voodoo == GDOX_VOODOO_2 ? " needs the 3dfx Voodoo2 driver" : " needs the 3dfx Voodoo driver";
+    bool voodoo = chosen && m_voodoo_program && machine.voodoo && (!m_voodoo_driver || LoadGlide(machine.voodoo));
 
     if (chosen && !voodoo)
     {
@@ -1089,39 +1096,44 @@ bool GameDisk::UseVoodooExe(FatImage* image, const GDOX_Machine_Config& machine)
         m_voodoo_note.title = info.voodoo_exe.empty() ? "The game has no 3dfx program" :
             !offered ? "This copy of the game has no 3dfx program" :
             !m_voodoo_program ? program + " isn't in the game" :
-            !machine.voodoo ? "The 3dfx Voodoo needs a Pentium machine" : program + " needs the 3dfx Voodoo driver";
+            !machine.voodoo ? "The 3dfx Voodoo needs a Pentium machine" : program + needs;
         m_voodoo_note.detail = info.exe.empty() ? "The DOS prompt runs instead" : program_name(info.exe) + " runs instead";
     }
     else if (machine.voodoo && !voodoo && program_path(info.folder, info.exe, &path) &&
-        image->GetFile(path.c_str(), &data) && GlideImport::ImportsOverlay(data) && !has_game_overlay(image, path) &&
-        !LoadGlide())
+        image->GetFile(path.c_str(), &data) && GlideImport::ImportsOverlay(data) && !has_game_overlay(image, path, machine.voodoo) &&
+        !LoadGlide(machine.voodoo))
     {
         m_voodoo_note.kind = GAME_DISK_MESSAGE_VOODOO_DRIVER;
-        m_voodoo_note.title = program_name(info.exe) + " needs the 3dfx Voodoo driver";
+        m_voodoo_note.title = program_name(info.exe) + needs;
     }
 
     return voodoo;
 }
 
-bool GameDisk::LoadGlide()
+bool GameDisk::LoadGlide(int model)
 {
-    if (m_glide_loaded)
+    if (m_glide_model == model)
         return !m_glide.empty();
 
-    m_glide_loaded = true;
+    m_glide_model = model;
+    m_glide.clear();
+    m_glide_name.clear();
+    m_invalid_glide.clear();
 
     std::string path = GetMediaPath(m_descriptor.Get("machine", "glide_driver_file"));
 
     if (!path.empty())
     {
-        if (GlideImport::Load(path.c_str(), &m_glide, &m_glide_name))
+        if (GlideImport::Load(path.c_str(), model, &m_glide, &m_glide_name))
             return true;
 
         m_invalid_glide = path;
     }
 
-    if (!m_glide_path.empty() && !GlideImport::Load(m_glide_path.c_str(), &m_glide, &m_glide_name))
-        Log("%s is not a GLIDE2X.OVL Geardox uses", m_glide_path.c_str());
+    path = m_glide_paths[model];
+
+    if (!path.empty() && !GlideImport::Load(path.c_str(), model, &m_glide, &m_glide_name))
+        Log("%s is not a GLIDE2X.OVL for this 3dfx card", path.c_str());
 
     return !m_glide.empty();
 }
@@ -1825,7 +1837,7 @@ const GDOX_Machine_Config& GameDisk::GetMachine() const
 bool GameDisk::NeedsRestart(const GDOX_Machine_Config& machine) const
 {
     return m_has_machine && !m_source_image && ((GetProgram() != m_built_program) || ((machine.gus != 0) != (m_machine.gus != 0)) ||
-        ((machine.voodoo != 0) != (m_machine.voodoo != 0)) || (GetConfigSys(machine) != m_config_base) ||
+        (machine.voodoo != m_machine.voodoo) || (GetConfigSys(machine) != m_config_base) ||
         (GetBatch(machine) != m_autoexec_base));
 }
 
@@ -2072,9 +2084,10 @@ bool GameDisk::BuildTree(const GDOX_Machine_Config& machine, FatImage* image, st
 
     if (machine.voodoo)
     {
-        image->LeaveOutMatching(k_dos_glide_overlay, GlideImport::IsStub);
+        image->LeaveOutMatching(k_dos_glide_overlay, machine.voodoo == GDOX_VOODOO_2 ? GlideImport::IsUnusableOnVoodoo2 :
+            GlideImport::IsUnusableOnVoodoo1);
 
-        if (LoadGlide() && !image->HasFile(k_dos_glide_overlay) &&
+        if (LoadGlide(machine.voodoo) && !image->HasFile(k_dos_glide_overlay) &&
             !image->AddMemoryFile(k_dos_glide_overlay, m_glide, attributes))
             return Fail("Unable to add %s to the game's disk", m_glide_name.c_str());
     }

@@ -109,6 +109,8 @@ static s16 audio_buf[GDOX_AUDIO_BUFFER_SIZE];
 static int audio_sample_count = 0;
 static const size_t k_state_device_capacity = VIDEO_VRAM_SIZE + ULTRASOUND_DRAM_SIZE + VOODOO_FB_SIZE +
     VOODOO_TREX_MEMORY_SIZE + VOODOO_QUEUE_SIZE * sizeof(Voodoo::Voodoo_Entry) + NE2000_RAM_SIZE + 512 * 1024;
+static const size_t k_state_voodoo2_capacity = k_state_device_capacity + VOODOO2_FB_SIZE + VOODOO2_TEXTURE_SIZE -
+    VOODOO_FB_SIZE - VOODOO_TREX_MEMORY_SIZE + 64 * 1024;
 static size_t savestate_capacity = 0;
 static GDOX_Machine_Settings machine_settings;
 #if !defined(GDOX_DISABLE_DYNAREC)
@@ -208,6 +210,7 @@ static int dos_disk = 0;
 static std::string msdos_zip;
 static std::string ultrasnd_zip;
 static std::string glide_ovl;
+static std::string glide2_ovl;
 static int floppy_drive = 0;
 static bool floppy_multidrive = false;
 static bool save_disk = false;
@@ -321,6 +324,8 @@ static int hard_disk_get_builtin_slot(void);
 static Import_Step import_msdos(const char* source, const char* zip, std::string* text);
 static Import_Step import_ultrasnd(const char* source, const char* zip, std::string* text);
 static Import_Step import_glide(const char* source, const char* ovl, std::string* text);
+static Import_Step import_glide2(const char* source, const char* ovl, std::string* text);
+static Import_Step import_glide(const char* source, const char* ovl, int model, std::string* text);
 static std::string system_import(const Import_Source& import);
 static void hard_disk_update(void);
 static void cmos_load(void);
@@ -331,8 +336,10 @@ static const Import_Source k_import_msdos = { "msdos", k_dos_import_file, false,
     "games run on FreeDOS", import_msdos };
 static const Import_Source k_import_ultrasnd = { "ultrasnd", k_gus_import_file, true, "UltraSound software",
     "UltraSound software", "the card has no patches", import_ultrasnd };
-static const Import_Source k_import_glide = { "3dfx", k_glide_import_file, true, "3dfx Voodoo driver",
+static const Import_Source k_import_glide = { "3dfx", k_glide_import_files[GDOX_VOODOO_1], true, "3dfx Voodoo driver",
     "3dfx Voodoo driver", "its import was removed", import_glide };
+static const Import_Source k_import_glide2 = { "3dfx_voodoo2", k_glide_import_files[GDOX_VOODOO_2], true,
+    "3dfx Voodoo2 driver", "3dfx Voodoo2 driver", "its import was removed", import_glide2 };
 
 static void fallback_log(enum retro_log_level level, const char *fmt, ...)
 {
@@ -933,9 +940,10 @@ static bool state_error(const char* message)
 static bool state_size_error(const u8* buffer, size_t size)
 {
     const char* invalid = "The save state is incomplete or incompatible with this Geardox core.";
-    const size_t overhead = k_state_device_capacity + INPUT_STATE_SIZE + sizeof(u32);
+    const size_t capacities[2] = { k_state_device_capacity, k_state_voodoo2_capacity };
+    const size_t overhead = INPUT_STATE_SIZE + sizeof(u32);
 
-    if (size <= overhead || size == retro_serialize_size())
+    if (size <= capacities[0] + overhead || size == retro_serialize_size())
         return state_error(invalid);
 
     size_t length = read_u32_le(buffer + size - sizeof(u32));
@@ -949,10 +957,18 @@ static bool state_size_error(const u8* buffer, size_t size)
         header.version > GDOX_SAVESTATE_VERSION)
         return state_error(invalid);
 
+    bool voodoo2 = core->GetMachineConfig().voodoo == GDOX_VOODOO_2;
+
     for (int i = 0; i < GDOX_MACHINE_RAM_SIZE_COUNT; i++)
     {
         int mb = k_machine_ram_sizes_mb[i];
-        if (size - overhead == (size_t)mb * 1024 * 1024)
+        size_t ram = (size_t)mb * 1024 * 1024;
+
+        if (size == ram + capacities[voodoo2 ? 0 : 1] + overhead)
+            return state_error(voodoo2 ? "This state was saved without the 3dfx Voodoo2. Check 3dfx Voodoo and reopen the "
+                "content." : "This state needs the 3dfx Voodoo2. Check 3dfx Voodoo and reopen the content.");
+
+        if (size == ram + capacities[voodoo2 ? 1 : 0] + overhead)
             return state_error(format_string("This state needs %d MB of RAM. Check Main RAM and reopen the content.",
                 mb).c_str());
     }
@@ -1142,6 +1158,7 @@ static bool load_content(const char* path)
     msdos_zip = system_import(k_import_msdos);
     ultrasnd_zip = system_import(k_import_ultrasnd);
     glide_ovl = system_import(k_import_glide);
+    glide2_ovl = system_import(k_import_glide2);
     bool game = false;
 
     bool loaded = game_open(path, &game) && (game || disk_load(path));
@@ -1175,7 +1192,8 @@ static bool load_content(const char* path)
     midi_restores = 0;
 
     core->LockRAMSize(true);
-    savestate_capacity = core->GetMemory()->GetMainRAMSize() + k_state_device_capacity;
+    savestate_capacity = core->GetMemory()->GetMainRAMSize() +
+        (core->GetMachineConfig().voodoo == GDOX_VOODOO_2 ? k_state_voodoo2_capacity : k_state_device_capacity);
     log_cb(RETRO_LOG_INFO, "Save state size: %zu bytes\n", retro_serialize_size());
     disk_sync();
 
@@ -2971,7 +2989,8 @@ static void check_variables(void)
     var.value = NULL;
 
     if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
-        machine_settings.voodoo = strcmp(var.value, "enabled") == 0 ? 1 : 0;
+        machine_settings.voodoo = strcmp(var.value, "voodoo2") == 0 ? GDOX_VOODOO_2 :
+            strcmp(var.value, "enabled") == 0 ? GDOX_VOODOO_1 : GDOX_VOODOO_NONE;
 
     var.key = "geardox_prefetch";
     var.value = NULL;
@@ -4126,9 +4145,19 @@ static Import_Step import_ultrasnd(const char* source, const char* zip, std::str
 
 static Import_Step import_glide(const char* source, const char* ovl, std::string* text)
 {
+    return import_glide(source, ovl, GDOX_VOODOO_1, text);
+}
+
+static Import_Step import_glide2(const char* source, const char* ovl, std::string* text)
+{
+    return import_glide(source, ovl, GDOX_VOODOO_2, text);
+}
+
+static Import_Step import_glide(const char* source, const char* ovl, int model, std::string* text)
+{
     GlideImport import;
 
-    if (import.Find(source) != GLIDE_IMPORT_DONE)
+    if (import.Find(source, model) != GLIDE_IMPORT_DONE)
     {
         *text = import.GetError();
         return IMPORT_FAILED;
@@ -4176,11 +4205,12 @@ static std::string system_import(const Import_Source& import)
             GusImport_Software software;
             valid = GusImport::Load(path.c_str(), &software, &error);
         }
-        else if (import.run == import_glide)
+        else if ((import.run == k_import_glide.run) || (import.run == k_import_glide2.run))
         {
             std::string data;
             std::string name;
-            valid = GlideImport::Load(path.c_str(), &data, &name);
+            valid = GlideImport::Load(path.c_str(), import.run == k_import_glide2.run ? GDOX_VOODOO_2 : GDOX_VOODOO_1, &data,
+                &name);
         }
 
         if (!valid)
@@ -4253,8 +4283,9 @@ static void game_message(const GameDisk_Message& message)
             show_message(text, 3, RETRO_LOG_WARN);
             break;
         case GAME_DISK_MESSAGE_VOODOO_DRIVER:
-            snprintf(text, sizeof(text), "%s%s%s: put its ZIP or GLIDE2X.OVL in <system>/geardox/3dfx",
-                message.title.c_str(), message.detail.empty() ? "" : ", ", message.detail.c_str());
+            snprintf(text, sizeof(text), "%s%s%s: put its package or GLIDE2X.OVL in <system>/geardox/%s",
+                message.title.c_str(), message.detail.empty() ? "" : ", ", message.detail.c_str(),
+                game_disk.GetMachine().voodoo == GDOX_VOODOO_2 ? k_import_glide2.folder : k_import_glide.folder);
             show_message(text, 3, RETRO_LOG_WARN);
             break;
         default:
@@ -4281,7 +4312,7 @@ static bool game_open(const char* path, bool* game)
 
     if (!game_disk.Open(found[pick], get_save_folder("Games").c_str(), temp_path.c_str(), false, game_write_folder,
         game_freedos_only ? "" : msdos_zip.c_str(), ultrasnd_zip.c_str(), glide_ovl.c_str(),
-        get_save_folder("Disks").c_str()))
+        get_save_folder("Disks").c_str(), false, glide2_ovl.c_str()))
         return report_error(game_disk.GetError());
 
     if (game_freedos_only)

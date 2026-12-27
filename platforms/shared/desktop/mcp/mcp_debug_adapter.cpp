@@ -3110,6 +3110,31 @@ json DebugAdapter::GetVoodooStatus()
     result["counters"] = {{"pixels_in", state->counters[0] & 0xFFFFFF}, {"chroma_fail", state->counters[1] & 0xFFFFFF},
         {"zfunc_fail", state->counters[2] & 0xFFFFFF}, {"afunc_fail", state->counters[3] & 0xFFFFFF},
         {"pixels_out", state->counters[4] & 0xFFFFFF}};
+    result["model"] = voodoo->GetModel() == GDOX_VOODOO_2 ? "Voodoo2" : "Voodoo Graphics";
+
+    if (voodoo->GetModel() != GDOX_VOODOO_2)
+        return result;
+
+    const Voodoo::Voodoo_Extended* extended = voodoo->GetExtended();
+    const VoodooTrex::VoodooTrex_State* second = voodoo->GetTrex(1)->GetState();
+    result["init"]["fbiInit5"] = Hex(regs[k_voodoo_fbi_init5], 8);
+    result["init"]["fbiInit6"] = Hex(regs[k_voodoo_fbi_init6], 8);
+    result["init"]["fbiInit7"] = Hex(regs[k_voodoo_fbi_init7], 8);
+    result["command_fifo"] = {{"enabled", voodoo->IsCommandFifo()}, {"base", Hex(regs[k_voodoo_cmd_fifo_base], 8)},
+        {"read", Hex(regs[k_voodoo_cmd_fifo_read], 6)}, {"min", Hex(regs[k_voodoo_cmd_fifo_min], 6)},
+        {"max", Hex(regs[k_voodoo_cmd_fifo_max], 6)}, {"depth", regs[k_voodoo_cmd_fifo_depth]},
+        {"holes", regs[k_voodoo_cmd_fifo_holes]}, {"packet_type", (s32)extended->packet.type},
+        {"packet_words", extended->packet.remaining}, {"setup_mode", Hex(regs[k_voodoo_setup_mode], 5)}};
+    result["interrupts"] = {{"intrCtrl", Hex(regs[k_voodoo_intr_ctrl], 8)}, {"active", extended->interrupt_active},
+        {"waiting", extended->interrupt_waiting}};
+    result["swap"]["flip_pending"] = extended->flip_pending;
+    result["swap"]["history"] = Hex(extended->swap_history, 8);
+    result["counters"]["triangles_out"] = extended->triangles_out;
+    result["trex_1"] = {{"textureMode", Hex(second->texture_mode, 8)}, {"tLOD", Hex(second->tlod, 8)},
+        {"tDetail", Hex(second->tdetail, 8)}, {"texBaseAddr", Hex(second->tex_base[0], 5)},
+        {"trexInit0", Hex(second->trex_init[0], 8)}, {"trexInit1", Hex(second->trex_init[1], 8)}};
+    result["blitter"] = {{"command", Hex(regs[k_voodoo_blt_command], 8)}, {"dstXY", Hex(regs[k_voodoo_blt_dst_xy], 8)},
+        {"size", Hex(regs[k_voodoo_blt_size], 8)}, {"rop", Hex(regs[k_voodoo_blt_rop], 4)}};
     return result;
 }
 
@@ -3118,8 +3143,9 @@ json DebugAdapter::GetVoodooBuffer(const std::string& buffer)
     if (!m_core->GetVideo()->HasVoodoo())
         return {{"error", "The 3dfx Voodoo is off"}};
 
-    const Voodoo::Voodoo_State* state = m_core->GetVideo()->GetVoodoo()->GetState();
-    int index = buffer == "back" ? state->back_buffer : buffer == "aux" ? 2 : state->front_buffer;
+    Voodoo* voodoo = m_core->GetVideo()->GetVoodoo();
+    const Voodoo::Voodoo_State* state = voodoo->GetState();
+    int index = buffer == "back" ? state->back_buffer : buffer == "aux" ? voodoo->GetAuxBuffer() : state->front_buffer;
 
     if ((buffer != "front") && (buffer != "back") && (buffer != "aux"))
         return {{"error", "buffer must be front, back or aux"}};

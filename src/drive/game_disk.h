@@ -73,7 +73,7 @@ public:
     static std::string GetDosFolderName(const std::string& name);
     bool Open(const GameDisk_Found& found, const char* save_directory, const char* temp_directory, bool settings,
         bool write_to_folder, const char* msdos_path, const char* ultrasnd_path, const char* glide_path = NULL,
-        const char* disks_directory = NULL, bool no_write_back = false);
+        const char* disks_directory = NULL, bool no_write_back = false, const char* glide2_path = NULL);
     void Close();
     bool IsOpen() const;
     bool IsImage() const;
@@ -147,7 +147,7 @@ private:
     bool HasCDExtension() const;
     bool LoadSystem();
     bool LoadUltraSound();
-    bool LoadGlide();
+    bool LoadGlide(int model);
     bool IsVoodooOffered() const;
     bool UseVoodooExe(FatImage* image, const GDOX_Machine_Config& machine);
     std::string GetDosFolder() const;
@@ -195,10 +195,10 @@ private:
     bool m_msdos_loaded;
     GusImport_Software m_ultrasnd;
     bool m_ultrasnd_loaded;
-    std::string m_glide_path;
+    std::string m_glide_paths[GDOX_VOODOO_COUNT];
     std::string m_glide;
     std::string m_glide_name;
-    bool m_glide_loaded;
+    int m_glide_model;
     bool m_voodoo_release;
     int m_program;
     int m_exit;

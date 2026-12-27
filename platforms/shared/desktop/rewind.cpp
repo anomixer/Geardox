@@ -54,7 +54,7 @@ struct Rewind_Snapshot
 #endif
 };
 
-#define REWIND_DIRTY_REGIONS 4
+#define REWIND_DIRTY_REGIONS 5
 
 struct Rewind_Dirty_Region
 {
@@ -240,25 +240,30 @@ void rewind_push(bool frame_completed)
 
     Video* video = emu_get_core()->GetVideo();
     Voodoo* voodoo = video->GetVoodoo();
-    memset(&dirty_regions[2], 0, sizeof(dirty_regions[2]) * 2);
+    memset(&dirty_regions[2], 0, sizeof(dirty_regions[2]) * 3);
 
     if (video->HasVoodoo())
     {
         voodoo->SetDirtyTracking(true);
         dirty_regions[2].data = (const u8*)voodoo->GetFrameBuffer();
-        dirty_regions[2].size = VOODOO_FB_SIZE;
+        dirty_regions[2].size = voodoo->GetFrameBufferSize();
         dirty_regions[2].pages = voodoo->GetDirtyPages();
         dirty_regions[2].mask = 0xFF;
-        dirty_regions[2].page_count = VOODOO_FB_PAGES;
+        dirty_regions[2].page_count = voodoo->GetFrameBufferSize() >> 12;
         dirty_regions[2].page_shift = 12;
         dirty_regions[2].name = "Voodoo frame buffer";
-        dirty_regions[3].data = voodoo->GetTrex()->GetMemory();
-        dirty_regions[3].size = VOODOO_TREX_MEMORY_SIZE;
-        dirty_regions[3].pages = voodoo->GetTrex()->GetDirtyPages();
-        dirty_regions[3].mask = 0xFF;
-        dirty_regions[3].page_count = VOODOO_TREX_PAGES;
-        dirty_regions[3].page_shift = 12;
-        dirty_regions[3].name = "Voodoo texture memory";
+
+        for (int i = 0; i < voodoo->GetTrexCount(); i++)
+        {
+            VoodooTrex* trex = voodoo->GetTrex(i);
+            dirty_regions[3 + i].data = trex->GetMemory();
+            dirty_regions[3 + i].size = trex->GetMemorySize();
+            dirty_regions[3 + i].pages = trex->GetDirtyPages();
+            dirty_regions[3 + i].mask = 0xFF;
+            dirty_regions[3 + i].page_count = trex->GetMemorySize() >> 12;
+            dirty_regions[3 + i].page_shift = 12;
+            dirty_regions[3 + i].name = "Voodoo texture memory";
+        }
     }
 
     GDOX_Runtime_Info runtime;
@@ -379,8 +384,15 @@ bool rewind_pop(double seconds)
     drop_newest();
 
     Video* video = emu_get_core()->GetVideo();
+
     if (ok && (count > 0) && video->HasVoodoo())
-        memset(video->GetVoodoo()->GetTrex()->GetDirtyPages(), 1, VOODOO_TREX_PAGES);
+    {
+        for (int i = 0; i < video->GetVoodoo()->GetTrexCount(); i++)
+        {
+            VoodooTrex* trex = video->GetVoodoo()->GetTrex(i);
+            memset(trex->GetDirtyPages(), 1, trex->GetMemorySize() >> 12);
+        }
+    }
 
     update_keyframe_debt();
     return ok;

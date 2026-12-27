@@ -215,7 +215,7 @@ int DebugMemoryProvider::GetRegionCount() const
         count++;
 
     if (voodoo_regions_listed())
-        count += 2;
+        count += 1 + core->GetVideo()->GetVoodoo()->GetTrexCount();
 
     return count;
 }
@@ -715,12 +715,14 @@ bool DebugMemoryProvider::GetExternalRegion(int index, GDOX_Debug_Memory_Region&
         index--;
     }
 
-    if (voodoo_regions_listed() && (index < 2))
+    if (voodoo_regions_listed() && (index <= core->GetVideo()->GetVoodoo()->GetTrexCount()))
     {
+        static const char* const k_names[] = { "Voodoo Frame Buffer", "Voodoo Texture 0", "Voodoo Texture 1" };
+        Voodoo* voodoo = core->GetVideo()->GetVoodoo();
         memset(&region, 0, sizeof(region));
-        region.id = index == 0 ? GDOX_DEBUG_REGION_VOODOO_FRAME_BUFFER : GDOX_DEBUG_REGION_VOODOO_TEXTURE;
-        strncpy_fit(region.name, index == 0 ? "Voodoo Frame Buffer" : "Voodoo Texture 0", sizeof(region.name));
-        region.size = index == 0 ? VOODOO_FB_SIZE : VOODOO_TREX_MEMORY_SIZE;
+        region.id = GDOX_DEBUG_REGION_VOODOO_FRAME_BUFFER + index;
+        strncpy_fit(region.name, k_names[index], sizeof(region.name));
+        region.size = index == 0 ? voodoo->GetFrameBufferSize() : voodoo->GetTrex(index - 1)->GetMemorySize();
         region.flags = GDOX_DEBUG_REGION_READABLE | GDOX_DEBUG_REGION_ROM | GDOX_DEBUG_REGION_VIDEO;
         return true;
     }
@@ -794,14 +796,17 @@ bool DebugMemoryProvider::ReadExternalRegion(int id, u32 offset, u8* data, GDOX_
     {
         core->GetVideo()->GetVoodoo()->SyncRender();
         source = (const u8*)core->GetVideo()->GetVoodoo()->GetFrameBuffer();
-        source_size = VOODOO_FB_SIZE;
+        source_size = core->GetVideo()->GetVoodoo()->GetFrameBufferSize();
     }
 
-    if ((id == GDOX_DEBUG_REGION_VOODOO_TEXTURE) && voodoo_regions_listed())
+    int unit = id - GDOX_DEBUG_REGION_VOODOO_TEXTURE;
+
+    if ((unit >= 0) && voodoo_regions_listed() && (unit < core->GetVideo()->GetVoodoo()->GetTrexCount()))
     {
+        VoodooTrex* trex = core->GetVideo()->GetVoodoo()->GetTrex(unit);
         core->GetVideo()->GetVoodoo()->SyncRender();
-        source = core->GetVideo()->GetVoodoo()->GetTrex()->GetMemory();
-        source_size = VOODOO_TREX_MEMORY_SIZE;
+        source = trex->GetMemory();
+        source_size = trex->GetMemorySize();
     }
 
     for (u32 i = 0; i < size; i++)

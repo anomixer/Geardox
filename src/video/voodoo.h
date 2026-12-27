@@ -27,13 +27,18 @@
 
 #define VOODOO_FB_SIZE 0x200000
 #define VOODOO_FB_PIXELS (VOODOO_FB_SIZE / 2)
-#define VOODOO_FB_PAGES (VOODOO_FB_SIZE >> 12)
+#define VOODOO2_FB_SIZE 0x400000
+#define VOODOO2_FB_PIXELS (VOODOO2_FB_SIZE / 2)
+#define VOODOO2_FB_PAGES (VOODOO2_FB_SIZE >> 12)
+#define VOODOO2_VERTEX_VALUES 14
+#define VOODOO2_PACKET_VALUES 16
 #define VOODOO_PCI_FIFO_SIZE 64
 #define VOODOO_QUEUE_SIZE (VOODOO_PCI_FIFO_SIZE + 0x10000)
 #define VOODOO_CLUT_SIZE 33
 #define VOODOO_COUNTERS 5
 
 class Memory;
+class PIC;
 class Scheduler;
 class StateSerializer;
 class TraceLogger;
@@ -85,7 +90,43 @@ public:
         u32 frame_count;
         u32 counters[VOODOO_COUNTERS];
         u32 clut[VOODOO_CLUT_SIZE];
-        u16 fb[VOODOO_FB_PIXELS];
+    };
+
+    struct Voodoo_Packet
+    {
+        u32 type;
+        u32 remaining;
+        u32 address;
+        u32 mask;
+        u32 command;
+        u32 padding;
+        u32 vertices;
+        u32 step;
+        u32 first_mask;
+        u32 last_mask;
+    };
+
+    struct Voodoo_Extended
+    {
+        u32 config_scratch;
+        u32 silicon_process;
+        u64 silicon_clocks;
+        u32 swap_history;
+        u32 triangles_out;
+        bool flip_pending;
+        bool interrupt_waiting;
+        bool interrupt_active;
+        u32 fifo_return;
+        u32 fifo_words;
+        bool fifo_starved;
+        Voodoo_Packet packet;
+        float vertex[VOODOO2_VERTEX_VALUES];
+        float vertices[3][VOODOO2_VERTEX_VALUES];
+        u32 setup_count;
+        bool setup_parity;
+        s32 blit_x;
+        s32 blit_y;
+        bool blit_active;
     };
 
     struct Voodoo_Video
@@ -102,9 +143,10 @@ public:
     };
 
 public:
-    Voodoo();
+    Voodoo(int model);
     ~Voodoo();
-    void Init(Video* video, Scheduler* scheduler, Memory* memory);
+    void Init(Video* video, Scheduler* scheduler, Memory* memory, PIC* pic);
+    int GetModel() const;
     void SetTraceLogger(TraceLogger* trace_logger);
     void SetEnabled(bool enabled);
     bool IsEnabled() const;
@@ -125,7 +167,11 @@ public:
     void UpdateWindow();
     u16* GetFrameBuffer();
     VoodooDac* GetDac();
-    VoodooTrex* GetTrex();
+    VoodooTrex* GetTrex(int unit = 0);
+    int GetTrexCount() const;
+    u32 GetFrameBufferSize() const;
+    u32 GetAuxBase() const;
+    int GetAuxBuffer() const;
     u32 GetBufferBase(int buffer) const;
     u32 GetRowPixels() const;
     u32 GetQueueCount() const;
@@ -138,6 +184,8 @@ public:
     const u8* GetDirtyPages() const;
     void ClearDirtyPages();
     Voodoo_State* GetState();
+    Voodoo_Extended* GetExtended();
+    bool IsCommandFifo() const;
     void SaveState(std::ostream& stream);
     void LoadState(std::istream& stream);
 
@@ -169,11 +217,55 @@ private:
     void WriteRegister(u32 offset, u32 value, u64 clocks);
     void WriteInit(int reg, u32 value, u64 clocks);
     void WriteFifoRegister(u32 address, u32 value);
+    void WriteChipRegister(u32 chip, int reg, u32 value);
+    void WriteTexture(u32 offset, u32 data, u32 disabled = 0);
+    bool IsStalled() const;
+    void WaitIdle(u64 clocks, u32 limit = 0);
+    bool IsTriple() const;
+    void StartFlip();
+    void WriteExtendedInit(int reg, u32 value, u64 clocks);
+    bool IsImmediateRegister(int reg) const;
+    u32 ReadSiliconProcess() const;
+    void SerializeExtended(StateSerializer& serializer);
+    void SanitizeExtended();
     void WriteFbiRegister(int reg, u32 value);
     void Triangle(u32 sign);
+    void CorrectSubpixel();
+    void DrawTriangle(u32 sign, bool subpixel);
+    void WriteSetupRegister(int reg, u32 value);
+    void SetupVertex(bool begin);
+    void SetupTriangle(const float* a, const float* b, const float* c);
+    void WriteBlitRegister(int reg, u32 value);
+    void StartBlit();
+    void FillPages(u32 page, u32 count, u32 column, u32 columns, u16 color);
+    void FillRectangle();
+    void CopyRectangle();
+    void WriteBlitData(u32 value);
+    void WriteBlitPixel(s32 x, s32 y, u16 source);
+    u32 GetBlitAddress(u32 base, u32 stride, bool tiled, s32 x, s32 y) const;
+    void WriteCommandFifo(u32 offset, u32 value);
+    void PublishFifo(u32 address);
+    void ServiceFifo();
+    void RunFifo(u64 clocks);
+    void UpdateFifoCheck(u64 clocks);
+    u32 GetPacketWords() const;
+    void RunCommand(u32 word);
+    void RunHeader(u32 word);
+    void RunVertexWord(u32 word);
+    void BuildPacketValues();
+    void SetVertexColor(u32 color, bool rgb, bool alpha);
+    void ResetFifo();
+    void WriteUserInterrupt(u32 value);
+    void WriteInterruptControl(u32 value, u64 clocks);
+    void RaiseInterrupt(u32 flag);
+    void UpdateInterrupt();
+    void ScheduleInterrupts(u64 clocks);
+    void AddSwapHistory();
+    u32 GetHVRetrace(u64 clocks) const;
     void FastFill();
     void Swap(u32 value);
     void ApplySwap();
+    void ResumeQueue(u64 clocks);
     void Retrace(u64 clocks);
     u32 ReadLFB(u32 offset);
     void WriteLFB(u32 offset, u32 value, u32 mask);
@@ -196,16 +288,23 @@ private:
 
 private:
     Voodoo_State m_state;
+    Voodoo_Extended m_extended;
     Voodoo_Video m_video_timing;
     VoodooRaster::VoodooRaster_Pipeline m_pipeline;
     Video* m_video;
     Scheduler* m_scheduler;
     Memory* m_memory;
+    PIC* m_pic;
     TraceLogger* m_trace_logger;
     VoodooDac* m_dac;
-    VoodooTrex* m_trex;
+    VoodooTrex* m_trex[VOODOO2_TREX_UNITS];
     VoodooRaster* m_raster;
+    int m_model;
+    u16* m_frame_buffer;
+    u32 m_frame_buffer_pixels;
+    u8* m_texture_memory;
     bool m_enabled;
+    bool m_dual_texture;
     bool m_thread_requested;
     bool m_pipeline_dirty;
     u64 m_event_clocks;
@@ -215,7 +314,13 @@ private:
     u8 m_alt_map[VOODOO_REGISTERS];
     u32 m_clut_colors[65536];
     bool m_dirty_tracking;
-    u8 m_dirty_pages[VOODOO_FB_PAGES];
+    u8 m_dirty_pages[VOODOO2_FB_PAGES];
+    u8 m_texture_pages[VOODOO2_TEXTURE_PAGES];
+    u32 m_fifo_check;
+    u8 m_packet_values[VOODOO2_PACKET_VALUES];
+    u32 m_packet_value_count;
+    u64 m_interrupt_clocks;
+    int m_interrupt_line;
     VoodooRaster::VoodooRaster_Span m_spans[VOODOO_RASTER_MAX_SPANS];
     Voodoo_Entry m_queue[VOODOO_QUEUE_SIZE];
 };
@@ -232,6 +337,12 @@ static const u32 k_voodoo_triangle_floor_texture = 60;
 static const u32 k_voodoo_pixel_rate = 297;
 static const u32 k_voodoo_pixel_rate_rmw = 340;
 static const u32 k_voodoo_fastfill_line = 39;
+static const u32 k_voodoo2_triangle_floor = 30;
+static const u32 k_voodoo2_base_flags = 0x08;
+static const u32 k_voodoo2_fifo_base = 0x200000;
+static const u32 k_voodoo2_queue_command = 0x80000000;
+static const u32 k_voodoo_packet_none = 0xFFFFFFFF;
+static const u32 k_voodoo2_fifo_batch = 64;
 
 #include "voodoo_inline.h"
 

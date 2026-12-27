@@ -33,13 +33,20 @@ enum VoodooRaster_Job_Type
     VOODOO_JOB_LFB,
     VOODOO_JOB_LFB_PIPELINE,
     VOODOO_JOB_TEXTURE,
-    VOODOO_JOB_COUNTERS
+    VOODOO_JOB_COUNTERS,
+    VOODOO_JOB_FILL_RECT
 };
 
 static const u32 k_voodoo_pipeline_words = (sizeof(VoodooRaster::VoodooRaster_Pipeline) + 3) / 4;
 static const u32 k_voodoo_texture_words = (sizeof(VoodooTrex::VoodooTrex_Texture) + 3) / 4;
 static const u32 k_voodoo_triangle_words = (sizeof(VoodooRaster::VoodooRaster_Triangle) + 3) / 4;
+#if defined(GDOX_ENABLE_VOODOO_THREAD)
+static const u32 k_voodoo_coordinates_words = (sizeof(VoodooRaster::VoodooRaster_Coordinates) + 3) / 4;
+#endif
+static const u32 k_voodoo_state_texture = 0x01;
 static const u32 k_voodoo_state_lookup = 0x02;
+static const u32 k_voodoo_state_upstream = 0x04;
+static const u32 k_voodoo_state_upstream_lookup = 0x08;
 
 static INLINE u32 make_color(s32 a, s32 r, s32 g, s32 b)
 {
@@ -61,8 +68,9 @@ static INLINE u32 combine_source(u32 select, u32 iterated, u32 texel, u32 color1
     return select == 0 ? iterated : select == 1 ? texel : select == 2 ? color1 : 0;
 }
 
+template<int model>
 static INLINE s32 combine_channel(const VoodooRaster::VoodooRaster_Combine& c, s32 other, s32 local, s32 local_alpha,
-    s32 other_alpha, s32 texel_alpha)
+    s32 other_alpha, s32 texel_alpha, s32 texel)
 {
     s32 color = c.zero_other ? 0 : other;
 
@@ -70,19 +78,19 @@ static INLINE s32 combine_channel(const VoodooRaster::VoodooRaster_Combine& c, s
         color -= local;
 
     s32 factor = c.factor == 1 ? local : c.factor == 2 ? other_alpha : c.factor == 3 ? local_alpha :
-        c.factor == 4 ? texel_alpha : 0;
+        c.factor == 4 ? texel_alpha : (model == GDOX_VOODOO_2) && (c.factor == 5) ? texel : 0;
     color = (color * ((factor ^ c.factor_invert) + 1)) >> 8;
     color += c.add == 1 ? local : c.add == 2 ? local_alpha : 0;
     return CLAMP(color, 0, 255) ^ c.invert;
 }
 
-static INLINE void decode_combine(u32 field, bool alpha, VoodooRaster::VoodooRaster_Combine* c)
+static INLINE void decode_combine(u32 field, bool alpha, u32 factors, VoodooRaster::VoodooRaster_Combine* c)
 {
     u32 add = (field >> 6) & 0x03;
     c->zero_other = (field & 0x01) != 0;
     c->sub_local = (field & 0x02) != 0;
     c->factor = (u8)((field >> 2) & 0x07);
-    c->factor = c->factor > 4 ? 0 : c->factor;
+    c->factor = c->factor > factors ? 0 : c->factor;
     c->factor_invert = (field & 0x20) != 0 ? 0 : 0xFF;
     c->add = alpha ? (add != 0 ? 1 : 0) : (add == 3 ? 0 : (u8)add);
     c->invert = (field & 0x100) != 0 ? 0xFF : 0;
@@ -119,6 +127,9 @@ VoodooRaster::VoodooRaster()
     InitPointer(m_dirty_pages);
     InitPointer(m_pipeline);
     InitPointer(m_texture);
+    InitPointer(m_upstream);
+    InitPointer(m_upstream_coordinates);
+    m_model = GDOX_VOODOO_1;
     m_frame_buffer_pixels = 0;
     memset(&m_decoded, 0, sizeof(m_decoded));
     m_threaded = false;
@@ -127,7 +138,9 @@ VoodooRaster::VoodooRaster()
     m_job_textured = false;
     memset(&m_job_pipeline, 0, sizeof(m_job_pipeline));
     memset(&m_job_texture, 0, sizeof(m_job_texture));
+    memset(&m_job_upstream, 0, sizeof(m_job_upstream));
     memset(m_job_lookup, 0, sizeof(m_job_lookup));
+    memset(m_job_upstream_lookup, 0, sizeof(m_job_upstream_lookup));
     memset(m_scratch, 0, sizeof(m_scratch));
 #if defined(GDOX_ENABLE_VOODOO_THREAD)
     InitPointer(m_ring);
@@ -178,35 +191,7 @@ VoodooRaster::VoodooRaster()
         }
     }
 
-    m_generic_span = &VoodooRaster::DrawSpan<k_voodoo_mode_runtime, k_voodoo_mode_runtime, k_voodoo_mode_runtime,
-        k_voodoo_mode_runtime, k_voodoo_mode_runtime>;
-    m_span = m_generic_span;
-
-    for (int i = 0; i < VOODOO_RASTER_SPAN_KEYS; i++)
-        m_spans[i] = m_generic_span;
-
-    AddSpan<k_voodoo_texture_off, k_voodoo_combine_decoded, 0, 0, 0>();
-    AddSpan<k_voodoo_texture_off, k_voodoo_combine_decoded, 0, 0, 1>();
-    AddSpan<k_voodoo_texture_off, k_voodoo_combine_decoded, 0, 1, 0>();
-    AddSpan<k_voodoo_texture_off, k_voodoo_combine_decoded, 0, 1, 1>();
-    AddSpan<k_voodoo_texture_off, k_voodoo_combine_decoded, 1, 0, 0>();
-    AddSpan<k_voodoo_texture_off, k_voodoo_combine_decoded, 1, 0, 1>();
-    AddSpan<k_voodoo_texture_off, k_voodoo_combine_decoded, 1, 1, 0>();
-    AddSpan<k_voodoo_texture_off, k_voodoo_combine_decoded, 1, 1, 1>();
-    AddSpan<k_voodoo_texture_bilinear, k_voodoo_combine_texel, 0, 0, 0>();
-    AddSpan<k_voodoo_texture_bilinear, k_voodoo_combine_texel, 0, 1, 0>();
-    AddSpan<k_voodoo_texture_bilinear, k_voodoo_combine_texel, 0, 1, 1>();
-    AddSpan<k_voodoo_texture_bilinear, k_voodoo_combine_texel, 1, 1, 0>();
-    AddSpan<k_voodoo_texture_bilinear, k_voodoo_combine_modulate, 1, 0, 0>();
-    AddSpan<k_voodoo_texture_bilinear, k_voodoo_combine_modulate, 1, 0, 1>();
-    AddSpan<k_voodoo_texture_bilinear, k_voodoo_combine_modulate, 1, 1, 1>();
-    AddSpan<k_voodoo_texture_bilinear, k_voodoo_combine_modulate, 0, 1, 1>();
-    AddSpan<k_voodoo_texture_bilinear, k_voodoo_combine_decoded, 0, 0, 0>();
-    AddSpan<k_voodoo_texture_bilinear, k_voodoo_combine_decoded, 0, 0, 1>();
-    AddSpan<k_voodoo_texture_point, k_voodoo_combine_texel, 1, 0, 0>();
-    AddSpan<k_voodoo_texture_point, k_voodoo_combine_texel, 1, 1, 0>();
-    AddSpan<k_voodoo_texture_point, k_voodoo_combine_modulate, 1, 0, 0>();
-    AddSpan<k_voodoo_texture_point, k_voodoo_combine_modulate, 1, 1, 0>();
+    SelectSpans(m_model);
 
     for (u32 i = 0; i < 65536; i++)
     {
@@ -224,9 +209,67 @@ VoodooRaster::~VoodooRaster()
 #endif
 }
 
-void VoodooRaster::Init(u16* frame_buffer, u32 frame_buffer_pixels, u8* texture_memory, u8* texture_pages, u32* counters,
-    u8* dirty_pages)
+void VoodooRaster::SelectSpans(int model)
 {
+    m_model = model;
+    m_generic_span = model == GDOX_VOODOO_2 ?
+        &VoodooRaster::DrawSpan<GDOX_VOODOO_2, k_voodoo_mode_runtime, k_voodoo_mode_runtime, k_voodoo_mode_runtime,
+            k_voodoo_mode_runtime, k_voodoo_mode_runtime> :
+        &VoodooRaster::DrawSpan<GDOX_VOODOO_1, k_voodoo_mode_runtime, k_voodoo_mode_runtime, k_voodoo_mode_runtime,
+            k_voodoo_mode_runtime, k_voodoo_mode_runtime>;
+    m_span = m_generic_span;
+
+    for (int i = 0; i < VOODOO_RASTER_SPAN_KEYS; i++)
+        m_spans[i] = m_generic_span;
+
+    if (model == GDOX_VOODOO_2)
+    {
+        AddSpans<k_voodoo_texture_off, k_voodoo_combine_decoded>();
+        AddSpans<k_voodoo_texture_point, k_voodoo_combine_decoded>();
+        AddSpans<k_voodoo_texture_bilinear, k_voodoo_combine_texel>();
+        AddSpans<k_voodoo_texture_bilinear, k_voodoo_combine_modulate>();
+        AddSpans<k_voodoo_texture_bilinear, k_voodoo_combine_decoded>();
+        AddSpans<k_voodoo_texture_dual, k_voodoo_combine_texel>();
+        AddSpans<k_voodoo_texture_dual, k_voodoo_combine_modulate>();
+        AddSpans<k_voodoo_texture_dual, k_voodoo_combine_decoded>();
+        return;
+    }
+
+    AddSpan<GDOX_VOODOO_1, k_voodoo_texture_off, k_voodoo_combine_decoded, 0, 0, 0>();
+    AddSpan<GDOX_VOODOO_1, k_voodoo_texture_off, k_voodoo_combine_decoded, 0, 0, 1>();
+    AddSpan<GDOX_VOODOO_1, k_voodoo_texture_off, k_voodoo_combine_decoded, 0, 1, 0>();
+    AddSpan<GDOX_VOODOO_1, k_voodoo_texture_off, k_voodoo_combine_decoded, 0, 1, 1>();
+    AddSpan<GDOX_VOODOO_1, k_voodoo_texture_off, k_voodoo_combine_decoded, 1, 0, 0>();
+    AddSpan<GDOX_VOODOO_1, k_voodoo_texture_off, k_voodoo_combine_decoded, 1, 0, 1>();
+    AddSpan<GDOX_VOODOO_1, k_voodoo_texture_off, k_voodoo_combine_decoded, 1, 1, 0>();
+    AddSpan<GDOX_VOODOO_1, k_voodoo_texture_off, k_voodoo_combine_decoded, 1, 1, 1>();
+    AddSpan<GDOX_VOODOO_1, k_voodoo_texture_bilinear, k_voodoo_combine_texel, 0, 0, 0>();
+    AddSpan<GDOX_VOODOO_1, k_voodoo_texture_bilinear, k_voodoo_combine_texel, 0, 1, 0>();
+    AddSpan<GDOX_VOODOO_1, k_voodoo_texture_bilinear, k_voodoo_combine_texel, 0, 1, 1>();
+    AddSpan<GDOX_VOODOO_1, k_voodoo_texture_bilinear, k_voodoo_combine_texel, 1, 1, 0>();
+    AddSpan<GDOX_VOODOO_1, k_voodoo_texture_bilinear, k_voodoo_combine_modulate, 1, 0, 0>();
+    AddSpan<GDOX_VOODOO_1, k_voodoo_texture_bilinear, k_voodoo_combine_modulate, 1, 0, 1>();
+    AddSpan<GDOX_VOODOO_1, k_voodoo_texture_bilinear, k_voodoo_combine_modulate, 1, 1, 1>();
+    AddSpan<GDOX_VOODOO_1, k_voodoo_texture_bilinear, k_voodoo_combine_modulate, 0, 1, 1>();
+    AddSpan<GDOX_VOODOO_1, k_voodoo_texture_bilinear, k_voodoo_combine_decoded, 0, 0, 0>();
+    AddSpan<GDOX_VOODOO_1, k_voodoo_texture_bilinear, k_voodoo_combine_decoded, 0, 0, 1>();
+    AddSpan<GDOX_VOODOO_1, k_voodoo_texture_point, k_voodoo_combine_texel, 1, 0, 0>();
+    AddSpan<GDOX_VOODOO_1, k_voodoo_texture_point, k_voodoo_combine_texel, 1, 1, 0>();
+    AddSpan<GDOX_VOODOO_1, k_voodoo_texture_point, k_voodoo_combine_modulate, 1, 0, 0>();
+    AddSpan<GDOX_VOODOO_1, k_voodoo_texture_point, k_voodoo_combine_modulate, 1, 1, 0>();
+}
+
+u32 VoodooRaster::GetTextureSize() const
+{
+    return m_model == GDOX_VOODOO_2 ? VOODOO2_TEXTURE_SIZE : VOODOO_TREX_MEMORY_SIZE;
+}
+
+void VoodooRaster::Init(int model, u16* frame_buffer, u32 frame_buffer_pixels, u8* texture_memory, u8* texture_pages,
+    u32* counters, u8* dirty_pages)
+{
+    if (model != m_model)
+        SelectSpans(model);
+
     m_frame_buffer = frame_buffer;
     m_frame_buffer_pixels = frame_buffer_pixels;
     m_texture_memory = texture_memory;
@@ -240,8 +283,8 @@ void VoodooRaster::Init(u16* frame_buffer, u32 frame_buffer_pixels, u8* texture_
     m_shadow = new VoodooRaster();
     m_shadow->m_is_shadow = true;
     m_shadow_frame_buffer = new u16[frame_buffer_pixels];
-    m_shadow_texture = new u8[VOODOO_TREX_MEMORY_SIZE];
-    m_shadow->Init(m_shadow_frame_buffer, frame_buffer_pixels, m_shadow_texture, m_shadow_texture_pages,
+    m_shadow_texture = new u8[GetTextureSize()];
+    m_shadow->Init(m_model, m_shadow_frame_buffer, frame_buffer_pixels, m_shadow_texture, m_shadow_texture_pages,
         m_shadow_counters, m_shadow_frame_pages);
     m_shadow->SetThreaded(true);
     Reload();
@@ -298,7 +341,7 @@ void VoodooRaster::Reload()
     if (IsValidPointer(m_helper))
     {
         Sync();
-        memcpy(m_helper_texture, m_texture_memory, VOODOO_TREX_MEMORY_SIZE);
+        memcpy(m_helper_texture, m_texture_memory, GetTextureSize());
         memset(m_helper_counters, 0, sizeof(m_helper_counters));
     }
 #endif
@@ -308,30 +351,47 @@ void VoodooRaster::Reload()
 
     m_shadow->Sync();
     memcpy(m_shadow_frame_buffer, m_frame_buffer, m_frame_buffer_pixels * 2);
-    memcpy(m_shadow_texture, m_texture_memory, VOODOO_TREX_MEMORY_SIZE);
+    memcpy(m_shadow_texture, m_texture_memory, GetTextureSize());
     memcpy(m_shadow_counters, m_counters, sizeof(m_shadow_counters));
+    m_shadow->Reload();
 #endif
 }
 
-void VoodooRaster::SetState(const VoodooRaster_Pipeline* p, const VoodooTrex::VoodooTrex_Texture* texture)
+void VoodooRaster::ReloadFrame()
+{
+#if defined(GDOX_VOODOO_CHECK)
+    if (IsValidPointer(m_shadow))
+    {
+        m_shadow->Sync();
+        memcpy(m_shadow_frame_buffer, m_frame_buffer, m_frame_buffer_pixels * 2);
+    }
+#endif
+}
+
+void VoodooRaster::SetState(const VoodooRaster_Pipeline* p, const VoodooTrex::VoodooTrex_Texture* texture,
+    const VoodooTrex::VoodooTrex_Texture* upstream)
 {
     m_pipeline = p;
     m_texture = texture;
 #if defined(GDOX_VOODOO_CHECK)
     if (IsValidPointer(m_shadow))
-        m_shadow->SetState(p, texture);
+        m_shadow->SetState(p, texture, upstream);
 #endif
 #if defined(GDOX_ENABLE_VOODOO_THREAD)
     if (!m_threaded)
     {
+        m_upstream = upstream;
         Decode(*p, texture);
         return;
     }
 
     bool lookup = IsValidPointer(texture) && texture->dynamic_lookup;
-    u32 words = 2 + k_voodoo_pipeline_words + k_voodoo_texture_words + (lookup ? 256 : 0);
+    bool upstream_lookup = IsValidPointer(upstream) && upstream->dynamic_lookup;
+    u32 words = 2 + k_voodoo_pipeline_words + k_voodoo_texture_words + (lookup ? 256 : 0) +
+        (IsValidPointer(upstream) ? k_voodoo_texture_words : 0) + (upstream_lookup ? 256 : 0);
     u32* job = BeginJob(VOODOO_JOB_STATE, words);
-    job[0] = (IsValidPointer(texture) ? 0x01 : 0) | (lookup ? k_voodoo_state_lookup : 0);
+    job[0] = (IsValidPointer(texture) ? k_voodoo_state_texture : 0) | (lookup ? k_voodoo_state_lookup : 0) |
+        (IsValidPointer(upstream) ? k_voodoo_state_upstream : 0) | (upstream_lookup ? k_voodoo_state_upstream_lookup : 0);
     memcpy(job + 1, p, sizeof(VoodooRaster_Pipeline));
 
     if (IsValidPointer(texture))
@@ -340,30 +400,45 @@ void VoodooRaster::SetState(const VoodooRaster_Pipeline* p, const VoodooTrex::Vo
     if (lookup)
         memcpy(job + 1 + k_voodoo_pipeline_words + k_voodoo_texture_words, texture->lookup, 256 * 4);
 
+    if (IsValidPointer(upstream))
+    {
+        u32* data = job + 1 + k_voodoo_pipeline_words + k_voodoo_texture_words + (lookup ? 256 : 0);
+        memcpy(data, upstream, sizeof(VoodooTrex::VoodooTrex_Texture));
+
+        if (upstream_lookup)
+            memcpy(data + k_voodoo_texture_words, upstream->lookup, 256 * 4);
+    }
+
     EndJob(words);
 #else
+    m_upstream = upstream;
     Decode(*p, texture);
 #endif
 }
 
 void VoodooRaster::DrawTriangle(const VoodooRaster_Triangle& triangle, const s32* vertex, const VoodooRaster_Span* spans,
-    int count)
+    int count, const VoodooRaster_Coordinates* upstream)
 {
 #if defined(GDOX_VOODOO_CHECK)
     if (IsValidPointer(m_shadow))
-        m_shadow->DrawTriangle(triangle, vertex, spans, count);
+        m_shadow->DrawTriangle(triangle, vertex, spans, count, upstream);
 #endif
 #if defined(GDOX_ENABLE_VOODOO_THREAD)
     if (m_threaded)
     {
-        u32 words = 1 + k_voodoo_triangle_words + 6;
+        u32 words = 1 + k_voodoo_triangle_words + 6 + (IsValidPointer(upstream) ? k_voodoo_coordinates_words : 0);
         u32* job = BeginJob(VOODOO_JOB_TRIANGLE, words);
         memcpy(job, &triangle, sizeof(VoodooRaster_Triangle));
         memcpy(job + k_voodoo_triangle_words, vertex, 6 * sizeof(s32));
+
+        if (IsValidPointer(upstream))
+            memcpy(job + k_voodoo_triangle_words + 6, upstream, sizeof(VoodooRaster_Coordinates));
+
         EndJob(words);
         return;
     }
 #endif
+    m_upstream_coordinates = upstream;
     RunTriangle(*m_pipeline, m_texture, triangle, spans, count);
 }
 
@@ -382,6 +457,43 @@ void VoodooRaster::FastFill()
     }
 #endif
     RunFastFill(*m_pipeline);
+}
+
+void VoodooRaster::WriteWord(u32 address, u32 value)
+{
+    u32 pixel = (address >> 1) & (m_frame_buffer_pixels - 2);
+    m_frame_buffer[pixel] = (u16)value;
+    m_frame_buffer[pixel + 1] = (u16)(value >> 16);
+#if defined(GDOX_VOODOO_CHECK)
+    if (IsValidPointer(m_shadow))
+    {
+        m_shadow_frame_buffer[pixel] = (u16)value;
+        m_shadow_frame_buffer[pixel + 1] = (u16)(value >> 16);
+    }
+#endif
+}
+
+void VoodooRaster::FillRect(u32 base, s32 x0, s32 y0, s32 x1, s32 y1, u16 color)
+{
+#if defined(GDOX_VOODOO_CHECK)
+    if (IsValidPointer(m_shadow))
+        m_shadow->FillRect(base, x0, y0, x1, y1, color);
+#endif
+#if defined(GDOX_ENABLE_VOODOO_THREAD)
+    if (m_threaded)
+    {
+        u32* job = BeginJob(VOODOO_JOB_FILL_RECT, 7);
+        job[0] = base;
+        job[1] = (u32)x0;
+        job[2] = (u32)y0;
+        job[3] = (u32)x1;
+        job[4] = (u32)y1;
+        job[5] = color;
+        EndJob(7);
+        return;
+    }
+#endif
+    RunFillRect(*m_pipeline, base, x0, y0, x1, y1, color);
 }
 
 void VoodooRaster::WriteLfbPixel(u32 buffer, s32 x, s32 y, u32 color, u32 depth, u32 present)
@@ -480,7 +592,7 @@ void VoodooRaster::RunJob(u32 type, const u32* payload)
     {
         case VOODOO_JOB_STATE:
         {
-            m_job_textured = (payload[0] & 0x01) != 0;
+            m_job_textured = (payload[0] & k_voodoo_state_texture) != 0;
             memcpy(&m_job_pipeline, payload + 1, sizeof(VoodooRaster_Pipeline));
 
             if (m_job_textured)
@@ -492,16 +604,40 @@ void VoodooRaster::RunJob(u32 type, const u32* payload)
                 m_job_texture.lookup = m_job_lookup;
             }
 
+            InitPointer(m_upstream);
+
+            if ((payload[0] & k_voodoo_state_upstream) != 0)
+            {
+                const u32* data = payload + 1 + k_voodoo_pipeline_words + k_voodoo_texture_words +
+                    ((payload[0] & k_voodoo_state_lookup) != 0 ? 256 : 0);
+                memcpy(&m_job_upstream, data, sizeof(VoodooTrex::VoodooTrex_Texture));
+                m_upstream = &m_job_upstream;
+
+                if ((payload[0] & k_voodoo_state_upstream_lookup) != 0)
+                {
+                    memcpy(m_job_upstream_lookup, data + k_voodoo_texture_words, sizeof(m_job_upstream_lookup));
+                    m_job_upstream.lookup = m_job_upstream_lookup;
+                }
+            }
+
             Decode(m_job_pipeline, m_job_textured ? &m_job_texture : NULL);
             break;
         }
         case VOODOO_JOB_TRIANGLE:
         {
             VoodooRaster_Triangle triangle;
+            VoodooRaster_Coordinates coordinates;
             s32 vertex[6];
             s64 pixels = 0;
             memcpy(&triangle, payload, sizeof(triangle));
             memcpy(vertex, payload + k_voodoo_triangle_words, sizeof(vertex));
+
+            if (IsValidPointer(m_upstream))
+            {
+                memcpy(&coordinates, payload + k_voodoo_triangle_words + 6, sizeof(coordinates));
+                m_upstream_coordinates = &coordinates;
+            }
+
             int count = WalkEdges(vertex, m_job_spans, pixels);
             RunTriangle(m_job_pipeline, m_job_textured ? &m_job_texture : NULL, triangle, m_job_spans, count);
             break;
@@ -520,6 +656,10 @@ void VoodooRaster::RunJob(u32 type, const u32* payload)
             break;
         case VOODOO_JOB_TEXTURE:
             RunTexture(payload[0], payload[1], payload[2] & 0xFF, (payload[2] & 0x100) != 0);
+            break;
+        case VOODOO_JOB_FILL_RECT:
+            RunFillRect(m_job_pipeline, payload[0], (s32)payload[1], (s32)payload[2], (s32)payload[3], (s32)payload[4],
+                (u16)payload[5]);
             break;
         case VOODOO_JOB_COUNTERS:
             memset(m_counters, 0, VOODOO_RASTER_COUNTERS * sizeof(u32));
@@ -705,12 +845,12 @@ void VoodooRaster::StartHelper()
 #if defined(GDOX_VOODOO_CHECK)
     m_helper->m_is_shadow = true;
 #endif
-    m_helper_texture = new u8[VOODOO_TREX_MEMORY_SIZE];
+    m_helper_texture = new u8[GetTextureSize()];
     m_helper_frame_pages = new u8[pages];
-    memcpy(m_helper_texture, m_texture_memory, VOODOO_TREX_MEMORY_SIZE);
+    memcpy(m_helper_texture, m_texture_memory, GetTextureSize());
     memset(m_helper_frame_pages, 0, pages);
     memset(m_helper_counters, 0, sizeof(m_helper_counters));
-    m_helper->Init(m_frame_buffer, m_frame_buffer_pixels, m_helper_texture, m_helper_texture_pages, m_helper_counters,
+    m_helper->Init(m_model, m_frame_buffer, m_frame_buffer_pixels, m_helper_texture, m_helper_texture_pages, m_helper_counters,
         m_helper_frame_pages);
     m_helper->m_line_mask = 1;
     m_helper->m_line_owner = 1;
@@ -881,18 +1021,24 @@ bool VoodooRaster::LfbVisible(const VoodooRaster_Pipeline& p, s32 x, s32 y, u32&
 
 void VoodooRaster::RunTexture(u32 start, u32 value, u32 count, bool wide)
 {
+    u32 mask = m_model == GDOX_VOODOO_2 ? VOODOO2_TREX_MEMORY_SIZE - 1 : VOODOO_TREX_MEMORY_SIZE - 1;
+    u32 base = start & ~mask;
+
+    if (m_model != GDOX_VOODOO_2)
+        base = 0;
+
     for (u32 i = 0; i < count; i++)
     {
         if (wide)
         {
-            u32 address = (start + i * 2) & (VOODOO_TREX_MEMORY_SIZE - 2);
+            u32 address = base | ((start + i * 2) & mask & ~1U);
             u16 texel = (u16)(value >> (i * 16));
             write_u16_le(m_texture_memory + address, texel);
             m_texture_pages[address >> 12] = 1;
         }
         else
         {
-            u32 address = (start + i) & (VOODOO_TREX_MEMORY_SIZE - 1);
+            u32 address = base | ((start + i) & mask);
             m_texture_memory[address] = (u8)(value >> (i * 8));
             m_texture_pages[address >> 12] = 1;
         }
@@ -923,6 +1069,57 @@ u32 VoodooRaster::ClampZ(u32 iterz)
         return 0xFFFF;
 
     return value & 0xFFFF;
+}
+
+template<int model>
+INLINE u32 VoodooRaster::GetColor(u32 iter) const
+{
+    if ((model == GDOX_VOODOO_2) && m_decoded.clamp)
+    {
+        s32 value = (s32)(iter << 8) >> 20;
+        return (u32)CLAMP(value, 0, 0xFF);
+    }
+
+    return ClampColor(iter);
+}
+
+template<int model>
+INLINE u32 VoodooRaster::GetZ(u32 iterz) const
+{
+    if ((model == GDOX_VOODOO_2) && m_decoded.clamp)
+    {
+        s32 value = (s32)iterz >> 12;
+        return (u32)CLAMP(value, 0, 0xFFFF);
+    }
+
+    return ClampZ(iterz);
+}
+
+INLINE u32 VoodooRaster::GetW(s64 iterw) const
+{
+    s32 value = (s32)(iterw >> 32);
+
+    if (m_decoded.clamp)
+        return (u32)CLAMP(value, 0, 0xFF);
+
+    u32 wrapped = (u32)value & 0xFFFF;
+    return wrapped == 0xFFFF ? 0 : wrapped == 0x0100 ? 0xFF : wrapped & 0xFF;
+}
+
+INLINE bool VoodooRaster::IsChromaRange(const VoodooRaster_Pipeline& p, u32 color)
+{
+    u32 range = p.chroma_range;
+    int prohibited = 0;
+
+    for (int i = 0; i < 3; i++)
+    {
+        u32 value = (color >> (i * 8)) & 0xFF;
+        bool inside = (value >= ((p.chroma_key >> (i * 8)) & 0xFF)) && (value <= ((range >> (i * 8)) & 0xFF));
+        bool exclusive = ((range >> (24 + i)) & 0x01) != 0;
+        prohibited += inside != exclusive ? 1 : 0;
+    }
+
+    return (range & k_voodoo2_chroma_union) != 0 ? prohibited > 0 : prohibited == 3;
 }
 
 u32 VoodooRaster::GetWFloat(s64 iterw)
@@ -1015,12 +1212,14 @@ void VoodooRaster::MarkDirty(const u16* start, s32 count)
 #endif
 }
 
-u32 VoodooRaster::CombineColor(const VoodooRaster_Pipeline& p, u32 iterated, u32 texel, u32 iterz, bool& killed)
+template<int model>
+u32 VoodooRaster::CombineColor(const VoodooRaster_Pipeline& p, u32 iterated, u32 texel, u32 iterz, s64 iterw, bool& killed)
 {
     const VoodooRaster_Decoded& d = m_decoded;
     u32 other = combine_source(d.other_rgb, iterated, texel, p.color1) & 0x00FFFFFF;
 
-    if (d.chroma && (other == (p.chroma_key & 0x00FFFFFF)))
+    if (d.chroma && ((model == GDOX_VOODOO_2) && d.chroma_range ? IsChromaRange(p, other) :
+        other == (p.chroma_key & 0x00FFFFFF)))
     {
         m_counters[k_voodoo_counter_chroma_fail]++;
         killed = true;
@@ -1049,20 +1248,27 @@ u32 VoodooRaster::CombineColor(const VoodooRaster_Pipeline& p, u32 iterated, u32
     else if (d.local_alpha == 1)
         local |= p.color0 & 0xFF000000;
     else if (d.local_alpha == 2)
-        local |= (ClampZ(iterz) >> 8) << 24;
+        local |= (GetZ<model>(iterz) >> 8) << 24;
+    else if (model == GDOX_VOODOO_2)
+        local |= GetW(iterw) << 24;
 
     s32 local_alpha = (s32)color_a(local);
     s32 other_alpha = (s32)color_a(other);
     s32 texel_alpha = (s32)color_a(texel);
-    s32 r = combine_channel(d.rgb, (s32)color_r(other), (s32)color_r(local), local_alpha, other_alpha, texel_alpha);
-    s32 g = combine_channel(d.rgb, (s32)color_g(other), (s32)color_g(local), local_alpha, other_alpha, texel_alpha);
-    s32 b = combine_channel(d.rgb, (s32)color_b(other), (s32)color_b(local), local_alpha, other_alpha, texel_alpha);
-    s32 a = combine_channel(d.alpha, other_alpha, local_alpha, local_alpha, other_alpha, texel_alpha);
+    s32 r = combine_channel<model>(d.rgb, (s32)color_r(other), (s32)color_r(local), local_alpha, other_alpha, texel_alpha,
+        (s32)color_r(texel));
+    s32 g = combine_channel<model>(d.rgb, (s32)color_g(other), (s32)color_g(local), local_alpha, other_alpha, texel_alpha,
+        (s32)color_g(texel));
+    s32 b = combine_channel<model>(d.rgb, (s32)color_b(other), (s32)color_b(local), local_alpha, other_alpha, texel_alpha,
+        (s32)color_b(texel));
+    s32 a = combine_channel<model>(d.alpha, other_alpha, local_alpha, local_alpha, other_alpha, texel_alpha, 0);
 
     return ((u32)a << 24) | ((u32)r << 16) | ((u32)g << 8) | (u32)b;
 }
 
-u32 VoodooRaster::Fog(const VoodooRaster_Pipeline& p, u32 color, u32 wfloat, u32 iterz, u32 iter_alpha) const
+template<int model>
+u32 VoodooRaster::Fog(const VoodooRaster_Pipeline& p, u32 color, u32 wfloat, u32 iterz, u32 iter_alpha, s64 iterw, s32 x,
+    s32 y) const
 {
     u32 mode = p.fog_mode;
     s32 in[3] = { (s32)color_r(color), (s32)color_g(color), (s32)color_b(color) };
@@ -1078,8 +1284,10 @@ u32 VoodooRaster::Fog(const VoodooRaster_Pipeline& p, u32 color, u32 wfloat, u32
     {
         s32 blend;
 
-        if ((mode & 0x10) != 0)
-            blend = (s32)(ClampZ(iterz) >> 8);
+        if ((model == GDOX_VOODOO_2) && ((mode & 0x18) == 0x18))
+            blend = (s32)GetW(iterw);
+        else if ((mode & 0x10) != 0)
+            blend = (s32)(GetZ<model>(iterz) >> 8);
         else if ((mode & 0x08) != 0)
             blend = (s32)iter_alpha;
         else
@@ -1090,7 +1298,24 @@ u32 VoodooRaster::Fog(const VoodooRaster_Pipeline& p, u32 color, u32 wfloat, u32
                 depth = CLAMP(depth + (s32)(s16)p.za_color, 0, 0xFFFF);
 
             u32 index = (u32)depth >> 10;
-            blend = p.fog_blend[index] + (s32)((p.fog_delta[index] * (((u32)depth >> 2) & 0xFF)) >> 10);
+
+            if (model == GDOX_VOODOO_2)
+            {
+                u32 entry = p.fog_delta[index];
+                s32 delta = (s32)((entry >> 2) * (((u32)depth >> 2) & 0xFF));
+
+                if (((mode & k_voodoo2_fog_zones) != 0) && ((entry & 0x02) != 0))
+                    delta = -delta;
+
+                delta >>= 4;
+
+                if ((mode & k_voodoo2_fog_dither) != 0)
+                    delta += k_voodoo_dither_4x4[(y & 3) * 4 + (x & 3)];
+
+                blend = (p.fog_blend[index] + (delta >> 4)) & 0xFF;
+            }
+            else
+                blend = p.fog_blend[index] + (s32)((p.fog_delta[index] * (((u32)depth >> 2) & 0xFF)) >> 10);
         }
 
         blend++;
@@ -1214,7 +1439,9 @@ void VoodooRaster::Decode(const VoodooRaster_Pipeline& p, const VoodooTrex::Vood
     u32 fbz_mode = p.fbz_mode;
     u32 fog_mode = p.fog_mode;
     bool fog = (fog_mode & 0x01) != 0;
-    bool blend = (p.alpha_mode & k_voodoo_alpha_blend) != 0;
+    bool alpha_kept = ((p.alpha_mode & 0x00FF0000) == 0x00040000) || ((fbz_mode & k_voodoo_fbz_alpha_planes) == 0);
+    bool opaque = ((p.alpha_mode & 0x0000FF00) == 0x00000400) && alpha_kept;
+    bool blend = ((p.alpha_mode & k_voodoo_alpha_blend) != 0) && !opaque;
     bool depth = ((fbz_mode & k_voodoo_fbz_depth) != 0) ||
         (((fbz_mode & k_voodoo_fbz_aux_write) != 0) && ((fbz_mode & k_voodoo_fbz_alpha_planes) == 0));
     u32 rgb_field = (path >> 8) & 0x1FF;
@@ -1223,9 +1450,37 @@ void VoodooRaster::Decode(const VoodooRaster_Pipeline& p, const VoodooTrex::Vood
     d.chroma = (fbz_mode & k_voodoo_fbz_chroma) != 0;
     d.alpha_mask = (fbz_mode & k_voodoo_fbz_alpha_mask) != 0;
     d.combined = (path & 0x03FFFF00) != 0;
-    d.wfloat = ((fbz_mode & k_voodoo_fbz_wbuffer) != 0) || (fog && ((fog_mode & 0x38) == 0));
+    d.clamp = (m_model == GDOX_VOODOO_2) && ((path & k_voodoo2_fbz_cp_clamp) != 0);
+    d.float_z = (m_model == GDOX_VOODOO_2) && ((fbz_mode & k_voodoo2_fbz_float_z) != 0);
+    d.chroma_range = (m_model == GDOX_VOODOO_2) && ((p.chroma_range & k_voodoo2_chroma_range) != 0);
+    d.wfloat = (((fbz_mode & k_voodoo_fbz_wbuffer) != 0) && !d.float_z) || (fog && ((fog_mode & 0x38) == 0));
     d.dither = (fbz_mode & k_voodoo_fbz_dither) == 0 ? 0 : (fbz_mode & k_voodoo_fbz_dither_2x2) != 0 ? 2 : 1;
-    d.blend_alpha = (((p.alpha_mode >> 8) & 0x0F) == 1) && (((p.alpha_mode >> 12) & 0x0F) == 5);
+
+    switch ((p.alpha_mode >> 8) & 0xFF)
+    {
+        case 0x51:
+            d.blend_form = k_voodoo_blend_alpha;
+            break;
+        case 0x41:
+            d.blend_form = k_voodoo_blend_alpha_add;
+            break;
+        case 0x44:
+            d.blend_form = k_voodoo_blend_add;
+            break;
+        case 0x02:
+            d.blend_form = k_voodoo_blend_modulate_source;
+            break;
+        case 0x20:
+            d.blend_form = k_voodoo_blend_modulate_dest;
+            break;
+        case 0x60:
+            d.blend_form = k_voodoo_blend_modulate_inverse;
+            break;
+        default:
+            d.blend_form = k_voodoo_blend_general;
+            break;
+    }
+
     d.alpha_planes = (fbz_mode & k_voodoo_fbz_alpha_planes) != 0;
     d.dither_subtract = ((fbz_mode & k_voodoo_fbz_dither_subtract) != 0) && ((fbz_mode & k_voodoo_fbz_dither) != 0);
     d.blend_alpha_source = ((p.alpha_mode >> 16) & 0x0F) == 4 ? 256 : 0;
@@ -1235,8 +1490,8 @@ void VoodooRaster::Decode(const VoodooRaster_Pipeline& p, const VoodooTrex::Vood
     d.other_alpha = (u8)((path >> 2) & 0x03);
     d.local_rgb = (path & 0x80) != 0 ? 2 : (path & 0x10) != 0 ? 1 : 0;
     d.local_alpha = (u8)((path >> 5) & 0x03);
-    decode_combine(rgb_field, false, &d.rgb);
-    decode_combine(alpha_field, true, &d.alpha);
+    decode_combine(rgb_field, false, m_model == GDOX_VOODOO_2 ? 5 : 4, &d.rgb);
+    decode_combine(alpha_field, true, 4, &d.alpha);
     d.alpha_form = alpha_field == 0 ? k_voodoo_alpha_other :
         (alpha_field & 0x13F) == 0x021 && (alpha_field & 0xC0) != 0 ? k_voodoo_alpha_local : k_voodoo_alpha_combined;
     d.iterated_rgb = (d.other_rgb == 0) || (d.combined && (d.local_rgb != 1));
@@ -1253,10 +1508,26 @@ void VoodooRaster::Decode(const VoodooRaster_Pipeline& p, const VoodooTrex::Vood
         special = IsValidPointer(texture) && !p.send_config && ((filter == 0) || (filter == 0x06));
         texture_mode = filter == 0 ? k_voodoo_texture_point : k_voodoo_texture_bilinear;
 
+        if (m_model == GDOX_VOODOO_2)
+        {
+            if (special && (texture->split_filter != 0))
+                special = false;
+
+            if (IsValidPointer(m_upstream))
+            {
+                special = special && (filter == 0x06) && ((m_upstream->texture_mode & 0x06) == 0x06) &&
+                    (m_upstream->split_filter == 0);
+                texture_mode = k_voodoo_texture_dual;
+            }
+        }
+
         if ((d.other_rgb == 1) && (rgb_field == 0x000))
             combine = k_voodoo_combine_texel;
         else if ((d.other_rgb == 1) && (d.local_rgb == 0) && (rgb_field == 0x024))
             combine = k_voodoo_combine_modulate;
+
+        if (texture_mode == k_voodoo_texture_point && (m_model == GDOX_VOODOO_2))
+            combine = k_voodoo_combine_decoded;
     }
 
     m_span = special ? m_spans[GetSpanKey(texture_mode, combine, depth, blend, fog)] : m_generic_span;
@@ -1267,30 +1538,56 @@ int VoodooRaster::GetSpanKey(int texture_mode, int combine, bool depth, bool ble
     return (((texture_mode * 3 + combine) * 2 + (depth ? 1 : 0)) * 2 + (blend ? 1 : 0)) * 2 + (fog ? 1 : 0);
 }
 
-template<int texture_mode, int combine, int depth_mode, int blend_mode, int fog_mode>
+template<int texture_mode, int combine>
+void VoodooRaster::AddSpans()
+{
+    AddSpan<GDOX_VOODOO_2, texture_mode, combine, 0, 0, 0>();
+    AddSpan<GDOX_VOODOO_2, texture_mode, combine, 0, 0, 1>();
+    AddSpan<GDOX_VOODOO_2, texture_mode, combine, 0, 1, 0>();
+    AddSpan<GDOX_VOODOO_2, texture_mode, combine, 0, 1, 1>();
+    AddSpan<GDOX_VOODOO_2, texture_mode, combine, 1, 0, 0>();
+    AddSpan<GDOX_VOODOO_2, texture_mode, combine, 1, 0, 1>();
+    AddSpan<GDOX_VOODOO_2, texture_mode, combine, 1, 1, 0>();
+    AddSpan<GDOX_VOODOO_2, texture_mode, combine, 1, 1, 1>();
+}
+
+template<int model, int texture_mode, int combine, int depth_mode, int blend_mode, int fog_mode>
 void VoodooRaster::AddSpan()
 {
     m_spans[GetSpanKey(texture_mode, combine, depth_mode != 0, blend_mode != 0, fog_mode != 0)] =
-        &VoodooRaster::DrawSpan<texture_mode, combine, depth_mode, blend_mode, fog_mode>;
+        &VoodooRaster::DrawSpan<model, texture_mode, combine, depth_mode, blend_mode, fog_mode>;
 }
 
-u32 VoodooRaster::BlendAlpha(u32 color, u16 destination, u32 dest_alpha, s32 x, s32 y) const
+u32 VoodooRaster::BlendForm(u32 color, u16 destination, u32 dest_alpha, s32 x, s32 y) const
 {
     const VoodooRaster_Decoded& d = m_decoded;
-    s32 dr = (s32)expand_5((destination >> 11) & 0x1F);
-    s32 dg = (s32)expand_6((destination >> 5) & 0x3F);
-    s32 db = (s32)expand_5(destination & 0x1F);
-    s32 sa = (s32)color_a(color);
-    s32 da = d.alpha_planes ? (s32)(dest_alpha & 0xFF) : 0xFF;
     s32 dither = d.dither_subtract ? (15 - d.dither_matrix[(y & 3) * 4 + (x & 3)]) >> 1 : 0;
-    s32 source = sa + 1;
-    s32 dest = 0x100 - sa;
-    s32 r = ((s32)color_r(color) * source + (dr + dither) * dest) >> 8;
-    s32 g = ((s32)color_g(color) * source + (dg + (dither >> 1)) * dest) >> 8;
-    s32 b = ((s32)color_b(color) * source + (db + dither) * dest) >> 8;
+    s32 sr = (s32)color_r(color);
+    s32 sg = (s32)color_g(color);
+    s32 sb = (s32)color_b(color);
+    s32 sa = (s32)color_a(color);
+    s32 dr = (s32)expand_5((destination >> 11) & 0x1F) + dither;
+    s32 dg = (s32)expand_6((destination >> 5) & 0x3F) + (dither >> 1);
+    s32 db = (s32)expand_5(destination & 0x1F) + dither;
+    s32 da = d.alpha_planes ? (s32)(dest_alpha & 0xFF) : 0xFF;
     s32 alpha = (sa * d.blend_alpha_source + da * d.blend_alpha_dest) >> 8;
 
-    return make_color(alpha, r, g, b);
+    switch (d.blend_form)
+    {
+        case k_voodoo_blend_modulate_source:
+            return make_color(alpha, (sr * (dr + 1)) >> 8, (sg * (dg + 1)) >> 8, (sb * (db + 1)) >> 8);
+        case k_voodoo_blend_modulate_dest:
+            return make_color(alpha, (dr * (sr + 1)) >> 8, (dg * (sg + 1)) >> 8, (db * (sb + 1)) >> 8);
+        case k_voodoo_blend_modulate_inverse:
+            return make_color(alpha, (dr * (0x100 - sr)) >> 8, (dg * (0x100 - sg)) >> 8, (db * (0x100 - sb)) >> 8);
+        default:
+            break;
+    }
+
+    s32 source = d.blend_form == k_voodoo_blend_add ? 256 : sa + 1;
+    s32 dest = d.blend_form == k_voodoo_blend_alpha ? 0x100 - sa : 256;
+
+    return make_color(alpha, (sr * source + dr * dest) >> 8, (sg * source + dg * dest) >> 8, (sb * source + db * dest) >> 8);
 }
 
 void VoodooRaster::RunTriangle(const VoodooRaster_Pipeline& p, const VoodooTrex::VoodooTrex_Texture* texture,
@@ -1323,7 +1620,7 @@ void VoodooRaster::DrawSpans(const VoodooRaster_Pipeline& p, const VoodooTrex::V
     }
 }
 
-template<int texture_mode, int combine, int depth_mode, int blend_mode, int fog_mode>
+template<int model, int texture_mode, int combine, int depth_mode, int blend_mode, int fog_mode>
 void VoodooRaster::DrawSpan(const VoodooRaster_Pipeline& p, const VoodooTrex::VoodooTrex_Texture* texture,
     const VoodooRaster_Triangle& triangle, const VoodooRaster_Span& span, u32 stipple)
 {
@@ -1335,6 +1632,7 @@ void VoodooRaster::DrawSpan(const VoodooRaster_Pipeline& p, const VoodooTrex::Vo
     bool blend = generic ? (p.alpha_mode & k_voodoo_alpha_blend) != 0 : blend_mode != 0;
     bool fog = generic ? (p.fog_mode & 0x01) != 0 : fog_mode != 0;
     bool decoded = generic || (combine == k_voodoo_combine_decoded);
+    bool dual = (model == GDOX_VOODOO_2) && (generic ? IsValidPointer(m_upstream) : texture_mode == k_voodoo_texture_dual);
     s32 y = span.y;
     s32 x0 = span.x0;
     s32 x1 = span.x1;
@@ -1413,6 +1711,27 @@ void VoodooRaster::DrawSpan(const VoodooRaster_Pipeline& p, const VoodooTrex::Vo
     VoodooTrex::VoodooTrex_Lod lod_params = { triangle.lod_base, (double)triangle.dsdx, (double)triangle.dsdy,
         (double)triangle.dtdx, (double)triangle.dtdy, (double)triangle.dtwdx, (double)triangle.dtwdy };
 
+    const u8* texture_memory = model == GDOX_VOODOO_2 ? m_texture_memory + p.texture_base : m_texture_memory;
+    const u8* upstream_memory = NULL;
+    const VoodooTrex::VoodooTrex_Texture* upstream = NULL;
+    double upstream_s = 0.0;
+    double upstream_t = 0.0;
+    double upstream_w = 0.0;
+    VoodooTrex::VoodooTrex_Lod upstream_lod;
+
+    if (dual)
+    {
+        const VoodooRaster_Coordinates& c = *m_upstream_coordinates;
+        VoodooTrex::VoodooTrex_Lod params = { c.lod_base, (double)c.dsdx, (double)c.dsdy, (double)c.dtdx, (double)c.dtdy,
+            (double)c.dwdx, (double)c.dwdy };
+        upstream = m_upstream;
+        upstream_memory = m_texture_memory + p.upstream_base;
+        upstream_s = (double)(c.start_s + (s64)dy * c.dsdy + (s64)dx * c.dsdx);
+        upstream_t = (double)(c.start_t + (s64)dy * c.dtdy + (s64)dx * c.dtdx);
+        upstream_w = (double)(c.start_w + (s64)dy * c.dwdy + (s64)dx * c.dwdx);
+        upstream_lod = params;
+    }
+
     u32 alpha_mode = p.alpha_mode;
     u32 alpha_reference = alpha_mode >> 24;
     const u8* lod_dither = &k_voodoo_lod_dither[(scry & 1) * 2];
@@ -1442,7 +1761,12 @@ void VoodooRaster::DrawSpan(const VoodooRaster_Pipeline& p, const VoodooTrex::Vo
 
             if (depth_needed)
             {
-                depth_value = (fbz_mode & k_voodoo_fbz_wbuffer) != 0 ? wfloat : ClampZ(iter[4]);
+                if ((fbz_mode & k_voodoo_fbz_wbuffer) == 0)
+                    depth_value = GetZ<model>(iter[4]);
+                else if ((model == GDOX_VOODOO_2) && d.float_z)
+                    depth_value = GetWFloat((s64)iter[4] << 4);
+                else
+                    depth_value = wfloat;
 
                 if ((fbz_mode & k_voodoo_fbz_depth_bias) != 0)
                     depth_value = (u32)CLAMP((s32)depth_value + (s32)(s16)p.za_color, 0, 0xFFFF);
@@ -1468,43 +1792,74 @@ void VoodooRaster::DrawSpan(const VoodooRaster_Pipeline& p, const VoodooTrex::Vo
                 if (generic)
                 {
                     if (p.send_config)
-                        texel = k_voodoo_tmu_config;
+                        texel = p.config_color;
+                    else if (model == GDOX_VOODOO_2)
+                    {
+                        u32 other = 0;
+
+                        if (dual)
+                        {
+                            u32 sample = VoodooTrex::FetchSplit(*upstream, upstream_memory, upstream_s, upstream_t,
+                                upstream_w, upstream_lod, lod_dither[x & 1], lod);
+                            other = VoodooTrex::CombineChain(*upstream, sample, 0, lod);
+                        }
+
+                        u32 sample = VoodooTrex::FetchSplit(*texture, texture_memory, iters, itert, itertw, lod_params,
+                            lod_dither[x & 1], lod);
+                        texel = VoodooTrex::CombineChain(*texture, sample, other, lod);
+                    }
                     else
                     {
-                        u32 sample = VoodooTrex::FetchTexel(*texture, m_texture_memory, iters, itert, itertw,
-                            lod_params, lod_dither[x & 1], lod);
-                        texel = VoodooTrex::Combine(*texture, sample, 0, lod);
+                        u32 sample = VoodooTrex::FetchTexel<GDOX_VOODOO_1>(*texture, m_texture_memory, iters, itert,
+                            itertw, lod_params, lod_dither[x & 1], lod);
+                        texel = VoodooTrex::Combine<GDOX_VOODOO_1>(*texture, sample, 0, lod);
                     }
+                }
+                else if (model == GDOX_VOODOO_2)
+                {
+                    u32 other = 0;
+
+                    if (dual)
+                    {
+                        u32 sample = VoodooTrex::FetchFiltered<GDOX_VOODOO_2, true>(*upstream, upstream_memory, upstream_s,
+                            upstream_t, upstream_w, upstream_lod, lod_dither[x & 1], lod);
+                        other = VoodooTrex::CombineChain(*upstream, sample, 0, lod);
+                    }
+
+                    u32 sample = VoodooTrex::FetchFiltered<GDOX_VOODOO_2, texture_mode != k_voodoo_texture_point>(*texture,
+                        texture_memory, iters, itert, itertw, lod_params, lod_dither[x & 1], lod);
+                    texel = VoodooTrex::CombineChain(*texture, sample, other, lod);
                 }
                 else
                 {
-                    u32 sample = VoodooTrex::FetchFiltered<texture_mode == k_voodoo_texture_bilinear>(*texture,
-                        m_texture_memory, iters, itert, itertw, lod_params, lod_dither[x & 1], lod);
-                    texel = texture->replace ? sample : VoodooTrex::Combine(*texture, sample, 0, lod);
+                    u32 sample = VoodooTrex::FetchFiltered<GDOX_VOODOO_1, texture_mode == k_voodoo_texture_bilinear>(
+                        *texture, m_texture_memory, iters, itert, itertw, lod_params, lod_dither[x & 1], lod);
+                    texel = texture->replace ? sample : VoodooTrex::Combine<GDOX_VOODOO_1>(*texture, sample, 0, lod);
                 }
             }
 
             u32 iterated = 0;
 
             if (iterated_rgb)
-                iterated = (ClampColor(iter[0]) << 16) | (ClampColor(iter[1]) << 8) | ClampColor(iter[2]);
+                iterated = (GetColor<model>(iter[0]) << 16) | (GetColor<model>(iter[1]) << 8) | GetColor<model>(iter[2]);
 
             if (iterated_alpha)
-                iterated |= ClampColor(iter[3]) << 24;
+                iterated |= GetColor<model>(iter[3]) << 24;
 
             u32 color;
 
             if (decoded)
             {
                 bool killed = false;
-                color = CombineColor(p, iterated, texel, iter[4], killed);
+                color = CombineColor<model>(p, iterated, texel, iter[4], iterw, killed);
 
                 if (killed)
                     break;
             }
             else
             {
-                if (d.chroma && ((texel & 0x00FFFFFF) == chroma_key))
+                if (d.chroma && ((model == GDOX_VOODOO_2) && d.chroma_range ? IsChromaRange(p, texel) :
+                    (texel & 0x00FFFFFF) == chroma_key))
                 {
                     chroma_fail++;
                     break;
@@ -1523,9 +1878,11 @@ void VoodooRaster::DrawSpan(const VoodooRaster_Pipeline& p, const VoodooTrex::Vo
                 if (d.alpha_form != k_voodoo_alpha_other)
                 {
                     s32 local_alpha = d.local_alpha == 0 ? (s32)color_a(iterated) : d.local_alpha == 1 ?
-                        (s32)color_a(p.color0) : d.local_alpha == 2 ? (s32)(ClampZ(iter[4]) >> 8) : 0;
+                        (s32)color_a(p.color0) : d.local_alpha == 2 ? (s32)(GetZ<model>(iter[4]) >> 8) :
+                        model == GDOX_VOODOO_2 ? (s32)GetW(iterw) : 0;
                     alpha = d.alpha_form == k_voodoo_alpha_local ? local_alpha :
-                        combine_channel(d.alpha, other_alpha, local_alpha, local_alpha, other_alpha, (s32)color_a(texel));
+                        combine_channel<model>(d.alpha, other_alpha, local_alpha, local_alpha, other_alpha,
+                            (s32)color_a(texel), 0);
                 }
 
                 if (combine == k_voodoo_combine_texel)
@@ -1545,10 +1902,10 @@ void VoodooRaster::DrawSpan(const VoodooRaster_Pipeline& p, const VoodooTrex::Vo
             u32 prefog = color;
 
             if (fog)
-                color = Fog(p, color, wfloat, iter[4], color_a(iterated));
+                color = Fog<model>(p, color, wfloat, iter[4], color_a(iterated), iterw, x, scry);
 
             if (blend)
-                color = !generic && d.blend_alpha ? BlendAlpha(color, dest[x], depth[x], x, scry) :
+                color = !generic && (d.blend_form != k_voodoo_blend_general) ? BlendForm(color, dest[x], depth[x], x, scry) :
                     Blend(p, color, prefog, dest[x], depth[x], x, scry);
 
             if ((fbz_mode & k_voodoo_fbz_rgb_write) != 0)
@@ -1573,6 +1930,13 @@ void VoodooRaster::DrawSpan(const VoodooRaster_Pipeline& p, const VoodooTrex::Vo
             iters += delta_s;
             itert += delta_t;
             itertw += delta_tw;
+        }
+
+        if (dual)
+        {
+            upstream_s += upstream_lod.dsdx;
+            upstream_t += upstream_lod.dtdx;
+            upstream_w += upstream_lod.dwdx;
         }
     }
 
@@ -1635,6 +1999,27 @@ void VoodooRaster::RunFastFill(const VoodooRaster_Pipeline& p)
                 MarkDirty(depth + x0, x1 - x0);
             }
         }
+    }
+}
+
+void VoodooRaster::RunFillRect(const VoodooRaster_Pipeline& p, u32 base, s32 x0, s32 y0, s32 x1, s32 y1, u16 color)
+{
+    for (s32 y = y0; y < y1; y++)
+    {
+        if (!OwnsLine(y))
+            continue;
+
+        s32 left = x0;
+        s32 right = x1;
+        u16* dest = GetRow(base, p.row_pixels, y, left, right);
+
+        if (!IsValidPointer(dest) || (left >= right))
+            continue;
+
+        for (s32 x = left; x < right; x++)
+            dest[x] = color;
+
+        MarkDirty(dest + left, right - left);
     }
 }
 
@@ -1720,7 +2105,8 @@ void VoodooRaster::RunPipelineLfbPixel(const VoodooRaster_Pipeline& p, u32 buffe
         }
     }
 
-    if (((fbz_mode & k_voodoo_fbz_chroma) != 0) && ((color & 0x00FFFFFF) == (p.chroma_key & 0x00FFFFFF)))
+    if (((fbz_mode & k_voodoo_fbz_chroma) != 0) && (m_decoded.chroma_range ? IsChromaRange(p, color) :
+        (color & 0x00FFFFFF) == (p.chroma_key & 0x00FFFFFF)))
     {
         m_counters[k_voodoo_counter_chroma_fail]++;
         return;
@@ -1745,7 +2131,13 @@ void VoodooRaster::RunPipelineLfbPixel(const VoodooRaster_Pipeline& p, u32 buffe
     if ((p.fog_mode & 0x01) != 0)
     {
         u32 w = (p.lfb_mode & k_voodoo_lfb_w_select) != 0 ? p.za_color & 0xFFFF : depth_value;
-        color = Fog(p, color, GetWFloat((s64)w << 16), depth_value << 12, color_a(color));
+        s64 iterw = (s64)w << 16;
+        u32 wfloat = GetWFloat(iterw);
+
+        if (m_model == GDOX_VOODOO_2)
+            color = Fog<GDOX_VOODOO_2>(p, color, wfloat, depth_value << 12, color_a(color), iterw, x, scry);
+        else
+            color = Fog<GDOX_VOODOO_1>(p, color, wfloat, depth_value << 12, color_a(color), iterw, x, scry);
     }
 
     if ((alpha_mode & k_voodoo_alpha_blend) != 0)
@@ -1808,7 +2200,7 @@ void VoodooRaster::CompareShadow()
     if (memcmp(m_shadow_frame_buffer, m_frame_buffer, m_frame_buffer_pixels * 2) != 0)
         Log("Voodoo check: the render thread's frame buffer differs");
 
-    if (memcmp(m_shadow_texture, m_texture_memory, VOODOO_TREX_MEMORY_SIZE) != 0)
+    if (memcmp(m_shadow_texture, m_texture_memory, GetTextureSize()) != 0)
         Log("Voodoo check: the render thread's texture memory differs");
 
     if (memcmp(m_shadow_counters, m_counters, sizeof(m_shadow_counters)) != 0)

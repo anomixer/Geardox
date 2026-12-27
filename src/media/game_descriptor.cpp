@@ -83,7 +83,7 @@ static const Descriptor_Key k_descriptor_keys[] =
     { "machine", "drive_timing", DESCRIPTOR_CHOICE, "real,fast", 0, 0 },
     { "machine", "video", DESCRIPTOR_VIDEO, NULL, 0, 0 },
     { "machine", "cga_output", DESCRIPTOR_CHOICE, "auto,rgb,composite", 0, 0 },
-    { "machine", "voodoo", DESCRIPTOR_CHOICE, "on,off", 0, 0 },
+    { "machine", "voodoo", DESCRIPTOR_CHOICE, "on,off,voodoo2", 0, 0 },
     { "machine", "prefetch", DESCRIPTOR_CHOICE, "on,off", 0, 0 },
     { "machine", "glide_driver_file", DESCRIPTOR_PATH, NULL, 0, 0 },
     { "video", "scale", DESCRIPTOR_SCALE, NULL, 1, 20 },
@@ -914,7 +914,8 @@ void GameDescriptor::GetMachineSettings(GDOX_Machine_Settings* settings) const
         settings->gus = Get("sound", "gus") == "on" ? 1 : 0;
 
     if (Has("machine", "voodoo"))
-        settings->voodoo = Get("machine", "voodoo") == "on" ? 1 : 0;
+        settings->voodoo = Get("machine", "voodoo") == "on" ? GDOX_VOODOO_1 :
+            Get("machine", "voodoo") == "voodoo2" ? GDOX_VOODOO_2 : GDOX_VOODOO_NONE;
 
     if (Has("machine", "prefetch"))
         settings->prefetch = Get("machine", "prefetch") == "on" ? 1 : 0;

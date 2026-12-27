@@ -1723,7 +1723,7 @@ static void update_debug_voodoo(void)
     u32 width = MIN(video->running ? video->width : voodoo->GetRowPixels(), (u32)EMU_DEBUG_FRAMEBUFFER_WIDTH);
     u32 height = MIN(video->running ? video->height : voodoo->GetBufferRows(), (u32)EMU_DEBUG_FRAMEBUFFER_HEIGHT);
     int buffer = config_debug.voodoo_buffer == 0 ? state->front_buffer : config_debug.voodoo_buffer == 1 ?
-        state->back_buffer : 2;
+        state->back_buffer : voodoo->GetAuxBuffer();
 
     if ((width == 0) || (height == 0))
         return;

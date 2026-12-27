@@ -90,6 +90,7 @@ static const GuiColor& midi_playing_color = green;
 static const GuiColor& midi_stopped_color = red;
 static const GuiColor& ultrasnd_imported_color = green;
 static const GuiColor& ultrasnd_missing_color = red;
+static const char* const k_voodoo_cards[GDOX_VOODOO_COUNT] = { "No 3D Card", "3dfx Voodoo Graphics", "3dfx Voodoo2" };
 static const GuiColor& rewind_recording_color = green;
 static const GuiColor& rewind_stopped_color = red;
 static const GuiColor& video_recording_color = red;
@@ -1678,23 +1679,43 @@ static bool menu_machine_video(void)
     ImGui::PopItemWidth();
     ImGui::Separator();
 
-    bool voodoo = menu_settings->voodoo;
+    int& voodoo = menu_settings->voodoo;
     bool program = emu_game_is_open() && emu_game_get_disk()->IsVoodooChosen();
-    bool voodoo_pushed = gui_push_game_source_color(voodoo_source);
+    text_width = 0.0f;
+    get_game_default_label(k_voodoo_cards[emu_game_get_base_machine()->voodoo], game_default, sizeof(game_default));
 
-    if (ImGui::MenuItem("3dfx Voodoo Graphics", "", &voodoo, pci && !program))
+    for (int i = 0; i < GDOX_VOODOO_COUNT; i++)
+        text_width = MAX(text_width, ImGui::CalcTextSize(k_voodoo_cards[i]).x);
+
+    ImGui::PushItemWidth(gui_get_combo_width(MAX(text_width, ImGui::CalcTextSize(game_default).x)));
+    ImGui::BeginDisabled(!pci);
+
+    if (begin_game_combo("##machine_voodoo", k_voodoo_cards[pci ? voodoo : (int)GDOX_VOODOO_NONE], voodoo_source))
     {
-        menu_settings->voodoo = voodoo;
-        changed = true;
+        if (game_default_item(game_default, voodoo_source))
+        {
+            voodoo = emu_game_get_base_machine()->voodoo;
+            changed = true;
+        }
+
+        for (int i = 0; i < GDOX_VOODOO_COUNT; i++)
+        {
+            if (ImGui::Selectable(k_voodoo_cards[i], voodoo == i,
+                program && (i == GDOX_VOODOO_NONE) ? ImGuiSelectableFlags_Disabled : 0))
+            {
+                voodoo = i;
+                changed = true;
+            }
+        }
+
+        ImGui::EndCombo();
     }
-
-    if (voodoo_pushed)
-        ImGui::PopStyleColor();
-
-    if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+    else if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
     {
         ImGui::BeginTooltip();
-        ImGui::Text("A second PCI card with 4 MB for 3D games.");
+        ImGui::Text("A second PCI card for 3D games.");
+        ImGui::Text("Voodoo Graphics: 4 MB. Voodoo2: 12 MB and faster.");
+        ImGui::Text("Some games only know the Voodoo Graphics.");
         ImGui::Text("Pentium machines only. Reset to apply.");
 
         if (program)
@@ -1704,6 +1725,8 @@ static bool menu_machine_video(void)
         ImGui::EndTooltip();
     }
 
+    ImGui::EndDisabled();
+    ImGui::PopItemWidth();
     ImGui::EndMenu();
     return changed;
 }
@@ -3593,43 +3616,50 @@ static void menu_video_glide(void)
     if (!ImGui::BeginMenu("3dfx Voodoo Driver"))
         return;
 
-    const char* name = emu_dos_get_glide_name();
-    bool imported = name[0] != 0;
-
     if (ImGui::MenuItem("Import Driver..."))
         gui_file_dialog_import_glide();
 
     if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
     {
         ImGui::BeginTooltip();
-        ImGui::Text("A 3dfx Voodoo Graphics DOS driver: its ZIP,");
-        ImGui::Text("or the GLIDE2X.OVL file in it.");
-        ImGui::Text("Games with the Voodoo on get it in C:\\.");
+        ImGui::Text("A 3dfx Voodoo Graphics or Voodoo2 DOS driver:");
+        ImGui::Text("its package, or the GLIDE2X.OVL file in it.");
+        ImGui::Text("Each card has its own. Games with the card on");
+        ImGui::Text("get it in C:\\.");
         ImGui::EndTooltip();
     }
 
-    if (ImGui::MenuItem("Remove Driver", NULL, false, imported))
-        gui_dos_remove_glide();
-
-    if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+    for (int i = GDOX_VOODOO_1; i < GDOX_VOODOO_COUNT; i++)
     {
-        ImGui::BeginTooltip();
-        ImGui::Text("Deletes the imported copy.");
-        ImGui::Text("Your files aren't touched.");
-        ImGui::EndTooltip();
+        const char* name = emu_dos_get_glide_name(i);
+        bool imported = name[0] != 0;
+        ImGui::PushID(i);
+        ImGui::Separator();
+        ImGui::Text("%s", k_voodoo_cards[i]);
+
+        if (imported)
+        {
+            ImGui::TextColored(ultrasnd_imported_color, "%s", name);
+
+            if (ImGui::IsItemHovered())
+                ImGui::SetTooltip("%s", emu_dos_get_glide_path(i).c_str());
+        }
+        else
+            ImGui::TextColored(ultrasnd_missing_color, "No driver imported");
+
+        if (ImGui::MenuItem("Remove Driver", NULL, false, imported))
+            gui_dos_remove_glide(i);
+
+        if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+        {
+            ImGui::BeginTooltip();
+            ImGui::Text("Deletes the imported copy.");
+            ImGui::Text("Your files aren't touched.");
+            ImGui::EndTooltip();
+        }
+
+        ImGui::PopID();
     }
-
-    ImGui::Separator();
-
-    if (imported)
-    {
-        ImGui::TextColored(ultrasnd_imported_color, "%s", name);
-
-        if (ImGui::IsItemHovered())
-            ImGui::SetTooltip("%s", emu_dos_get_glide_path().c_str());
-    }
-    else
-        ImGui::TextColored(ultrasnd_missing_color, "No driver imported");
 
     ImGui::EndMenu();
 }

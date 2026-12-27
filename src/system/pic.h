@@ -36,7 +36,8 @@ public:
         PIC_SOURCE_MPU401 = 0x04,
         PIC_SOURCE_SOUND_BLASTER = 0x08,
         PIC_SOURCE_ULTRASOUND = 0x10,
-        PIC_SOURCE_NE2000 = 0x20
+        PIC_SOURCE_NE2000 = 0x20,
+        PIC_SOURCE_VOODOO = 0x40
     };
 
 public:

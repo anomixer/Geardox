@@ -24,7 +24,17 @@
 
 INLINE u8* VoodooTrex::GetMemory()
 {
-    return m_state.memory;
+    return m_memory;
+}
+
+INLINE u32 VoodooTrex::GetMemorySize() const
+{
+    return m_memory_size;
+}
+
+INLINE bool VoodooTrex::IsConfigOutput() const
+{
+    return (m_state.trex_init[1] & 0x40000) != 0;
 }
 
 INLINE VoodooTrex::VoodooTrex_State* VoodooTrex::GetState()
@@ -86,12 +96,17 @@ INLINE void VoodooTrex::GetCoordinates(const VoodooTrex_Texture& texture, double
     const VoodooTrex_Lod& lod_params, u32 dither, s32& s, s32& t, s32& lod)
 {
     u32 mode = texture.texture_mode;
+    double recip = 0.0;
+    double s_coord = 0.0;
+    double t_coord = 0.0;
 
     if ((mode & 0x01) != 0)
     {
-        double recip = 256.0 / iterw;
-        s = (s32)(iters * recip);
-        t = (s32)(itert * recip);
+        recip = 1.0 / iterw;
+        s_coord = iters * recip;
+        t_coord = itert * recip;
+        s = (s32)(s_coord * 256.0);
+        t = (s32)(t_coord * 256.0);
     }
     else
     {
@@ -115,9 +130,6 @@ INLINE void VoodooTrex::GetCoordinates(const VoodooTrex_Texture& texture, double
 
     if ((mode & 0x01) != 0)
     {
-        double recip = 1.0 / iterw;
-        double s_coord = iters * recip;
-        double t_coord = itert * recip;
         double sx = lod_params.dsdx - s_coord * lod_params.dwdx;
         double tx = lod_params.dtdx - t_coord * lod_params.dwdx;
         double sy = lod_params.dsdy - s_coord * lod_params.dwdy;
@@ -134,12 +146,15 @@ INLINE void VoodooTrex::GetCoordinates(const VoodooTrex_Texture& texture, double
     lod = CLAMP(lod, texture.lod_min, texture.lod_max);
 }
 
+template<int model>
 INLINE u32 VoodooTrex::ReadTexel(const u32* lookup, const u8* memory, u32 base, u32 index, u32 format)
 {
-    if (format < 8)
-        return lookup[memory[(base + index) & (VOODOO_TREX_MEMORY_SIZE - 1)]];
+    const u32 size = model == GDOX_VOODOO_2 ? VOODOO2_TREX_MEMORY_SIZE : VOODOO_TREX_MEMORY_SIZE;
 
-    u32 address = (base + index * 2) & (VOODOO_TREX_MEMORY_SIZE - 2);
+    if (format < 8)
+        return lookup[memory[(base + index) & (size - 1)]];
+
+    u32 address = (base + index * 2) & (size - 2);
     u32 texel = read_u16_le(memory + address);
 
     if ((format >= 10) && (format <= 12))
@@ -148,6 +163,7 @@ INLINE u32 VoodooTrex::ReadTexel(const u32* lookup, const u8* memory, u32 base, 
     return (lookup[texel & 0xFF] & 0x00FFFFFF) | ((texel & 0xFF00) << 16);
 }
 
+template<int model>
 INLINE u32 VoodooTrex::SamplePoint(const VoodooTrex_Texture& texture, const u8* memory, s32 s, s32 t, s32 ilod)
 {
     u32 mode = texture.texture_mode;
@@ -163,9 +179,10 @@ INLINE u32 VoodooTrex::SamplePoint(const VoodooTrex_Texture& texture, const u8* 
         t = CLAMP(t, 0, tmax);
 
     u32 index = (u32)((t & tmax) * (smax + 1) + (s & smax));
-    return ReadTexel(texture.lookup, memory, texture.lod_offset[ilod], index, texture.format);
+    return ReadTexel<model>(texture.lookup, memory, texture.lod_offset[ilod], index, texture.format);
 }
 
+template<int model>
 INLINE u32 VoodooTrex::SampleBilinear(const VoodooTrex_Texture& texture, const u8* memory, s32 s, s32 t, s32 ilod)
 {
     u32 mode = texture.texture_mode;
@@ -219,10 +236,10 @@ INLINE u32 VoodooTrex::SampleBilinear(const VoodooTrex_Texture& texture, const u
     u32 base = texture.lod_offset[ilod];
     const u32* lookup = texture.lookup;
     u32 format = texture.format;
-    u32 texel0 = ReadTexel(lookup, memory, base, (u32)(t + s), format);
-    u32 texel1 = ReadTexel(lookup, memory, base, (u32)(t + s1), format);
-    u32 texel2 = ReadTexel(lookup, memory, base, (u32)(t1 + s), format);
-    u32 texel3 = ReadTexel(lookup, memory, base, (u32)(t1 + s1), format);
+    u32 texel0 = ReadTexel<model>(lookup, memory, base, (u32)(t + s), format);
+    u32 texel1 = ReadTexel<model>(lookup, memory, base, (u32)(t + s1), format);
+    u32 texel2 = ReadTexel<model>(lookup, memory, base, (u32)(t1 + s), format);
+    u32 texel3 = ReadTexel<model>(lookup, memory, base, (u32)(t1 + s1), format);
 
     u32 rb0 = (texel0 & 0x00FF00FF) + ((((texel1 & 0x00FF00FF) - (texel0 & 0x00FF00FF)) * sfrac) >> 8);
     u32 rb1 = (texel2 & 0x00FF00FF) + ((((texel3 & 0x00FF00FF) - (texel2 & 0x00FF00FF)) * sfrac) >> 8);
@@ -243,6 +260,7 @@ INLINE s32 VoodooTrex::GetMipLevel(const VoodooTrex_Texture& texture, s32 lod)
     return MIN(ilod, VOODOO_TREX_LODS - 1);
 }
 
+template<int model>
 INLINE u32 VoodooTrex::FetchTexel(const VoodooTrex_Texture& texture, const u8* memory, double iters, double itert,
     double iterw, const VoodooTrex_Lod& lod_params, u32 dither, s32& lod)
 {
@@ -255,12 +273,12 @@ INLINE u32 VoodooTrex::FetchTexel(const VoodooTrex_Texture& texture, const u8* m
     bool magnify = lod == texture.lod_min;
 
     if ((magnify && ((mode & 0x04) == 0)) || (!magnify && ((mode & 0x02) == 0)))
-        return SamplePoint(texture, memory, s, t, ilod);
+        return SamplePoint<model>(texture, memory, s, t, ilod);
 
-    return SampleBilinear(texture, memory, s, t, ilod);
+    return SampleBilinear<model>(texture, memory, s, t, ilod);
 }
 
-template<bool bilinear>
+template<int model, bool bilinear>
 INLINE u32 VoodooTrex::FetchFiltered(const VoodooTrex_Texture& texture, const u8* memory, double iters, double itert,
     double iterw, const VoodooTrex_Lod& lod_params, u32 dither, s32& lod)
 {
@@ -271,11 +289,12 @@ INLINE u32 VoodooTrex::FetchFiltered(const VoodooTrex_Texture& texture, const u8
     s32 ilod = GetMipLevel(texture, lod);
 
     if (bilinear)
-        return SampleBilinear(texture, memory, s, t, ilod);
+        return SampleBilinear<model>(texture, memory, s, t, ilod);
 
-    return SamplePoint(texture, memory, s, t, ilod);
+    return SamplePoint<model>(texture, memory, s, t, ilod);
 }
 
+template<int model>
 INLINE u32 VoodooTrex::Combine(const VoodooTrex_Texture& texture, u32 local, u32 other, s32 lod)
 {
     u32 mode = texture.texture_mode;
@@ -284,7 +303,10 @@ INLINE u32 VoodooTrex::Combine(const VoodooTrex_Texture& texture, u32 local, u32
     s32 detail = 0;
 
     if (texture.detail_bias > lod)
-        detail = MIN((s32)(u8)(((texture.detail_bias - lod) << texture.detail_scale) >> 8), texture.detail_max);
+    {
+        detail = ((texture.detail_bias - lod) << texture.detail_scale) >> 8;
+        detail = MIN(model == GDOX_VOODOO_2 ? detail : (s32)(u8)detail, texture.detail_max);
+    }
 
     u32 result = 0;
 
@@ -314,14 +336,19 @@ INLINE u32 VoodooTrex::Combine(const VoodooTrex_Texture& texture, u32 local, u32
                 factor = detail;
                 break;
             case 5:
-                factor = lod & 0xFF;
+                factor = (model == GDOX_VOODOO_2) && texture.zero_fraction ? 0 : lod & 0xFF;
                 break;
             default:
                 factor = 0;
                 break;
         }
 
-        if (((mode >> (17 + shift)) & 0x01) == 0)
+        bool reverse = ((mode >> (17 + shift)) & 0x01) != 0;
+
+        if ((model == GDOX_VOODOO_2) && ((mode & 0x40000000) != 0) && ((lod & 0x100) != 0))
+            reverse = !reverse;
+
+        if (!reverse)
             factor ^= 0xFF;
 
         color = (color * (factor + 1)) >> 8;
@@ -344,6 +371,58 @@ INLINE u32 VoodooTrex::Combine(const VoodooTrex_Texture& texture, u32 local, u32
     }
 
     return result;
+}
+
+INLINE bool VoodooTrex::NeedsUpstream(const VoodooTrex_Texture& texture)
+{
+    u32 rgb = (texture.texture_mode >> 12) & 0x1FF;
+    u32 alpha = (texture.texture_mode >> 21) & 0x1FF;
+    return ((rgb & 0x01) == 0) || ((alpha & 0x01) == 0) || ((rgb & 0x1C) == 0x08) || ((alpha & 0x1C) == 0x08);
+}
+
+INLINE u32 VoodooTrex::CombineChain(const VoodooTrex_Texture& texture, u32 local, u32 other, s32 lod)
+{
+    u32 rgb_form = texture.rgb_form;
+    u32 alpha_form = texture.alpha_form;
+
+    if ((rgb_form == k_voodoo_trex_general) || (alpha_form == k_voodoo_trex_general))
+        return Combine<GDOX_VOODOO_2>(texture, local, other, lod);
+
+    u32 result;
+
+    if (rgb_form == k_voodoo_trex_modulate)
+    {
+        result = (((other & 0xFF) * ((local & 0xFF) + 1)) >> 8) |
+            ((((other >> 8) & 0xFF) * (((local >> 8) & 0xFF) + 1)) & 0xFF00) |
+            (((((other >> 16) & 0xFF) * (((local >> 16) & 0xFF) + 1)) & 0xFF00) << 8);
+    }
+    else
+        result = (rgb_form == k_voodoo_trex_local ? local : other) & 0x00FFFFFF;
+
+    if (alpha_form == k_voodoo_trex_modulate)
+        return result | ((((other >> 24) * ((local >> 24) + 1)) & 0xFF00) << 16);
+
+    return result | ((alpha_form == k_voodoo_trex_local ? local : other) & 0xFF000000);
+}
+
+INLINE u32 VoodooTrex::FetchSplit(const VoodooTrex_Texture& texture, const u8* memory, double iters, double itert,
+    double iterw, const VoodooTrex_Lod& lod_params, u32 dither, s32& lod)
+{
+    if (texture.split_filter == 0)
+        return FetchTexel<GDOX_VOODOO_2>(texture, memory, iters, itert, iterw, lod_params, dither, lod);
+
+    s32 s;
+    s32 t;
+    GetCoordinates(texture, iters, itert, iterw, lod_params, dither, s, t, lod);
+
+    s32 ilod = GetMipLevel(texture, lod);
+    u32 filter = texture.split_filter >> (lod == texture.lod_min ? 1 : 0);
+    bool rgb = (filter & 0x01) != 0;
+    bool alpha = (filter & 0x04) != 0;
+    u32 point = !rgb || !alpha ? SamplePoint<GDOX_VOODOO_2>(texture, memory, s, t, ilod) : 0;
+    u32 bilinear = rgb || alpha ? SampleBilinear<GDOX_VOODOO_2>(texture, memory, s, t, ilod) : 0;
+
+    return ((rgb ? bilinear : point) & 0x00FFFFFF) | ((alpha ? bilinear : point) & 0xFF000000);
 }
 
 #endif /* VOODOO_TREX_INLINE_H */

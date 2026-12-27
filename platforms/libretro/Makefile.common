@@ -141,6 +141,8 @@ SOURCES_CXX :=  $(DEPS_DIR)/bochs_fpu/bochs_fpu.cpp \
                 $(SOURCE_DIR)/video/video_memory.cpp \
                 $(SOURCE_DIR)/video/video_render.cpp \
                 $(SOURCE_DIR)/video/voodoo.cpp \
+                $(SOURCE_DIR)/video/voodoo_blitter.cpp \
+                $(SOURCE_DIR)/video/voodoo_command.cpp \
                 $(SOURCE_DIR)/video/voodoo_dac.cpp \
                 $(SOURCE_DIR)/video/voodoo_raster.cpp \
                 $(SOURCE_DIR)/video/voodoo_trex.cpp \

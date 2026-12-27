@@ -156,7 +156,7 @@ public:
     void Init(PIC* pic, Scheduler* scheduler, Memory* memory);
     void SetTraceLogger(TraceLogger* trace_logger);
     void SetCard(int card);
-    void SetVoodoo(bool enabled);
+    void SetVoodoo(int model);
     void SetVoodooThreaded(bool threaded);
     bool HasVoodoo() const;
     bool IsVoodooShown() const;

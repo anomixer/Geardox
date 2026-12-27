@@ -643,14 +643,15 @@ struct retro_core_option_v2_definition option_defs_us[] = {
     },
     {
         "geardox_voodoo",
-        "3dfx Voodoo Graphics (Close and Reopen)",
+        "3dfx Voodoo (Close and Reopen)",
         NULL,
-        "A 3dfx Voodoo Graphics with 4 MB as a second PCI card, on the Pentiums only, for DOS games with 3dfx support. Games that load GLIDE2X.OVL need it from your own 3dfx DOS driver: put its ZIP, or the GLIDE2X.OVL file, in <system>/geardox/3dfx.",
+        "A 3dfx Voodoo Graphics with 4 MB or a Voodoo2 with 12 MB as a second PCI card, on the Pentiums only, for games with 3dfx support. Some games only know the Voodoo Graphics. Games that load GLIDE2X.OVL need it from the card's own 3dfx DOS driver: put its package, or the GLIDE2X.OVL file, in <system>/geardox/3dfx for the Voodoo Graphics or <system>/geardox/3dfx_voodoo2 for the Voodoo2.",
         NULL,
         "system",
         {
             { "disabled", "Off" },
-            { "enabled",  "On" },
+            { "enabled",  "Voodoo Graphics" },
+            { "voodoo2",  "Voodoo2" },
             { NULL, NULL },
         },
         "disabled"

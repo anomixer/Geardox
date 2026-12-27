@@ -523,6 +523,12 @@
     <ClCompile Include="..\..\src\video\voodoo.cpp">
       <Filter>src</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\video\voodoo_blitter.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\video\voodoo_command.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\video\voodoo_dac.cpp">
       <Filter>src</Filter>
     </ClCompile>

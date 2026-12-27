@@ -38,17 +38,27 @@ static const char k_glide_compressed[] = "GLIDE2X.OV_";
 static const char k_glide_signature[] = "DOS/4G dynamic link library";
 static const char k_glide_module[] = "glide2x";
 static const char k_glide_stub[] = "Cannot determine glide port";
+static const char k_glide_voodoo1[] = "SST96_";
+static const char k_glide_voodoo2[] = "Voodoo2 InitCode";
 
 static const GlideImport_Known k_glide_known[] =
 {
     { 0xB2268E40, "Driver 2.43 (Orchid Righteous 3D 3.00.00)" },
     { 0xD62F0CC3, "Driver 2.46 (3dfx Voodoo Graphics July 1998)" },
-    { 0xA85E0BE1, "Driver 2.48 (3dfx Voodoo Graphics 3.01.00)" }
+    { 0xA85E0BE1, "Driver 2.48 (3dfx Voodoo Graphics 3.01.00)" },
+    { 0x80EC452A, "Driver 2.56 (3dfx Voodoo2 3.02.02)" }
 };
+
+static bool is_archive(const std::string& name)
+{
+    return ends_with_no_case(name, ".zip") || ends_with_no_case(name, ".exe");
+}
 
 GlideImport::GlideImport()
 {
+    m_model = GDOX_VOODOO_NONE;
     m_stub = false;
+    m_other = false;
 }
 
 GlideImport::~GlideImport()
@@ -82,6 +92,35 @@ bool GlideImport::ImportsOverlay(const std::string& data)
     return (data.find(k_glide_module) != std::string::npos) && !IsOverlay(data);
 }
 
+int GlideImport::GetModel(const std::string& data)
+{
+    if (data.find(k_glide_voodoo2) != std::string::npos)
+        return GDOX_VOODOO_2;
+
+    return data.find(k_glide_voodoo1) != std::string::npos ? GDOX_VOODOO_1 : GDOX_VOODOO_NONE;
+}
+
+int GlideImport::GetModel() const
+{
+    return GetModel(m_overlay);
+}
+
+bool GlideImport::IsOverlayFor(const std::string& data, int model)
+{
+    int found = GetModel(data);
+    return IsOverlay(data) && ((model == GDOX_VOODOO_NONE) || (found == GDOX_VOODOO_NONE) || (found == model));
+}
+
+bool GlideImport::IsUnusableOnVoodoo1(const std::string& data)
+{
+    return IsStub(data) || (GetModel(data) == GDOX_VOODOO_2);
+}
+
+bool GlideImport::IsUnusableOnVoodoo2(const std::string& data)
+{
+    return IsStub(data) || (GetModel(data) == GDOX_VOODOO_1);
+}
+
 const char* GlideImport::GetName(const std::string& data)
 {
     u32 crc = CalculateCRC32(0, data.data(), data.size());
@@ -92,18 +131,18 @@ const char* GlideImport::GetName(const std::string& data)
             return k_glide_known[i].name;
     }
 
-    return "3dfx Voodoo driver";
+    return GetModel(data) == GDOX_VOODOO_2 ? "3dfx Voodoo2 driver" : "3dfx Voodoo driver";
 }
 
 bool GlideImport::IsImported(const char* path) const
 {
     std::string data;
-    return !m_overlay.empty() && Load(path, &data, NULL) && (data == m_overlay);
+    return !m_overlay.empty() && Load(path, GDOX_VOODOO_NONE, &data, NULL) && (data == m_overlay);
 }
 
-bool GlideImport::Load(const char* path, std::string* data, std::string* name)
+bool GlideImport::Load(const char* path, int model, std::string* data, std::string* name)
 {
-    if (!MediaFile::ReadFile(path, k_glide_max_file_size, data) || !IsOverlay(*data))
+    if (!MediaFile::ReadFile(path, k_glide_max_file_size, data) || !IsOverlayFor(*data, model))
     {
         data->clear();
         return false;
@@ -133,8 +172,13 @@ void GlideImport::Consider(const std::string& name, const std::string& data)
         return;
     }
 
-    if (m_overlay.empty() && IsOverlay(overlay))
+    if (!m_overlay.empty() || !IsOverlay(overlay))
+        return;
+
+    if (IsOverlayFor(overlay, m_model))
         m_overlay = overlay;
+    else
+        m_other = true;
 }
 
 bool GlideImport::SearchZip(const u8* data, size_t size, int depth)
@@ -153,7 +197,7 @@ bool GlideImport::SearchZip(const u8* data, size_t size, int depth)
             continue;
 
         std::string name = to_upper_ascii(path_filename(stat.m_filename));
-        bool nested = ends_with_no_case(name, ".zip");
+        bool nested = is_archive(name);
 
         if (!nested && (name != k_dos_glide_overlay) && (name != k_glide_compressed))
             continue;
@@ -192,13 +236,13 @@ bool GlideImport::SearchFolder(const std::string& path, int depth)
         std::string data;
 
         if ((files[i][0] == '.') ||
-            (!ends_with_no_case(name, ".zip") && (name != k_dos_glide_overlay) && (name != k_glide_compressed)))
+            (!is_archive(name) && (name != k_dos_glide_overlay) && (name != k_glide_compressed)))
             continue;
 
         if (!MediaFile::ReadFile(path_join(path, files[i]).c_str(), k_glide_max_file_size, &data))
             continue;
 
-        if (ends_with_no_case(name, ".zip"))
+        if (is_archive(name))
             SearchZip((const u8*)data.data(), data.size(), depth);
         else
             Consider(name, data);
@@ -213,20 +257,16 @@ bool GlideImport::SearchFolder(const std::string& path, int depth)
     return true;
 }
 
-GlideImport_Result GlideImport::Import(const char* source, const char* destination)
-{
-    GlideImport_Result result = Find(source);
-    return result == GLIDE_IMPORT_DONE ? Write(destination) : result;
-}
-
-GlideImport_Result GlideImport::Find(const char* source)
+GlideImport_Result GlideImport::Find(const char* source, int model)
 {
     std::vector<std::string> folders;
     std::vector<std::string> files;
     std::string path(source);
     std::string name = to_upper_ascii(path_filename(path));
     m_overlay.clear();
+    m_model = model;
     m_stub = false;
+    m_other = false;
 
     if (MediaFile::ListDirectory(source, folders, files))
         SearchFolder(path, 0);
@@ -240,7 +280,7 @@ GlideImport_Result GlideImport::Find(const char* source)
             return GLIDE_IMPORT_ERROR;
         }
 
-        if (ends_with_no_case(name, ".zip"))
+        if (is_archive(name))
             SearchZip((const u8*)data.data(), data.size(), 0);
         else
             Consider(name == k_glide_compressed ? name : std::string(k_dos_glide_overlay), data);
@@ -248,7 +288,8 @@ GlideImport_Result GlideImport::Find(const char* source)
 
     if (m_overlay.empty())
     {
-        m_error = m_stub ? "Only a stand-in GLIDE2X.OVL was found, it doesn't drive a Voodoo card" :
+        m_error = m_other ? "The GLIDE2X.OVL found drives another 3dfx card" :
+            m_stub ? "Only a stand-in GLIDE2X.OVL was found, it doesn't drive a Voodoo card" :
             "No GLIDE2X.OVL found: choose the 3dfx DOS driver package, its ZIP or the GLIDE2X.OVL file";
         return GLIDE_IMPORT_NOT_FOUND;
     }
