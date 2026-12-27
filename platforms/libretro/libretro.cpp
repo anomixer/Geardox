@@ -107,10 +107,11 @@ static GDOX_Runtime_Info runtime_info;
 static u8* frame_buffer;
 static s16 audio_buf[GDOX_AUDIO_BUFFER_SIZE];
 static int audio_sample_count = 0;
-static const size_t k_state_device_capacity = VIDEO_VRAM_SIZE + ULTRASOUND_DRAM_SIZE + EMU8000_DRAM_SIZE +
-    VOODOO_FB_SIZE + VOODOO_TREX_MEMORY_SIZE + VOODOO_QUEUE_SIZE * sizeof(Voodoo::Voodoo_Entry) + NE2000_RAM_SIZE + 512 * 1024;
-static const size_t k_state_voodoo2_capacity = k_state_device_capacity + VOODOO2_FB_SIZE + VOODOO2_TEXTURE_SIZE -
-    VOODOO_FB_SIZE - VOODOO_TREX_MEMORY_SIZE + 64 * 1024;
+static const size_t k_state_device_capacity = VIDEO_VRAM_SIZE + ULTRASOUND_DRAM_SIZE + VOODOO_FB_SIZE +
+    VOODOO_TREX_MEMORY_SIZE + VOODOO_QUEUE_SIZE * sizeof(Voodoo::Voodoo_Entry) + NE2000_RAM_SIZE + 512 * 1024;
+static const size_t k_state_voodoo2_capacity = VOODOO2_FB_SIZE + VOODOO2_TEXTURE_SIZE - VOODOO_FB_SIZE -
+    VOODOO_TREX_MEMORY_SIZE + 64 * 1024;
+static const size_t k_state_awe32_capacity = EMU8000_DRAM_SIZE + sizeof(EMU8000::EMU8000_State);
 static size_t savestate_capacity = 0;
 static GDOX_Machine_Settings machine_settings;
 #if !defined(GDOX_DISABLE_DYNAREC)
@@ -938,13 +939,17 @@ static bool state_error(const char* message)
     return false;
 }
 
+static size_t get_state_capacity(bool voodoo2, bool awe32)
+{
+    return k_state_device_capacity + (voodoo2 ? k_state_voodoo2_capacity : 0) + (awe32 ? k_state_awe32_capacity : 0);
+}
+
 static bool state_size_error(const u8* buffer, size_t size)
 {
     const char* invalid = "The save state is incomplete or incompatible with this Geardox core.";
-    const size_t capacities[2] = { k_state_device_capacity, k_state_voodoo2_capacity };
     const size_t overhead = INPUT_STATE_SIZE + sizeof(u32);
 
-    if (size <= capacities[0] + overhead || size == retro_serialize_size())
+    if (size <= k_state_device_capacity + overhead || size == retro_serialize_size())
         return state_error(invalid);
 
     size_t length = read_u32_le(buffer + size - sizeof(u32));
@@ -959,17 +964,26 @@ static bool state_size_error(const u8* buffer, size_t size)
         return state_error(invalid);
 
     bool voodoo2 = core->GetMachineConfig().voodoo == GDOX_VOODOO_2;
+    bool awe32 = core->GetAudio()->HasWavetable();
 
     for (int i = 0; i < GDOX_MACHINE_RAM_SIZE_COUNT; i++)
     {
         int mb = k_machine_ram_sizes_mb[i];
         size_t ram = (size_t)mb * 1024 * 1024;
 
-        if (size == ram + capacities[voodoo2 ? 0 : 1] + overhead)
+        if (size == ram + get_state_capacity(!voodoo2, !awe32) + overhead)
+            return state_error("This state was saved with another 3dfx Voodoo and Sound Card. Check both and reopen the "
+                "content.");
+
+        if (size == ram + get_state_capacity(!voodoo2, awe32) + overhead)
             return state_error(voodoo2 ? "This state was saved without the 3dfx Voodoo2. Check 3dfx Voodoo and reopen the "
                 "content." : "This state needs the 3dfx Voodoo2. Check 3dfx Voodoo and reopen the content.");
 
-        if (size == ram + capacities[voodoo2 ? 1 : 0] + overhead)
+        if (size == ram + get_state_capacity(voodoo2, !awe32) + overhead)
+            return state_error(awe32 ? "This state was saved without the Sound Blaster AWE32. Check Sound Card and reopen "
+                "the content." : "This state needs the Sound Blaster AWE32. Check Sound Card and reopen the content.");
+
+        if (size == ram + get_state_capacity(voodoo2, awe32) + overhead)
             return state_error(format_string("This state needs %d MB of RAM. Check Main RAM and reopen the content.",
                 mb).c_str());
     }
@@ -1194,8 +1208,8 @@ static bool load_content(const char* path)
     midi_restores = 0;
 
     core->LockRAMSize(true);
-    savestate_capacity = core->GetMemory()->GetMainRAMSize() +
-        (core->GetMachineConfig().voodoo == GDOX_VOODOO_2 ? k_state_voodoo2_capacity : k_state_device_capacity);
+    savestate_capacity = core->GetMemory()->GetMainRAMSize() + get_state_capacity(
+        core->GetMachineConfig().voodoo == GDOX_VOODOO_2, core->GetAudio()->HasWavetable());
     log_cb(RETRO_LOG_INFO, "Save state size: %zu bytes\n", retro_serialize_size());
     disk_sync();
 
@@ -1457,14 +1471,14 @@ static void midi_create_folders(const std::string& mt32, const std::string& soun
 
 static void awe32_find_rom(void)
 {
-    if (retro_system_directory[0] == 0)
-        return;
-
-    std::string path(retro_system_directory);
-    append_path_component(path, "geardox");
-    append_path_component(path, "awe32");
-    append_path_component(path, "awe32.raw");
-    core->GetAudio()->SetWavetableROM(path.c_str());
+    if (retro_system_directory[0] != 0)
+    {
+        std::string path(retro_system_directory);
+        append_path_component(path, "geardox");
+        append_path_component(path, "awe32");
+        append_path_component(path, "awe32.raw");
+        core->GetAudio()->SetWavetableROM(path.c_str());
+    }
 
     if (core->GetAudio()->IsWavetableROMMissing())
         show_message("The AWE32 needs its ROM in <system>/geardox/awe32/awe32.raw", 4, RETRO_LOG_WARN);
