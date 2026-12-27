@@ -1485,7 +1485,7 @@ void I386::SetCPU(const GDOX_Machine_CPU_Info& info)
 
     // Compiled blocks keep the code lines' tags and the multiplier's clocks
     if ((i486 != m_i486) || (i586 != m_i586) || (i686 != m_i686) || (info.mmx != m_mmx) ||
-        (line_mask != m_bus_line_mask) || (info.fast_imul != m_fast_imul))
+        (line_mask != m_bus_line_mask) || (info.fast_imul != m_fast_imul) || (info.cpuid != m_cpuid))
     {
 #if !defined(GDOX_DISABLE_DYNAREC)
         FlushDynarec();
