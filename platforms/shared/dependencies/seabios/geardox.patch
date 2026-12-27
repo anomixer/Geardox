@@ -1212,7 +1212,7 @@
          depends on VGA_BOCHS
 --- seabios-28aa463/vgasrc/cgavga.c
 +++ seabios/vgasrc/cgavga.c
-@@ -0,0 +1,170 @@
+@@ -0,0 +1,173 @@
 +// IBM Color/Graphics Monitor Adapter: a 6845 at 3D4h, the mode register at 3D8h and the color register at 3D9h
 +// IBM Monochrome Display Adapter: a 6845 at 3B4h and the mode register at 3B8h
 +//
@@ -1247,7 +1247,7 @@
 +static struct cga_mode_s cga_modes[] VAR16 = {
 +#if CONFIG_VGA_MDA
 +    {0x07, { MM_TEXT,    80,  25, 4, 9, 14, SEG_MTEXT }, NULL, 0x29},
-+#else
++#endif
 +    //mode { model       tx   ty bpp cw ch  sstart    }  crtc  mode
 +    {0x00, { MM_TEXT,    40,  25, 4, 8,  8, SEG_CTEXT }, cga_crtc_40, 0x2c},
 +    {0x01, { MM_TEXT,    40,  25, 4, 8,  8, SEG_CTEXT }, cga_crtc_40, 0x28},
@@ -1256,7 +1256,6 @@
 +    {0x04, { MM_CGA,    320, 200, 2, 8,  8, SEG_CTEXT }, cga_crtc_graphics, 0x2a},
 +    {0x05, { MM_CGA,    320, 200, 2, 8,  8, SEG_CTEXT }, cga_crtc_graphics, 0x2e},
 +    {0x06, { MM_CGA,    640, 200, 1, 8,  8, SEG_CTEXT }, cga_crtc_graphics, 0x1e},
-+#endif
 +};
 +
 +static int
@@ -1294,11 +1293,15 @@
 +        return -1;
 +    struct cga_mode_s *cmode_g = container_of(vmode_g, struct cga_mode_s, info);
 +    u8 modereg = GET_GLOBAL(cmode_g->modereg);
-+    outb(modereg & 0x37, CGA_MODECTL);
++    int mono = CONFIG_VGA_MDA && GET_GLOBAL(vmode_g->sstart) == SEG_MTEXT;
++    u16 modectl = mono ? VGAREG_MDA_MODECTL : VGAREG_CGA_MODECTL;
++    if (CONFIG_VGA_MDA)
++        SET_BDA(crtc_address, mono ? VGAREG_MDA_CRTC_ADDRESS : VGAREG_VGA_CRTC_ADDRESS);
++    outb(modereg & 0x37, modectl);
 +
 +    u8 *regs = GET_GLOBAL(cmode_g->crtc_regs);
 +    int i;
-+    if (CONFIG_VGA_MDA) {
++    if (mono) {
 +        // The AT takes them from the fourth table of INT 1Dh, which a program may have replaced (AT p378)
 +        struct segoff_s params = GET_IVT(0x1d);
 +        for (i = 0; i < 16; i++)
@@ -1307,7 +1310,7 @@
 +        for (i = 0; i < 16; i++)
 +            cga_crtc_write(i, GET_GLOBAL(regs[i]));
 +
-+    if (CONFIG_VGA_MDA)
++    if (mono)
 +        memset16_far(SEG_MTEXT, 0, 0x0720, 4*1024);
 +    else if (GET_GLOBAL(vmode_g->memmodel) == MM_TEXT)
 +        memset16_far(SEG_CTEXT, 0, 0x0720, 16*1024);
@@ -1315,8 +1318,8 @@
 +        memset16_far(SEG_CTEXT, 0, 0x0000, 16*1024);
 +
 +    u8 color = GET_GLOBAL(vmode_g->width) == 640 ? 0x3f : 0x30;
-+    outb(modereg, CGA_MODECTL);
-+    if (!CONFIG_VGA_MDA)
++    outb(modereg, modectl);
++    if (!mono)
 +        outb(color, VGAREG_CGA_PALETTE);
 +    SET_BDA(video_msr, modereg);
 +    SET_BDA(video_pal, color);
@@ -4244,8 +4247,8 @@
 +    // one, and neither it nor the EGA's returns a value in AL (AT p378)
 +    if (CONFIG_VGA_CGA) {
 +        mode = regs->al;
-+        if (CONFIG_VGA_MDA || mode > 6)
-+            mode = CONFIG_VGA_MDA ? 7 : (GET_BDA(equipment_list_flags) & 0x30) == 0x20 ? 2 : 0;
++        if (CGA_MONO || mode > 6)
++            mode = CGA_MONO ? 7 : (GET_BDA(equipment_list_flags) & 0x30) == 0x20 ? 2 : 0;
 +        vga_set_mode(mode, MF_LEGACY);
 +        return;
 +    }
@@ -4268,12 +4271,12 @@
  
      vga_set_mode(mode, flags);
  }
-@@ -475,6 +545,11 @@ handle_100b(struct bregs *regs)
+@@ -475,6 +545,11 @@ handle_100bXX(struct bregs *regs)
  static void
  handle_100b(struct bregs *regs)
  {
 +    if (CONFIG_VGA_CGA) {
-+        if (!CONFIG_VGA_MDA && regs->bh <= 0x01)
++        if (regs->bh <= 0x01)
 +            cga_set_color(regs->bh, regs->bl);
 +        return;
 +    }
@@ -4373,7 +4376,7 @@
      if (CONFIG_VGA_CIRRUS && regs->bl >= 0x80) {
          clext_1012(regs);
          return;
-@@ -1010,7 +1126,8 @@ handle_101a00(struct bregs *regs)
+@@ -1010,7 +1126,8 @@ static void
  handle_101a00(struct bregs *regs)
  {
      regs->bx = GET_BDA(dcc_index);
@@ -4392,7 +4395,7 @@
  }
  
  static void
-@@ -1096,12 +1213,103 @@ handle_10XX(struct bregs *regs)
+@@ -1096,6 +1213,86 @@ handle_10XX(struct bregs *regs)
      debug_stub(regs);
  }
  
@@ -4479,10 +4482,10 @@
  // INT 10h Video Support Service Entry Point
  void VISIBLE16
  handle_10(struct bregs *regs)
- {
+@@ -1103,6 +1300,17 @@ handle_10(struct bregs *regs)
      debug_enter(regs, DEBUG_VGA_10);
      swcursor_pre_handle10(regs);
-+
+ 
 +    if (CONFIG_VGA_EGA && ((regs->ah >= 0xf0 && regs->ah <= 0xf7) || regs->ah == 0xfa)) {
 +        handle_10ril(regs);
 +        return;
@@ -4493,9 +4496,10 @@
 +        handle_10XX(regs);
 +        return;
 +    }
- 
++
      switch (regs->ah) {
      case 0x00: handle_1000(regs); break;
+     case 0x01: handle_1001(regs); break;
 --- seabios-28aa463/vgasrc/vgaentry.S
 +++ seabios/vgasrc/vgaentry.S
 @@ -78,10 +78,190 @@ _rom_header_ati_table_anchor:
@@ -4953,8 +4957,8 @@
  int clext_setup(void);
  
 +// cgavga.c
-+#define CGA_CRTC_ADDRESS (CONFIG_VGA_MDA ? VGAREG_MDA_CRTC_ADDRESS : VGAREG_VGA_CRTC_ADDRESS)
-+#define CGA_MODECTL (CONFIG_VGA_MDA ? VGAREG_MDA_MODECTL : VGAREG_CGA_MODECTL)
++#define CGA_MONO (CONFIG_VGA_MDA && (GET_BDA(equipment_list_flags) & 0x30) == 0x30)
++#define CGA_CRTC_ADDRESS (CONFIG_VGA_MDA ? GET_BDA(crtc_address) : VGAREG_VGA_CRTC_ADDRESS)
 +struct vgamode_s *cga_find_mode(int mode);
 +int cga_set_mode(struct vgamode_s *vmode_g, int flags);
 +int cga_setup(void);

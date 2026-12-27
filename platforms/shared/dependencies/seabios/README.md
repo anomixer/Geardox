@@ -11,7 +11,7 @@ Geardox compiles in the eight ROM images, not the SeaBIOS sources. `seabios.cpp`
 - `vgabios_cirrus_pci.config`: the same with PCI, for the CL-GD5446 card. It is served to the PCI BIOS in fw_cfg as `pci1013,00b8.rom`.
 - `vgabios_ega.config`: SeaVGABIOS for an IBM EGA with 256 KB and an Enhanced Color Display, without VBE or PCI.
 - `vgabios_cga.config`: SeaVGABIOS's INT 10h for an IBM CGA, without VBE or PCI. It isn't an option ROM that a card carries: SeaBIOS places it and enters it from F000:F065.
-- `vgabios_mda.config`: the same for a monochrome card, the Hercules, with text mode 7 only.
+- `vgabios_mda.config`: the same for a monochrome card, the Hercules, with text mode 7 added.
 
 ## Changes
 
@@ -120,13 +120,13 @@ CuteMouse 2.1 reads the graphics controller directly, and so wrote FFh back on a
 - A mode past 6 is taken as 0 or 2, as on the AT. Nothing past AH=13h is served, nor AH=10h-12h.
 - It writes no EGA or VGA data, and takes the first 128 graphics characters from F000:FA6Eh and the rest from INT 1Fh.
 - SeaBIOS finds `opt/geardox/videobios.bin` in fw_cfg, places it at C8000h, runs its init and writes a far jump to its entry over the IRET at F000:F065, where an AT keeps its video BIOS. Four bytes after that IRET are kept free for the jump. Nothing answers at C000:0000, and `screenc` sees the jump as a video BIOS.
-- `CONFIG_VGA_MDA` builds the same backend for a monochrome card: the 6845 at 3B4h, the mode register at 3B8h, and every mode set taken as mode 7, as the AT's BIOS does with a monochrome display.
+- `CONFIG_VGA_MDA` builds the same backend for a monochrome card: the 6845 at 3B4h and the mode register at 3B8h. As in the AT's BIOS, the equipment flags choose the display at every mode set: with a monochrome one any mode is taken as mode 7, and with a color one the color card's ports are written, so a program that has set the card's graphics itself keeps them.
 - `lpt_setup` looks for the monochrome card's printer port at 3BCh before 378h, as the AT's BIOS does.
 - The INT 1Dh table at F000:F0A4 holds the AT's 6845 values, page sizes, columns and mode register values (p425-p426), and INT 1Dh points at it.
 
 ## Building
 
-`build.sh` clones the commit into a temporary folder, writes its version to `.version` and removes `.git`. It then applies `geardox.patch`, builds the seven images with `EXTRAVERSION=-geardox` and regenerates `seabios.cpp`. The version string stays `rel-1.17.0-24-g28aa4634-geardox`, so the same toolchain gives the same bytes on every run.
+`build.sh` clones the commit into a temporary folder, writes its version to `.version` and removes `.git`. It then applies `geardox.patch`, builds the eight images with `EXTRAVERSION=-geardox` and regenerates `seabios.cpp`. The version string stays `rel-1.17.0-24-g28aa4634-geardox`, so the same toolchain gives the same bytes on every run.
 
 It needs an i386 capable GCC and binutils: `i686-elf-gcc` on macOS (`CROSS_PREFIX=i686-elf-`, the default), or the system GCC on x86 Linux (`CROSS_PREFIX=`). `SEABIOS_REPO` can point to a local clone.
 
