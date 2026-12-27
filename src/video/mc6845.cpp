@@ -46,7 +46,7 @@ u8 MC6845::ReadData() const
     if (index >= k_mc6845_cursor_high && index < MC6845_REGISTER_COUNT)
         return m_state.registers[index];
 
-    return 0xFF;
+    return 0x00;
 }
 
 void MC6845::WriteIndex(u8 value)
