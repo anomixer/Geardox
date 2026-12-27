@@ -32,7 +32,7 @@ static const char* const k_firmware_config_file_names[FIRMWARE_CONFIG_FILE_COUNT
 {
     "vgaroms/vgabios.bin", "etc/show-boot-menu", "etc/boot-menu-wait", "etc/e820", "opt/geardox/target"
 };
-static const char* const k_firmware_config_cga_bios_name = "opt/geardox/cgabios.bin";
+static const char* const k_firmware_config_video_bios_name = "opt/geardox/videobios.bin";
 static const char* const k_firmware_config_pci_bios_name = "pci1013,00b8.rom";
 
 FirmwareConfig::FirmwareConfig()
@@ -40,7 +40,7 @@ FirmwareConfig::FirmwareConfig()
     m_enabled = false;
     InitPointer(m_vga_bios);
     m_vga_bios_size = 0;
-    m_cga_bios = false;
+    m_board_bios = false;
     m_pci_bios = false;
     memset(m_e820, 0, sizeof(m_e820));
     m_e820_size = 0;
@@ -66,11 +66,11 @@ void FirmwareConfig::Reset()
     m_state.offset = 0;
 }
 
-void FirmwareConfig::SetVGABIOS(const u8* data, u32 size, bool cga, bool pci)
+void FirmwareConfig::SetVGABIOS(const u8* data, u32 size, bool board, bool pci)
 {
     m_vga_bios = data;
     m_vga_bios_size = IsValidPointer(data) ? size : 0;
-    m_cga_bios = cga;
+    m_board_bios = board;
     m_pci_bios = pci;
     BuildDirectory();
 }
@@ -226,8 +226,8 @@ void FirmwareConfig::BuildDirectory()
         write_u16_be(entry + 4, selector);
         const char* name = k_firmware_config_file_names[i];
 
-        if (i == 0 && m_cga_bios)
-            name = k_firmware_config_cga_bios_name;
+        if (i == 0 && m_board_bios)
+            name = k_firmware_config_video_bios_name;
         else if (i == 0 && m_pci_bios)
             name = k_firmware_config_pci_bios_name;
 

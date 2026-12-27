@@ -23,5 +23,7 @@ extern const uint8_t k_seabios_vgabios_ega[];
 extern const uint32_t k_seabios_vgabios_ega_size;
 extern const uint8_t k_seabios_vgabios_cga[];
 extern const uint32_t k_seabios_vgabios_cga_size;
+extern const uint8_t k_seabios_vgabios_mda[];
+extern const uint32_t k_seabios_vgabios_mda_size;
 
 #endif /* SEABIOS_H */
