@@ -1,0 +1,12 @@
+[geardox]
+version = 1
+
+[game]
+name = Boulder
+folder = C:\BOULDER
+
+[run]
+exe = BOULDER.EXE
+
+[machine]
+video = hercules

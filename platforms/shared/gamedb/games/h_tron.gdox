@@ -1,0 +1,13 @@
+[geardox]
+version = 1
+
+[game]
+name = H-Tron
+folder = C:\HTRON
+
+[run]
+exe = HTRON.EXE
+
+[machine]
+model = 386dx_33
+video = hercules
