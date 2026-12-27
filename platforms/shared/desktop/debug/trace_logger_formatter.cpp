@@ -61,6 +61,7 @@ static void format_serial(const GDOX_Trace_Entry& entry, char* buffer, size_t si
 static void format_parallel(const GDOX_Trace_Entry& entry, char* buffer, size_t size);
 static void format_system(const GDOX_Trace_Entry& entry, char* buffer, size_t size);
 static void format_gus(const GDOX_Trace_Entry& entry, char* buffer, size_t size);
+static void format_awe32(const GDOX_Trace_Entry& entry, char* buffer, size_t size);
 static void format_voodoo(const GDOX_Trace_Entry& entry, char* buffer, size_t size);
 static void format_net(const GDOX_Trace_Entry& entry, char* buffer, size_t size);
 static void format_mark(const GDOX_Trace_Entry& entry, char* buffer, size_t size);
@@ -191,6 +192,9 @@ void trace_logger_format_entry(const GDOX_Trace_Entry& entry,
             break;
         case TRACE_GUS:
             format_gus(entry, buffer, buffer_size);
+            break;
+        case TRACE_AWE32:
+            format_awe32(entry, buffer, buffer_size);
             break;
         case TRACE_VOODOO:
             format_voodoo(entry, buffer, buffer_size);
@@ -2619,6 +2623,29 @@ static void format_gus(const GDOX_Trace_Entry& entry, char* buffer, size_t size)
                 entry.gus.value);
             break;
     }
+}
+
+static void format_awe32(const GDOX_Trace_Entry& entry, char* buffer, size_t size)
+{
+    static const char* const k_registers[4][8] =
+    {
+        { "CPF", "PTRX", "CVCF", "VTFT", "Z2", "Z1", "PSST", "CSL" },
+        { "CCCA", "GLOBAL", "INIT1", "INIT3", "ENVVOL", "DCYSUSV", "ENVVAL", "DCYSUS" },
+        { "CCCA", "GLOBAL", "INIT2", "INIT4", "ATKHLDV", "LFO1VAL", "ATKHLD", "LFO2VAL" },
+        { "IP", "IFATN", "PEFE", "FMMOD", "TREMFRQ", "FM2FRQ2", "--", "--" }
+    };
+    int bank = (entry.awe32.port >> 10) & 0x03;
+    bool high = (entry.awe32.port & 0x02) != 0;
+    int index = entry.awe32.pointer >> 5;
+    int channel = entry.awe32.pointer & 0x1F;
+    int row = bank == 3 ? 3 : (bank == 2 ? (high ? 2 : 1) : 0);
+    const char* half = (bank == 1) || ((bank == 2) && (index < 2)) ? (high ? " H" : " L") : "";
+
+    if (entry.event == TRACE_AWE32_DATA)
+        format_event(buffer, size, "AWE32", "DATA", "%s = %04X", high ? "right" : "left", entry.awe32.value);
+    else
+        format_event(buffer, size, "AWE32", "REGISTER", "v%02d %s%s = %04X", channel, k_registers[row][index], half,
+            entry.awe32.value);
 }
 
 static void format_voodoo(const GDOX_Trace_Entry& entry, char* buffer, size_t size)

@@ -3931,6 +3931,7 @@ static void menu_debug(void)
         {
             ImGui::MenuItem("Show OPL", "", &config_debug.show_opl);
             ImGui::MenuItem("Show Sound Blaster", "", &config_debug.show_sound_blaster);
+            ImGui::MenuItem("Show AWE32", "", &config_debug.show_awe32);
             ImGui::MenuItem("Show Gravis UltraSound", "", &config_debug.show_ultrasound);
             ImGui::MenuItem("Show MIDI", "", &config_debug.show_midi);
             ImGui::MenuItem("Show Sound Control", "", &config_debug.show_sound_control);

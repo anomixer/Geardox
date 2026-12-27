@@ -223,7 +223,7 @@ static const McpToolCategory kMcpToolCategories[] =
     {"symbols", "Add, remove, load, list and look up user symbols and automatic labels."},
     {"hardware_system", "The 8259A PICs, the 8254 timer, the 8237 DMA, the RTC, the keyboard controller, the serial, parallel and network ports, the BIOS log, the machine configuration and the Turbo button."},
     {"hardware_video", "The CRTC and the VGA, EGA, CGA and Cirrus registers, palettes, video memory, text screens and the 3dfx Voodoo."},
-    {"hardware_audio", "The sound card, its OPL FM chips and registers, the Gravis UltraSound voices, and muting sources and FM channels."},
+    {"hardware_audio", "The sound card, its OPL FM chips and registers, the AWE32 and Gravis UltraSound voices, and muting sources and FM channels."},
     {"hardware_cdrom", "The ATAPI CD-ROM drive, the disc TOC and CD audio, and reading disc sectors."},
     {"hardware_floppy", "The 82077 floppy controller, and reading a track's sectors."},
     {"hardware_hard_disk", "The IDE channels, and reading hard disk sectors."},
@@ -289,7 +289,8 @@ static const char* const kMcpVideoTools[] =
 
 static const char* const kMcpAudioTools[] =
 {
-    "get_sound_status", "get_opl_status", "get_opl_registers", "get_gus_voices", "set_audio_mute"
+    "get_sound_status", "get_opl_status", "get_opl_registers", "get_awe32_voices", "get_gus_voices",
+    "set_audio_mute"
 };
 
 static const char* const kMcpCdromTools[] =
@@ -657,6 +658,8 @@ std::string McpToolRegistry::AliasesForTool(const std::string& tool_name) const
         aliases += " input script sequence keyboard key mouse joystick button tap press release wait";
     if (StringContains(name, "opl"))
         aliases += " fm adlib sound blaster ym3812 ymf262 opl2 opl3 synth operator";
+    if (StringContains(name, "awe32"))
+        aliases += " sound blaster emu8000 wavetable voices soundfont envelope";
     if (StringContains(name, "gus"))
         aliases += " gravis ultrasound gf1 wavetable voices sample memory";
     if (StringContains(name, "io_port"))

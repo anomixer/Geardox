@@ -365,6 +365,7 @@ struct config_Debug
     bool trace_parallel;
     bool trace_system;
     bool trace_gus;
+    bool trace_awe32;
     bool trace_voodoo;
     bool trace_net;
     int trace_cpu_interrupt_events;
@@ -386,6 +387,7 @@ struct config_Debug
     int trace_parallel_events;
     int trace_system_events;
     int trace_gus_events;
+    int trace_awe32_events;
     int trace_voodoo_events;
     int trace_net_events;
     int trace_vblank_watch_address;
@@ -440,6 +442,7 @@ struct config_Debug
     bool show_opl;
     bool show_sound_blaster;
     bool show_ultrasound;
+    bool show_awe32;
     bool show_midi;
     bool show_sound_control;
     bool show_cdrom_toc;

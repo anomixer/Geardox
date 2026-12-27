@@ -27,6 +27,11 @@ INLINE u32 EMU8000::GetROMCRC() const
     return m_rom_crc;
 }
 
+INLINE u16* EMU8000::GetROM()
+{
+    return m_rom;
+}
+
 INLINE u16* EMU8000::GetDRAM()
 {
     return m_dram;

@@ -87,6 +87,12 @@ static bool gus_region_listed(void)
     return IsValidPointer(core) && IsValidPointer(core->GetAudio()) && core->GetAudio()->HasGUS();
 }
 
+static bool awe32_regions_listed(void)
+{
+    GeardoxCore* core = emu_get_core();
+    return IsValidPointer(core) && IsValidPointer(core->GetAudio()) && core->GetAudio()->HasWavetable();
+}
+
 static bool voodoo_regions_listed(void)
 {
     GeardoxCore* core = emu_get_core();
@@ -213,6 +219,9 @@ int DebugMemoryProvider::GetRegionCount() const
 
     if (gus_region_listed())
         count++;
+
+    if (awe32_regions_listed())
+        count += 2;
 
     if (voodoo_regions_listed())
         count += 1 + core->GetVideo()->GetVoodoo()->GetTrexCount();
@@ -715,6 +724,22 @@ bool DebugMemoryProvider::GetExternalRegion(int index, GDOX_Debug_Memory_Region&
         index--;
     }
 
+    if (awe32_regions_listed())
+    {
+        if (index < 2)
+        {
+            memset(&region, 0, sizeof(region));
+            region.id = index == 0 ? GDOX_DEBUG_REGION_AWE32_DRAM : GDOX_DEBUG_REGION_AWE32_ROM;
+            strncpy_fit(region.name, index == 0 ? "AWE32 DRAM" : "AWE32 ROM", sizeof(region.name));
+            region.size = index == 0 ? EMU8000_DRAM_SIZE : EMU8000_ROM_SIZE;
+            region.flags = GDOX_DEBUG_REGION_READABLE | GDOX_DEBUG_REGION_AUDIO |
+                (index == 0 ? GDOX_DEBUG_REGION_WRITABLE : GDOX_DEBUG_REGION_ROM);
+            return true;
+        }
+
+        index -= 2;
+    }
+
     if (voodoo_regions_listed() && (index <= core->GetVideo()->GetVoodoo()->GetTrexCount()))
     {
         static const char* const k_names[] = { "Voodoo Frame Buffer", "Voodoo Texture 0", "Voodoo Texture 1" };
@@ -789,6 +814,20 @@ bool DebugMemoryProvider::ReadExternalRegion(int id, u32 offset, u8* data, GDOX_
     {
         source = core->GetAudio()->GetUltraSound()->GetDRAM();
         source_size = ULTRASOUND_DRAM_SIZE;
+        source_status = GDOX_DEBUG_MEMORY_VALID;
+    }
+
+    if ((id == GDOX_DEBUG_REGION_AWE32_DRAM) && awe32_regions_listed())
+    {
+        source = (const u8*)core->GetAudio()->GetWavetable()->GetDRAM();
+        source_size = EMU8000_DRAM_SIZE;
+        source_status = GDOX_DEBUG_MEMORY_VALID;
+    }
+
+    if ((id == GDOX_DEBUG_REGION_AWE32_ROM) && awe32_regions_listed())
+    {
+        source = (const u8*)core->GetAudio()->GetWavetable()->GetROM();
+        source_size = EMU8000_ROM_SIZE;
         source_status = GDOX_DEBUG_MEMORY_VALID;
     }
 
@@ -886,6 +925,19 @@ bool DebugMemoryProvider::WriteBlock(const WriteTransaction& transaction, const 
 
         for (u32 i = 0; i < size; i++)
             gus->PokeDRAM(address.address + i, data[i]);
+
+        return true;
+    }
+
+    if ((address.space == GDOX_DEBUG_MEMORY_REGION) && (address.region == GDOX_DEBUG_REGION_AWE32_DRAM))
+    {
+        if (!awe32_regions_listed() || ((u64)address.address + size > EMU8000_DRAM_SIZE))
+            return false;
+
+        EMU8000* wavetable = core->GetAudio()->GetWavetable();
+
+        for (u32 i = 0; i < size; i++)
+            wavetable->PokeDRAM(address.address + i, data[i]);
 
         return true;
     }

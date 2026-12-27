@@ -4074,6 +4074,22 @@ json DebugAdapter::GetSoundStatus()
         result["mpu401"] = mpu_json;
     }
 
+    if (audio->HasWavetable())
+    {
+        EMU8000* wavetable = audio->GetWavetable();
+        EMU8000::EMU8000_State* awe32 = wavetable->GetState();
+
+        result["awe32"] = {{"rom_crc", Hex(wavetable->GetROMCRC(), 8)}, {"rom_missing", audio->IsWavetableROMMissing()},
+            {"output_enabled", (awe32->config[31] & 0x04) != 0},
+            {"muted", audio->IsSourceMuted(Audio::AUDIO_SOURCE_WAVETABLE)}, {"pointer", Hex(awe32->pointer, 2)},
+            {"sample_counter", Hex(awe32->sample_counter & 0xFFFF, 4)}, {"hwcf1", Hex(awe32->config[29] & 0xFFFF, 4)},
+            {"hwcf2", Hex(awe32->config[30] & 0xFFFF, 4)}, {"hwcf3", Hex(awe32->config[31] & 0xFFFF, 4)},
+            {"read_left", Hex(awe32->streams[EMU8000::EMU8000_STREAM_LEFT_READ].address, 6)},
+            {"read_right", Hex(awe32->streams[EMU8000::EMU8000_STREAM_RIGHT_READ].address, 6)},
+            {"write_left", Hex(awe32->streams[EMU8000::EMU8000_STREAM_LEFT_WRITE].address, 6)},
+            {"write_right", Hex(awe32->streams[EMU8000::EMU8000_STREAM_RIGHT_WRITE].address, 6)}};
+    }
+
     if (audio->HasGUS())
     {
         UltraSound* ultrasound = audio->GetUltraSound();
@@ -4192,6 +4208,45 @@ json DebugAdapter::GetGUSVoices(int voice, bool all)
 
     return {{"active_voices", active}, {"frame_rate_hz", ultrasound->GetFrameRate()}, {"running", ultrasound->IsRunning()},
         {"voices", voices}};
+}
+
+json DebugAdapter::GetAWE32Voices(int voice, bool all)
+{
+    static const char* const k_stages[EMU8000::EMU8000_STAGE_COUNT] = { "delay", "attack", "hold", "decay" };
+    Audio* audio = m_core->GetAudio();
+
+    if (!audio->HasWavetable())
+        return {{"error", "The sound card is not an AWE32"}};
+
+    if (voice >= EMU8000_VOICES)
+        return {{"error", "voice must be 0-31"}};
+
+    EMU8000::EMU8000_State* state = audio->GetWavetable()->GetState();
+    json voices = json::array();
+
+    for (int i = 0; i < EMU8000_VOICES; i++)
+    {
+        const EMU8000::EMU8000_Voice& v = state->voices[i];
+        bool stream = (v.control & 0x04) != 0;
+        bool in_use = stream || (v.volume != 0) || (v.volume_target != 0);
+
+        if ((voice >= 0) ? (i != voice) : (!all && !in_use))
+            continue;
+
+        json item = {{"voice", i}, {"in_use", in_use}, {"stream", stream}, {"address", Hex(v.address, 6)},
+            {"loop_start", Hex(v.loop_start, 6)}, {"loop_end", Hex(v.loop_end, 6)},
+            {"rate_hz", (double)v.pitch * GDOX_AUDIO_SAMPLE_RATE / 0x4000}, {"volume", Hex(v.volume, 4)},
+            {"volume_db", v.volume == 0 ? json() : json(20.0 * log10(v.volume / 65535.0))},
+            {"cutoff", Hex(v.cutoff, 4)}, {"q", v.control >> 4}, {"pan", v.pan}, {"reverb", v.reverb},
+            {"chorus", v.chorus}, {"envelope", k_stages[v.volume_envelope.stage]},
+            {"modulation", k_stages[v.modulation_envelope.stage]},
+            {"released", (v.envelope[EMU8000::EMU8000_DCYSUSV] & 0x8000) != 0},
+            {"ip", Hex(v.modulation[EMU8000::EMU8000_IP], 4)}, {"ifatn", Hex(v.modulation[EMU8000::EMU8000_IFATN], 4)}};
+
+        voices.push_back(item);
+    }
+
+    return {{"voices", voices}};
 }
 
 static const char* const k_mcp_opl_channel_types[4] = { "2op", "4op", "4op_pair", "drum" };
@@ -4437,8 +4492,9 @@ json DebugAdapter::SetAudioMute(const std::string& source, int channel, bool mut
 {
     Audio* audio = m_core->GetAudio();
 
-    if ((source != "fm") && (source != "pcm") && (source != "cdda") && (source != "buzzer") && (source != "gus"))
-        return {{"error", "source must be fm, pcm, cdda, buzzer or gus"}};
+    if ((source != "fm") && (source != "pcm") && (source != "cdda") && (source != "buzzer") && (source != "gus") &&
+        (source != "midi") && (source != "awe32"))
+        return {{"error", "source must be fm, pcm, cdda, buzzer, gus, midi or awe32"}};
 
     if ((source != "fm") && (channel != 0))
         return {{"error", "Only fm has channels"}};
@@ -4468,6 +4524,8 @@ json DebugAdapter::SetAudioMute(const std::string& source, int channel, bool mut
         audio->SetSourceMute(Audio::AUDIO_SOURCE_GUS, mute);
     else if (source == "midi")
         audio->SetSourceMute(Audio::AUDIO_SOURCE_MIDI, mute);
+    else if (source == "awe32")
+        audio->SetSourceMute(Audio::AUDIO_SOURCE_WAVETABLE, mute);
     else
         audio->SetSourceMute(Audio::AUDIO_SOURCE_BUZZER, mute);
 

@@ -1223,7 +1223,7 @@ json McpServer::BuildToolList()
 
     // Audio tools
     tools.push_back(make_tool("get_sound_status", "Get Sound Status",
-        "Read the sound card: OPL, the DSP's transfer, IRQ and DMA, mixer, MPU-401, Gravis UltraSound, MIDI "
+        "Read the sound card: OPL, the DSP's transfer, IRQ and DMA, mixer, MPU-401, AWE32, Gravis UltraSound, MIDI "
         "out with its synth and the detected kind of music, and each source's volume and mute.", k_mcp_tool_read,
         empty_schema()));
 
@@ -1271,6 +1271,27 @@ json McpServer::BuildToolList()
             {"additionalProperties", false}
         }));
 
+    tools.push_back(make_tool("get_awe32_voices", "Get AWE32 Voices",
+        "Read the AWE32's voices: sample addresses, rate, volume in dB, filter, pan, effect sends and envelopes. "
+        "Default the sounding voices.",
+        k_mcp_tool_read,
+        {
+            {"type", "object"},
+            {"properties", {
+                {"voice", {
+                    {"type", "integer"},
+                    {"description", "0-31. Default the sounding voices."},
+                    {"minimum", 0},
+                    {"maximum", 31}
+                }},
+                {"all", {
+                    {"type", "boolean"},
+                    {"description", "true lists all 32 voices. Default false."}
+                }}
+            }},
+            {"additionalProperties", false}
+        }));
+
     tools.push_back(make_tool("get_gus_voices", "Get GUS Voices",
         "Read the Gravis UltraSound's voices: sample addresses, frequency and rate, volume in dB, pan, "
         "output, and the wave and volume ramp controls. Default the active voices.",
@@ -1313,7 +1334,7 @@ json McpServer::BuildToolList()
             {"properties", {
                 {"source", {
                     {"type", "string"},
-                    {"enum", json::array({"fm", "pcm", "cdda", "buzzer", "gus", "midi"})}
+                    {"enum", json::array({"fm", "pcm", "cdda", "buzzer", "gus", "midi", "awe32"})}
                 }},
                 {"channel", {
                     {"type", "integer"},
@@ -3088,6 +3109,10 @@ json McpServer::ExecuteCommand(const std::string& toolName, const json& argument
     {
         return m_debugAdapter.GetOPLRegisters(arguments.value("chip", 0), arguments.value("bank", 0));
     }
+    else if (normalizedTool == "get_awe32_voices")
+    {
+        return m_debugAdapter.GetAWE32Voices(arguments.value("voice", -1), arguments.value("all", false));
+    }
     else if (normalizedTool == "get_gus_voices")
     {
         return m_debugAdapter.GetGUSVoices(arguments.value("voice", -1), arguments.value("all", false));
@@ -3284,6 +3309,7 @@ json McpServer::ExecuteCommand(const std::string& toolName, const json& argument
         event_filters[TRACE_PARALLEL] = TRACE_PARALLEL_EVENT_DEFAULT;
         event_filters[TRACE_SYSTEM] = TRACE_SYSTEM_EVENT_DEFAULT;
         event_filters[TRACE_GUS] = TRACE_GUS_EVENT_ALL;
+        event_filters[TRACE_AWE32] = TRACE_AWE32_EVENT_DEFAULT;
         event_filters[TRACE_VOODOO] = TRACE_VOODOO_EVENT_ALL;
         event_filters[TRACE_NET] = TRACE_NET_EVENT_DEFAULT;
 

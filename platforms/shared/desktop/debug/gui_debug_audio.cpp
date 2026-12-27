@@ -147,6 +147,8 @@ static void draw_midi_synth(const MidiSynth::MidiSynth_Status* status);
 static void draw_midi_data(const MidiSynth::MidiSynth_Status* status);
 static void draw_mpu(Audio* audio);
 static void draw_mpu_tracks(MPU401::MPU401_State* state);
+static void draw_awe32_summary(EMU8000* wavetable);
+static void draw_awe32_voices(EMU8000* wavetable);
 static void draw_gus_summary(UltraSound* gus);
 static void draw_gus_global(UltraSound* gus, bool present);
 static void draw_gus_channel(const char* label, int channel);
@@ -1192,6 +1194,156 @@ static void draw_mpu_tracks(MPU401::MPU401_State* state)
                     break;
             }
         }
+    }
+
+    ImGui::EndTable();
+}
+
+void gui_debug_window_awe32(void)
+{
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
+    ImGui::SetNextWindowPos(ImVec2(260, 180), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(775, 466), ImGuiCond_FirstUseEver);
+    ImGui::Begin("AWE32", &config_debug.show_awe32);
+
+    Audio* audio = emu_get_core()->GetAudio();
+    EMU8000* wavetable = audio->GetWavetable();
+    bool muted = audio->IsSourceMuted(Audio::AUDIO_SOURCE_WAVETABLE);
+
+    if (draw_mute_button("##awe32_mute", muted, "Mute AWE32"))
+        audio->SetSourceMute(Audio::AUDIO_SOURCE_WAVETABLE, !muted);
+
+    ImGui::SameLine();
+    draw_stereo_scope("##awe32_mix", Audio::AUDIO_SOURCE_WAVETABLE, 1.0f / 32768.0f, ImVec2(100, 50));
+
+    ImGui::PushFont(gui_default_font);
+    ImGui::BeginDisabled(!audio->HasWavetable());
+    ImGui::SameLine(0.0f, 16.0f);
+    draw_awe32_summary(wavetable);
+    draw_awe32_voices(wavetable);
+    ImGui::EndDisabled();
+    ImGui::PopFont();
+
+    ImGui::End();
+    ImGui::PopStyleVar();
+}
+
+static void draw_awe32_summary(EMU8000* wavetable)
+{
+    static const char* const k_streams[EMU8000::EMU8000_STREAM_COUNT] = { "READ L", "READ R", "WRITE L", "WRITE R" };
+    EMU8000::EMU8000_State* state = wavetable->GetState();
+    float character = ImGui::CalcTextSize("0").x;
+
+    if (!begin_audio_panel("##awe32_summary", 6))
+        return;
+
+    for (int i = 0; i < 3; i++)
+    {
+        ImGui::TableSetupColumn(NULL, ImGuiTableColumnFlags_WidthFixed, character * 9);
+        ImGui::TableSetupColumn(NULL, ImGuiTableColumnFlags_WidthFixed, character * 10);
+    }
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("ROM");
+    ImGui::TextColored(wavetable->GetROMCRC() != 0 ? white : red, "%08X", wavetable->GetROMCRC());
+    gui_debug_grid_label("POINTER");
+    ImGui::TextColored(white, "R%d V%02d", state->pointer >> 5, state->pointer & 0x1F);
+    gui_debug_grid_label("COUNTER");
+    ImGui::TextColored(white, "$%04X", (u16)state->sample_counter);
+
+    ImGui::TableNextRow();
+    gui_debug_grid_label("HWCF1");
+    ImGui::TextColored(white, "$%04X", state->config[29] & 0xFFFF);
+    gui_debug_grid_label("HWCF2");
+    ImGui::TextColored(white, "$%04X", state->config[30] & 0xFFFF);
+    gui_debug_grid_label("HWCF3");
+    ImGui::TextColored(white, "$%04X", state->config[31] & 0xFFFF);
+    draw_audio_flag("OUT", (state->config[31] & 0x04) != 0, green);
+
+    for (int i = 0; i < EMU8000::EMU8000_STREAM_COUNT; i++)
+    {
+        if ((i % 2) == 0)
+            ImGui::TableNextRow();
+
+        gui_debug_grid_label(k_streams[i]);
+        ImGui::TextColored(white, "$%06X", state->streams[i].address);
+    }
+
+    end_audio_panel();
+}
+
+static void draw_awe32_voices(EMU8000* wavetable)
+{
+    static const char* const k_stages[EMU8000::EMU8000_STAGE_COUNT] = { "DELAY", "ATTACK", "HOLD", "DECAY" };
+    EMU8000::EMU8000_State* state = wavetable->GetState();
+    float character = ImGui::CalcTextSize("0").x;
+    ImGuiTableFlags flags = ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY;
+
+    ImGui::NewLine();
+    ImGui::TextColored(cyan, "VOICES");
+    ImGui::Separator();
+
+    if (!ImGui::BeginTable("##awe32_voices", 12, flags))
+        return;
+
+    ImGui::TableSetupScrollFreeze(0, 1);
+    ImGui::TableSetupColumn("V", ImGuiTableColumnFlags_WidthFixed, character * 3);
+    ImGui::TableSetupColumn("ADDRESS", ImGuiTableColumnFlags_WidthFixed, character * 8);
+    ImGui::TableSetupColumn("START", ImGuiTableColumnFlags_WidthFixed, character * 8);
+    ImGui::TableSetupColumn("END", ImGuiTableColumnFlags_WidthFixed, character * 8);
+    ImGui::TableSetupColumn("RATE", ImGuiTableColumnFlags_WidthFixed, character * 11);
+    ImGui::TableSetupColumn("VOLUME", ImGuiTableColumnFlags_WidthFixed, character * 9);
+    ImGui::TableSetupColumn("PAN", ImGuiTableColumnFlags_WidthFixed, character * 4);
+    ImGui::TableSetupColumn("FILTER", ImGuiTableColumnFlags_WidthFixed, character * 9);
+    ImGui::TableSetupColumn("REV", ImGuiTableColumnFlags_WidthFixed, character * 4);
+    ImGui::TableSetupColumn("CHO", ImGuiTableColumnFlags_WidthFixed, character * 4);
+    ImGui::TableSetupColumn("ENVELOPE", ImGuiTableColumnFlags_WidthFixed, character * 9);
+    ImGui::TableSetupColumn("MODULATION", ImGuiTableColumnFlags_WidthFixed, character * 10);
+    ImGui::TableHeadersRow();
+
+    for (int i = 0; i < EMU8000_VOICES; i++)
+    {
+        EMU8000::EMU8000_Voice& voice = state->voices[i];
+        bool stream = (voice.control & 0x04) != 0;
+        bool in_use = stream || (voice.volume != 0) || (voice.volume_target != 0);
+        bool released = (voice.envelope[EMU8000::EMU8000_DCYSUSV] & 0x8000) != 0;
+        ImVec4 text = in_use ? white : gray;
+
+        ImGui::TableNextRow();
+        ImGui::TableNextColumn();
+        ImGui::TextColored(in_use ? violet : gray, "%02d", i);
+        ImGui::TableNextColumn();
+        ImGui::TextColored(text, "%06X", voice.address);
+        ImGui::TableNextColumn();
+        ImGui::TextColored(text, "%06X", voice.loop_start);
+        ImGui::TableNextColumn();
+        ImGui::TextColored(text, "%06X", voice.loop_end);
+        ImGui::TableNextColumn();
+        ImGui::TextColored(in_use ? orange : gray, "%.1f Hz", (double)voice.pitch * GDOX_AUDIO_SAMPLE_RATE / 0x4000);
+        ImGui::TableNextColumn();
+
+        if (voice.volume == 0)
+            ImGui::TextColored(gray, "-inf dB");
+        else
+            ImGui::TextColored(text, "%.1f dB", 20.0 * log10(voice.volume / 65535.0));
+
+        ImGui::TableNextColumn();
+        ImGui::TextColored(text, "$%02X", voice.pan);
+        ImGui::TableNextColumn();
+        ImGui::TextColored(text, "$%04X Q%X", voice.cutoff, voice.control >> 4);
+        ImGui::TableNextColumn();
+        ImGui::TextColored(text, "$%02X", voice.reverb);
+        ImGui::TableNextColumn();
+        ImGui::TextColored(text, "$%02X", voice.chorus);
+        ImGui::TableNextColumn();
+
+        if (stream)
+            ImGui::TextColored(yellow, "STREAM");
+        else
+            ImGui::TextColored(in_use ? green : gray, "%s", released ? "RELEASE" : k_stages[voice.volume_envelope.stage]);
+
+        ImGui::TableNextColumn();
+        ImGui::TextColored(text, "%s", k_stages[voice.modulation_envelope.stage]);
     }
 
     ImGui::EndTable();

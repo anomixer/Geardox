@@ -167,6 +167,8 @@ static const MemorySourceInfo k_memory_sources[] =
     { GDOX_DEBUG_REGION_VGA_PLANE_3, MEMORY_GROUP_MEMORY, false, "VGA plane 3" },
     { GDOX_DEBUG_REGION_VRAM, MEMORY_GROUP_MEMORY, false, "The CGA's 16 KB or the Hercules' 64 KB: characters and attributes, or graphics in banks" },
     { GDOX_DEBUG_REGION_GUS_DRAM, MEMORY_GROUP_MEMORY, false, "The Gravis UltraSound's 1 MB of sample memory" },
+    { GDOX_DEBUG_REGION_AWE32_DRAM, MEMORY_GROUP_MEMORY, false, "The AWE32's 512 KB of sample memory" },
+    { GDOX_DEBUG_REGION_AWE32_ROM, MEMORY_GROUP_ROM, false, "The AWE32's 1 MB General MIDI sample ROM" },
     { GDOX_DEBUG_REGION_VOODOO_FRAME_BUFFER, MEMORY_GROUP_MEMORY, false, "The 3dfx Voodoo's frame buffer: colour buffers and the depth or alpha buffer" },
     { GDOX_DEBUG_REGION_VOODOO_TEXTURE, MEMORY_GROUP_MEMORY, false, "The 3dfx Voodoo's texture memory" },
     { GDOX_DEBUG_REGION_VOODOO_TEXTURE_1, MEMORY_GROUP_MEMORY, false, "The Voodoo2's second texture unit's memory" },

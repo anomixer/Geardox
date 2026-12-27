@@ -50,6 +50,7 @@ enum GDOX_Trace_Type : u8
     TRACE_PARALLEL,
     TRACE_SYSTEM,
     TRACE_GUS,
+    TRACE_AWE32,
     TRACE_VOODOO,
     TRACE_NET,
     TRACE_MARK,
@@ -78,6 +79,7 @@ static_assert(TRACE_TYPE_COUNT < 32, "Trace category flags exceed 32 bits");
 #define TRACE_FLAG_PARALLEL         (1U << TRACE_PARALLEL)
 #define TRACE_FLAG_SYSTEM           (1U << TRACE_SYSTEM)
 #define TRACE_FLAG_GUS              (1U << TRACE_GUS)
+#define TRACE_FLAG_AWE32            (1U << TRACE_AWE32)
 #define TRACE_FLAG_VOODOO           (1U << TRACE_VOODOO)
 #define TRACE_FLAG_NET              (1U << TRACE_NET)
 #define TRACE_FLAG_MARK             (1U << TRACE_MARK)
@@ -372,6 +374,17 @@ enum GDOX_Trace_GUS_Event : u8
 #define TRACE_GUS_EVENT_LATCHES   (1U << TRACE_GUS_LATCH)
 #define TRACE_GUS_EVENT_ALL       (TRACE_GUS_EVENT_REGISTERS | TRACE_GUS_EVENT_IRQS | TRACE_GUS_EVENT_DMA | \
     TRACE_GUS_EVENT_LATCHES)
+
+enum GDOX_Trace_AWE32_Event : u8
+{
+    TRACE_AWE32_REGISTER = 0,
+    TRACE_AWE32_DATA
+};
+
+#define TRACE_AWE32_EVENT_REGISTERS (1U << TRACE_AWE32_REGISTER)
+#define TRACE_AWE32_EVENT_DATA      (1U << TRACE_AWE32_DATA)
+#define TRACE_AWE32_EVENT_DEFAULT   TRACE_AWE32_EVENT_REGISTERS
+#define TRACE_AWE32_EVENT_ALL       (TRACE_AWE32_EVENT_REGISTERS | TRACE_AWE32_EVENT_DATA)
 
 enum GDOX_Trace_Voodoo_Event : u8
 {
@@ -965,6 +978,13 @@ struct GDOX_Trace_Entry
             u8 index;
             u8 voice;
         } gus;
+
+        struct
+        {
+            u16 port;
+            u16 value;
+            u8 pointer;
+        } awe32;
 
         struct
         {

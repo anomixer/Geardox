@@ -490,6 +490,7 @@ void Audio::WriteWavetable(u16 port, u16 value, u64 clocks, u32& wait_clocks)
 {
     u32 wait_slots = 0;
     Synchronize(clocks);
+    TraceWavetable(port, value);
     m_emu8000->Write(port, value, GetWavetablePhase(), wait_slots);
     wait_clocks = GetWavetableWait(wait_slots);
 }
@@ -598,6 +599,21 @@ void Audio::CaptureChannels(int index)
         for (int i = 0; i < channels; i++)
             m_fm_channel_buffer[chip * OPL2_CHANNEL_COUNT + i][index] = m_opl[chip]->GetChannelOutput(i);
     }
+}
+
+void Audio::TraceWavetable(u16 port, u16 value)
+{
+    u8 pointer = m_emu8000->GetState()->pointer;
+    bool data = (pointer == k_emu8000_data_pointer) && ((port & 0x0C00) == 0x0800);
+    u8 event = data ? TRACE_AWE32_DATA : TRACE_AWE32_REGISTER;
+
+    if (likely(!m_trace_logger->IsEventEnabled(TRACE_AWE32, event)) || ((port & 0x0C02) == 0x0C02))
+        return;
+
+    GDOX_Trace_Entry* entry = m_trace_logger->Begin(TRACE_AWE32, event);
+    entry->awe32.port = port;
+    entry->awe32.value = value;
+    entry->awe32.pointer = pointer;
 }
 
 // Data writes carry the register the address port latched, along with the channel it belongs to

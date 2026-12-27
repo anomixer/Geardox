@@ -91,6 +91,7 @@ static inline void process(config_Operation operation)
     CONFIG_BOOL("Debug", "OPL", config_debug.show_opl, false);
     CONFIG_BOOL("Debug", "SoundBlaster", config_debug.show_sound_blaster, false);
     CONFIG_BOOL("Debug", "UltraSound", config_debug.show_ultrasound, false);
+    CONFIG_BOOL("Debug", "AWE32", config_debug.show_awe32, false);
     CONFIG_BOOL("Debug", "MIDI", config_debug.show_midi, false);
     CONFIG_BOOL("Debug", "SoundControl", config_debug.show_sound_control, false);
     CONFIG_BOOL("Debug", "CDROMTOC", config_debug.show_cdrom_toc, false);
@@ -135,6 +136,7 @@ static inline void process(config_Operation operation)
     CONFIG_BOOL("Debug", "TraceParallel", config_debug.trace_parallel, false);
     CONFIG_BOOL("Debug", "TraceSystem", config_debug.trace_system, false);
     CONFIG_BOOL("Debug", "TraceGUS", config_debug.trace_gus, false);
+    CONFIG_BOOL("Debug", "TraceAWE32", config_debug.trace_awe32, false);
     CONFIG_BOOL("Debug", "TraceVoodoo", config_debug.trace_voodoo, false);
     CONFIG_BOOL("Debug", "TraceNet", config_debug.trace_net, false);
     CONFIG_INT_RANGE("Debug", "TraceCpuInterruptEvents", config_debug.trace_cpu_interrupt_events,
@@ -174,6 +176,8 @@ static inline void process(config_Operation operation)
         TRACE_SYSTEM_EVENT_ALL);
     CONFIG_INT_RANGE("Debug", "TraceGUSEvents", config_debug.trace_gus_events, TRACE_GUS_EVENT_ALL, 0,
         TRACE_GUS_EVENT_ALL);
+    CONFIG_INT_RANGE("Debug", "TraceAWE32Events", config_debug.trace_awe32_events, TRACE_AWE32_EVENT_DEFAULT, 0,
+        TRACE_AWE32_EVENT_ALL);
     CONFIG_INT_RANGE("Debug", "TraceVoodooEvents", config_debug.trace_voodoo_events, TRACE_VOODOO_EVENT_ALL, 0,
         TRACE_VOODOO_EVENT_ALL);
     CONFIG_INT_RANGE("Debug", "TraceNetEvents", config_debug.trace_net_events, TRACE_NET_EVENT_DEFAULT, 0,

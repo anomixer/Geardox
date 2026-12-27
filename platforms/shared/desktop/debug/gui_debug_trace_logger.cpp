@@ -1015,6 +1015,17 @@ static void trace_logger_menu_filters(void)
         ImGui::EndMenu();
     }
 
+    if (ImGui::BeginMenu("AWE32"))
+    {
+        ImGui::MenuItem("Enabled", "", &config_debug.trace_awe32);
+        ImGui::Separator();
+        ImGui::BeginDisabled(!config_debug.trace_awe32);
+        trace_logger_menu_event_filter("Registers", &config_debug.trace_awe32_events, TRACE_AWE32_EVENT_REGISTERS);
+        trace_logger_menu_event_filter("Sample Data", &config_debug.trace_awe32_events, TRACE_AWE32_EVENT_DATA);
+        ImGui::EndDisabled();
+        ImGui::EndMenu();
+    }
+
     if (ImGui::BeginMenu("Voodoo"))
     {
         ImGui::MenuItem("Enabled", "", &config_debug.trace_voodoo);
@@ -1400,6 +1411,7 @@ static u32 trace_logger_get_config_flags(void)
     if (config_debug.trace_parallel) flags |= TRACE_FLAG_PARALLEL;
     if (config_debug.trace_system) flags |= TRACE_FLAG_SYSTEM;
     if (config_debug.trace_gus) flags |= TRACE_FLAG_GUS;
+    if (config_debug.trace_awe32) flags |= TRACE_FLAG_AWE32;
     if (config_debug.trace_voodoo) flags |= TRACE_FLAG_VOODOO;
     if (config_debug.trace_net) flags |= TRACE_FLAG_NET;
 
@@ -1434,6 +1446,7 @@ static void trace_logger_set_config_flags(u32 flags)
     config_debug.trace_parallel = (flags & TRACE_FLAG_PARALLEL) != 0;
     config_debug.trace_system = (flags & TRACE_FLAG_SYSTEM) != 0;
     config_debug.trace_gus = (flags & TRACE_FLAG_GUS) != 0;
+    config_debug.trace_awe32 = (flags & TRACE_FLAG_AWE32) != 0;
     config_debug.trace_voodoo = (flags & TRACE_FLAG_VOODOO) != 0;
     config_debug.trace_net = (flags & TRACE_FLAG_NET) != 0;
 }
@@ -1461,6 +1474,7 @@ static int* trace_logger_get_config_event_filter(GDOX_Trace_Type type)
         case TRACE_PARALLEL: return &config_debug.trace_parallel_events;
         case TRACE_SYSTEM: return &config_debug.trace_system_events;
         case TRACE_GUS: return &config_debug.trace_gus_events;
+        case TRACE_AWE32: return &config_debug.trace_awe32_events;
         case TRACE_VOODOO: return &config_debug.trace_voodoo_events;
         case TRACE_NET: return &config_debug.trace_net_events;
         default: return NULL;
@@ -1624,6 +1638,7 @@ static void render_entry_colored(const GDOX_Trace_Entry& entry, u64 index, bool 
         case TRACE_SERIAL: ImGui::TextColored(cyan, "%s", buf); break;
         case TRACE_PARALLEL: ImGui::TextColored(brown, "%s", buf); break;
         case TRACE_GUS: ImGui::TextColored(blue, "%s", buf); break;
+        case TRACE_AWE32: ImGui::TextColored(blue, "%s", buf); break;
         case TRACE_VOODOO: ImGui::TextColored(green, "%s", buf); break;
         case TRACE_NET: ImGui::TextColored(orange, "%s", buf); break;
         default: ImGui::TextColored(white, "%s", buf); break;

@@ -141,6 +141,8 @@ static const McpTraceFilter k_mcp_trace_filters[] =
     { "gus.irqs", TRACE_GUS, TRACE_GUS_EVENT_IRQS },
     { "gus.dma", TRACE_GUS, TRACE_GUS_EVENT_DMA },
     { "gus.latches", TRACE_GUS, TRACE_GUS_EVENT_LATCHES },
+    { "awe32.registers", TRACE_AWE32, TRACE_AWE32_EVENT_REGISTERS },
+    { "awe32.data", TRACE_AWE32, TRACE_AWE32_EVENT_DATA },
     { "voodoo.commands", TRACE_VOODOO, TRACE_VOODOO_EVENT_COMMANDS },
     { "voodoo.culled", TRACE_VOODOO, TRACE_VOODOO_EVENT_CULLED },
     { "voodoo.overflows", TRACE_VOODOO, TRACE_VOODOO_EVENT_OVERFLOWS },
@@ -307,6 +309,7 @@ public:
     json GetOPLStatus(int chip, int channel);
     json GetOPLRegisters(int chip, int bank);
     json GetGUSVoices(int voice, bool all);
+    json GetAWE32Voices(int voice, bool all);
     json SetAudioMute(const std::string& source, int channel, bool mute);
     json SetTurbo(bool turbo);
 

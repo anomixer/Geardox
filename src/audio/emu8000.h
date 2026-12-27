@@ -147,6 +147,8 @@ public:
     u16 Read(u16 port, u8 phase, u32& wait_slots);
     u16 Peek(u16 port, u8 phase) const;
     void Write(u16 port, u16 value, u8 phase, u32& wait_slots);
+    void PokeDRAM(u32 address, u8 value);
+    u16* GetROM();
     u16* GetDRAM();
     void SetDirtyTracking(bool enabled);
     const u8* GetDirtyPages() const;
@@ -222,6 +224,7 @@ private:
 
 static const u32 k_emu8000_dram_start = 0x200000;
 static const u32 k_emu8000_reserved_start = 0xFFFFE0;
+static const u8 k_emu8000_data_pointer = 0x3A;
 
 #include "emu8000_inline.h"
 

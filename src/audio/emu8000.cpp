@@ -185,7 +185,7 @@ u16 EMU8000::Read(u16 port, u8 phase, u32& wait_slots)
     CompleteTransfers(slot);
     CommitLowWord(slot);
 
-    if (((port & 0x0C00) != 0x0800) || (m_state.pointer != ((1 << 5) | k_emu8000_data_channel)))
+    if (((port & 0x0C00) != 0x0800) || (m_state.pointer != k_emu8000_data_pointer))
         return Peek(port, phase);
 
     int type = (port & 0x02) != 0 ? EMU8000_STREAM_RIGHT_READ : EMU8000_STREAM_LEFT_READ;
@@ -263,7 +263,7 @@ void EMU8000::Write(u16 port, u16 value, u8 phase, u32& wait_slots)
         else
             voice.modulation[index] = value;
     }
-    else if ((index == 1) && (channel == k_emu8000_data_channel))
+    else if (m_state.pointer == k_emu8000_data_pointer)
     {
         int type = high ? EMU8000_STREAM_RIGHT_WRITE : EMU8000_STREAM_LEFT_WRITE;
         wait_slots = FinishTransfer(type, slot);
@@ -513,6 +513,13 @@ void EMU8000::WriteMemory(u32 address, u16 value)
 
     if (m_dirty_tracking)
         m_dirty_pages[(address * 2) >> EMU8000_PAGE_SHIFT] = 1;
+}
+
+void EMU8000::PokeDRAM(u32 address, u8 value)
+{
+    u32 word = k_emu8000_dram_start + (address / 2);
+    int shift = (address & 0x01) * 8;
+    WriteMemory(word, (u16)((ReadMemory(word) & ~(0xFF << shift)) | (value << shift)));
 }
 
 void EMU8000::Sample(s16 fm_left, s16 fm_right, s16& left, s16& right)

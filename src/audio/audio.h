@@ -154,6 +154,7 @@ private:
     void UpdateGains();
     NO_INLINE void TraceFM(int chip, u8 value, u8 previous);
     NO_INLINE void TraceFMStatus(int chip, u8 value);
+    void TraceWavetable(u16 port, u16 value);
     void WriteVgmInitialState();
     void Serialize(StateSerializer& serializer, int version);
     void SanitizeState();
