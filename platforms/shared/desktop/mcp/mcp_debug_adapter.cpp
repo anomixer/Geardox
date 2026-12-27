@@ -2661,9 +2661,9 @@ json DebugAdapter::WriteCRTCRegister(int reg, u8 value)
         u8 saved = mc6845->GetIndex();
         u16 port = video->IsHercules() ? 0x3B4 : 0x3D4;
 
-        video->Write(port, (u8)reg, clocks);
-        video->Write((u16)(port + 1), value, clocks);
-        video->Write(port, saved, clocks);
+        m_core->DebugWritePort(port, (u32)reg, 8);
+        m_core->DebugWritePort((u16)(port + 1), value, 8);
+        m_core->DebugWritePort(port, saved, 8);
 
         return {
             {"success", true},
