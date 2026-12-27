@@ -9,7 +9,7 @@ The machine has one mouse, one joystick, two serial ports and one parallel port,
 | Mouse | PS/2 on the 8042 auxiliary port (IRQ 12), or Microsoft serial on COM1 | Machine setting, applied at reset. None, PS/2 (default) or Serial |
 | Joystick | Game port at 201h | Input setting, applied at once. None, Joystick, Gamepad or Flight stick |
 | COM1, COM2 | 3F8h IRQ 4, 2F8h IRQ 3 | Two 16550A. Nothing on COM2, the serial mouse on COM1 when chosen |
-| LPT1 | 378h IRQ 7 | Output only, nothing attached. LPT2 with a Hercules card, whose own port at 3BCh is LPT1 |
+| LPT1 | 378h IRQ 7 | Output only. Nothing attached. LPT2 with a Hercules card, whose own port at 3BCh is LPT1 (default) or a Disney Sound Source, a machine setting applied at reset |
 
 The built-in disks load CTMOUSE from `AUTOEXEC.BAT`, which finds either mouse. With no mouse it prints one line at boot.
 
@@ -182,15 +182,33 @@ One port at 201h, decoded at 200h–207h (a Sound Blaster's game port is the sam
 
 ## 5. Parallel Port
 
-LPT1 at 378h–37Ah, IRQ 7 (vector 0Fh), output only, **nothing attached**. SeaBIOS probes 3BCh, 378h and 278h, in that order, and stores the bases it finds from 40:08h.
+LPT1 (LPT2 with a Hercules card) at 378h–37Ah, IRQ 7 (vector 0Fh), output only, with **nothing attached** by default or a Disney Sound Source (5.1). SeaBIOS probes 3BCh, 378h and 278h, in that order, and stores the bases it finds from 40:08h.
 
 | Port | Register | Behaviour |
 |---|---|---|
 | 378h | Data | A latch that reads back the last write, which is how BIOSes detect the port |
-| 379h | Status | **7Fh** with nothing attached: bit 7 (BUSY, inverted) reads 0, the pulled-up lines read 1 |
+| 379h | Status | **7Fh** with nothing attached: bit 7 (BUSY, inverted) reads 0, the pulled-up lines read 1. The Sound Source drives bit 6 only |
 | 37Ah | Control | Bits 0-3 strobe, autofeed, -init, select-in (all but -init inverted at the connector), bit 4 IRQ enable, bits 5-7 read 1 |
 
 - **Hercules card:** its printer port has the same three registers at 3BCh–3BEh, with nothing attached. It is there only with that card, and it becomes LPT1 and the board's port LPT2.
-- **No interrupt:** with nothing attached ACK never pulses, so IRQ 7 never fires even with control bit 4 set. A sound card on IRQ 7 can't clash.
-- **Printing:** INT 17h AH=02h returns 37h (busy, out of paper, selected), which DOS reads as no printer. AH=00h waits for status bit 6 and times out after about 1.1 s, so `COPY FILE PRN` gives DOS's "not ready" prompt.
-- `get_parallel_status` shows the three registers and their bits, and the Hercules card's in `video_card_port`. Trace `parallel.data` and `parallel.control`.
+- **No interrupt:** the port never raises IRQ 7, even with control bit 4 set, with or without the Sound Source. A sound card on IRQ 7 can't clash.
+- **Printing with nothing attached:** INT 17h AH=02h returns 37h (busy, out of paper, selected), which DOS reads as no printer. AH=00h waits for status bit 6 and times out after about 1.1 s, so `COPY FILE PRN` gives DOS's "not ready" prompt. With the Sound Source on and room in its FIFO both return 77h at once, and the byte isn't played: the BIOS strobes control bit 0, which the unit ignores.
+- `get_parallel_status` shows the three registers and their bits, what is `attached` (`none` or `disney_sound_source`), and the Hercules card's port in `video_card_port`. Trace `parallel.data`, `parallel.control` and `parallel.strobes` (bit 0).
+
+### 5.1 Disney Sound Source
+
+A mono speaker box for digitized sound built on the ICS2001: a **16-byte FIFO** played at a fixed **7000 samples/s**, 8-bit unsigned. It has no IRQ and no DMA. Programs refill it from the timer interrupt or by polling. Turn it on with the descriptor key `dss` in `[sound]`, the command line `--dss on` or libretro `geardox_dss`. It works next to any sound card. Geardox models the lines like this:
+
+| Line | Use |
+|---|---|
+| 378h | The sample, latched until the strobe |
+| 37Ah bit 3 (inverted, pin 17) | Power and strobe. 0 is on. The change from 1 to 0 takes the byte at 378h. At 1 for 100 µs the unit turns off and its FIFO empties |
+| 37Ah bit 2 (pin 16) | Keep it at 1. At 0 status bit 6 always reads 0 |
+| 379h bit 6 | 0 when there is room, 1 when the FIFO is full or the unit is off |
+
+- **Playing:** write 04h to 37Ah to turn it on. If bit 3 was 1, this also takes the byte at 378h. For each sample wait for status bit 6 = 0, write the byte to 378h, then 0Ch and 04h to 37Ah less than 100 µs apart. When the FIFO has drained, leave 0Ch to turn it off.
+- **Detection:** with the unit on, control bit 2 set and the FIFO drained, status bit 6 reads 0. After a fast burst of 32 bytes sent without waiting it reads 1. With nothing attached it always reads 1.
+- **Timing:** a byte written to an empty FIFO reaches the DAC at once, and each tick removes one. A full FIFO drains in about 2.3 ms. A byte sent while it is full is lost. When it runs dry the DAC holds the last level.
+- **At boot** the control latch is 00h (37Ah reads E0h), so the unit is on with an empty FIFO. Bit 2 is 0, so 379h reads 3Fh.
+- `get_parallel_status` and `get_sound_status` add `dss` while the unit is attached, powered or not: `power`, `fifo` (bytes waiting), `full`, `dac`, `rate_hz`, `next_tick_clocks` (machine clocks, 0 when off), `power_off_clocks` (machine clocks left before it turns off, 0 when none is pending) and `muted` (the debugger's mute). `set_audio_mute` takes `source` `dss`.
+- Trace `parallel.dss`: `ON`, `OFF`, `SAMPLE`, `DROPPED` (sent while full), `READY` (no longer full) and `EMPTY`.

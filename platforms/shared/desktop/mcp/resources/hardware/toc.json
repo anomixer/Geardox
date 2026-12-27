@@ -39,7 +39,7 @@
     {
       "uri": "pc_input_serial_parallel",
       "title": "Mouse, Joystick, Serial and Parallel Ports — What MS-DOS Software Relies On",
-      "description": "The PS/2 and serial mouse, the game port and its joysticks, the two 16550A COM ports, LPT1 and the Hercules card's printer port, with the MCP tools and trace filters that drive and watch them",
+      "description": "The PS/2 and serial mouse, the game port and its joysticks, the two 16550A COM ports, the board's parallel port and the Hercules card's, the Disney Sound Source, with the MCP tools and trace filters that drive and watch them",
       "mimeType": "text/markdown"
     },
     {
