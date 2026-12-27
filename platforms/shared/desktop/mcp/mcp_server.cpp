@@ -1137,8 +1137,8 @@ json McpServer::BuildToolList()
         k_mcp_tool_read, empty_schema()));
 
     tools.push_back(make_tool("get_voodoo_status", "Get Voodoo Status",
-        "Read the 3dfx Voodoo Graphics: PCI window, status, FIFO, swaps and buffers, video timing, clocks, "
-        "frame buffer layout, registers, texture unit and statistics.", k_mcp_tool_read, empty_schema()));
+        "Read the 3dfx Voodoo Graphics or Voodoo2: model, PCI window, status, FIFO, swaps and buffers, video timing, "
+        "clocks, frame buffer layout, registers, texture units and statistics.", k_mcp_tool_read, empty_schema()));
 
     tools.push_back(make_tool("get_voodoo_buffer", "Get Voodoo Buffer",
         "Image of a 3dfx Voodoo buffer: the front buffer as the monitor shows it, the back buffer, or the "

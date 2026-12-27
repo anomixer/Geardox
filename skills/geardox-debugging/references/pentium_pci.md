@@ -92,7 +92,7 @@ All are 64 bits and 0 after power on or a CPU reset. MOV to or from TR3–TR7 is
 | 1E0h | Fast string control | Stored, 4 at first |
 | 200h–20Fh, 250h, 258h, 259h, 268h–26Fh, 2FFh | MTRRs | Stored, no effect. SeaBIOS writes them in POST |
 
-The MTRRs matter to DOS games for the Voodoo. The DOS drivers (`GLIDE2X.OVL`) of Glide 2.46 and 2.48 read MSR 200h without checking for it: it works on the Pentium II, and is #GP(0) on the Pentium and Pentium MMX, where the game hangs.
+The MTRRs matter to DOS games for the Voodoo Graphics. Its DOS drivers (`GLIDE2X.OVL`) of Glide 2.46 and 2.48 read MSR 200h without checking for it: it works on the Pentium II, and is #GP(0) on the Pentium and Pentium MMX, where the game hangs. The Voodoo2's DOS driver, Glide 2.56, runs on the Pentium.
 
 ---
 
@@ -132,7 +132,7 @@ Device numbers are the board's IDSEL wiring: host bridge 0, PIIX 7, slots 8 to 1
 | 7 | 0 | 122E8086h (70008086h) | 060100h | PIIX or PIIX3 ISA bridge, header type 80h (multifunction) |
 | 7 | 1 | 12308086h (70108086h) | 010180h | PIIX or PIIX3 IDE |
 | 8 | 0 | 00B81013h | 030000h | Cirrus GD5446, only with that card |
-| 9 | 0 | 0001121Ah | 000000h | 3dfx Voodoo Graphics, only with that card |
+| 9 | 0 | 0001121Ah (0002121Ah) | 000000h (040000h) | 3dfx Voodoo Graphics (Voodoo2), only with that card |
 | 10–11 | — | FFFFFFFFh | — | Empty slots |
 
 ---
@@ -247,7 +247,7 @@ Both functions work as above. The differences are in stored bits: PCICMD bit 8 i
 | `get_i386_status`, `write_i386_register` | On a Pentium: `cr4` (hex), `tsc` (16 hex digits, high dword first), `msrs` (an object keyed by index, `"10"`, with 16-digit values for the implemented ones); `test_registers` is null. The MM registers are the last 16 digits of `raw` in the `fpu` stack entries, MMn in the entry whose `register` is n. `CR4` can be written, masked to its writable bits |
 | `get_video_output_status`, `get_vga_registers` | The `cirrus` objects: `unlocked`, `extended_mode`, `format`, `aperture_base` (BAR0 once PCICMD and SR07 enable it, else null), `bank_0`, `bank_1`, `pitch_bytes`, `vclk_hz`; `sequencer` (SR00–SR1F), `graphics`, `crtc`, `hidden_dac` |
 | `get_bios_log`, `get_frame_buffer` | The POST log of §8 (`text`; `max_bytes` takes the tail). Buffer `linear` decodes the 2 MB with `format`, `pitch`, `start` |
-| `get_voodoo_status` | The 3dfx Voodoo: its PCI base address and command, and its registers |
+| `get_voodoo_status` | The 3dfx Voodoo Graphics or Voodoo2: its `model`, its PCI base address and command, and its registers |
 | `list_memory_areas`, `read_memory` | "I/O PORTS" (side-effect free), "Linear VRAM" at BAR0, "Shadow ROMs", "Shadow BIOS", "Upper Memory" |
 
 No tool decodes PCI configuration space (the System Control window of the desktop does). Drive the ports instead:
