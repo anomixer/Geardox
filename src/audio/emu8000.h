@@ -187,7 +187,7 @@ private:
     u16 GetEffectWord(int slot) const;
     u8 GetEffectLevel(int slot) const;
     s32 GetDiffusion(int slot) const;
-    void UpdateEqualizer();
+    void UpdateEffects();
     s32 Equalize(int side, s32 sample);
     s32 Interpolate(const EMU8000_Voice& voice) const;
     s32 Filter(EMU8000_Voice& voice, s32 sample);
@@ -217,6 +217,7 @@ private:
     s32 m_filter[16][256][3];
     s32 m_filter_gain[16];
     s32 m_equalizer_gain[3];
+    int m_effect_reads;
 };
 
 static const u32 k_emu8000_dram_start = 0x200000;

@@ -435,6 +435,9 @@ void Audio::WriteChip(int chip, u8 port, u8 value)
 
 void Audio::SetWavetableROM(const char* path)
 {
+    if (m_wavetable && (m_wavetable_rom_path != path))
+        m_emu8000->LoadROM(NULL, 0);
+
     m_wavetable_rom_path = path;
     LoadWavetableROM();
 }
