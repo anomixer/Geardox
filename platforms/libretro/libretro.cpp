@@ -2603,7 +2603,7 @@ static bool update_game_options_display(void)
         { "geardox_prefetch", "machine", "prefetch" },
         { "geardox_sound_card", "sound", "card" }, { "geardox_sound_irq", "sound", "irq" },
         { "geardox_sound_dma", "sound", "dma" }, { "geardox_mpu", "sound", "mpu" },
-        { "geardox_gus", "sound", "gus" },
+        { "geardox_gus", "sound", "gus" }, { "geardox_dss", "sound", "dss" },
         { "geardox_mouse", "input", "mouse" }, { "geardox_joystick", "input", "joystick" },
         { "geardox_cdrom_drive", "drives", "cdrom" },
         { "geardox_aspect_ratio", "video", "aspect_ratio" }, { "geardox_native_resolution", "video", "native_resolution" },
@@ -2834,6 +2834,14 @@ static void check_variables(void)
         core->GetAudio()->SetGUSVolume((float)CLAMP(atoi(var.value), 0, 200) / 100.0f);
     }
 
+    var.key = "geardox_dss_volume";
+    var.value = NULL;
+
+    if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
+    {
+        core->GetAudio()->SetDSSVolume((float)CLAMP(atoi(var.value), 0, 200) / 100.0f);
+    }
+
     var.key = "geardox_mt32_volume";
     var.value = NULL;
 
@@ -3023,6 +3031,12 @@ static void check_variables(void)
 
     if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
         machine_settings.gus = strcmp(var.value, "enabled") == 0 ? 1 : 0;
+
+    var.key = "geardox_dss";
+    var.value = NULL;
+
+    if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
+        machine_settings.dss = strcmp(var.value, "enabled") == 0 ? 1 : 0;
 
     var.key = "geardox_voodoo";
     var.value = NULL;

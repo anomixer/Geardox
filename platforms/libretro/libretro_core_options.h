@@ -232,6 +232,22 @@ struct retro_core_option_v2_definition option_defs_us[] = {
         "100"
     },
     {
+        "geardox_dss_volume",
+        "Disney Sound Source Volume",
+        NULL,
+        "Volume of the Disney Sound Source, as a percentage where 100 is the default.",
+        NULL,
+        "audio",
+        {
+            { "0",   NULL }, { "10",  NULL }, { "20",  NULL }, { "30",  NULL }, { "40",  NULL },
+            { "50",  NULL }, { "60",  NULL }, { "70",  NULL }, { "80",  NULL }, { "90",  NULL },
+            { "100", NULL }, { "110", NULL }, { "120", NULL }, { "130", NULL }, { "140", NULL },
+            { "150", NULL }, { "160", NULL }, { "170", NULL }, { "180", NULL }, { "190", NULL },
+            { "200", NULL }, { NULL, NULL }
+        },
+        "100"
+    },
+    {
         "geardox_mt32_volume",
         "Built-in MT-32 Volume",
         NULL,
@@ -848,6 +864,20 @@ struct retro_core_option_v2_definition option_defs_us[] = {
         "Gravis UltraSound (Close and Reopen)",
         NULL,
         "A Gravis UltraSound at 240 next to the sound card, for trackers, demos and games that support it. Games that play their music through it need the patches: put your own Gravis 4.11 install disks, or a folder with the software installed, in <system>/geardox/ultrasnd.",
+        NULL,
+        "system",
+        {
+            { "disabled", "Off" },
+            { "enabled",  "On" },
+            { NULL, NULL },
+        },
+        "disabled"
+    },
+    {
+        "geardox_dss",
+        "Disney Sound Source (Close and Reopen)",
+        NULL,
+        "A Disney Sound Source on the printer port next to the sound card, for games that play their digital sound through it.",
         NULL,
         "system",
         {
