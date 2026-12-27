@@ -60,6 +60,7 @@ public:
     u32 GetCursorStart() const;
     u32 GetCursorEnd() const;
     bool IsCursorShown() const;
+    bool IsCursorRow(u32 row) const;
     MC6845_State* GetState();
     void SaveState(std::ostream& stream);
     void LoadState(std::istream& stream, int version = GDOX_SAVESTATE_VERSION);

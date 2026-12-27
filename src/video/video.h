@@ -38,6 +38,7 @@
 #define VIDEO_CRTC_EXT_COUNT 64
 #define VIDEO_DAC_EXT_COUNT 16
 #define VIDEO_CGA_VRAM_SIZE 0x4000
+#define VIDEO_HERCULES_VRAM_SIZE 0x10000
 #define VIDEO_EGA_COLOR_COUNT 64
 #define VIDEO_COMPOSITE_TAPS 5
 #define VIDEO_BLT_BUFFER_SIZE 0x2010
@@ -111,6 +112,10 @@ public:
         u8 ega_register;
         u8 cga_mode;
         u8 cga_color;
+        u8 hercules_mode;
+        u8 hercules_config;
+        u32 frame_sync_start;
+        u32 frame_sync_dots;
         u32 latch;
         bool vertical_interrupt;
         bool running;
@@ -222,6 +227,8 @@ public:
     bool IsCirrus() const;
     bool IsEGA() const;
     bool IsCGA() const;
+    bool IsHercules() const;
+    bool Uses6845() const;
     MC6845* GetMC6845();
     bool IsEGA350Lines() const;
     u8 GetEGASwitches() const;
@@ -231,6 +238,8 @@ public:
     void SetCGAOutput(int output);
     int GetCGAOutput() const;
     bool IsCGAComposite() const;
+    bool IsHerculesGraphics() const;
+    bool IsHerculesMapped(u32 offset) const;
     bool IsUnlocked() const;
     u32 GetVRAMSize() const;
     u32 GetApertureSize() const;
@@ -294,6 +303,12 @@ public:
     static u32 ReadCGA32Callback(void* device, u32 offset);
     static void WriteCGA16Callback(void* device, u32 offset, u16 value);
     static void WriteCGA32Callback(void* device, u32 offset, u32 value);
+    static u8 ReadHerculesCallback(void* device, u32 offset);
+    static void WriteHerculesCallback(void* device, u32 offset, u8 value);
+    static u16 ReadHercules16Callback(void* device, u32 offset);
+    static u32 ReadHercules32Callback(void* device, u32 offset);
+    static void WriteHercules16Callback(void* device, u32 offset, u16 value);
+    static void WriteHercules32Callback(void* device, u32 offset, u32 value);
 
 private:
     void WriteAttribute(u8 value, u64 clocks);
@@ -314,8 +329,9 @@ private:
     void WriteCGA(u16 port, u8 value, u64 clocks);
     void WriteCGAMode(u8 value, u64 clocks);
     void WriteCGAColor(u8 value, u64 clocks);
-    void LatchCGATiming();
-    void FinishCGALine();
+    void Latch6845Timing();
+    void Finish6845Line();
+    void Write6845(u16 port, u8 value, u64 clocks);
     void UpdateCGAGeometry();
     void UpdateCGAColors();
     void BuildCompositeTables();
@@ -328,6 +344,19 @@ private:
     template<bool high>
     void RenderCGAGraphics(u32* destination, int x, int end, const u32* colors);
     NO_INLINE void TraceCGAWrite(u16 port, u8 value, u64 clocks);
+    u32 Get6845CharacterDots() const;
+    u8 PeekHercules(u16 port, u64 clocks) const;
+    void WriteHercules(u16 port, u8 value, u64 clocks);
+    void WriteHerculesMode(u8 value, u64 clocks);
+    void UpdateHerculesGeometry();
+    u8 GetHerculesStatus(u64 clocks) const;
+    u8 GetHerculesByte(u32 column) const;
+    bool IsHerculesCursorOn() const;
+    u32 GetHerculesCell(u32 column, u8& foreground, u8& background) const;
+    void RenderHercules(u32* destination, int x, int end);
+    void RenderHerculesText(u32* destination, int x, int end);
+    void RenderHerculesGraphics(u32* destination, int x, int end);
+    NO_INLINE void TraceHerculesWrite(u16 port, u8 value, u64 clocks);
     void WriteCirrusSequencer(u8 index, u8 value, u64 clocks);
     void WriteCirrusGraphics(u8 index, u8 value, u64 clocks);
     void WriteCirrusCRTC(u8 index, u8 value, u64 clocks);
@@ -503,6 +532,8 @@ private:
     bool m_cirrus;
     bool m_ega;
     bool m_cga;
+    bool m_hercules;
+    bool m_6845;
     MC6845* m_mc6845;
     u32 m_cga_colors[16];
     int m_cga_output;
@@ -548,9 +579,12 @@ static const u32 k_video_dot_clock_28 = 28322000;
 static const u32 k_video_reference_clock = 14318180;
 static const u32 k_video_dot_clock_14 = 14318180;
 static const u32 k_video_dot_clock_16 = 16257000;
+static const u32 k_video_hercules_dot_clock = 16000000;
 static const u32 k_video_cga_base = 0xB8000;
 static const u32 k_video_cga_window_size = 0x8000;
-static const u32 k_video_cga_vsync_lines = 16;
+static const u32 k_video_6845_vsync_lines = 16;
+static const u32 k_video_hercules_base = 0xB0000;
+static const u32 k_video_hercules_text_size = 0x1000;
 static const u8 k_video_ega_switches = 0x09;
 static const u16 k_video_ega_register_port = 0x0409;
 static const u32 k_video_aperture_base = 0x00E00000;

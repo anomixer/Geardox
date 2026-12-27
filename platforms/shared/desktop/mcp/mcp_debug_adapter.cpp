@@ -3805,24 +3805,41 @@ json DebugAdapter::GetNetworkStatus()
 json DebugAdapter::GetParallelStatus()
 {
     ParallelPort* port = m_core->GetParallelPort();
-    u8 data = port->Read(k_parallel_port_base);
-    u8 status = port->Read(k_parallel_port_base + 1);
-    u8 control = port->Read(k_parallel_port_base + 2);
+    json result;
 
-    return {
-        {"port", "LPT1"},
-        {"base", Hex(k_parallel_port_base, 4)},
-        {"irq", 7},
-        {"attached", "none"},
-        {"data", Hex(data, 2)},
-        {"status", Hex(status, 2)},
-        {"control", Hex(control, 2)},
-        {"status_bits", {{"error_n", (status & 0x08) != 0}, {"select", (status & 0x10) != 0},
-            {"paper_end", (status & 0x20) != 0}, {"ack_n", (status & 0x40) != 0}, {"busy_n", (status & 0x80) != 0}}},
-        {"control_bits", {{"strobe", (control & 0x01) != 0}, {"autofeed", (control & 0x02) != 0},
-            {"init_n", (control & 0x04) != 0}, {"select_in", (control & 0x08) != 0},
-            {"irq_enable", (control & 0x10) != 0}}}
-    };
+    for (int i = 0; i < PARALLEL_PORT_COUNT; i++)
+    {
+        u16 base = k_parallel_port_bases[i];
+
+        if (!port->Decodes(base))
+            continue;
+
+        u8 data = port->Read(base);
+        u8 status = port->Read(base + 1);
+        u8 control = port->Read(base + 2);
+
+        json status_json = {
+            {"port", i == 0 && port->Decodes(k_parallel_port_bases[1]) ? "LPT2" : "LPT1"},
+            {"base", Hex(base, 4)},
+            {"irq", 7},
+            {"attached", "none"},
+            {"data", Hex(data, 2)},
+            {"status", Hex(status, 2)},
+            {"control", Hex(control, 2)},
+            {"status_bits", {{"error_n", (status & 0x08) != 0}, {"select", (status & 0x10) != 0},
+                {"paper_end", (status & 0x20) != 0}, {"ack_n", (status & 0x40) != 0}, {"busy_n", (status & 0x80) != 0}}},
+            {"control_bits", {{"strobe", (control & 0x01) != 0}, {"autofeed", (control & 0x02) != 0},
+                {"init_n", (control & 0x04) != 0}, {"select_in", (control & 0x08) != 0},
+                {"irq_enable", (control & 0x10) != 0}}}
+        };
+
+        if (i == 0)
+            result = status_json;
+        else
+            result["video_card_port"] = status_json;
+    }
+
+    return result;
 }
 
 json DebugAdapter::GetSystemStatus()

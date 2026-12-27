@@ -712,6 +712,7 @@ enum GDOX_Video_Card
     GDOX_VIDEO_CARD_GD5428,
     GDOX_VIDEO_CARD_GD5428_VLB,
     GDOX_VIDEO_CARD_GD5446,
+    GDOX_VIDEO_CARD_HERCULES,
     GDOX_VIDEO_CARD_COUNT
 };
 
@@ -734,7 +735,8 @@ enum GDOX_Video_Family
     GDOX_VIDEO_FAMILY_VGA = 0,
     GDOX_VIDEO_FAMILY_CIRRUS,
     GDOX_VIDEO_FAMILY_EGA,
-    GDOX_VIDEO_FAMILY_CGA
+    GDOX_VIDEO_FAMILY_CGA,
+    GDOX_VIDEO_FAMILY_HERCULES
 };
 
 // A VL-Bus card's memory cycles, read and write, in bus clocks past the 2 of a bus cycle, in 1/256 clocks

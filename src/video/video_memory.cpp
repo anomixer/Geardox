@@ -537,7 +537,7 @@ u32 Video::GetApertureMappedSize() const
 
 void Video::UpdateVRAMMapping()
 {
-    if (m_cga)
+    if (m_6845)
         return;
 
     m_mapped_size = GetDirectWriteSize();

@@ -180,21 +180,7 @@ void Video::WriteCGA(u16 port, u8 value, u64 clocks)
 {
     if (port < 0x3D8)
     {
-        if ((port & 0x01) == 0)
-        {
-            m_mc6845->WriteIndex(value);
-            return;
-        }
-
-        if (!m_mc6845->IsDataChange(value))
-            return;
-
-        RenderLineToBeam(clocks);
-        m_mc6845->WriteData(value);
-
-        if (m_mc6845->IsTimingRegister())
-            UpdateRunning(clocks);
-
+        Write6845(port, value, clocks);
         return;
     }
 
@@ -209,6 +195,24 @@ void Video::WriteCGA(u16 port, u8 value, u64 clocks)
         default:
             break;
     }
+}
+
+void Video::Write6845(u16 port, u8 value, u64 clocks)
+{
+    if ((port & 0x01) == 0)
+    {
+        m_mc6845->WriteIndex(value);
+        return;
+    }
+
+    if (!m_mc6845->IsDataChange(value))
+        return;
+
+    RenderLineToBeam(clocks);
+    m_mc6845->WriteData(value);
+
+    if (m_mc6845->IsTimingRegister())
+        UpdateRunning(clocks);
 }
 
 void Video::WriteCGAMode(u8 value, u64 clocks)
@@ -237,21 +241,25 @@ void Video::WriteCGAColor(u8 value, u64 clocks)
     m_state.cga_color = value;
 }
 
-void Video::LatchCGATiming()
+void Video::Latch6845Timing()
 {
+    u32 dots = Get6845CharacterDots();
+    u32 sync = m_mc6845->GetHorizontalSyncPosition() * dots;
     u32 retrace = m_mc6845->GetVerticalSyncLine();
 
     m_state.frame_line_dots = GetLineDots();
-    m_state.frame_display_dots = MIN(m_mc6845->GetHorizontalDisplayed() * GetCGACharacterDots(), m_state.frame_line_dots);
+    m_state.frame_display_dots = MIN(m_mc6845->GetHorizontalDisplayed() * dots, m_state.frame_line_dots);
+    m_state.frame_sync_start = sync;
+    m_state.frame_sync_dots = sync < m_state.frame_line_dots ? m_mc6845->GetRegister(k_mc6845_sync_width) * dots : 0;
     m_state.frame_lines = GetTotalLines();
     m_state.frame_dot_clock = GetDotClock();
     m_state.display_lines = MIN(m_mc6845->GetDisplayedLines(), m_state.frame_lines);
     m_state.retrace_start = retrace;
-    m_state.retrace_end = MIN(retrace + k_video_cga_vsync_lines, m_state.frame_lines);
+    m_state.retrace_end = MIN(retrace + k_video_6845_vsync_lines, m_state.frame_lines);
     m_state.ready_line = MIN(MAX(retrace, m_state.display_lines), m_state.frame_lines);
 }
 
-void Video::FinishCGALine()
+void Video::Finish6845Line()
 {
     RenderRow(m_state.event_line);
 
@@ -275,9 +283,7 @@ void Video::UpdateCGAGeometry()
     bool fine = m_cga_composite || dots == 8 || (mode & 0x12) == 0x12;
     u32 pixel_dots = fine ? 1 : 2;
     u32 width = (m_mc6845->GetHorizontalDisplayed() * dots) / pixel_dots;
-    u64 display_clocks = (u64)m_state.frame_display_dots * GDOX_MACHINE_CLOCK_RATE;
 
-    m_display_clocks = (u32)div_ceil_u64(display_clocks, m_state.frame_dot_clock);
     width = MAX(width, 1U);
 
     if (!m_native_resolution && width * pixel_dots <= (u32)GDOX_MAX_FRAME_BUFFER_WIDTH)
@@ -387,11 +393,7 @@ void Video::RenderCGAText(u32* destination, int x, int end, const u32* colors)
     bool blink = (mode & 0x20) != 0;
     bool blink_phase = GetBlinkPhase();
     u32 cursor = m_mc6845->GetCursorAddress();
-    u32 cursor_start = m_mc6845->GetCursorStart();
-    u32 cursor_end = m_mc6845->GetCursorEnd();
-    bool cursor_row = cursor_start <= cursor_end ? (row >= cursor_start && row <= cursor_end) :
-        (row >= cursor_start || row <= cursor_end);
-    bool cursor_on = m_mc6845->IsCursorShown() && GetCursorPhase() && cursor_row;
+    bool cursor_on = m_mc6845->IsCursorShown() && GetCursorPhase() && m_mc6845->IsCursorRow(row);
     int bit = x & 0x07;
     u32 column = (u32)x >> 3;
 

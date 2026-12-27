@@ -148,6 +148,7 @@ SOURCES_CXX :=  $(DEPS_DIR)/bochs_fpu/bochs_fpu.cpp \
                 $(SOURCE_DIR)/video/voodoo_trex.cpp \
                 $(SOURCE_DIR)/video/video_blt.cpp \
                 $(SOURCE_DIR)/video/video_cga.cpp \
+                $(SOURCE_DIR)/video/video_hercules.cpp \
                 $(SOURCE_DIR)/video/mc6845.cpp \
                 $(SOURCE_DIR)/osd/osd_canvas.cpp \
                 $(SOURCE_DIR)/osd/osd_keyboard.cpp \

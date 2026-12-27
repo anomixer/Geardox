@@ -93,6 +93,13 @@ INLINE bool MC6845::IsCursorShown() const
     return (m_state.registers[k_mc6845_cursor_start] & 0x60) != 0x20;
 }
 
+INLINE bool MC6845::IsCursorRow(u32 row) const
+{
+    u32 start = GetCursorStart();
+    u32 end = GetCursorEnd();
+    return start <= end ? (row >= start && row <= end) : (row >= start || row <= end);
+}
+
 INLINE MC6845::MC6845_State* MC6845::GetState()
 {
     return &m_state;

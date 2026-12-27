@@ -45,6 +45,7 @@
 static void draw_mouse(GeardoxCore* core);
 static void draw_joystick(GeardoxCore* core);
 static void draw_uart(SerialPorts* ports, int index);
+static void draw_parallel_port(ParallelPort* port, int index);
 static void draw_flag(const char* name, bool on);
 static void draw_ne2000_card(NE2000* card, bool present);
 static void draw_ne2000_registers(NE2000* card);
@@ -105,44 +106,19 @@ void gui_debug_window_parallel_port(void)
 {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
     ImGui::SetNextWindowPos(ImVec2(280, 219), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(279, 118), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(279, 202), ImGuiCond_FirstUseEver);
     ImGui::Begin("Parallel Port", &config_debug.show_parallel_port);
 
     ImGui::PushFont(gui_default_font);
 
     ParallelPort* port = emu_get_core()->GetParallelPort();
-    float character = ImGui::CalcTextSize("0").x;
-    float space = ImGui::CalcTextSize(" ").x;
-    ImGuiTableFlags flags = ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX;
-    u8 status = port->Read(k_parallel_port_base + 1);
-    u8 control = port->Read(k_parallel_port_base + 2);
 
-    ImGui::TextColored(cyan, "LPT1 $%03X", k_parallel_port_base); ImGui::Separator();
-
-    if (ImGui::BeginTable("##lpt", 2, flags))
+    for (int i = 0; i < PARALLEL_PORT_COUNT; i++)
     {
-        ImGui::TableSetupColumn(NULL, ImGuiTableColumnFlags_WidthFixed, character * 9);
-        ImGui::TableSetupColumn(NULL, ImGuiTableColumnFlags_WidthFixed, character * 26);
+        if (i > 0)
+            ImGui::NewLine();
 
-        ImGui::TableNextRow();
-        gui_debug_grid_label("DATA");
-        ImGui::TextColored(white, "$%02X", port->GetState()->data);
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("STATUS");
-        ImGui::TextColored(white, "$%02X", status); ImGui::SameLine(0.0f, space);
-        ImGui::TextColored(gray, "NOTHING ATTACHED");
-
-        ImGui::TableNextRow();
-        gui_debug_grid_label("CONTROL");
-        ImGui::TextColored(white, "$%02X", control); ImGui::SameLine(0.0f, space);
-        draw_flag("STB", (control & 0x01) != 0); ImGui::SameLine(0.0f, space);
-        draw_flag("AFD", (control & 0x02) != 0); ImGui::SameLine(0.0f, space);
-        draw_flag("INIT", (control & 0x04) == 0); ImGui::SameLine(0.0f, space);
-        draw_flag("SEL", (control & 0x08) != 0); ImGui::SameLine(0.0f, space);
-        draw_flag("IRQ", (control & 0x10) != 0);
-
-        ImGui::EndTable();
+        draw_parallel_port(port, i);
     }
 
     ImGui::PopFont();
@@ -506,6 +482,52 @@ static void draw_joystick(GeardoxCore* core)
     draw_flag("RIGHT", (joystick.hat & GDOX_JOYSTICK_HAT_RIGHT) != 0);
 
     ImGui::EndTable();
+}
+
+static void draw_parallel_port(ParallelPort* port, int index)
+{
+    float character = ImGui::CalcTextSize("0").x;
+    float space = ImGui::CalcTextSize(" ").x;
+    ImGuiTableFlags flags = ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX;
+    char table_id[32];
+    u16 base = k_parallel_port_bases[index];
+    bool present = port->Decodes(base);
+    u8 status = port->Read(base + 1);
+    u8 control = port->Read(base + 2);
+
+    ImGui::BeginDisabled(!present);
+
+    int number = index == 0 && port->Decodes(k_parallel_port_bases[1]) ? 2 : 1;
+    ImGui::TextColored(cyan, "LPT%d $%03X%s", number, base, index == 0 ? "" : " HERCULES"); ImGui::Separator();
+    snprintf(table_id, sizeof(table_id), "##lpt_%d", index);
+
+    if (ImGui::BeginTable(table_id, 2, flags))
+    {
+        ImGui::TableSetupColumn(NULL, ImGuiTableColumnFlags_WidthFixed, character * 9);
+        ImGui::TableSetupColumn(NULL, ImGuiTableColumnFlags_WidthFixed, character * 26);
+
+        ImGui::TableNextRow();
+        gui_debug_grid_label("DATA");
+        ImGui::TextColored(white, "$%02X", port->GetState()->ports[index].data);
+
+        ImGui::TableNextRow();
+        gui_debug_grid_label("STATUS");
+        ImGui::TextColored(white, "$%02X", status); ImGui::SameLine(0.0f, space);
+        ImGui::TextColored(gray, "NOTHING ATTACHED");
+
+        ImGui::TableNextRow();
+        gui_debug_grid_label("CONTROL");
+        ImGui::TextColored(white, "$%02X", control); ImGui::SameLine(0.0f, space);
+        draw_flag("STB", (control & 0x01) != 0); ImGui::SameLine(0.0f, space);
+        draw_flag("AFD", (control & 0x02) != 0); ImGui::SameLine(0.0f, space);
+        draw_flag("INIT", (control & 0x04) == 0); ImGui::SameLine(0.0f, space);
+        draw_flag("SEL", (control & 0x08) != 0); ImGui::SameLine(0.0f, space);
+        draw_flag("IRQ", (control & 0x10) != 0);
+
+        ImGui::EndTable();
+    }
+
+    ImGui::EndDisabled();
 }
 
 static void draw_uart(SerialPorts* ports, int index)

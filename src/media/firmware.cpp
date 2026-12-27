@@ -42,7 +42,8 @@ void Firmware::Init()
 }
 
 // SeaBIOS and SeaVGABIOS built from the pinned SeaBIOS commit, compiled in. The system BIOS is built for the board,
-// the video BIOS for the card: SeaVGABIOS for a plain VGA, the Cirrus Logic GD5428 or GD5446, an IBM EGA or an IBM CGA
+// the video BIOS for the card: SeaVGABIOS for a plain VGA, the Cirrus Logic GD5428 or GD5446, an IBM EGA, an IBM CGA or
+// a monochrome card
 void Firmware::Load(int family, bool pci, bool pci_video)
 {
     const char* name = "SeaVGABIOS";
@@ -70,6 +71,11 @@ void Firmware::Load(int family, bool pci, bool pci_video)
             m_vga_rom = k_seabios_vgabios_cga;
             size = k_seabios_vgabios_cga_size;
             name = "SeaVGABIOS CGA";
+            break;
+        case GDOX_VIDEO_FAMILY_HERCULES:
+            m_vga_rom = k_seabios_vgabios_mda;
+            size = k_seabios_vgabios_mda_size;
+            name = "SeaVGABIOS MDA";
             break;
         default:
             m_family = GDOX_VIDEO_FAMILY_VGA;

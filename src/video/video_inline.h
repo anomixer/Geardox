@@ -54,6 +54,9 @@ INLINE bool Video::Decodes(u16 port) const
     if (m_cga)
         return port >= 0x3D0 && port <= 0x3DC;
 
+    if (m_hercules)
+        return (port >= 0x3B0 && port <= 0x3BB) || port == 0x3BF;
+
     if (port >= 0x3C0 && port <= 0x3CF)
     {
         if (m_ega)
@@ -214,6 +217,9 @@ INLINE bool Video::IsScreenBlank() const
 {
     if (m_cga)
         return (m_state.cga_mode & 0x08) == 0;
+
+    if (m_hercules)
+        return (m_state.hercules_mode & 0x08) == 0 || m_state.frame_display_dots == 0;
 
     return (m_state.sequencer[k_video_sr_clocking] & 0x20) != 0 ||
         (m_state.sequencer[k_video_sr_reset] & 0x03) != 0x03 ||
@@ -377,18 +383,26 @@ INLINE u32 Video::GetExtendedClockMultiplier() const
 
 INLINE u32 Video::GetLineDots() const
 {
-    if (m_cga)
-        return m_mc6845->GetHorizontalTotal() * GetCGACharacterDots();
+    if (m_6845)
+        return m_mc6845->GetHorizontalTotal() * Get6845CharacterDots();
 
     return ((u32)m_state.crtc[k_video_cr_horizontal_total] + (m_ega ? 2 : 5)) * GetCharacterClockDots();
 }
 
 INLINE u32 Video::GetTotalLines() const
 {
-    if (m_cga)
+    if (m_6845)
         return m_mc6845->GetTotalLines();
 
     return GetVerticalTotal() + 2;
+}
+
+INLINE u32 Video::Get6845CharacterDots() const
+{
+    if (m_hercules)
+        return IsHerculesGraphics() ? 16 : 9;
+
+    return GetCGACharacterDots();
 }
 
 INLINE u32 Video::GetCGACharacterDots() const
@@ -401,6 +415,9 @@ INLINE u32 Video::GetDotClock() const
 {
     if (m_cga)
         return k_video_dot_clock_14;
+
+    if (m_hercules)
+        return k_video_hercules_dot_clock;
 
     if (m_ega)
         return (m_state.misc & 0x0C) == 0x04 ? k_video_dot_clock_16 : k_video_dot_clock_14;
@@ -563,6 +580,16 @@ INLINE bool Video::IsCGA() const
     return m_cga;
 }
 
+INLINE bool Video::IsHercules() const
+{
+    return m_hercules;
+}
+
+INLINE bool Video::Uses6845() const
+{
+    return m_6845;
+}
+
 INLINE MC6845* Video::GetMC6845()
 {
     return m_mc6845;
@@ -601,6 +628,16 @@ INLINE int Video::GetCGAOutput() const
 INLINE bool Video::IsCGAComposite() const
 {
     return m_cga && m_cga_composite;
+}
+
+INLINE bool Video::IsHerculesGraphics() const
+{
+    return (m_state.hercules_mode & 0x02) != 0;
+}
+
+INLINE bool Video::IsHerculesMapped(u32 offset) const
+{
+    return offset < k_video_hercules_text_size || (m_state.hercules_config & (offset < 0x8000 ? 0x01 : 0x02)) != 0;
 }
 
 // SR06 holds 12h with the extensions unlocked

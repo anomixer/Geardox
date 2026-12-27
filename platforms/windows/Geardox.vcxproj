@@ -142,6 +142,7 @@
     <ClCompile Include="..\..\src\video\voodoo_trex.cpp" />
     <ClCompile Include="..\..\src\video\video_blt.cpp" />
     <ClCompile Include="..\..\src\video\video_cga.cpp" />
+    <ClCompile Include="..\..\src\video\video_hercules.cpp" />
     <ClCompile Include="..\..\src\video\mc6845.cpp" />
     <ClCompile Include="..\..\src\osd\osd_canvas.cpp" />
     <ClCompile Include="..\..\src\osd\osd_keyboard.cpp" />

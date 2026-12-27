@@ -2814,8 +2814,10 @@ void GeardoxCore::GetRuntimeInfo(GDOX_Runtime_Info& runtime_info)
     Video::Video_State* video_state = m_video->GetState();
     u32 dot_clock = video_state->frame_dot_clock;
     u32 h_divider = MAX(m_video->GetCanvasHDivider(), 1U);
-    bool cga = m_video->GetCard() == GDOX_VIDEO_CARD_CGA;
-    u32 border = cga ? m_video->GetCGABorderColor() : m_video->GetOverscanColor();
+    bool cga = m_video->IsCGA();
+    bool hercules = m_video->IsHercules();
+    bool text = hercules ? !m_video->IsHerculesGraphics() : (cga ? !m_video->IsCGAGraphics() : m_video->IsTextMode());
+    u32 border = hercules ? 0 : (cga ? m_video->GetCGABorderColor() : m_video->GetOverscanColor());
 
     runtime_info.pixel_clock = (float)((double)dot_clock / (double)h_divider / 1000000.0);
 
@@ -2826,7 +2828,7 @@ void GeardoxCore::GetRuntimeInfo(GDOX_Runtime_Info& runtime_info)
     runtime_info.border_color[1] = (u8)((border >> 8) & 0xFF);
     runtime_info.border_color[2] = (u8)(border & 0xFF);
     runtime_info.border_valid = true;
-    runtime_info.video_mode = (cga ? ((video_state->cga_mode & 0x02) == 0) : m_video->IsTextMode()) ? 0 : 1;
+    runtime_info.video_mode = text ? 0 : 1;
     runtime_info.composite = m_video->IsCGAComposite();
 }
 
@@ -3203,6 +3205,9 @@ void GeardoxCore::ApplyMachineConfig()
         m_video->SetVoodoo(m_machine_config.voodoo);
     }
 
+    if (IsValidPointer(m_parallel_port))
+        m_parallel_port->SetVideoPort(k_video_cards[m_machine_config.video_card].family == GDOX_VIDEO_FAMILY_HERCULES);
+
     if (IsValidPointer(m_pci_bus))
     {
         bool pci_video = HasPCIBus() && k_video_cards[m_machine_config.video_card].pci;
@@ -3275,8 +3280,9 @@ void GeardoxCore::ApplyFirmwareDevices()
     m_system_control->SetPowerOnA20(true);
     m_system_control->SetShadowControl(true);
     m_firmware_config->SetEnabled(true);
+    u8 family = m_firmware->GetFamily();
     m_firmware_config->SetVGABIOS(m_firmware->GetVGARom(), (u32)m_firmware->GetInfo(GDOX_FIRMWARE_VGA_BIOS).size,
-        m_firmware->GetFamily() == GDOX_VIDEO_FAMILY_CGA, m_firmware->IsPCIVideo());
+        family == GDOX_VIDEO_FAMILY_CGA || family == GDOX_VIDEO_FAMILY_HERCULES, m_firmware->IsPCIVideo());
     m_firmware_config->SetBootMenu(m_boot_menu, m_boot_menu ? k_boot_menu_wait_ms : 0);
     m_firmware_config->SetMemoryHole(m_machine_config.ram_size, HasMemoryHole() ? GetMemoryHoleStart() : 0);
     m_firmware_config->SetGameTarget(m_game_target);
@@ -3397,23 +3403,34 @@ void GeardoxCore::InitMemoryMap()
     u32 window_flags = video_flags | GDOX_DEBUG_REGION_EXECUTABLE | GDOX_DEBUG_REGION_MAPPED | GDOX_DEBUG_REGION_OVERLAY |
         (k_video_cards[m_machine_config.video_card].isa8 ? GDOX_DEBUG_REGION_ISA8 : 0);
 
-    if (m_video->IsCGA())
+    if (m_video->Uses6845())
     {
         u8* vram = m_video->GetVRAM();
+        u32 base = m_video->IsHercules() ? k_video_hercules_base : k_video_cga_base;
+        bool mapped;
 
-        if (!m_memory->RegisterHandlerRegion(GDOX_DEBUG_REGION_VIDEO_APERTURE, "CGA Memory", k_video_cga_window_size,
-            k_video_cga_base, window_flags, m_video, Video::ReadCGACallback, Video::WriteCGACallback,
-            Video::PeekCGACallback) ||
-            !m_memory->SetRegionWideHandlers(GDOX_DEBUG_REGION_VIDEO_APERTURE, Video::WriteCGA16Callback,
-            Video::WriteCGA32Callback) ||
-            !m_memory->SetRegionWideReadHandlers(GDOX_DEBUG_REGION_VIDEO_APERTURE, Video::ReadCGA16Callback,
-            Video::ReadCGA32Callback) ||
-            !m_memory->RegisterDebugRegion(GDOX_DEBUG_REGION_VRAM, "CGA VRAM", vram, vram, VIDEO_CGA_VRAM_SIZE, 0,
-            video_flags) ||
+        if (m_video->IsHercules())
+            mapped = m_memory->RegisterHandlerRegion(GDOX_DEBUG_REGION_VIDEO_APERTURE, "Hercules Memory",
+                VIDEO_HERCULES_VRAM_SIZE, base, window_flags, m_video, Video::ReadHerculesCallback,
+                Video::WriteHerculesCallback, Video::ReadHerculesCallback) &&
+                m_memory->SetRegionWideHandlers(GDOX_DEBUG_REGION_VIDEO_APERTURE, Video::WriteHercules16Callback,
+                Video::WriteHercules32Callback) &&
+                m_memory->SetRegionWideReadHandlers(GDOX_DEBUG_REGION_VIDEO_APERTURE, Video::ReadHercules16Callback,
+                Video::ReadHercules32Callback);
+        else
+            mapped = m_memory->RegisterHandlerRegion(GDOX_DEBUG_REGION_VIDEO_APERTURE, "CGA Memory",
+                k_video_cga_window_size, base, window_flags, m_video, Video::ReadCGACallback, Video::WriteCGACallback,
+                Video::PeekCGACallback) &&
+                m_memory->SetRegionWideHandlers(GDOX_DEBUG_REGION_VIDEO_APERTURE, Video::WriteCGA16Callback,
+                Video::WriteCGA32Callback) &&
+                m_memory->SetRegionWideReadHandlers(GDOX_DEBUG_REGION_VIDEO_APERTURE, Video::ReadCGA16Callback,
+                Video::ReadCGA32Callback);
+
+        if (!mapped || !m_memory->RegisterDebugRegion(GDOX_DEBUG_REGION_VRAM, m_video->IsHercules() ? "Hercules VRAM" :
+            "CGA VRAM", vram, vram, m_video->GetVRAMSize(), 0, video_flags) ||
             !m_memory->RegisterDebugRegion(GDOX_DEBUG_REGION_OPEN_BUS, "No Video Memory", NULL, NULL,
-            k_video_cga_base - map.conventional_size, map.conventional_size, GDOX_DEBUG_REGION_MAPPED |
-            GDOX_DEBUG_REGION_OVERLAY))
-            Error("Unable to map the CGA memory");
+            base - map.conventional_size, map.conventional_size, GDOX_DEBUG_REGION_MAPPED | GDOX_DEBUG_REGION_OVERLAY))
+            Error("Unable to map the video memory");
     }
     else
     {
@@ -3539,7 +3556,8 @@ void GeardoxCore::InitCMOS()
 
     m_rtc->WriteRAM(0x10, (u8)((m_machine_config.floppy_type[0] << 4) | m_machine_config.floppy_type[1]));
     m_rtc->WriteRAM(0x12, (u8)((hard_disk_0 ? 0xF0 : 0x00) | (hard_disk_1 ? 0x0F : 0x00)));
-    u8 display = k_video_cards[m_machine_config.video_card].family == GDOX_VIDEO_FAMILY_CGA ? 0x20 : 0x00;
+    u8 family = k_video_cards[m_machine_config.video_card].family;
+    u8 display = family == GDOX_VIDEO_FAMILY_HERCULES ? 0x30 : (family == GDOX_VIDEO_FAMILY_CGA ? 0x20 : 0x00);
 
     m_rtc->WriteRAM(0x14, (u8)((m_machine_config.fpu ? 0x02 : 0x00) | display |
         (drives > 0 ? 0x01 | ((drives - 1) << 6) : 0x00)));

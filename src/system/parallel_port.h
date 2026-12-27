@@ -23,23 +23,31 @@
 #include <iostream>
 #include "../common/common.h"
 
+#define PARALLEL_PORT_COUNT 2
+
 class StateSerializer;
 class TraceLogger;
 
-// LPT1 at 378h, an output-only port with nothing on its connector
+// The board's port at 378h and the one on a Hercules card at 3BCh, output only with nothing on their connectors
 class ParallelPort
 {
 public:
-    struct ParallelPort_State
+    struct ParallelPort_Latches
     {
         u8 data;
         u8 control;
+    };
+
+    struct ParallelPort_State
+    {
+        ParallelPort_Latches ports[PARALLEL_PORT_COUNT];
     };
 
 public:
     ParallelPort();
     ~ParallelPort();
     void SetTraceLogger(TraceLogger* trace_logger);
+    void SetVideoPort(bool enabled);
     void Reset();
     bool Decodes(u16 port) const;
     u8 Read(u16 port) const;
@@ -51,14 +59,16 @@ public:
 private:
     NO_INLINE void TraceControl(u16 port, u8 value, u8 previous);
     NO_INLINE void TraceEvent(u8 event, u16 port, u8 value, u8 previous);
+    static int GetPort(u16 port);
     void Serialize(StateSerializer& serializer);
 
 private:
     ParallelPort_State m_state;
+    bool m_video_port;
     TraceLogger* m_trace_logger;
 };
 
-static const u16 k_parallel_port_base = 0x0378;
+static const u16 k_parallel_port_bases[PARALLEL_PORT_COUNT] = { 0x0378, 0x03BC };
 static const u8 k_parallel_port_status_empty = 0x7F;
 
 #endif /* PARALLEL_PORT_H */

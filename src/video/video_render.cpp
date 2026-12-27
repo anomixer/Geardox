@@ -34,7 +34,7 @@ void Video::RenderLineToBeam(u64 clocks)
         return;
 
     u64 elapsed = clocks > m_line_start_clocks ? clocks - m_line_start_clocks : 0;
-    u32 dot = (u32)((elapsed * m_state.frame_dot_clock) / GDOX_MACHINE_CLOCK_RATE);
+    u32 dot = m_hercules ? GetBeamDot(clocks) : (u32)((elapsed * m_state.frame_dot_clock) / GDOX_MACHINE_CLOCK_RATE);
     int x = (int)MIN(dot / m_canvas_h_divider, (u32)m_render_width);
     int from = m_partial_row == row ? m_partial_x : 0;
 
@@ -75,7 +75,7 @@ void Video::RenderRowPart(int row, int x, int end)
 
     if (IsScreenBlank())
     {
-        u32 color = !m_cga && (m_state.attribute_index & 0x20) == 0 ? GetOverscanColor() : ToXRGB(0, 0, 0);
+        u32 color = !m_6845 && (m_state.attribute_index & 0x20) == 0 ? GetOverscanColor() : ToXRGB(0, 0, 0);
 
         for (int i = x; i < end; i++)
             destination[i] = color;
@@ -112,6 +112,12 @@ void Video::RenderPixels(u32* destination, int x, int end)
     if (m_cga)
     {
         RenderCGA(destination, x, end);
+        return;
+    }
+
+    if (m_hercules)
+    {
+        RenderHercules(destination, x, end);
         return;
     }
 

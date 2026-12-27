@@ -84,6 +84,8 @@ Video::Video()
     m_cirrus = false;
     m_ega = false;
     m_cga = false;
+    m_hercules = false;
+    m_6845 = false;
     InitPointer(m_mc6845);
     memset(m_cga_colors, 0, sizeof(m_cga_colors));
     m_cga_output = GDOX_CGA_OUTPUT_AUTO;
@@ -232,6 +234,8 @@ void Video::SetCard(int card)
     m_cirrus = info.family == GDOX_VIDEO_FAMILY_CIRRUS;
     m_ega = info.family == GDOX_VIDEO_FAMILY_EGA;
     m_cga = info.family == GDOX_VIDEO_FAMILY_CGA;
+    m_hercules = info.family == GDOX_VIDEO_FAMILY_HERCULES;
+    m_6845 = m_cga || m_hercules;
     m_local_bus = info.local_bus;
     m_pci = info.pci;
     m_vram_size = MIN(info.memory_size, (u32)VIDEO_VRAM_SIZE);
@@ -242,7 +246,7 @@ void Video::SetCard(int card)
 void Video::Reset()
 {
     memset(&m_state, 0, sizeof(m_state));
-    m_state.vga_enable = m_ega || m_cga ? 0x00 : 0x01;
+    m_state.vga_enable = m_ega || m_6845 ? 0x00 : 0x01;
     m_state.pel_mask = 0xFF;
     m_mc6845->Reset();
 
@@ -348,6 +352,9 @@ u8 Video::Peek(u16 port, u64 clocks) const
     if (m_cga)
         return PeekCGA(port, clocks);
 
+    if (m_hercules)
+        return PeekHercules(port, clocks);
+
     if (m_ega)
         return PeekEGA(port, clocks);
 
@@ -406,6 +413,14 @@ u8 Video::Read(u16 port, u64 clocks)
     if (m_cga)
         return PeekCGA(port, clocks);
 
+    if (m_hercules)
+    {
+        if (unlikely(m_trace.status) && port == 0x3BA)
+            CountStatusRead(clocks);
+
+        return PeekHercules(port, clocks);
+    }
+
     switch (port)
     {
         case 0x3C6:
@@ -440,6 +455,9 @@ u8 Video::Read(u16 port, u64 clocks)
 // Status changes where the display ends on a line and at the events, which end the CPU's polling on their own
 u64 Video::GetSyncStableUntil(u64 clocks) const
 {
+    if (m_hercules)
+        return 0;
+
     if (!m_state.running)
         return GDOX_NO_EVENT;
 
@@ -459,6 +477,16 @@ void Video::Write(u16 port, u8 value, u64 clocks)
 
         if (unlikely(m_trace_logger->IsEnabled(TRACE_VIDEO)))
             TraceCGAWrite(port, value, clocks);
+
+        return;
+    }
+
+    if (m_hercules)
+    {
+        WriteHercules(port, value, clocks);
+
+        if (unlikely(m_trace_logger->IsEnabled(TRACE_VIDEO)))
+            TraceHerculesWrite(port, value, clocks);
 
         return;
     }
@@ -1225,9 +1253,9 @@ void Video::RunNextEvent()
 // The address counters run on their own: a change of the offset or the line compare works from the next line
 void Video::FinishLine()
 {
-    if (m_cga)
+    if (m_6845)
     {
-        FinishCGALine();
+        Finish6845Line();
         return;
     }
 
@@ -1269,9 +1297,9 @@ void Video::FinishLine()
 
 void Video::LatchFrameTiming()
 {
-    if (m_cga)
+    if (m_6845)
     {
-        LatchCGATiming();
+        Latch6845Timing();
         return;
     }
 
@@ -1308,7 +1336,7 @@ void Video::StartFrame(u64 clocks)
     m_state.frame_start_clocks = clocks;
     m_state.event_line = 0;
 
-    if (m_state.running && m_cga)
+    if (m_state.running && m_6845)
     {
         LatchFrameTiming();
         m_state.start_address = m_mc6845->GetStartAddress();
@@ -1356,7 +1384,7 @@ void Video::CompleteFrame()
 
     m_state.frame_count++;
 
-    if (m_cga)
+    if (m_6845)
         return;
 
     if (!m_ega)
@@ -1484,12 +1512,6 @@ void Video::SynchronizeVRAMWrite()
 // The canvas is the active area in pixels as the program addresses them, doubled up to dots with native resolution off
 void Video::UpdateGeometry()
 {
-    if (m_state.running && m_cga)
-    {
-        UpdateCGAGeometry();
-        return;
-    }
-
     if (!m_state.running)
     {
         m_render_width = GDOX_FRAME_BUFFER_WIDTH;
@@ -1505,6 +1527,18 @@ void Video::UpdateGeometry()
 
     u64 display_clocks = (u64)m_state.frame_display_dots * GDOX_MACHINE_CLOCK_RATE;
     m_display_clocks = (u32)div_ceil_u64(display_clocks, m_state.frame_dot_clock);
+
+    if (m_cga)
+    {
+        UpdateCGAGeometry();
+        return;
+    }
+
+    if (m_hercules)
+    {
+        UpdateHerculesGeometry();
+        return;
+    }
 
     u8 clocking = m_state.sequencer[k_video_sr_clocking];
     u8 max_scan = m_state.crtc[k_video_cr_max_scan];
@@ -1680,6 +1714,9 @@ u8 Video::GetTraceAdapter() const
 {
     if (m_cga)
         return TRACE_VIDEO_ADAPTER_CGA;
+
+    if (m_hercules)
+        return TRACE_VIDEO_ADAPTER_HERCULES;
 
     if (m_cirrus)
         return TRACE_VIDEO_ADAPTER_CIRRUS;
@@ -1922,12 +1959,12 @@ void Video::TraceFrameStart(u64 clocks)
     if (!m_trace_logger->IsEventEnabled(TRACE_VIDEO, TRACE_VIDEO_MODE))
         return;
 
-    bool text = m_cga ? (m_state.cga_mode & 0x02) == 0 : IsTextMode();
+    bool text = m_hercules ? !IsHerculesGraphics() : (m_cga ? !IsCGAGraphics() : IsTextMode());
     u8 format = 0;
     u8 bpp = 0;
 
-    if (m_cga)
-        format = text ? 0 : 4;
+    if (m_6845)
+        format = text ? 0 : (m_hercules ? 6 : 4);
     else if (!text && IsExtendedMode())
     {
         format = 5;
@@ -1941,14 +1978,15 @@ void Video::TraceFrameStart(u64 clocks)
     }
 
     u32 refresh = m_state.running ? (u32)(100000.0f / GetFrameTime()) : 0;
-    u8 char_width = text && !m_cga ? (u8)GetCharacterClockDots() : 8;
-    u8 char_height = text && !m_cga ? (u8)((m_state.crtc[k_video_cr_max_scan] & 0x1F) + 1) : 0;
-    u8 misc = m_cga ? m_state.cga_mode : m_state.misc;
-    u8 extended = !m_cga && IsExtendedMode() ? (u8)GetExtendedFormat() : 0;
+    u8 char_width = text && !m_6845 ? (u8)GetCharacterClockDots() : (text && m_hercules ? 9 : 8);
+    u32 row_lines = m_6845 ? m_mc6845->GetRowLines() : (m_state.crtc[k_video_cr_max_scan] & 0x1F) + 1;
+    u8 char_height = text && !m_cga ? (u8)row_lines : 0;
+    u8 misc = m_hercules ? m_state.hercules_mode : (m_cga ? m_state.cga_mode : m_state.misc);
+    u8 extended = IsExtendedMode() ? (u8)GetExtendedFormat() : 0;
     u32 signature[6] = { (u32)m_canvas_width | ((u32)m_canvas_height << 16),
         (u32)char_width | ((u32)char_height << 8) | ((u32)format << 16) | ((u32)extended << 24),
         (u32)bpp | ((u32)misc << 8) | ((u32)GetCard() << 16) | ((u32)GetTraceAdapter() << 24),
-        m_cga ? 0 : GetOffsetRegister(), (refresh + 50) / 100, text ? 1U : 0U };
+        m_6845 ? 0 : GetOffsetRegister(), (refresh + 50) / 100, text ? 1U : 0U };
 
     if (memcmp(signature, m_trace.mode, sizeof(signature)) == 0)
         return;
@@ -2140,6 +2178,14 @@ void Video::Serialize(StateSerializer& serializer, int version)
         G_SERIALIZE(serializer, m_state.blt_fed);
         G_SERIALIZE_ARRAY(serializer, m_state.blt_buffer, VIDEO_BLT_BUFFER_SIZE);
     }
+
+    if (m_hercules)
+    {
+        G_SERIALIZE(serializer, m_state.hercules_mode);
+        G_SERIALIZE(serializer, m_state.hercules_config);
+        G_SERIALIZE(serializer, m_state.frame_sync_start);
+        G_SERIALIZE(serializer, m_state.frame_sync_dots);
+    }
 }
 
 u8 Video::ReadConfigCallback(void* device, u8 function, u8 offset)
@@ -2217,6 +2263,8 @@ void Video::SanitizeState()
     m_state.ega_position[1] &= 0x03;
     m_state.cga_mode &= 0x3F;
     m_state.cga_color &= 0x3F;
+    m_state.hercules_mode &= 0xAA;
+    m_state.hercules_config &= 0x03;
 
     if (m_ega)
     {

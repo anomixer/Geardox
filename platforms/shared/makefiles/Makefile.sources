@@ -288,6 +288,7 @@ SOURCES_CXX := \
     $(SRC_DIR)/video/voodoo_trex.cpp \
     $(SRC_DIR)/video/video_blt.cpp \
     $(SRC_DIR)/video/video_cga.cpp \
+    $(SRC_DIR)/video/video_hercules.cpp \
     $(SRC_DIR)/video/mc6845.cpp \
     $(SRC_DIR)/osd/osd_canvas.cpp \
     $(SRC_DIR)/osd/osd_keyboard.cpp \

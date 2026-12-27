@@ -24,6 +24,7 @@
 ParallelPort::ParallelPort()
 {
     m_trace_logger = TraceLogger::GetDisabled();
+    m_video_port = false;
     Reset();
 }
 
@@ -36,38 +37,53 @@ void ParallelPort::SetTraceLogger(TraceLogger* trace_logger)
     m_trace_logger = TraceLogger::Resolve(trace_logger);
 }
 
+void ParallelPort::SetVideoPort(bool enabled)
+{
+    m_video_port = enabled;
+}
+
 void ParallelPort::Reset()
 {
-    m_state.data = 0;
-    m_state.control = 0;
+    memset(&m_state, 0, sizeof(m_state));
 }
 
 bool ParallelPort::Decodes(u16 port) const
 {
-    return port >= k_parallel_port_base && port <= k_parallel_port_base + 2;
+    return (port >= k_parallel_port_bases[0] && port <= k_parallel_port_bases[0] + 2) ||
+        (m_video_port && port >= k_parallel_port_bases[1] && port <= k_parallel_port_bases[1] + 2);
+}
+
+int ParallelPort::GetPort(u16 port)
+{
+    return port >= k_parallel_port_bases[1] ? 1 : 0;
 }
 
 // The data port is a latch. With nothing attached the status lines are pulled up, BUSY inverted to 0,
 // and ACK never pulses, so the IRQ never fires. Control bits 7-6 read 1
 u8 ParallelPort::Read(u16 port) const
 {
-    switch (port - k_parallel_port_base)
+    int index = GetPort(port);
+
+    switch (port - k_parallel_port_bases[index])
     {
         case 0:
-            return m_state.data;
+            return m_state.ports[index].data;
         case 1:
             return k_parallel_port_status_empty;
         default:
-            return (u8)(0xE0 | m_state.control);
+            return (u8)(0xE0 | m_state.ports[index].control);
     }
 }
 
 void ParallelPort::Write(u16 port, u8 value)
 {
-    switch (port - k_parallel_port_base)
+    int index = GetPort(port);
+    ParallelPort_Latches& latches = m_state.ports[index];
+
+    switch (port - k_parallel_port_bases[index])
     {
         case 0:
-            m_state.data = value;
+            latches.data = value;
 
             if (unlikely(m_trace_logger->IsEventEnabled(TRACE_PARALLEL, TRACE_PARALLEL_DATA)))
                 TraceEvent(TRACE_PARALLEL_DATA, port, value, value);
@@ -75,8 +91,8 @@ void ParallelPort::Write(u16 port, u8 value)
             break;
         case 2:
         {
-            u8 previous = m_state.control;
-            m_state.control = value & 0x1F;
+            u8 previous = latches.control;
+            latches.control = value & 0x1F;
 
             if (unlikely(m_trace_logger->IsEnabled(TRACE_PARALLEL)))
                 TraceControl(port, value, previous);
@@ -100,7 +116,7 @@ void ParallelPort::TraceControl(u16 port, u8 value, u8 previous)
 
     if (m_trace_logger->IsEventEnabled(TRACE_PARALLEL, TRACE_PARALLEL_STROBE) && (value & 0x01) != 0 &&
         (previous & 0x01) == 0)
-        TraceEvent(TRACE_PARALLEL_STROBE, port, m_state.data, previous);
+        TraceEvent(TRACE_PARALLEL_STROBE, port, m_state.ports[GetPort(port)].data, previous);
 }
 
 void ParallelPort::TraceEvent(u8 event, u16 port, u8 value, u8 previous)
@@ -108,7 +124,7 @@ void ParallelPort::TraceEvent(u8 event, u16 port, u8 value, u8 previous)
     GDOX_Trace_Entry* entry = m_trace_logger->Begin(TRACE_PARALLEL, event);
     entry->parallel.port = port;
     entry->parallel.value = value;
-    entry->parallel.data = m_state.data;
+    entry->parallel.data = m_state.ports[GetPort(port)].data;
     entry->parallel.previous = previous;
 }
 
@@ -123,11 +139,16 @@ void ParallelPort::LoadState(std::istream& stream, int version)
     UNUSED(version);
     StateSerializer serializer(stream);
     Serialize(serializer);
-    m_state.control &= 0x1F;
+
+    for (int i = 0; i < PARALLEL_PORT_COUNT; i++)
+        m_state.ports[i].control &= 0x1F;
 }
 
 void ParallelPort::Serialize(StateSerializer& serializer)
 {
-    G_SERIALIZE(serializer, m_state.data);
-    G_SERIALIZE(serializer, m_state.control);
+    for (int i = 0; i < (m_video_port ? PARALLEL_PORT_COUNT : 1); i++)
+    {
+        G_SERIALIZE(serializer, m_state.ports[i].data);
+        G_SERIALIZE(serializer, m_state.ports[i].control);
+    }
 }

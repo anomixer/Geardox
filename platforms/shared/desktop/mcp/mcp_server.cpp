@@ -1087,8 +1087,9 @@ json McpServer::BuildToolList()
         empty_schema()));
 
     tools.push_back(make_tool("get_parallel_status", "Get Parallel Status",
-        "Read LPT1 (0378 IRQ 7, nothing attached): data latch, status (7F with nothing attached) and "
-        "control, with the bits decoded.", k_mcp_tool_read, empty_schema()));
+        "Read the printer port at 0378 (IRQ 7, nothing attached): data latch, status (7F with nothing attached) and "
+        "control, with the bits decoded. A Hercules card adds its own at 03BC in video_card_port.", k_mcp_tool_read,
+        empty_schema()));
 
     tools.push_back(make_tool("get_bios_log", "Get BIOS Log",
         "Read what the BIOS wrote to the debug console at port 0402: SeaBIOS's POST messages since power "
