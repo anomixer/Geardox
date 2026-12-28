@@ -40,6 +40,7 @@
 #define VOODOO_RASTER_RING_WORDS 0x100000
 #define VOODOO_RASTER_SPAN_KEYS (4 * 3 * 8)
 #define VOODOO_RASTER_LFB_PIXELS 64
+#define VOODOO_RASTER_NO_CLIP 0x400000
 
 class VoodooRaster
 {
@@ -118,6 +119,12 @@ public:
         s32 x1;
     };
 
+    struct VoodooRaster_Range
+    {
+        u32 first;
+        u32 end;
+    };
+
     struct VoodooRaster_Combine
     {
         bool zero_other;
@@ -163,6 +170,7 @@ public:
     void SetThreaded(bool threaded);
     bool IsThreaded() const;
     void Sync();
+    void SyncPixels(u32 first, u32 count);
     void Reload();
     void ReloadFrame();
     void SetState(const VoodooRaster_Pipeline* p, const VoodooTrex::VoodooTrex_Texture* texture,
@@ -211,6 +219,10 @@ private:
     void EndJob(u32 words);
     void WaitSpace(u32 words);
     void FlushLfb();
+    void SetWriteRanges(const VoodooRaster_Pipeline& p);
+    void MarkRange(const VoodooRaster_Range& range);
+    void MarkPixels(u32 base, s32 x0, s32 y0, s32 x1, s32 y1);
+    VoodooRaster_Range GetRange(u32 base, s32 x0, s32 y0, s32 x1, s32 y1) const;
     u64 GetReadPosition() const;
     void StartWorker();
     void StopWorker();
@@ -281,6 +293,10 @@ private:
     std::atomic<int> m_workers_sleeping;
     std::atomic<bool> m_producer_waiting;
     std::atomic<bool> m_stop;
+    VoodooRaster_Range m_write_ranges[2];
+    u32 m_write_row_pixels;
+    u32 m_write_aux_base;
+    u64 m_page_writes[VOODOO_RASTER_FRAME_PAGES];
     u32 m_lfb_count;
     u32 m_lfb_buffer;
     s32 m_lfb_x;

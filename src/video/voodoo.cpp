@@ -1114,12 +1114,12 @@ float Voodoo::GetFrameTime() const
 
 void Voodoo::RenderFrame(u32* destination)
 {
-    m_raster->Sync();
     int width = GetFrameWidth();
     int height = GetFrameHeight();
     bool blank = (m_state.regs[k_voodoo_fbi_init1] & k_voodoo_init1_blank) != 0;
     u32 base = GetBufferBase(m_state.front_buffer);
     u32 row_pixels = GetRowPixels();
+    m_raster->SyncPixels(base, (u32)(height - 1) * row_pixels + (u32)width);
 
     for (int y = 0; y < height; y++)
     {
@@ -1233,6 +1233,9 @@ void Voodoo::WriteInit(int reg, u32 value, u64 clocks)
                 value &= ~0x00000005U;
             else if (reg == k_voodoo_fbi_init3)
                 value = (value & ~k_voodoo_init3_straps) | k_voodoo_init3_strap_values;
+
+            if (value != old)
+                m_raster->Sync();
 
             regs[reg] = value;
             m_pipeline_dirty = true;

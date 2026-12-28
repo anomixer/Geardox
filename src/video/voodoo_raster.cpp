@@ -151,6 +151,10 @@ VoodooRaster::VoodooRaster()
     m_workers_sleeping = 0;
     m_producer_waiting = false;
     m_stop = false;
+    memset(m_write_ranges, 0, sizeof(m_write_ranges));
+    memset(m_page_writes, 0, sizeof(m_page_writes));
+    m_write_row_pixels = 0;
+    m_write_aux_base = VOODOO_RASTER_NO_BUFFER;
     m_lfb_count = 0;
     m_lfb_buffer = 0;
     m_lfb_x = 0;
@@ -335,6 +339,39 @@ void VoodooRaster::Sync()
 #endif
 }
 
+void VoodooRaster::SyncPixels(u32 first, u32 count)
+{
+#if defined(GDOX_VOODOO_CHECK)
+    UNUSED(first);
+    UNUSED(count);
+    Sync();
+#elif defined(GDOX_ENABLE_VOODOO_THREAD)
+    if (!m_threaded || (count == 0) || (first >= m_frame_buffer_pixels))
+        return;
+
+    FlushLfb();
+
+    u32 page = first >> 11;
+    u32 end = (u32)((MIN((u64)first + count, (u64)m_frame_buffer_pixels) + 0x7FF) >> 11);
+    u64 position = 0;
+
+    for (int i = 0; i < 2; i++)
+    {
+        if ((m_write_ranges[i].first < end) && (page < m_write_ranges[i].end))
+            position = m_write;
+    }
+
+    for (; page < end; page++)
+        position = MAX(position, m_page_writes[page]);
+
+    if (m_write - position < VOODOO_RASTER_RING_WORDS)
+        WaitSpace(VOODOO_RASTER_RING_WORDS - (u32)(m_write - position));
+#else
+    UNUSED(first);
+    UNUSED(count);
+#endif
+}
+
 void VoodooRaster::Reload()
 {
 #if defined(GDOX_ENABLE_VOODOO_THREAD)
@@ -384,6 +421,9 @@ void VoodooRaster::SetState(const VoodooRaster_Pipeline* p, const VoodooTrex::Vo
         Decode(*p, texture);
         return;
     }
+
+    FlushLfb();
+    SetWriteRanges(*p);
 
     bool lookup = IsValidPointer(texture) && texture->dynamic_lookup;
     bool upstream_lookup = IsValidPointer(upstream) && upstream->dynamic_lookup;
@@ -490,6 +530,7 @@ void VoodooRaster::FillRect(u32 base, s32 x0, s32 y0, s32 x1, s32 y1, u16 color)
         job[4] = (u32)y1;
         job[5] = color;
         EndJob(7);
+        MarkPixels(base, x0, y0, x1, y1);
         return;
     }
 #endif
@@ -543,6 +584,14 @@ void VoodooRaster::PipelineLfbPixel(u32 buffer, s32 x, s32 y, u32 color, u32 dep
         job[4] = depth;
         job[5] = visible ? 1 : 0;
         EndJob(7);
+
+        if (visible)
+        {
+            s32 scry = (m_pipeline->fbz_mode & k_voodoo_fbz_y_origin) != 0 ? m_pipeline->y_origin - y : y;
+            MarkPixels(buffer, x, scry, x + 1, scry + 1);
+            MarkPixels(m_write_aux_base, x, scry, x + 1, scry + 1);
+        }
+
         return;
     }
 #endif
@@ -713,6 +762,72 @@ void VoodooRaster::FlushLfb()
     memcpy(job + 5, m_lfb_colors, count * sizeof(u32));
     memcpy(job + 5 + count, m_lfb_depths, count * sizeof(u32));
     EndJob(words);
+    MarkPixels(m_lfb_buffer, m_lfb_x, m_lfb_y, m_lfb_x + (s32)count, m_lfb_y + 1);
+    MarkPixels(m_write_aux_base, m_lfb_x, m_lfb_y, m_lfb_x + (s32)count, m_lfb_y + 1);
+}
+
+VoodooRaster::VoodooRaster_Range VoodooRaster::GetRange(u32 base, s32 x0, s32 y0, s32 x1, s32 y1) const
+{
+    VoodooRaster_Range range = { 0, 0 };
+
+    if ((base == VOODOO_RASTER_NO_BUFFER) || (y1 <= 0) || (x1 <= 0) || (y0 >= y1) || (x0 >= x1))
+        return range;
+
+    u64 first = (u64)base + (u64)MAX(y0, 0) * m_write_row_pixels + (u32)MAX(x0, 0);
+    u64 end = (u64)base + (u64)(y1 - 1) * m_write_row_pixels + (u32)x1;
+
+    if (first >= m_frame_buffer_pixels)
+        return range;
+
+    range.first = (u32)(first >> 11);
+    range.end = (u32)((MIN(end, (u64)m_frame_buffer_pixels) + 0x7FF) >> 11);
+    return range;
+}
+
+void VoodooRaster::MarkRange(const VoodooRaster_Range& range)
+{
+    for (u32 page = range.first; page < range.end; page++)
+        m_page_writes[page] = m_write;
+}
+
+void VoodooRaster::MarkPixels(u32 base, s32 x0, s32 y0, s32 x1, s32 y1)
+{
+    MarkRange(GetRange(base, x0, y0, x1, y1));
+}
+
+void VoodooRaster::SetWriteRanges(const VoodooRaster_Pipeline& p)
+{
+    s32 top = p.clip_top;
+    s32 bottom = p.clip_bottom;
+    s32 right = p.clip_right;
+
+    if ((p.fbz_mode & k_voodoo_fbz_y_origin) != 0)
+    {
+        top = MIN(top, p.y_origin - p.clip_bottom + 1);
+        bottom = MAX(bottom, p.y_origin - p.clip_top + 1);
+    }
+
+    if ((p.fbz_mode & k_voodoo_fbz_clip) == 0)
+    {
+        top = 0;
+        bottom = VOODOO_RASTER_NO_CLIP;
+        right = VOODOO_RASTER_NO_CLIP;
+    }
+
+    m_write_row_pixels = p.row_pixels;
+    m_write_aux_base = p.aux_base;
+    const u32 bases[2] = { p.draw_base, p.aux_base };
+
+    for (int i = 0; i < 2; i++)
+    {
+        VoodooRaster_Range range = GetRange(bases[i], 0, top, right, bottom);
+
+        if ((range.first == m_write_ranges[i].first) && (range.end == m_write_ranges[i].end))
+            continue;
+
+        MarkRange(m_write_ranges[i]);
+        m_write_ranges[i] = range;
+    }
 }
 
 void VoodooRaster::EndJob(u32 words)
@@ -802,6 +917,10 @@ void VoodooRaster::StartWorker()
     m_published.store(0);
     m_read.store(0);
     m_helper_read.store(0);
+    memset(m_write_ranges, 0, sizeof(m_write_ranges));
+    memset(m_page_writes, 0, sizeof(m_page_writes));
+    m_write_row_pixels = 0;
+    m_write_aux_base = VOODOO_RASTER_NO_BUFFER;
     m_stop.store(false);
     m_threaded = true;
 #if defined(__SWITCH__)

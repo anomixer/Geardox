@@ -65,6 +65,7 @@ void Voodoo::WriteExtendedInit(int reg, u32 value, u64 clocks)
             WriteInterruptControl(value, clocks);
             return;
         case k_voodoo_cmd_fifo_base:
+            m_raster->Sync();
             regs[reg] = value & 0x03FF03FF;
             break;
         case k_voodoo_cmd_fifo_bump:
@@ -73,6 +74,9 @@ void Voodoo::WriteExtendedInit(int reg, u32 value, u64 clocks)
         case k_voodoo_cmd_fifo_read:
         case k_voodoo_cmd_fifo_min:
         case k_voodoo_cmd_fifo_max:
+            if (reg == k_voodoo_cmd_fifo_read)
+                m_raster->Sync();
+
             regs[reg] = value & ~0x03U;
             break;
         case k_voodoo_cmd_fifo_depth:
@@ -104,6 +108,9 @@ void Voodoo::WriteExtendedInit(int reg, u32 value, u64 clocks)
                 if (((value ^ regs[reg]) & k_voodoo2_init7_cmd_fifo) != 0)
                     m_raster->Sync();
             }
+
+            if ((reg != k_voodoo_fbi_init7) && (value != regs[reg]))
+                m_raster->Sync();
 
             regs[reg] = value;
             m_pipeline_dirty = true;
