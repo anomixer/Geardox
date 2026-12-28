@@ -34,7 +34,7 @@ public:
     virtual ~MediaFile();
 
     static MediaFile* OpenFile(const char* path, bool writable = false);
-    static MediaFile* OpenNewFile(const char* path);
+    static MediaFile* OpenNewFile(const char* path, bool sparse = false);
     static bool ListDirectory(const char* path, std::vector<std::string>& folders, std::vector<std::string>& files);
     static bool FindPathIgnoringCase(const std::string& directory, const std::string& relative, std::string* found);
     static bool GetFileInfo(const char* path, u64* size, s64* modified);

@@ -282,7 +282,7 @@ bool FatImage::Write(const char* path, u64 size, bool replace)
     if (!MediaFile::CreateTemporary(path, &temporary))
         return false;
 
-    MediaFile* output = MediaFile::OpenNewFile(temporary.c_str());
+    MediaFile* output = MediaFile::OpenNewFile(temporary.c_str(), true);
 
     if (!IsValidPointer(output))
     {

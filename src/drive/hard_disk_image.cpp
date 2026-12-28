@@ -677,7 +677,7 @@ bool HardDiskImage::ReadBlocks(u32 lba, u8* buffer, u32 count)
 
 bool HardDiskImage::WriteImage(const char* path)
 {
-    MediaFile* file = MediaFile::OpenNewFile(path);
+    MediaFile* file = MediaFile::OpenNewFile(path, true);
 
     if (!IsValidPointer(file))
         return false;
@@ -929,7 +929,7 @@ bool HardDiskImage::Create(const char* path, u64 size, bool formatted)
         return image.Write(path, size);
     }
 
-    MediaFile* file = MediaFile::OpenNewFile(path);
+    MediaFile* file = MediaFile::OpenNewFile(path, true);
 
     if (!IsValidPointer(file))
     {
