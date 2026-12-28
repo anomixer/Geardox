@@ -27,6 +27,7 @@
 #include "emu.h"
 #include "emu_dos.h"
 #include "emu_game.h"
+#include "emu_synth.h"
 #include "gui.h"
 #include "gui_colors.h"
 #include "gui_filedialogs.h"
@@ -90,6 +91,26 @@ void gui_dos_remove_ultrasnd(void)
     else
         gui_notify(gui_NotificationError, NULL, "Unable to remove the Gravis UltraSound software",
             emu_dos_get_ultrasnd_path().c_str());
+}
+
+void gui_dos_dialog_import_awe32(const char* path)
+{
+    std::string message;
+
+    if (emu_synth_import_awe32_rom(path, &message))
+        gui_notify(gui_NotificationSuccess, ICON_MD_MUSIC_NOTE, "AWE32 ROM imported",
+            "The Sound Blaster AWE32 uses it after the next reset.");
+    else
+        gui_notify(gui_NotificationError, NULL, "AWE32 ROM not imported", message.c_str());
+}
+
+void gui_dos_remove_awe32(void)
+{
+    if (emu_synth_remove_awe32_rom())
+        gui_notify(gui_NotificationInfo, ICON_MD_MUSIC_NOTE, "AWE32 ROM removed",
+            "The Sound Blaster AWE32 has no ROM after the next reset.");
+    else
+        gui_notify(gui_NotificationError, NULL, "Unable to remove the AWE32 ROM", emu_synth_get_awe32_rom_path());
 }
 
 void gui_dos_dialog_import_glide(const char* path)

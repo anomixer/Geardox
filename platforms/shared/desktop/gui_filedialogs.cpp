@@ -70,6 +70,7 @@ enum FileDialogID
     FileDialog_ImportMSDOS,
     FileDialog_ImportUltraSound,
     FileDialog_ImportUltraSoundFolder,
+    FileDialog_ImportAWE32,
     FileDialog_ImportGlide,
     FileDialog_CreateHardDisk,
     FileDialog_SaveHardDisk,
@@ -467,6 +468,18 @@ void gui_file_dialog_import_ultrasnd_folder(void)
         application_sdl_window, default_path, false);
 }
 
+void gui_file_dialog_import_awe32(void)
+{
+    if (!begin_dialog())
+        return;
+
+    static const SDL_DialogFileFilter filters[] = {
+        { "AWE32 ROMs", "raw;rom;bin" },
+        { "All Files", "*" }
+    };
+    show_open_file_dialog(FileDialog_ImportAWE32, filters, 2);
+}
+
 void gui_file_dialog_import_glide(void)
 {
     if (!begin_dialog())
@@ -624,6 +637,7 @@ static std::string* get_dialog_folder(FileDialogID id)
         case FileDialog_ImportMSDOS:
         case FileDialog_ImportUltraSound:
         case FileDialog_ImportUltraSoundFolder:
+        case FileDialog_ImportAWE32:
         case FileDialog_ImportGlide:
             return &config_file_dialogs.floppies;
         case FileDialog_NewFloppyFolder:
@@ -868,6 +882,9 @@ static void process_dialog_result(FileDialogID id, const char* path, const std::
         case FileDialog_ImportUltraSound:
         case FileDialog_ImportUltraSoundFolder:
             gui_dos_dialog_import_ultrasnd(path);
+            break;
+        case FileDialog_ImportAWE32:
+            gui_dos_dialog_import_awe32(path);
             break;
         case FileDialog_ImportGlide:
             gui_dos_dialog_import_glide(path);

@@ -452,21 +452,19 @@ void Audio::WriteChip(int chip, u8 port, u8 value)
 
 void Audio::SetWavetableROM(const char* path)
 {
-    if ((m_emu8000->GetROMCRC() != 0) && (m_wavetable_rom_path != path))
-        m_emu8000->LoadROM(NULL, 0);
-
     m_wavetable_rom_path = path;
     LoadWavetableROM();
 }
 
 void Audio::LoadWavetableROM()
 {
-    std::vector<u8> data;
-
-    if (!IsWavetableROMMissing() || !MediaFile::ReadFile(m_wavetable_rom_path.c_str(), EMU8000_ROM_SIZE, &data))
+    if (!m_wavetable)
         return;
 
-    if (!m_emu8000->LoadROM(&data[0], (u32)data.size()))
+    std::vector<u8> data;
+    MediaFile::ReadFile(m_wavetable_rom_path.c_str(), EMU8000_ROM_SIZE, &data);
+
+    if (!m_emu8000->LoadROM(data.data(), (u32)data.size()) && !data.empty())
         Log("Invalid AWE32 ROM: %s", m_wavetable_rom_path.c_str());
 }
 

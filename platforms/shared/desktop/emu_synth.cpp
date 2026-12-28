@@ -42,6 +42,7 @@ static char emu_synth_playing[GDOX_MIDI_ENGINE_COUNT][MIDI_SYNTH_NAME_SIZE + 64]
 
 static int get_wanted_mt32(void);
 static bool open_mt32(void);
+static bool read_awe32_rom(const char* path, std::vector<u8>* data);
 static void init_awe32(void);
 static void update_awe32(void);
 static void add_folder(std::vector<std::string>& folders, const char* base, const char* component);
@@ -259,6 +260,46 @@ const char* emu_synth_get_soundfont_status(void)
     return emu_synth_soundfont_status;
 }
 
+const char* emu_synth_get_awe32_rom_path(void)
+{
+    return awe32_rom_path.c_str();
+}
+
+Emu_AWE32_ROM emu_synth_check_awe32_rom(void)
+{
+    std::vector<u8> data;
+
+    if (!MediaFile::Exists(awe32_rom_path.c_str()) || MediaFile::IsDirectory(awe32_rom_path.c_str()))
+        return Emu_AWE32_ROM_None;
+
+    return read_awe32_rom(awe32_rom_path.c_str(), &data) ? Emu_AWE32_ROM_Installed : Emu_AWE32_ROM_Invalid;
+}
+
+bool emu_synth_import_awe32_rom(const char* path, std::string* message)
+{
+    std::vector<u8> data;
+    message->clear();
+
+    if (!read_awe32_rom(path, &data))
+    {
+        *message = path_filename(path) + " isn't a valid 1 MB AWE32 ROM";
+        return false;
+    }
+
+    MediaFile::MakeDirectories(path_directory(awe32_rom_path).c_str());
+
+    if (MediaFile::WriteFileAtomic(awe32_rom_path.c_str(), data.data(), data.size()))
+        return true;
+
+    *message = "Unable to write " + awe32_rom_path;
+    return false;
+}
+
+bool emu_synth_remove_awe32_rom(void)
+{
+    return MediaFile::RemoveFile(awe32_rom_path.c_str());
+}
+
 MidiSynth* emu_synth_get_midi_synth(void)
 {
     GeardoxCore* core = emu_get_core();
@@ -306,6 +347,11 @@ static bool open_mt32(void)
     emu_synth_host.UseFallback(GDOX_MIDI_ENGINE_MT32);
     update_mt32_status();
     return false;
+}
+
+static bool read_awe32_rom(const char* path, std::vector<u8>* data)
+{
+    return MediaFile::ReadFile(path, EMU8000_ROM_SIZE, data) && (EMU8000::FindROM(data->data(), (u32)data->size()) >= 0);
 }
 
 static void init_awe32(void)

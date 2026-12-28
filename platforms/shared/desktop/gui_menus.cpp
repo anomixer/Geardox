@@ -157,6 +157,7 @@ static void menu_audio_synth_mt32_model(void);
 static void menu_audio_synth_gm(void);
 static void draw_synth_location_tooltip(int engine, int option, const char* custom, const char* about);
 static void menu_audio_ultrasnd(void);
+static void menu_audio_awe32(void);
 static void menu_video_glide(void);
 static const char* get_builtin_label(int engine);
 static int find_midi_port(const char* port);
@@ -2949,6 +2950,7 @@ static void menu_audio(void)
         menu_audio_midi();
         menu_audio_synths();
         menu_audio_ultrasnd();
+        menu_audio_awe32();
         ImGui::Separator();
 
         if (ImGui::BeginMenu("Buffer Size", config_audio.enable))
@@ -3626,6 +3628,50 @@ static void menu_audio_ultrasnd(void)
     }
     else
         ImGui::TextColored(ultrasnd_missing_color, "No software imported");
+
+    ImGui::EndMenu();
+}
+
+static void menu_audio_awe32(void)
+{
+    static Emu_AWE32_ROM rom = Emu_AWE32_ROM_None;
+
+    if (!ImGui::BeginMenu("AWE32"))
+        return;
+
+    if (ImGui::IsWindowAppearing())
+        rom = emu_synth_check_awe32_rom();
+
+    if (ImGui::MenuItem("Import ROM..."))
+        gui_file_dialog_import_awe32();
+
+    if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+    {
+        ImGui::BeginTooltip();
+        ImGui::Text("The 1 MB instrument ROM of your AWE32.");
+        ImGui::Text("The file can have any name.");
+        ImGui::Text("The card uses it after the next reset.");
+        ImGui::EndTooltip();
+    }
+
+    if (ImGui::MenuItem("Remove ROM", NULL, false, rom != Emu_AWE32_ROM_None))
+        gui_dos_remove_awe32();
+
+    if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+        ImGui::SetTooltip("Deletes %s", emu_synth_get_awe32_rom_path());
+
+    ImGui::Separator();
+
+    if (rom == Emu_AWE32_ROM_None)
+        ImGui::TextColored(ultrasnd_missing_color, "No ROM imported");
+    else
+    {
+        bool valid = rom == Emu_AWE32_ROM_Installed;
+        ImGui::TextColored(valid ? ultrasnd_imported_color : ultrasnd_missing_color, valid ? "ROM imported" : "Invalid ROM");
+
+        if (ImGui::IsItemHovered())
+            ImGui::SetTooltip("%s", emu_synth_get_awe32_rom_path());
+    }
 
     ImGui::EndMenu();
 }

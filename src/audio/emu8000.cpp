@@ -89,15 +89,9 @@ static u32 replace_half(u32 previous, bool high, u16 value)
     return high ? (previous & 0x0000FFFF) | ((u32)value << 16) : (previous & 0xFFFF0000) | value;
 }
 
-static bool is_valid_rom(const u16* words)
+static u16 get_rom_word(const u8* data, int index)
 {
-    u16 sum = 0;
-
-    for (int i = 0; i < EMU8000_ROM_WORDS; i++)
-        sum += words[i];
-
-    return (words[2] == k_emu8000_rom_id[0]) && (words[3] == k_emu8000_rom_id[1]) && (sum == words[4]) &&
-        ((u16)(words[4] + words[5]) == 0);
+    return index < EMU8000_ROM_WORDS ? read_u16_le(data + (index * 2)) : 0xFFFF;
 }
 
 static u32 get_rate(u16 value)
@@ -141,26 +135,43 @@ void EMU8000::AllocateMemory()
     m_rom = new u16[EMU8000_ROM_WORDS]();
 }
 
+int EMU8000::FindROM(const u8* data, u32 size)
+{
+    for (int stale = 0; (stale < 2) && (size == EMU8000_ROM_SIZE); stale++)
+    {
+        u16 checksum = get_rom_word(data, stale + 4);
+        u16 sum = 0;
+
+        for (int i = 0; i < EMU8000_ROM_WORDS; i++)
+            sum += get_rom_word(data, stale + i);
+
+        if ((get_rom_word(data, stale + 2) == k_emu8000_rom_id[0]) &&
+            (get_rom_word(data, stale + 3) == k_emu8000_rom_id[1]) && (sum == checksum) &&
+            ((u16)(checksum + get_rom_word(data, stale + 5)) == 0))
+            return stale;
+    }
+
+    return -1;
+}
+
 bool EMU8000::LoadROM(const u8* data, u32 size)
 {
     static const u8 k_fill[2] = { 0xFF, 0xFF };
+    int stale = FindROM(data, size);
     AllocateMemory();
-    m_rom_crc = 0;
 
-    for (u32 stale = 0; (stale < 2) && (size == EMU8000_ROM_SIZE); stale++)
+    if (stale < 0)
     {
-        for (u32 i = 0; i < EMU8000_ROM_WORDS; i++)
-            m_rom[i] = (i + stale) < EMU8000_ROM_WORDS ? read_u16_le(data + ((i + stale) * 2)) : 0xFFFF;
-
-        if (is_valid_rom(m_rom))
-        {
-            m_rom_crc = CalculateCRC32(CalculateCRC32(0, data + (stale * 2), size - (stale * 2)), k_fill, stale * 2);
-            return true;
-        }
+        m_rom_crc = 0;
+        memset(m_rom, 0, EMU8000_ROM_SIZE);
+        return false;
     }
 
-    memset(m_rom, 0, EMU8000_ROM_SIZE);
-    return false;
+    for (int i = 0; i < EMU8000_ROM_WORDS; i++)
+        m_rom[i] = get_rom_word(data, stale + i);
+
+    m_rom_crc = CalculateCRC32(CalculateCRC32(0, data + (stale * 2), size - (stale * 2)), k_fill, stale * 2);
+    return true;
 }
 
 void EMU8000::Reset()

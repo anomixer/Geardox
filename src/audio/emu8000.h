@@ -140,6 +140,7 @@ public:
     EMU8000();
     ~EMU8000();
     bool LoadROM(const u8* data, u32 size);
+    static int FindROM(const u8* data, u32 size);
     u32 GetROMCRC() const;
     void SetEnabled(bool enabled);
     void Reset();

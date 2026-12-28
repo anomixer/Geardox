@@ -30,6 +30,13 @@
     #define EXTERN extern
 #endif
 
+enum Emu_AWE32_ROM
+{
+    Emu_AWE32_ROM_None = 0,
+    Emu_AWE32_ROM_Invalid,
+    Emu_AWE32_ROM_Installed
+};
+
 EXTERN void emu_synth_init(void);
 EXTERN void emu_synth_update_game(void);
 EXTERN MidiSynth* emu_synth_get_midi_synth(void);
@@ -47,6 +54,10 @@ EXTERN const char* emu_synth_get_mt32_folder(void);
 EXTERN const char* emu_synth_get_mt32_status(void);
 EXTERN const char* emu_synth_get_soundfont(void);
 EXTERN const char* emu_synth_get_soundfont_status(void);
+EXTERN const char* emu_synth_get_awe32_rom_path(void);
+EXTERN Emu_AWE32_ROM emu_synth_check_awe32_rom(void);
+EXTERN bool emu_synth_import_awe32_rom(const char* path, std::string* message);
+EXTERN bool emu_synth_remove_awe32_rom(void);
 
 #undef EMU_SYNTH_IMPORT
 #undef EXTERN
