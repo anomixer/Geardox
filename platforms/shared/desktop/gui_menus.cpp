@@ -1751,12 +1751,12 @@ static bool menu_machine_network(void)
     static const char* const k_cards[GDOX_NETWORK_CARD_COUNT] = { "None", "NE2000 (ISA)" };
     static const int k_card_values[GDOX_NETWORK_CARD_COUNT] = { GDOX_NETWORK_CARD_NONE, GDOX_NETWORK_CARD_NE2000 };
     static const int k_bases[4] = { 0x300, 0x320, 0x340, 0x360 };
-    static const char* const k_base_labels[4] = { "300h", "320h, shares 330h with the MPU-401", "340h",
-        "360h, shares 376h with IDE and 378h with LPT1" };
+    static const char* const k_base_labels[4] = { "300h", "320h, may share 330h with the MPU-401", "340h",
+        "360h, shares 376h with IDE and 378h with the parallel port" };
     static const int k_irqs[8] = { 10, 11, 3, 4, 5, 9, 12, 15 };
     static const char* const k_irq_labels[8] = { "IRQ 10", "IRQ 11", "IRQ 3, shared with COM2", "IRQ 4, shared with COM1",
-        "IRQ 5, shared with the sound card", "IRQ 9, shared with video and the MPU-401", "IRQ 12, shared with the PS/2 mouse",
-        "IRQ 15, shared with IDE" };
+        "IRQ 5, may be shared with the sound card", "IRQ 9, may be shared with video or the MPU-401",
+        "IRQ 12, may be shared with the PS/2 mouse", "IRQ 15, shared with IDE" };
 
     const config_Machine* base = emu_game_get_base_machine();
     bool changed = false;

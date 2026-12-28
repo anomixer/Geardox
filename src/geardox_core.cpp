@@ -3100,8 +3100,11 @@ void GeardoxCore::ResolveMachineConfig()
     if (config.network_card != GDOX_NETWORK_CARD_NONE)
     {
         const char* port = ((config.network_base == 0x320) && config.mpu) ? "330h with the MPU-401" :
-            (config.network_base == 0x360) ? "376h with IDE and 378h with LPT1" : NULL;
+            (config.network_base == 0x360) ? "376h with IDE and 378h with the parallel port" : NULL;
         const char* line = NULL;
+        int family = k_video_cards[config.video_card].family;
+        bool video = (family != GDOX_VIDEO_FAMILY_CGA) && (family != GDOX_VIDEO_FAMILY_HERCULES);
+        bool mpu = config.mpu && !k_sound_cards[config.sound_card].mpu;
 
         if ((config.network_irq == config.sound_irq) && has_sound_blaster_dsp(config))
             line = "the sound card";
@@ -3112,7 +3115,7 @@ void GeardoxCore::ResolveMachineConfig()
         else if (config.network_irq == 4)
             line = "COM1";
         else if (config.network_irq == 9)
-            line = config.mpu ? "video and the MPU-401" : "video";
+            line = video ? (mpu ? "video and the MPU-401" : "video") : (mpu ? "the MPU-401" : NULL);
         else if ((config.network_irq == 12) && (config.mouse == GDOX_MOUSE_PS2))
             line = "the PS/2 mouse";
         else if (config.network_irq == 15)
