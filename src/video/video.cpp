@@ -38,6 +38,8 @@ Video::Video()
     InitPointer(m_memory);
     InitPointer(m_frame_buffer);
     InitPointer(m_voodoo);
+    InitPointer(m_voodoo_second);
+    InitPointer(m_voodoo_output);
     m_voodoo_enabled = false;
     m_voodoo_threaded = false;
     m_voodoo_shown = false;
@@ -165,6 +167,7 @@ Video::~Video()
 {
     SafeDelete(m_mc6845);
     SafeDelete(m_voodoo);
+    SafeDelete(m_voodoo_second);
 }
 
 void Video::SetTraceLogger(TraceLogger* trace_logger)
@@ -189,12 +192,24 @@ void Video::Init(PIC* pic, Scheduler* scheduler, Memory* memory)
     if (IsValidPointer(m_voodoo))
         m_voodoo->Init(this, scheduler, memory, pic);
 
+    if (IsValidPointer(m_voodoo_second))
+        m_voodoo_second->Init(this, scheduler, memory, pic);
+
     Reset();
 }
 
-void Video::SetVoodoo(int model)
+void Video::SetVoodoo(int card)
 {
-    m_voodoo_enabled = model != GDOX_VOODOO_NONE;
+    int model = get_voodoo_model(card);
+    m_voodoo_enabled = card != GDOX_VOODOO_NONE;
+
+    if (IsValidPointer(m_voodoo_second) && (card != GDOX_VOODOO_2_SLI))
+    {
+        m_voodoo->SetPeer(NULL, 0);
+        m_voodoo_second->SetEnabled(false);
+        m_voodoo_output = m_voodoo;
+        SafeDelete(m_voodoo_second);
+    }
 
     if (IsValidPointer(m_voodoo) && (m_voodoo->GetModel() != model))
     {
@@ -210,10 +225,25 @@ void Video::SetVoodoo(int model)
         m_voodoo = new Voodoo(model);
         m_voodoo->SetTraceLogger(m_trace_logger);
         m_voodoo->Init(this, m_scheduler, m_memory, m_pic);
-        m_voodoo->SetThreaded(m_voodoo_threaded);
+        m_voodoo_output = m_voodoo;
     }
 
+    if ((card == GDOX_VOODOO_2_SLI) && !IsValidPointer(m_voodoo_second))
+    {
+        m_voodoo_second = new Voodoo(model);
+        m_voodoo_second->Init(this, m_scheduler, m_memory, m_pic);
+        m_voodoo->SetPeer(m_voodoo_second, 0);
+        m_voodoo_second->SetPeer(m_voodoo, 1);
+    }
+
+    m_voodoo->SetThreaded(m_voodoo_threaded);
     m_voodoo->SetEnabled(true);
+
+    if (IsValidPointer(m_voodoo_second))
+    {
+        m_voodoo_second->SetThreaded(m_voodoo_threaded);
+        m_voodoo_second->SetEnabled(true);
+    }
 }
 
 void Video::SetVoodooThreaded(bool threaded)
@@ -222,6 +252,9 @@ void Video::SetVoodooThreaded(bool threaded)
 
     if (IsValidPointer(m_voodoo))
         m_voodoo->SetThreaded(threaded);
+
+    if (IsValidPointer(m_voodoo_second))
+        m_voodoo_second->SetThreaded(threaded);
 }
 
 // A card change takes effect at the next reset
@@ -287,6 +320,9 @@ void Video::Reset()
 
     if (m_voodoo_enabled)
         m_voodoo->Reset();
+
+    if (IsValidPointer(m_voodoo_second))
+        m_voodoo_second->Reset();
 
     StartFrame(m_scheduler->GetClocks());
 }
@@ -1460,24 +1496,36 @@ void Video::ScheduleEvent()
     if (m_voodoo_enabled)
         clocks = MIN(clocks, m_voodoo->GetEventClocks());
 
+    if (IsValidPointer(m_voodoo_second))
+        clocks = MIN(clocks, m_voodoo_second->GetEventClocks());
+
     m_scheduler->Schedule(SCHEDULER_EVENT_VIDEO, clocks);
 }
 
 void Video::UpdateVoodooOutput()
 {
-    m_voodoo_shown = m_voodoo_enabled && m_voodoo->IsDisplayed();
+    m_voodoo_output = m_voodoo;
+
+    if (IsValidPointer(m_voodoo_second) &&
+        (m_voodoo->IsPaired() ? m_voodoo_second->IsPairLeader() : !m_voodoo->IsDisplayed() && m_voodoo_second->IsDisplayed()))
+        m_voodoo_output = m_voodoo_second;
+
+    m_voodoo_shown = m_voodoo_enabled && m_voodoo_output->IsDisplayed();
     m_render = m_render_requested && !m_voodoo_shown;
 }
 
-void Video::CompleteVoodooFrame()
+void Video::CompleteVoodooFrame(Voodoo* voodoo)
 {
-    m_frame_width = m_voodoo->GetFrameWidth();
-    m_frame_height = m_voodoo->GetFrameHeight();
+    if (voodoo != m_voodoo_output)
+        return;
+
+    m_frame_width = voodoo->GetFrameWidth();
+    m_frame_height = voodoo->GetFrameHeight();
     m_display_width = m_frame_width;
     m_display_height = m_frame_height;
 
     if (m_render_requested && IsValidPointer(m_frame_buffer))
-        m_voodoo->RenderFrame((u32*)m_frame_buffer);
+        voodoo->RenderFrame((u32*)m_frame_buffer);
 
     m_frame_ready = true;
 }
@@ -2090,6 +2138,9 @@ void Video::SaveState(std::ostream& stream)
 
     if (m_voodoo_enabled)
         m_voodoo->SaveState(stream);
+
+    if (IsValidPointer(m_voodoo_second))
+        m_voodoo_second->SaveState(stream);
 }
 
 void Video::LoadState(std::istream& stream, int version)
@@ -2100,6 +2151,12 @@ void Video::LoadState(std::istream& stream, int version)
 
     if (m_voodoo_enabled)
         m_voodoo->LoadState(stream);
+
+    if (IsValidPointer(m_voodoo_second))
+    {
+        m_voodoo_second->LoadState(stream);
+        m_voodoo->RestorePair();
+    }
 
     SanitizeState();
 }

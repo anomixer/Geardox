@@ -169,6 +169,8 @@ public:
         u32* counters, u8* dirty_pages);
     void SetThreaded(bool threaded);
     bool IsThreaded() const;
+    void SetHelperAllowed(bool allowed, int worker);
+    void SetInterleave(bool enabled, u32 parity);
     void Sync();
     void SyncPixels(u32 first, u32 count);
     void Reload();
@@ -238,6 +240,8 @@ private:
         Span_Function specialised);
 #endif
     bool OwnsLine(s32 y) const;
+    bool IsBoardLine(s32 y) const;
+    s32 GetBoardRow(s32 y) const;
     u16* GetRow(u32 base, u32 row_pixels, s32 y, s32& x0, s32& x1);
     void MarkDirty(const u16* start, s32 count);
     static u32 ClampColor(u32 iter);
@@ -277,6 +281,10 @@ private:
     bool m_threaded;
     u32 m_line_mask;
     u32 m_line_owner;
+    u32 m_interleave;
+    u32 m_interleave_parity;
+    bool m_helper_allowed;
+    int m_worker_index;
     VoodooRaster_Pipeline m_job_pipeline;
     VoodooTrex::VoodooTrex_Texture m_job_texture;
     VoodooTrex::VoodooTrex_Texture m_job_upstream;

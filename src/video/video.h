@@ -161,14 +161,15 @@ public:
     void Init(PIC* pic, Scheduler* scheduler, Memory* memory);
     void SetTraceLogger(TraceLogger* trace_logger);
     void SetCard(int card);
-    void SetVoodoo(int model);
+    void SetVoodoo(int card);
     void SetVoodooThreaded(bool threaded);
     bool HasVoodoo() const;
     bool IsVoodooShown() const;
-    Voodoo* GetVoodoo();
+    Voodoo* GetVoodoo(int board = 0);
+    int GetVoodooCount() const;
     void ScheduleEvent();
     void UpdateVoodooOutput();
-    void CompleteVoodooFrame();
+    void CompleteVoodooFrame(Voodoo* voodoo);
     void Reset();
     bool Decodes(u16 port) const;
     u8 Read(u16 port, u64 clocks);
@@ -479,6 +480,8 @@ private:
     Memory* m_memory;
     u8* m_frame_buffer;
     Voodoo* m_voodoo;
+    Voodoo* m_voodoo_second;
+    Voodoo* m_voodoo_output;
     bool m_voodoo_enabled;
     bool m_voodoo_threaded;
     bool m_voodoo_shown;

@@ -85,7 +85,7 @@ static bool cdrom_loaded = false;
 static GameDisk_Found current_found;
 static std::vector<std::pair<std::string, std::string> > game_keys;
 static const char k_empty_overrides[] = "[geardox]\nversion = 1\n";
-static const char* const k_voodoos[GDOX_VOODOO_COUNT] = { "off", "on", "voodoo2" };
+static const char* const k_voodoos[GDOX_VOODOO_COUNT] = { "off", "on", "voodoo2", "voodoo2_sli" };
 static const char* const k_game_keys[][2] = {
     { "machine", "model" }, { "machine", "cpu_mhz" }, { "machine", "turbo" }, { "machine", "ram_mb" },
     { "machine", "fpu" }, { "machine", "floppy_a_type" }, { "machine", "floppy_b_type" },

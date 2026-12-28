@@ -677,8 +677,15 @@ enum GDOX_Voodoo_Model
     GDOX_VOODOO_NONE = 0,
     GDOX_VOODOO_1,
     GDOX_VOODOO_2,
-    GDOX_VOODOO_COUNT
+    GDOX_VOODOO_2_SLI,
+    GDOX_VOODOO_COUNT,
+    GDOX_VOODOO_MODEL_COUNT = GDOX_VOODOO_2_SLI
 };
+
+inline int get_voodoo_model(int card)
+{
+    return card == GDOX_VOODOO_2_SLI ? (int)GDOX_VOODOO_2 : card;
+}
 
 enum GDOX_Network_Card
 {

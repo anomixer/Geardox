@@ -90,7 +90,7 @@ static const GuiColor& midi_playing_color = green;
 static const GuiColor& midi_stopped_color = red;
 static const GuiColor& ultrasnd_imported_color = green;
 static const GuiColor& ultrasnd_missing_color = red;
-static const char* const k_voodoo_cards[GDOX_VOODOO_COUNT] = { "No 3D Card", "3dfx Voodoo Graphics", "3dfx Voodoo2" };
+static const char* const k_voodoo_cards[GDOX_VOODOO_COUNT] = { "No 3D Card", "3dfx Voodoo Graphics", "3dfx Voodoo2", "3dfx Voodoo2 SLI" };
 static const GuiColor& rewind_recording_color = green;
 static const GuiColor& rewind_stopped_color = red;
 static const GuiColor& video_recording_color = red;
@@ -1723,8 +1723,9 @@ static bool menu_machine_video(void)
     else if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
     {
         ImGui::BeginTooltip();
-        ImGui::Text("A second PCI card for 3D games.");
+        ImGui::Text("One or two extra PCI cards for 3D games.");
         ImGui::Text("Voodoo Graphics: 4 MB. Voodoo2: 12 MB and faster.");
+        ImGui::Text("Voodoo2 SLI: two cards, for 800x600 and 1024x768.");
         ImGui::Text("Some games only know the Voodoo Graphics.");
         ImGui::Text("Pentium machines only. Reset to apply.");
 
@@ -3694,7 +3695,7 @@ static void menu_video_glide(void)
         ImGui::EndTooltip();
     }
 
-    for (int i = GDOX_VOODOO_1; i < GDOX_VOODOO_COUNT; i++)
+    for (int i = GDOX_VOODOO_1; i < GDOX_VOODOO_MODEL_COUNT; i++)
     {
         const char* name = emu_dos_get_glide_name(i);
         bool imported = name[0] != 0;

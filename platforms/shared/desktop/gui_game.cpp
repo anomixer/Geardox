@@ -166,7 +166,7 @@ static void menu_boot(bool enabled)
     {
         const GDOX_Machine_Profile& profile = k_machine_profiles[emu_get_core()->GetPendingMachineConfig().model];
         bool pci = (profile.features & GDOX_MACHINE_FEATURE_PCI) != 0;
-        int card = emu_game_get_machine()->voodoo == GDOX_VOODOO_2 ? GDOX_VOODOO_2 : GDOX_VOODOO_1;
+        int card = get_voodoo_model(emu_game_get_machine()->voodoo) == GDOX_VOODOO_2 ? GDOX_VOODOO_2 : GDOX_VOODOO_1;
         bool driver = !disk->VoodooProgramNeedsDriver() || (emu_dos_get_glide_name(card)[0] != 0) ||
             !disk->GetDescriptor().Get("machine", "glide_driver_file").empty();
         std::string name = program_name(info.voodoo_exe);

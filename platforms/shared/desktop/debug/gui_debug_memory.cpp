@@ -187,6 +187,8 @@ static const MemorySourceInfo k_memory_sources[] =
         "The F segment, read-only shadow RAM once SeaBIOS locks it at the end of POST" },
     { GDOX_DEBUG_REGION_VOODOO, MEMORY_GROUP_CPU_WINDOW, false,
         "The 3dfx Voodoo's 16 MB PCI window: registers, linear frame buffer and the write-only texture port" },
+    { GDOX_DEBUG_REGION_VOODOO_SECOND, MEMORY_GROUP_CPU_WINDOW, false,
+        "The second Voodoo2's 16 MB PCI window, with two cards in SLI" },
     { GDOX_DEBUG_REGION_LINEAR_VRAM, MEMORY_GROUP_CPU_WINDOW, false,
         "The Cirrus card's video memory at the linear aperture SR07 selects" }
 };

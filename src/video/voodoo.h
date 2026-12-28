@@ -153,6 +153,10 @@ public:
     void SetThreaded(bool threaded);
     bool IsThreaded() const;
     void SyncRender() const;
+    void SetPeer(Voodoo* peer, int board);
+    void RestorePair();
+    bool IsPaired() const;
+    bool IsPairLeader() const;
     void Reset();
     void Synchronize(u64 clocks);
     void HandleEvent(u64 clocks);
@@ -207,6 +211,24 @@ public:
 
 private:
     u64 GetAccessClocks();
+    void AcceptWrite32(u32 offset, u32 value);
+    void AcceptWrite16(u32 offset, u16 value);
+    void WritePair(u32 offset, u32 value, bool wide);
+    void WaitPair(u64 clocks);
+    bool IsSnooping() const;
+    u32 GetLineParity() const;
+    const Voodoo_Video& GetBeam() const;
+    void UpdatePair(bool synchronize);
+    void SynchronizePair(u64 clocks);
+    void RunPair(u64 clocks);
+    bool SwapPair(u64 clocks);
+    void RetracePair(u64 clocks);
+    bool IsSwapDue() const;
+    void CompletePending(u64 clocks);
+    bool CanReachSwap() const;
+    u64 GetWaitClocks(u64 clocks) const;
+    s64 CountBoardPixels(int count) const;
+    bool HasGuardLines() const;
     void Push(u32 address, u32 data, u64 clocks);
     void RunQueue(u64 clocks);
     void RunEntry(u32 address, u32 data);
@@ -223,6 +245,8 @@ private:
     void WaitIdle(u64 clocks, u32 limit = 0);
     bool IsTriple() const;
     void StartFlip();
+    void CompleteFlip(u64 clocks);
+    void CompleteSwap(u64 clocks);
     void WriteExtendedInit(int reg, u32 value, u64 clocks);
     bool IsImmediateRegister(int reg) const;
     u32 ReadSiliconProcess() const;
@@ -268,6 +292,7 @@ private:
     void ResumeQueue(u64 clocks);
     void Retrace(u64 clocks);
     u32 ReadLFB(u32 offset);
+    u32 ReadPixels(s32 x, s32 y);
     void WriteLFB(u32 offset, u32 value, u32 mask);
     void WriteClut(u32 value);
     void WriteDac(u32 value);
@@ -296,6 +321,14 @@ private:
     Memory* m_memory;
     PIC* m_pic;
     TraceLogger* m_trace_logger;
+    Voodoo* m_peer;
+    int m_board;
+    bool m_snooped;
+    bool m_interleaved;
+    bool m_paired;
+    bool m_linked;
+    bool m_restoring;
+    u8 m_flipped_buffers;
     VoodooDac* m_dac;
     VoodooTrex* m_trex[VOODOO2_TREX_UNITS];
     VoodooRaster* m_raster;

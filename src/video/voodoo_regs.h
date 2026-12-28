@@ -236,7 +236,9 @@ static const u32 k_voodoo_init3_no_texture = 0x00000040;
 static const u32 k_voodoo2_init5_double_x = 0x00100000;
 static const u32 k_voodoo2_init5_double_y = 0x00200000;
 static const u32 k_voodoo2_init1_24bpp = 0x00400000;
+static const u32 k_voodoo2_init1_interleave = 0x00800000;
 static const u32 k_voodoo2_init5_straps = 0x000041FF;
+static const u32 k_voodoo2_init5_sli_strap = 0x00004000;
 static const u32 k_voodoo2_init5_strap_values = 0x00000020;
 static const u32 k_voodoo2_init7_straps = 0x000000FF;
 static const u32 k_voodoo2_init7_strap_values = 0x000000A0;
@@ -301,6 +303,8 @@ static const u32 k_voodoo_enable_dac_read = 0x00000004;
 static const u32 k_voodoo2_enable_read_only = 0x000FF000;
 static const u32 k_voodoo2_enable_revision = 0x00014000;
 static const u32 k_voodoo2_enable_interrupts = 0x00100000;
+static const u32 k_voodoo2_enable_odd_lines = 0x00000800;
+static const u32 k_voodoo2_enable_snoop = 0x00800000;
 
 INLINE s32 voodoo_float_to_s32(u32 data, int fraction_bits)
 {

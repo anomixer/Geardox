@@ -37,7 +37,12 @@ INLINE void Video::HandleEvent(u64 clocks)
     Synchronize(clocks);
 
     if (m_voodoo_enabled)
+    {
         m_voodoo->HandleEvent(clocks);
+
+        if (IsValidPointer(m_voodoo_second))
+            m_voodoo_second->HandleEvent(clocks);
+    }
 
     ScheduleEvent();
 }
@@ -94,9 +99,14 @@ INLINE bool Video::IsVoodooShown() const
     return m_voodoo_shown;
 }
 
-INLINE Voodoo* Video::GetVoodoo()
+INLINE Voodoo* Video::GetVoodoo(int board)
 {
-    return m_voodoo;
+    return board == 0 ? m_voodoo : m_voodoo_second;
+}
+
+INLINE int Video::GetVoodooCount() const
+{
+    return !m_voodoo_enabled ? 0 : IsValidPointer(m_voodoo_second) ? 2 : 1;
 }
 
 INLINE int Video::GetFrameWidth() const
@@ -133,7 +143,7 @@ INLINE u32 Video::GetCGABorderColor() const
 INLINE float Video::GetFrameTime() const
 {
     if (m_voodoo_shown)
-        return m_voodoo->GetFrameTime();
+        return m_voodoo_output->GetFrameTime();
 
     if (!m_state.running)
         return 1000.0f / GDOX_VIDEO_FRAME_RATE;

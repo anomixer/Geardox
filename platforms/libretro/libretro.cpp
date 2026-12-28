@@ -111,6 +111,8 @@ static const size_t k_state_device_capacity = VIDEO_VRAM_SIZE + ULTRASOUND_DRAM_
     VOODOO_TREX_MEMORY_SIZE + VOODOO_QUEUE_SIZE * sizeof(Voodoo::Voodoo_Entry) + NE2000_RAM_SIZE + 512 * 1024;
 static const size_t k_state_voodoo2_capacity = VOODOO2_FB_SIZE + VOODOO2_TEXTURE_SIZE - VOODOO_FB_SIZE -
     VOODOO_TREX_MEMORY_SIZE + 64 * 1024;
+static const size_t k_state_voodoo_sli_capacity = k_state_voodoo2_capacity + VOODOO2_FB_SIZE + VOODOO2_TEXTURE_SIZE +
+    VOODOO_QUEUE_SIZE * sizeof(Voodoo::Voodoo_Entry) + 64 * 1024;
 static const size_t k_state_awe32_capacity = EMU8000_DRAM_SIZE + sizeof(EMU8000::EMU8000_State);
 static size_t savestate_capacity = 0;
 static GDOX_Machine_Settings machine_settings;
@@ -939,9 +941,10 @@ static bool state_error(const char* message)
     return false;
 }
 
-static size_t get_state_capacity(bool voodoo2, bool awe32)
+static size_t get_state_capacity(int voodoo, bool awe32)
 {
-    return k_state_device_capacity + (voodoo2 ? k_state_voodoo2_capacity : 0) + (awe32 ? k_state_awe32_capacity : 0);
+    return k_state_device_capacity + (voodoo == GDOX_VOODOO_2_SLI ? k_state_voodoo_sli_capacity :
+        voodoo == GDOX_VOODOO_2 ? k_state_voodoo2_capacity : 0) + (awe32 ? k_state_awe32_capacity : 0);
 }
 
 static bool state_size_error(const u8* buffer, size_t size)
@@ -963,7 +966,7 @@ static bool state_size_error(const u8* buffer, size_t size)
         header.version > GDOX_SAVESTATE_VERSION)
         return state_error(invalid);
 
-    bool voodoo2 = core->GetMachineConfig().voodoo == GDOX_VOODOO_2;
+    int voodoo = core->GetMachineConfig().voodoo;
     bool awe32 = core->GetAudio()->HasWavetable();
 
     for (int i = 0; i < GDOX_MACHINE_RAM_SIZE_COUNT; i++)
@@ -971,19 +974,27 @@ static bool state_size_error(const u8* buffer, size_t size)
         int mb = k_machine_ram_sizes_mb[i];
         size_t ram = (size_t)mb * 1024 * 1024;
 
-        if (size == ram + get_state_capacity(!voodoo2, !awe32) + overhead)
-            return state_error("This state was saved with another 3dfx Voodoo and Sound Card. Check both and reopen the "
-                "content.");
+        for (int card = GDOX_VOODOO_1; card < GDOX_VOODOO_COUNT; card++)
+        {
+            if (card == MAX(voodoo, (int)GDOX_VOODOO_1))
+                continue;
 
-        if (size == ram + get_state_capacity(!voodoo2, awe32) + overhead)
-            return state_error(voodoo2 ? "This state was saved without the 3dfx Voodoo2. Check 3dfx Voodoo and reopen the "
-                "content." : "This state needs the 3dfx Voodoo2. Check 3dfx Voodoo and reopen the content.");
+            if (size == ram + get_state_capacity(card, !awe32) + overhead)
+                return state_error("This state was saved with another 3dfx Voodoo and Sound Card. Check both and reopen the "
+                    "content.");
 
-        if (size == ram + get_state_capacity(voodoo2, !awe32) + overhead)
+            if (size == ram + get_state_capacity(card, awe32) + overhead)
+                return state_error(card == GDOX_VOODOO_2_SLI ? "This state needs the 3dfx Voodoo2 SLI. Check 3dfx Voodoo and "
+                    "reopen the content." : card == GDOX_VOODOO_2 ? "This state needs the 3dfx Voodoo2. Check 3dfx Voodoo and "
+                    "reopen the content." : "This state was saved without the 3dfx Voodoo2. Check 3dfx Voodoo and reopen the "
+                    "content.");
+        }
+
+        if (size == ram + get_state_capacity(voodoo, !awe32) + overhead)
             return state_error(awe32 ? "This state was saved without the Sound Blaster AWE32. Check Sound Card and reopen "
                 "the content." : "This state needs the Sound Blaster AWE32. Check Sound Card and reopen the content.");
 
-        if (size == ram + get_state_capacity(voodoo2, awe32) + overhead)
+        if (size == ram + get_state_capacity(voodoo, awe32) + overhead)
             return state_error(format_string("This state needs %d MB of RAM. Check Main RAM and reopen the content.",
                 mb).c_str());
     }
@@ -1209,7 +1220,7 @@ static bool load_content(const char* path)
 
     core->LockRAMSize(true);
     savestate_capacity = core->GetMemory()->GetMainRAMSize() + get_state_capacity(
-        core->GetMachineConfig().voodoo == GDOX_VOODOO_2, core->GetAudio()->HasWavetable());
+        core->GetMachineConfig().voodoo, core->GetAudio()->HasWavetable());
     log_cb(RETRO_LOG_INFO, "Save state size: %zu bytes\n", retro_serialize_size());
     disk_sync();
 
@@ -3043,6 +3054,7 @@ static void check_variables(void)
 
     if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
         machine_settings.voodoo = strcmp(var.value, "voodoo2") == 0 ? GDOX_VOODOO_2 :
+            strcmp(var.value, "voodoo2_sli") == 0 ? GDOX_VOODOO_2_SLI :
             strcmp(var.value, "enabled") == 0 ? GDOX_VOODOO_1 : GDOX_VOODOO_NONE;
 
     var.key = "geardox_prefetch";
@@ -4338,7 +4350,7 @@ static void game_message(const GameDisk_Message& message)
         case GAME_DISK_MESSAGE_VOODOO_DRIVER:
             snprintf(text, sizeof(text), "%s%s%s: put its package or GLIDE2X.OVL in <system>/geardox/%s",
                 message.title.c_str(), message.detail.empty() ? "" : ", ", message.detail.c_str(),
-                game_disk.GetMachine().voodoo == GDOX_VOODOO_2 ? k_import_glide2.folder : k_import_glide.folder);
+                get_voodoo_model(game_disk.GetMachine().voodoo) == GDOX_VOODOO_2 ? k_import_glide2.folder : k_import_glide.folder);
             show_message(text, 3, RETRO_LOG_WARN);
             break;
         default:

@@ -3233,6 +3233,9 @@ void GeardoxCore::ApplyMachineConfig()
         bool voodoo = m_machine_config.voodoo != 0;
         m_pci_bus->RegisterDevice(k_pci_device_voodoo, voodoo ? m_video->GetVoodoo() : NULL,
             voodoo ? &Voodoo::ReadConfigCallback : NULL, voodoo ? &Voodoo::WriteConfigCallback : NULL);
+        bool second = m_video->GetVoodooCount() > 1;
+        m_pci_bus->RegisterDevice(k_pci_device_voodoo_second, second ? m_video->GetVoodoo(1) : NULL,
+            second ? &Voodoo::ReadConfigCallback : NULL, second ? &Voodoo::WriteConfigCallback : NULL);
         bool i440fx = (k_machine_profiles[m_machine_config.model].features & GDOX_MACHINE_FEATURE_440FX) != 0;
         m_i82437fx->SetModel(i440fx);
         m_piix->SetModel(i440fx);
@@ -3505,15 +3508,16 @@ void GeardoxCore::InitMemoryMap()
         GDOX_DEBUG_REGION_READABLE | GDOX_DEBUG_REGION_WRITABLE))
         Error("Unable to register CMOS RAM");
 
-    if (m_video->HasVoodoo())
+    for (int i = 0; i < m_video->GetVoodooCount(); i++)
     {
-        Voodoo* voodoo = m_video->GetVoodoo();
+        Voodoo* voodoo = m_video->GetVoodoo(i);
+        int region = i == 0 ? GDOX_DEBUG_REGION_VOODOO : GDOX_DEBUG_REGION_VOODOO_SECOND;
 
-        if (!m_memory->RegisterHandlerRegion(GDOX_DEBUG_REGION_VOODOO, "3dfx Voodoo", k_voodoo_window_size, 0,
+        if (!m_memory->RegisterHandlerRegion(region, i == 0 ? "3dfx Voodoo" : "Second 3dfx Voodoo2", k_voodoo_window_size, 0,
             GDOX_DEBUG_REGION_READABLE | GDOX_DEBUG_REGION_WRITABLE | GDOX_DEBUG_REGION_MMIO, voodoo,
             Voodoo::ReadCallback, Voodoo::WriteCallback, Voodoo::PeekCallback) ||
-            !m_memory->SetRegionWideHandlers(GDOX_DEBUG_REGION_VOODOO, Voodoo::Write16Callback, Voodoo::Write32Callback) ||
-            !m_memory->SetRegionWideReadHandlers(GDOX_DEBUG_REGION_VOODOO, Voodoo::Read16Callback, Voodoo::Read32Callback))
+            !m_memory->SetRegionWideHandlers(region, Voodoo::Write16Callback, Voodoo::Write32Callback) ||
+            !m_memory->SetRegionWideReadHandlers(region, Voodoo::Read16Callback, Voodoo::Read32Callback))
             Error("Unable to register the Voodoo window");
 
         voodoo->UpdateWindow();

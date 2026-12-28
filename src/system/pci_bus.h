@@ -86,5 +86,6 @@ static const int k_pci_device_host_bridge = 0;
 static const int k_pci_device_piix = 7;
 static const int k_pci_device_slot = 8;
 static const int k_pci_device_voodoo = 9;
+static const int k_pci_device_voodoo_second = 10;
 
 #endif /* PCI_BUS_H */

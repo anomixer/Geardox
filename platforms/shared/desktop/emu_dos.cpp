@@ -32,7 +32,7 @@ static bool msdos_checked = false;
 static std::string ultrasnd_name;
 static int ultrasnd_patches = 0;
 static bool ultrasnd_checked = false;
-static std::string glide_names[GDOX_VOODOO_COUNT];
+static std::string glide_names[GDOX_VOODOO_MODEL_COUNT];
 static bool glide_checked = false;
 
 std::string emu_dos_get_msdos_path(void)
@@ -172,7 +172,7 @@ const char* emu_dos_get_glide_name(int model)
     {
         glide_checked = true;
 
-        for (int i = GDOX_VOODOO_1; i < GDOX_VOODOO_COUNT; i++)
+        for (int i = GDOX_VOODOO_1; i < GDOX_VOODOO_MODEL_COUNT; i++)
         {
             std::string data;
             glide_names[i].clear();
@@ -189,7 +189,7 @@ bool emu_dos_import_glide(const char* path, std::string* message)
     message->clear();
     MediaFile::MakeDirectories(config_system_path);
 
-    for (int i = GDOX_VOODOO_1; i < GDOX_VOODOO_COUNT; i++)
+    for (int i = GDOX_VOODOO_1; i < GDOX_VOODOO_MODEL_COUNT; i++)
     {
         GlideImport import;
 

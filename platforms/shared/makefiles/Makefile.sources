@@ -284,6 +284,7 @@ SOURCES_CXX := \
     $(SRC_DIR)/video/video_render.cpp \
     $(SRC_DIR)/video/voodoo.cpp \
     $(SRC_DIR)/video/voodoo_blitter.cpp \
+    $(SRC_DIR)/video/voodoo_pair.cpp \
     $(SRC_DIR)/video/voodoo_command.cpp \
     $(SRC_DIR)/video/voodoo_dac.cpp \
     $(SRC_DIR)/video/voodoo_raster.cpp \

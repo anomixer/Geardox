@@ -65,6 +65,6 @@ private:
     bool m_other;
 };
 
-static const char* const k_glide_import_files[GDOX_VOODOO_COUNT] = { "", "GLIDE2X.OVL", "VOODOO2.OVL" };
+static const char* const k_glide_import_files[GDOX_VOODOO_MODEL_COUNT] = { "", "GLIDE2X.OVL", "VOODOO2.OVL" };
 
 #endif /* GLIDE_IMPORT_H */

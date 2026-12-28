@@ -1079,15 +1079,16 @@ bool GameDisk::UseVoodooExe(FatImage* image, const GDOX_Machine_Config& machine)
     const GDOX_Game_Info& info = m_descriptor.GetInfo();
     bool chosen = GetProgram() == GDOX_GAME_PROGRAM_VOODOO;
     bool offered = IsVoodooOffered();
+    int model = get_voodoo_model(machine.voodoo);
     std::string path;
     std::string data;
     bool readable = offered && program_path(info.folder, info.voodoo_exe, &path);
     m_voodoo_program = offered && (!readable || image->GetFile(path.c_str(), &data));
-    m_voodoo_driver = readable && m_voodoo_program && GlideImport::ImportsOverlay(data) && !has_game_overlay(image, path, machine.voodoo);
+    m_voodoo_driver = readable && m_voodoo_program && GlideImport::ImportsOverlay(data) && !has_game_overlay(image, path, model);
     m_voodoo_note.title.clear();
     m_voodoo_note.detail.clear();
-    const char* needs = machine.voodoo == GDOX_VOODOO_2 ? " needs the 3dfx Voodoo2 driver" : " needs the 3dfx Voodoo driver";
-    bool voodoo = chosen && m_voodoo_program && machine.voodoo && (!m_voodoo_driver || LoadGlide(machine.voodoo));
+    const char* needs = model == GDOX_VOODOO_2 ? " needs the 3dfx Voodoo2 driver" : " needs the 3dfx Voodoo driver";
+    bool voodoo = chosen && m_voodoo_program && machine.voodoo && (!m_voodoo_driver || LoadGlide(model));
 
     if (chosen && !voodoo)
     {
@@ -1100,8 +1101,8 @@ bool GameDisk::UseVoodooExe(FatImage* image, const GDOX_Machine_Config& machine)
         m_voodoo_note.detail = info.exe.empty() ? "The DOS prompt runs instead" : program_name(info.exe) + " runs instead";
     }
     else if (machine.voodoo && !voodoo && program_path(info.folder, info.exe, &path) &&
-        image->GetFile(path.c_str(), &data) && GlideImport::ImportsOverlay(data) && !has_game_overlay(image, path, machine.voodoo) &&
-        !LoadGlide(machine.voodoo))
+        image->GetFile(path.c_str(), &data) && GlideImport::ImportsOverlay(data) && !has_game_overlay(image, path, model) &&
+        !LoadGlide(model))
     {
         m_voodoo_note.kind = GAME_DISK_MESSAGE_VOODOO_DRIVER;
         m_voodoo_note.title = program_name(info.exe) + needs;
@@ -2096,10 +2097,11 @@ bool GameDisk::BuildTree(const GDOX_Machine_Config& machine, FatImage* image, st
 
     if (machine.voodoo)
     {
-        image->LeaveOutMatching(k_dos_glide_overlay, machine.voodoo == GDOX_VOODOO_2 ? GlideImport::IsUnusableOnVoodoo2 :
+        int model = get_voodoo_model(machine.voodoo);
+        image->LeaveOutMatching(k_dos_glide_overlay, model == GDOX_VOODOO_2 ? GlideImport::IsUnusableOnVoodoo2 :
             GlideImport::IsUnusableOnVoodoo1);
 
-        if (LoadGlide(machine.voodoo) && !image->HasFile(k_dos_glide_overlay) &&
+        if (LoadGlide(model) && !image->HasFile(k_dos_glide_overlay) &&
             !image->AddMemoryFile(k_dos_glide_overlay, m_glide, attributes))
             return Fail("Unable to add %s to the game's disk", m_glide_name.c_str());
     }

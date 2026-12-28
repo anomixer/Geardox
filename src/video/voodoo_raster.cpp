@@ -118,6 +118,16 @@ INLINE bool VoodooRaster::OwnsLine(s32 y) const
     return ((u32)y & m_line_mask) == m_line_owner;
 }
 
+INLINE bool VoodooRaster::IsBoardLine(s32 y) const
+{
+    return ((u32)y & m_interleave) == m_interleave_parity;
+}
+
+INLINE s32 VoodooRaster::GetBoardRow(s32 y) const
+{
+    return y >> m_interleave;
+}
+
 VoodooRaster::VoodooRaster()
 {
     InitPointer(m_frame_buffer);
@@ -135,6 +145,10 @@ VoodooRaster::VoodooRaster()
     m_threaded = false;
     m_line_mask = 0;
     m_line_owner = 0;
+    m_interleave = 0;
+    m_interleave_parity = 0;
+    m_helper_allowed = true;
+    m_worker_index = 0;
     m_job_textured = false;
     memset(&m_job_pipeline, 0, sizeof(m_job_pipeline));
     memset(&m_job_texture, 0, sizeof(m_job_texture));
@@ -319,6 +333,42 @@ void VoodooRaster::SetThreaded(bool threaded)
 bool VoodooRaster::IsThreaded() const
 {
     return m_threaded;
+}
+
+void VoodooRaster::SetHelperAllowed(bool allowed, int worker)
+{
+#if defined(GDOX_VOODOO_CHECK)
+    if (IsValidPointer(m_shadow))
+        m_shadow->SetHelperAllowed(allowed, worker);
+#endif
+    if ((allowed == m_helper_allowed) && (worker == m_worker_index))
+        return;
+
+    m_helper_allowed = allowed;
+    m_worker_index = worker;
+
+    if (m_threaded)
+    {
+        SetThreaded(false);
+        SetThreaded(true);
+    }
+}
+
+void VoodooRaster::SetInterleave(bool enabled, u32 parity)
+{
+    u32 interleave = enabled ? 1 : 0;
+    u32 interleave_parity = enabled ? parity : 0;
+
+    if ((interleave == m_interleave) && (interleave_parity == m_interleave_parity))
+        return;
+
+    Sync();
+    m_interleave = interleave;
+    m_interleave_parity = interleave_parity;
+#if defined(GDOX_VOODOO_CHECK)
+    if (IsValidPointer(m_shadow))
+        m_shadow->SetInterleave(enabled, parity);
+#endif
 }
 
 void VoodooRaster::Sync()
@@ -539,6 +589,9 @@ void VoodooRaster::FillRect(u32 base, s32 x0, s32 y0, s32 x1, s32 y1, u16 color)
 
 void VoodooRaster::WriteLfbPixel(u32 buffer, s32 x, s32 y, u32 color, u32 depth, u32 present)
 {
+    if (!IsBoardLine(y))
+        return;
+
 #if defined(GDOX_VOODOO_CHECK)
     if (IsValidPointer(m_shadow))
         m_shadow->WriteLfbPixel(buffer, x, y, color, depth, present);
@@ -588,8 +641,9 @@ void VoodooRaster::PipelineLfbPixel(u32 buffer, s32 x, s32 y, u32 color, u32 dep
         if (visible)
         {
             s32 scry = (m_pipeline->fbz_mode & k_voodoo_fbz_y_origin) != 0 ? m_pipeline->y_origin - y : y;
-            MarkPixels(buffer, x, scry, x + 1, scry + 1);
-            MarkPixels(m_write_aux_base, x, scry, x + 1, scry + 1);
+            s32 row = GetBoardRow(scry);
+            MarkPixels(buffer, x, row, x + 1, row + 1);
+            MarkPixels(m_write_aux_base, x, row, x + 1, row + 1);
         }
 
         return;
@@ -762,8 +816,9 @@ void VoodooRaster::FlushLfb()
     memcpy(job + 5, m_lfb_colors, count * sizeof(u32));
     memcpy(job + 5 + count, m_lfb_depths, count * sizeof(u32));
     EndJob(words);
-    MarkPixels(m_lfb_buffer, m_lfb_x, m_lfb_y, m_lfb_x + (s32)count, m_lfb_y + 1);
-    MarkPixels(m_write_aux_base, m_lfb_x, m_lfb_y, m_lfb_x + (s32)count, m_lfb_y + 1);
+    s32 row = GetBoardRow(m_lfb_y);
+    MarkPixels(m_lfb_buffer, m_lfb_x, row, m_lfb_x + (s32)count, row + 1);
+    MarkPixels(m_write_aux_base, m_lfb_x, row, m_lfb_x + (s32)count, row + 1);
 }
 
 VoodooRaster::VoodooRaster_Range VoodooRaster::GetRange(u32 base, s32 x0, s32 y0, s32 x1, s32 y1) const
@@ -814,6 +869,8 @@ void VoodooRaster::SetWriteRanges(const VoodooRaster_Pipeline& p)
         right = VOODOO_RASTER_NO_CLIP;
     }
 
+    top = GetBoardRow(top);
+    bottom = GetBoardRow(bottom - 1) + 1;
     m_write_row_pixels = p.row_pixels;
     m_write_aux_base = p.aux_base;
     const u32 bases[2] = { p.draw_base, p.aux_base };
@@ -927,10 +984,10 @@ void VoodooRaster::StartWorker()
     m_host_core = (int)svcGetCurrentProcessorNumber();
 #endif
 
-    if (voodoo_raster_helper_available())
+    if (m_helper_allowed && voodoo_raster_helper_available())
         StartHelper();
 
-    m_worker = std::thread(&VoodooRaster::WorkerThread, this, this, &m_read, 0);
+    m_worker = std::thread(&VoodooRaster::WorkerThread, this, this, &m_read, m_worker_index);
 
     if (IsValidPointer(m_helper))
         m_helper_worker = std::thread(&VoodooRaster::WorkerThread, this, m_helper, &m_helper_read, 1);
@@ -1757,7 +1814,7 @@ void VoodooRaster::DrawSpan(const VoodooRaster_Pipeline& p, const VoodooTrex::Vo
     s32 x1 = span.x1;
     s32 scry = (fbz_mode & k_voodoo_fbz_y_origin) != 0 ? p.y_origin - y : y;
 
-    if (!OwnsLine(scry))
+    if (!OwnsLine(scry) || !IsBoardLine(scry))
         return;
 
     m_counters[k_voodoo_counter_pixels_in] += (u32)(x1 - x0);
@@ -1771,7 +1828,8 @@ void VoodooRaster::DrawSpan(const VoodooRaster_Pipeline& p, const VoodooTrex::Vo
         x1 = MIN(x1, p.clip_right);
     }
 
-    u16* dest = GetRow(p.draw_base, p.row_pixels, scry, x0, x1);
+    s32 row = GetBoardRow(scry);
+    u16* dest = GetRow(p.draw_base, p.row_pixels, row, x0, x1);
 
     if (!IsValidPointer(dest) || (x0 >= x1))
         return;
@@ -1782,7 +1840,7 @@ void VoodooRaster::DrawSpan(const VoodooRaster_Pipeline& p, const VoodooTrex::Vo
     {
         s32 ax0 = x0;
         s32 ax1 = x1;
-        depth = GetRow(p.aux_base, p.row_pixels, scry, ax0, ax1);
+        depth = GetRow(p.aux_base, p.row_pixels, row, ax0, ax1);
 
         if (IsValidPointer(depth) && (ax1 < x1))
             x1 = ax1;
@@ -2080,14 +2138,16 @@ void VoodooRaster::RunFastFill(const VoodooRaster_Pipeline& p)
     {
         s32 scry = (fbz_mode & k_voodoo_fbz_y_origin) != 0 ? p.y_origin - y : y;
 
-        if (!OwnsLine(scry))
+        if (!OwnsLine(scry) || !IsBoardLine(scry))
             continue;
+
+        s32 row = GetBoardRow(scry);
 
         if ((fbz_mode & k_voodoo_fbz_rgb_write) != 0)
         {
             s32 x0 = p.clip_left;
             s32 x1 = p.clip_right;
-            u16* dest = GetRow(p.draw_base, p.row_pixels, scry, x0, x1);
+            u16* dest = GetRow(p.draw_base, p.row_pixels, row, x0, x1);
 
             if (IsValidPointer(dest) && (x0 < x1))
             {
@@ -2108,7 +2168,7 @@ void VoodooRaster::RunFastFill(const VoodooRaster_Pipeline& p)
         {
             s32 x0 = p.clip_left;
             s32 x1 = p.clip_right;
-            u16* depth = GetRow(p.aux_base, p.row_pixels, scry, x0, x1);
+            u16* depth = GetRow(p.aux_base, p.row_pixels, row, x0, x1);
 
             if (IsValidPointer(depth) && (x0 < x1))
             {
@@ -2145,12 +2205,13 @@ void VoodooRaster::RunFillRect(const VoodooRaster_Pipeline& p, u32 base, s32 x0,
 void VoodooRaster::RunLfbPixel(const VoodooRaster_Pipeline& p, u32 buffer, s32 x, s32 y, u32 color, u32 depth,
     u32 present)
 {
-    if (!OwnsLine(y))
+    if (!OwnsLine(y) || !IsBoardLine(y))
         return;
 
+    s32 row = GetBoardRow(y);
     s32 x0 = x;
     s32 x1 = x + 1;
-    u16* dest = GetRow(buffer, p.row_pixels, y, x0, x1);
+    u16* dest = GetRow(buffer, p.row_pixels, row, x0, x1);
 
     if (!IsValidPointer(dest) || (x0 >= x1))
         return;
@@ -2163,7 +2224,7 @@ void VoodooRaster::RunLfbPixel(const VoodooRaster_Pipeline& p, u32 buffer, s32 x
 
     x0 = x;
     x1 = x + 1;
-    u16* aux = GetRow(p.aux_base, p.row_pixels, y, x0, x1);
+    u16* aux = GetRow(p.aux_base, p.row_pixels, row, x0, x1);
 
     if (IsValidPointer(aux) && (x0 < x1))
     {
@@ -2191,7 +2252,7 @@ void VoodooRaster::RunPipelineLfbPixel(const VoodooRaster_Pipeline& p, u32 buffe
     u32 fbz_mode = p.fbz_mode;
     s32 scry = (fbz_mode & k_voodoo_fbz_y_origin) != 0 ? p.y_origin - y : y;
 
-    if (!OwnsLine(scry))
+    if (!OwnsLine(scry) || !IsBoardLine(scry))
         return;
 
     m_counters[k_voodoo_counter_pixels_in]++;
@@ -2199,16 +2260,17 @@ void VoodooRaster::RunPipelineLfbPixel(const VoodooRaster_Pipeline& p, u32 buffe
     if (!visible)
         return;
 
+    s32 row = GetBoardRow(scry);
     s32 x0 = x;
     s32 x1 = x + 1;
-    u16* dest = GetRow(buffer, p.row_pixels, scry, x0, x1);
+    u16* dest = GetRow(buffer, p.row_pixels, row, x0, x1);
 
     if (!IsValidPointer(dest) || (x0 >= x1))
         return;
 
     x0 = x;
     x1 = x + 1;
-    u16* aux = GetRow(p.aux_base, p.row_pixels, scry, x0, x1);
+    u16* aux = GetRow(p.aux_base, p.row_pixels, row, x0, x1);
     u16 dummy = 0;
     u16* depth_pixel = IsValidPointer(aux) && (x0 < x1) ? &aux[x] : &dummy;
     u32 depth_value = depth & 0xFFFF;

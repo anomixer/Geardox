@@ -195,7 +195,7 @@ private:
     bool m_msdos_loaded;
     GusImport_Software m_ultrasnd;
     bool m_ultrasnd_loaded;
-    std::string m_glide_paths[GDOX_VOODOO_COUNT];
+    std::string m_glide_paths[GDOX_VOODOO_MODEL_COUNT];
     std::string m_glide;
     std::string m_glide_name;
     int m_glide_model;

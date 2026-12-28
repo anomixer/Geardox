@@ -37,6 +37,32 @@ INLINE bool Voodoo::IsDisplayed() const
     return m_enabled && ((m_state.regs[k_voodoo_fbi_init0] & k_voodoo_init0_vga_pass) != 0) && m_video_timing.running;
 }
 
+INLINE bool Voodoo::IsPaired() const
+{
+    return m_paired;
+}
+
+INLINE bool Voodoo::IsPairLeader() const
+{
+    return m_paired && m_snooped;
+}
+
+INLINE bool Voodoo::IsSnooping() const
+{
+    return ((m_state.init_enable & k_voodoo2_enable_snoop) != 0) &&
+        ((m_state.init_enable >> 24) == (m_peer->m_state.pci_base >> 24));
+}
+
+INLINE const Voodoo::Voodoo_Video& Voodoo::GetBeam() const
+{
+    return m_linked && !IsPairLeader() ? m_peer->m_video_timing : m_video_timing;
+}
+
+INLINE u32 Voodoo::GetLineParity() const
+{
+    return (m_state.init_enable & k_voodoo2_enable_odd_lines) != 0 ? 1 : 0;
+}
+
 INLINE const Voodoo::Voodoo_Video* Voodoo::GetVideo() const
 {
     return &m_video_timing;

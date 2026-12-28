@@ -678,13 +678,14 @@ struct retro_core_option_v2_definition option_defs_us[] = {
         "geardox_voodoo",
         "3dfx Voodoo (Close and Reopen)",
         NULL,
-        "A 3dfx Voodoo Graphics with 4 MB or a Voodoo2 with 12 MB as a second PCI card, on the Pentiums only, for games with 3dfx support. Some games only know the Voodoo Graphics. Games that load GLIDE2X.OVL need it from the card's own 3dfx DOS driver: put its package, or the GLIDE2X.OVL file, in <system>/geardox/3dfx for the Voodoo Graphics or <system>/geardox/3dfx_voodoo2 for the Voodoo2.",
+        "A 3dfx Voodoo Graphics with 4 MB, a Voodoo2 with 12 MB or two Voodoo2 cards in SLI as extra PCI cards, on the Pentiums only, for games with 3dfx support. SLI can be faster at 800x600, and allows 1024x768 with a depth buffer. Some games only know the Voodoo Graphics. Games that load GLIDE2X.OVL need it from the card's own 3dfx DOS driver: put its package, or the GLIDE2X.OVL file, in <system>/geardox/3dfx for the Voodoo Graphics or <system>/geardox/3dfx_voodoo2 for the Voodoo2.",
         NULL,
         "system",
         {
             { "disabled", "Off" },
             { "enabled",  "Voodoo Graphics" },
             { "voodoo2",  "Voodoo2" },
+            { "voodoo2_sli", "Voodoo2 SLI" },
             { NULL, NULL },
         },
         "disabled"
@@ -1136,7 +1137,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
         "geardox_voodoo_thread",
         "3dfx Voodoo Render Thread",
         NULL,
-        "Draw the 3dfx Voodoo's pixels on other host threads, two on hosts with four cores or more. The picture is the same either way; turn it off only to diagnose a problem.",
+        "Draw the 3dfx Voodoo's pixels on other host threads, two on hosts with four cores or more. Voodoo2 SLI uses one for each card. The picture is the same either way; turn it off only to diagnose a problem.",
         NULL,
         "system",
         {

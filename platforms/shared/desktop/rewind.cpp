@@ -54,7 +54,7 @@ struct Rewind_Snapshot
 #endif
 };
 
-#define REWIND_DIRTY_REGIONS 6
+#define REWIND_DIRTY_REGIONS 9
 
 struct Rewind_Dirty_Region
 {
@@ -239,46 +239,47 @@ void rewind_push(bool frame_completed)
         audio->GetUltraSound()->SetDirtyTracking(false);
 
     Video* video = emu_get_core()->GetVideo();
-    Voodoo* voodoo = video->GetVoodoo();
-    memset(&dirty_regions[2], 0, sizeof(dirty_regions[2]) * 3);
+    memset(&dirty_regions[2], 0, sizeof(dirty_regions[2]) * 6);
 
-    if (video->HasVoodoo())
+    for (int board = 0; board < video->GetVoodooCount(); board++)
     {
+        Voodoo* voodoo = video->GetVoodoo(board);
+        Rewind_Dirty_Region* regions = &dirty_regions[2 + board * 3];
         voodoo->SetDirtyTracking(true);
-        dirty_regions[2].data = (const u8*)voodoo->GetFrameBuffer();
-        dirty_regions[2].size = voodoo->GetFrameBufferSize();
-        dirty_regions[2].pages = voodoo->GetDirtyPages();
-        dirty_regions[2].mask = 0xFF;
-        dirty_regions[2].page_count = voodoo->GetFrameBufferSize() >> 12;
-        dirty_regions[2].page_shift = 12;
-        dirty_regions[2].name = "Voodoo frame buffer";
+        regions[0].data = (const u8*)voodoo->GetFrameBuffer();
+        regions[0].size = voodoo->GetFrameBufferSize();
+        regions[0].pages = voodoo->GetDirtyPages();
+        regions[0].mask = 0xFF;
+        regions[0].page_count = voodoo->GetFrameBufferSize() >> 12;
+        regions[0].page_shift = 12;
+        regions[0].name = "Voodoo frame buffer";
 
         for (int i = 0; i < voodoo->GetTrexCount(); i++)
         {
             VoodooTrex* trex = voodoo->GetTrex(i);
-            dirty_regions[3 + i].data = trex->GetMemory();
-            dirty_regions[3 + i].size = trex->GetMemorySize();
-            dirty_regions[3 + i].pages = trex->GetDirtyPages();
-            dirty_regions[3 + i].mask = 0xFF;
-            dirty_regions[3 + i].page_count = trex->GetMemorySize() >> 12;
-            dirty_regions[3 + i].page_shift = 12;
-            dirty_regions[3 + i].name = "Voodoo texture memory";
+            regions[1 + i].data = trex->GetMemory();
+            regions[1 + i].size = trex->GetMemorySize();
+            regions[1 + i].pages = trex->GetDirtyPages();
+            regions[1 + i].mask = 0xFF;
+            regions[1 + i].page_count = trex->GetMemorySize() >> 12;
+            regions[1 + i].page_shift = 12;
+            regions[1 + i].name = "Voodoo texture memory";
         }
     }
 
     EMU8000* wavetable = audio->GetWavetable();
     wavetable->SetDirtyTracking(audio->HasWavetable());
-    memset(&dirty_regions[5], 0, sizeof(dirty_regions[5]));
+    memset(&dirty_regions[8], 0, sizeof(dirty_regions[8]));
 
     if (audio->HasWavetable())
     {
-        dirty_regions[5].data = (const u8*)wavetable->GetDRAM();
-        dirty_regions[5].size = EMU8000_DRAM_SIZE;
-        dirty_regions[5].pages = wavetable->GetDirtyPages();
-        dirty_regions[5].mask = 0xFF;
-        dirty_regions[5].page_count = EMU8000_PAGES;
-        dirty_regions[5].page_shift = EMU8000_PAGE_SHIFT;
-        dirty_regions[5].name = "AWE32 DRAM";
+        dirty_regions[8].data = (const u8*)wavetable->GetDRAM();
+        dirty_regions[8].size = EMU8000_DRAM_SIZE;
+        dirty_regions[8].pages = wavetable->GetDirtyPages();
+        dirty_regions[8].mask = 0xFF;
+        dirty_regions[8].page_count = EMU8000_PAGES;
+        dirty_regions[8].page_shift = EMU8000_PAGE_SHIFT;
+        dirty_regions[8].name = "AWE32 DRAM";
     }
 
     GDOX_Runtime_Info runtime;
@@ -400,11 +401,11 @@ bool rewind_pop(double seconds)
 
     Video* video = emu_get_core()->GetVideo();
 
-    if (ok && (count > 0) && video->HasVoodoo())
+    for (int board = 0; ok && (count > 0) && (board < video->GetVoodooCount()); board++)
     {
-        for (int i = 0; i < video->GetVoodoo()->GetTrexCount(); i++)
+        for (int i = 0; i < video->GetVoodoo(board)->GetTrexCount(); i++)
         {
-            VoodooTrex* trex = video->GetVoodoo()->GetTrex(i);
+            VoodooTrex* trex = video->GetVoodoo(board)->GetTrex(i);
             memset(trex->GetDirtyPages(), 1, trex->GetMemorySize() >> 12);
         }
     }
@@ -1129,8 +1130,8 @@ static void set_dirty_tracking(bool enabled)
     audio->GetUltraSound()->SetDirtyTracking(enabled && audio->HasGUS());
     audio->GetWavetable()->SetDirtyTracking(enabled && audio->HasWavetable());
 
-    if (video->HasVoodoo())
-        video->GetVoodoo()->SetDirtyTracking(enabled);
+    for (int i = 0; i < video->GetVoodooCount(); i++)
+        video->GetVoodoo(i)->SetDirtyTracking(enabled);
 }
 
 static void clear_dirty_pages(void)
@@ -1145,8 +1146,8 @@ static void clear_dirty_pages(void)
     if (audio->HasWavetable())
         audio->GetWavetable()->ClearDirtyPages();
 
-    if (video->HasVoodoo())
-        video->GetVoodoo()->ClearDirtyPages();
+    for (int i = 0; i < video->GetVoodooCount(); i++)
+        video->GetVoodoo(i)->ClearDirtyPages();
 }
 
 static bool delta_compare_dirty(const Rewind_Dirty_Region& region, const u8* source, size_t size)

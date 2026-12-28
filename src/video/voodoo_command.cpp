@@ -127,13 +127,16 @@ void Voodoo::WriteExtendedInit(int reg, u32 value, u64 clocks)
 
 u32 Voodoo::GetHVRetrace(u64 clocks) const
 {
-    if (!m_video_timing.running || (clocks < m_state.frame_start_clocks) || (m_video_timing.line_fixed == 0))
+    const Voodoo_Video& beam = GetBeam();
+
+    if (!beam.running || (clocks < m_state.frame_start_clocks) || (beam.line_fixed == 0))
         return 0;
 
-    u64 elapsed = ((clocks - m_state.frame_start_clocks) % MAX(m_video_timing.frame_fixed >> 32, (u64)1)) << 32;
+    u64 frame = MAX((beam.frame_fixed + m_state.frame_fraction) >> 32, (u64)1);
+    u64 elapsed = ((clocks - m_state.frame_start_clocks) % frame) << 32;
     elapsed = elapsed >= m_state.frame_fraction ? elapsed - m_state.frame_fraction : 0;
-    u64 position = ((elapsed % m_video_timing.line_fixed) >> 16) * m_video_timing.h_total;
-    u32 column = (u32)(position / MAX(m_video_timing.line_fixed >> 16, (u64)1));
+    u64 position = ((elapsed % beam.line_fixed) >> 16) * beam.h_total;
+    u32 column = (u32)(position / MAX(beam.line_fixed >> 16, (u64)1));
     return ((column & 0x7FF) << 16) | GetVRetrace(clocks);
 }
 
@@ -209,33 +212,35 @@ void Voodoo::UpdateInterrupt()
     bool active = m_enabled && (m_model == GDOX_VOODOO_2) && m_extended.interrupt_active &&
         ((m_state.init_enable & k_voodoo2_enable_interrupts) != 0);
     int line = active && (m_state.pci_line < 16) ? m_state.pci_line : -1;
+    PIC::PIC_Source source = m_board == 0 ? PIC::PIC_SOURCE_VOODOO : PIC::PIC_SOURCE_VOODOO_SECOND;
 
     if (line == m_interrupt_line)
         return;
 
     if (m_interrupt_line >= 0)
-        m_pic->SetIRQLine(m_interrupt_line, false, PIC::PIC_SOURCE_VOODOO);
+        m_pic->SetIRQLine(m_interrupt_line, false, source);
 
     if (line >= 0)
-        m_pic->SetIRQLine(line, true, PIC::PIC_SOURCE_VOODOO);
+        m_pic->SetIRQLine(line, true, source);
 
     m_interrupt_line = line;
 }
 
 void Voodoo::ScheduleInterrupts(u64 clocks)
 {
+    const Voodoo_Video& beam = GetBeam();
     u32 enables = m_state.regs[k_voodoo_intr_ctrl];
     u64 pending = m_interrupt_clocks;
     m_interrupt_clocks = GDOX_NO_EVENT;
 
-    if ((m_model != GDOX_VOODOO_2) || !m_enabled || !m_video_timing.running || (clocks < m_state.frame_start_clocks) ||
+    if ((m_model != GDOX_VOODOO_2) || !m_enabled || !beam.running || (clocks < m_state.frame_start_clocks) ||
         ((enables & (k_voodoo2_intr_hsync_start | k_voodoo2_intr_hsync_end | k_voodoo2_intr_vsync_end)) == 0))
         return;
 
-    u64 line_fixed = m_video_timing.line_fixed;
+    u64 line_fixed = beam.line_fixed;
     u64 start = m_state.frame_start_clocks;
     u64 fraction = m_state.frame_fraction;
-    u64 sync_end = line_fixed / m_video_timing.h_total * ((m_state.regs[k_voodoo_h_sync] & 0x1FF) + 1);
+    u64 sync_end = line_fixed / beam.h_total * ((m_state.regs[k_voodoo_h_sync] & 0x1FF) + 1);
     u64 line = ((clocks - start) << 32) / line_fixed;
     u64 next = GDOX_NO_EVENT;
 
@@ -263,7 +268,7 @@ void Voodoo::ScheduleInterrupts(u64 clocks)
 
     if ((enables & k_voodoo2_intr_vsync_end) != 0)
     {
-        u64 end = start + ((m_video_timing.v_sync * line_fixed + fraction) >> 32);
+        u64 end = start + ((beam.v_sync * line_fixed + fraction) >> 32);
 
         if ((end == clocks) && (pending == clocks))
             RaiseInterrupt(k_voodoo2_intr_vsync_end);

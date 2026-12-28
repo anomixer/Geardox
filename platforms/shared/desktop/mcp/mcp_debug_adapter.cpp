@@ -3142,7 +3142,8 @@ json DebugAdapter::GetVoodooStatus()
     result["counters"] = {{"pixels_in", state->counters[0] & 0xFFFFFF}, {"chroma_fail", state->counters[1] & 0xFFFFFF},
         {"zfunc_fail", state->counters[2] & 0xFFFFFF}, {"afunc_fail", state->counters[3] & 0xFFFFFF},
         {"pixels_out", state->counters[4] & 0xFFFFFF}};
-    result["model"] = voodoo->GetModel() == GDOX_VOODOO_2 ? "Voodoo2" : "Voodoo Graphics";
+    bool sli = m_core->GetVideo()->GetVoodooCount() > 1;
+    result["model"] = sli ? "Voodoo2 SLI" : voodoo->GetModel() == GDOX_VOODOO_2 ? "Voodoo2" : "Voodoo Graphics";
 
     if (voodoo->GetModel() != GDOX_VOODOO_2)
         return result;
@@ -3167,6 +3168,19 @@ json DebugAdapter::GetVoodooStatus()
         {"trexInit0", Hex(second->trex_init[0], 8)}, {"trexInit1", Hex(second->trex_init[1], 8)}};
     result["blitter"] = {{"command", Hex(regs[k_voodoo_blt_command], 8)}, {"dstXY", Hex(regs[k_voodoo_blt_dst_xy], 8)},
         {"size", Hex(regs[k_voodoo_blt_size], 8)}, {"rop", Hex(regs[k_voodoo_blt_rop], 4)}};
+
+    if (sli)
+    {
+        Voodoo* other = m_core->GetVideo()->GetVoodoo(1);
+        const Voodoo::Voodoo_State* other_state = other->GetState();
+        result["second_board"] = {{"paired", other->IsPaired()}, {"pci_base", Hex(other_state->pci_base, 8)},
+            {"init_enable", Hex(other_state->init_enable, 8)}, {"status", Hex(other->GetStatus(clocks), 8)},
+            {"front_buffer", other_state->front_buffer}, {"back_buffer", other_state->back_buffer},
+            {"swap_waiting", other_state->swap_waiting}, {"fbiInit1", Hex(other_state->regs[k_voodoo_fbi_init1], 8)},
+            {"command_fifo_read", Hex(other_state->regs[k_voodoo_cmd_fifo_read], 6)},
+            {"command_fifo_depth", other_state->regs[k_voodoo_cmd_fifo_depth]}};
+    }
+
     return result;
 }
 

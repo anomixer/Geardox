@@ -138,6 +138,7 @@
     <ClCompile Include="..\..\src\video\video_render.cpp" />
     <ClCompile Include="..\..\src\video\voodoo.cpp" />
     <ClCompile Include="..\..\src\video\voodoo_blitter.cpp" />
+    <ClCompile Include="..\..\src\video\voodoo_pair.cpp" />
     <ClCompile Include="..\..\src\video\voodoo_command.cpp" />
     <ClCompile Include="..\..\src\video\voodoo_dac.cpp" />
     <ClCompile Include="..\..\src\video\voodoo_raster.cpp" />
