@@ -79,6 +79,13 @@ binary_to_compressed_c
 *.elf
 *.nro
 
+# Local workspaces and wasm build output
+.workbuddy-ai/
+build-wasm/
+dist/
+platforms/libretro/geardox_libretro_emscripten.bc
+platforms/emscripten/test/*.img
+
 #Android
 platforms/libretro/libs/
 

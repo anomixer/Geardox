@@ -207,6 +207,9 @@ jobs:
           platforms/libretro/${{ env.NAME_LOWER }}_libretro.info
   macos:
     name: macOS
+    # Fork-only: macOS hosted runners frequently fail to acquire within 15 min
+    # on push events, marking the whole run failed without executing a step.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-15
     permissions:
       contents: read
