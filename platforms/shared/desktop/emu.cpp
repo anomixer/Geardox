@@ -1521,6 +1521,7 @@ void emu_debug_step_over(void)
         return;
 
     leave_breakpoint();
+    emu_debug_step_frames_pending = 0;
     emu_debug_command = Debug_Command_StepOver;
     emu_debug_step_start = true;
     emu_resume();
@@ -1529,6 +1530,7 @@ void emu_debug_step_over(void)
 void emu_debug_step_into(void)
 {
     leave_breakpoint();
+    emu_debug_step_frames_pending = 0;
     emu_debug_command = Debug_Command_Step;
     emu_debug_step_start = true;
     emu_resume();
@@ -1540,6 +1542,7 @@ bool emu_debug_step_out(void)
         return false;
 
     leave_breakpoint();
+    emu_debug_step_frames_pending = 0;
     bool call = geardox->GetI386()->AddStepOutBreakpoint();
 
     if (call)
@@ -1594,6 +1597,7 @@ void emu_debug_break(void)
 void emu_debug_continue(void)
 {
     leave_breakpoint();
+    emu_debug_step_frames_pending = 0;
     emu_debug_command = Debug_Command_Continue;
     emu_resume();
 }
