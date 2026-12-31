@@ -288,3 +288,26 @@ int net_socket_local_addresses(uint32_t* addresses, int max)
     freeifaddrs(list);
     return count;
 }
+
+bool net_socket_random(void* data, int size)
+{
+    int fd = open("/dev/urandom", O_RDONLY | O_CLOEXEC);
+
+    if (fd < 0)
+        return false;
+
+    int done = 0;
+
+    while (done < size)
+    {
+        ssize_t count = read(fd, (uint8_t*)data + done, (size_t)(size - done));
+
+        if (count > 0)
+            done += (int)count;
+        else if ((count == 0) || (errno != EINTR))
+            break;
+    }
+
+    close(fd);
+    return done == size;
+}

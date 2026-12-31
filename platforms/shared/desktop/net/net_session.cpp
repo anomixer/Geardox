@@ -19,7 +19,6 @@
 
 #include "net_session.h"
 #include "sha1/sha1.h"
-#include "common/random_utils.h"
 
 enum Net_Session_Message
 {
@@ -468,7 +467,9 @@ void NetSession::AcceptClients(u64 now_ms)
                 slot = i;
         }
 
-        if (slot < 0)
+        u8 random[k_nonce_size + 4];
+
+        if ((slot < 0) || !net_socket_random(random, sizeof(random)))
         {
             net_socket_close(socket);
             continue;
@@ -481,9 +482,8 @@ void NetSession::AcceptClients(u64 now_ms)
         link->opened = now_ms;
         link->last_heard = now_ms;
         link->udp_ip = ip;
-
-        for (int i = 0; i < k_nonce_size; i++)
-            link->nonce[i] = (u8)random_u32();
+        link->token = MAX(read_u32_be(random + k_nonce_size), 1U);
+        memcpy(link->nonce, random, k_nonce_size);
 
         u8 payload[6 + k_nonce_size];
         memcpy(payload, k_magic, 4);
@@ -650,7 +650,6 @@ bool NetSession::HandleHostMessage(int machine, u8 type, const u8* payload, int 
 
         u8 welcome[6];
         welcome[0] = (u8)free_machine;
-        link->token = random_u32() | 1;
         write_u32_be(welcome + 1, link->token);
         welcome[5] = (u8)m_max_machines;
         QueueMessage(*link, NET_MESSAGE_WELCOME, welcome, sizeof(welcome));

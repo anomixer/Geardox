@@ -21,6 +21,7 @@
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #include <iphlpapi.h>
+#include <bcrypt.h>
 #include <mstcpip.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -302,4 +303,9 @@ int net_socket_local_addresses(uint32_t* addresses, int max)
 
     free(list);
     return count;
+}
+
+bool net_socket_random(void* data, int size)
+{
+    return BCRYPT_SUCCESS(BCryptGenRandom(NULL, (PUCHAR)data, (ULONG)size, BCRYPT_USE_SYSTEM_PREFERRED_RNG));
 }

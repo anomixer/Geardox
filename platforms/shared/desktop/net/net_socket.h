@@ -46,6 +46,7 @@ int net_socket_send_to(net_socket socket, uint32_t ip, uint16_t port, const void
 int net_socket_receive_from(net_socket socket, void* data, int size, uint32_t* ip, uint16_t* port);
 void net_socket_close(net_socket socket);
 int net_socket_local_addresses(uint32_t* addresses, int max);
+bool net_socket_random(void* data, int size);
 
 inline void net_socket_format(uint32_t ip, char* text, int size)
 {
