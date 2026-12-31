@@ -238,7 +238,7 @@ static void unload_content(void);
 static void set_machine_config(void);
 static void report_machine(void);
 static void show_message(const char* message, unsigned priority, enum retro_log_level level);
-static void network_event(int event, int machine);
+static void network_event(int event, int machine, int other);
 static int network_boost(void);
 static void get_system_av_info(struct retro_system_av_info* info);
 static void audio_buffer_status(bool active, unsigned occupancy, bool underrun_likely);
@@ -1695,7 +1695,7 @@ static int network_boost(void)
     return CLAMP((int)(throttle.rate / fps + 0.499f), 1, 4);
 }
 
-static void network_event(int event, int machine)
+static void network_event(int event, int machine, int other)
 {
     char text[128];
 
@@ -1737,6 +1737,11 @@ static void network_event(int event, int machine)
         case LIBRETRO_NET_LEFT:
             snprintf(text, sizeof(text), "Machine %d left the session", machine);
             show_message(text, 2, RETRO_LOG_INFO);
+            break;
+        case LIBRETRO_NET_DUPLICATE:
+            snprintf(text, sizeof(text), "Machines %d and %d share a network address. Close and reopen the game on one "
+                "of them", machine, other);
+            show_message(text, 4, RETRO_LOG_WARN);
             break;
         default:
             show_message("The session is full: 8 machines", 2, RETRO_LOG_WARN);
