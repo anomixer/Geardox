@@ -314,10 +314,17 @@ void emu_update(void)
 
     emu_net_update(false);
     emu_mcp_pump_commands();
+
+    if (loading_state.load() != Loading_State_None)
+        return;
+
     emu_dev_update();
 
     if (IsValidPointer(gdb_target))
         gdb_target->Pump();
+
+    if (loading_state.load() != Loading_State_None)
+        return;
 
     input_macro_update(Input_Macro_Owner_GUI);
 
