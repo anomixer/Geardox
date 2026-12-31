@@ -1369,7 +1369,9 @@ static void draw_cirrus_cursor(Video* video)
     float scale = size == 64 ? 2.0f : 4.0f;
     ImVec2 origin = ImGui::GetCursorScreenPos();
     ImDrawList* draw_list = ImGui::GetWindowDrawList();
-    ImU32 transparent = ImGui::GetColorU32(ImVec4(0.15f, 0.15f, 0.15f, 1.0f));
+    ImU32 empty = ImGui::GetColorU32(ImVec4(0.15f, 0.15f, 0.15f, 1.0f));
+    ImU32 checker[2] = { ImGui::GetColorU32(IM_COL32(0x90, 0x90, 0x90, 0xFF)),
+        ImGui::GetColorU32(IM_COL32(0x60, 0x60, 0x60, 0xFF)) };
     ImU32 invert = ImGui::GetColorU32(ImVec4(1.0f, 0.0f, 1.0f, 1.0f));
     ImU32 color0 = ImGui::GetColorU32(to_imgui_color(video->GetCursorColor(0)));
     ImU32 color1 = ImGui::GetColorU32(to_imgui_color(video->GetCursorColor(1)));
@@ -1384,7 +1386,8 @@ static void draw_cirrus_cursor(Video* video)
             u8 bit = (u8)(0x80 >> (pixel & 0x07));
             bool b0 = (state->vram[(plane0 + (pixel >> 3)) & mask] & bit) != 0;
             bool b1 = (state->vram[(plane1 + (pixel >> 3)) & mask] & bit) != 0;
-            ImU32 color = !present ? transparent : b0 && b1 ? color1 : (b1 ? color0 : (b0 ? invert : transparent));
+            ImU32 transparent = checker[((pixel >> 2) + (line >> 2)) & 1];
+            ImU32 color = !present ? empty : b0 && b1 ? color1 : (b1 ? color0 : (b0 ? invert : transparent));
             ImVec2 p0(origin.x + (pixel * scale), origin.y + (line * scale));
             draw_list->AddRectFilled(p0, ImVec2(p0.x + scale, p0.y + scale), color);
         }
