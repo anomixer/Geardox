@@ -199,13 +199,14 @@ public:
     // Execution control
     void Pause();
     void Resume();
+    json PauseEmulation(const json& paused);
     void StepInto();
     void StepOver();
     bool StepOut();
     void StepFrames(int frames);
     json Reset(const std::string& boot, const json& stop_at_start);
     void OverrideStart(const json& stop_at_start);
-    void FinishStart(const json& stop_at_start, json& result);
+    void FinishStart(json& result);
     json GetDebugStatus();
     json RunToAddress(const McpAddress& address);
     json SetFastForwardSpeed(int speed);

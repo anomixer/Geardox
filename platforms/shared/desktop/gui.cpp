@@ -429,23 +429,16 @@ bool gui_load_async(void (*task)(void), void (*done)(void))
 
     loading_done = done;
     loading_rom_active = true;
-    emu_resume();
     emu_load_task_async(task);
     return true;
 }
 
 bool gui_save_async(void (*task)(void), void (*done)(void))
 {
-    bool paused = emu_is_paused();
-
     if (!gui_load_async(task, done))
         return false;
 
     loading_is_save = true;
-
-    if (paused)
-        emu_pause();
-
     return true;
 }
 
@@ -571,7 +564,6 @@ bool gui_start_game(const GameDisk_Found& found, int target, int program)
     if (!emu_game_open(found, target, program))
         return false;
 
-    emu_resume();
     loading_game = true;
     loading_rom_active = true;
     loading_symbol_path[0] = '\0';
@@ -582,7 +574,6 @@ bool gui_start_game(const GameDisk_Found& found, int target, int program)
 static void start_loading_rom(const char* path, const char* symbol_path)
 {
     loading_physical_cdrom = false;
-    emu_resume();
 
     strncpy_fit(loading_rom_path, path, sizeof(loading_rom_path));
 
@@ -610,7 +601,6 @@ void gui_load_physical_cdrom(const char* device_id)
     loading_physical_cdrom = true;
     loading_reset = false;
     loading_keep_debug = false;
-    emu_resume();
 
     strncpy_fit(loading_rom_path, device_id, sizeof(loading_rom_path));
     loading_symbol_path[0] = '\0';

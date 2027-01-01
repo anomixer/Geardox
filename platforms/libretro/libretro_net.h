@@ -24,7 +24,7 @@
 
 class GeardoxCore;
 
-typedef void (*libretro_net_event_t)(int event, int machine);
+typedef void (*libretro_net_event_t)(int event, int machine, int other);
 
 enum Libretro_Net_Event
 {
@@ -32,7 +32,8 @@ enum Libretro_Net_Event
     LIBRETRO_NET_STOPPED,
     LIBRETRO_NET_JOINED,
     LIBRETRO_NET_LEFT,
-    LIBRETRO_NET_REFUSED
+    LIBRETRO_NET_REFUSED,
+    LIBRETRO_NET_DUPLICATE
 };
 
 void libretro_net_init(retro_environment_t environ_cb, GeardoxCore* core, libretro_net_event_t event_cb);

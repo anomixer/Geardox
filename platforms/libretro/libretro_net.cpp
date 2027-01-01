@@ -25,7 +25,8 @@ enum Libretro_Net_Packet
 {
     LIBRETRO_NET_PACKET_FRAME = 1,
     LIBRETRO_NET_PACKET_SERIAL,
-    LIBRETRO_NET_PACKET_PEERS
+    LIBRETRO_NET_PACKET_PEERS,
+    LIBRETRO_NET_PACKET_DUPLICATE
 };
 
 static const char k_protocol_version[] = "geardox-net-2";
@@ -39,6 +40,7 @@ static bool net_host = false;
 static int net_machine = 0;
 static int net_machine_count = 0;
 static u8 net_machine_mask = 0;
+static u8 net_duplicate_mask = 0;
 static int net_clients[NET_SWITCH_PORTS];
 static u8 net_packet[NETWORK_FRAME_MAX + 1];
 
@@ -51,6 +53,7 @@ static bool RETRO_CALLCONV net_connected(uint16_t client_id);
 static void RETRO_CALLCONV net_disconnected(uint16_t client_id);
 static void switch_output(void* context, int port, const u8* data, int size);
 static void send_peers(void);
+static void report_duplicate(void);
 static int find_port(uint16_t client_id);
 static void move_serial(NetworkPort* port);
 static void route_serial(int from, int channel, int to, int kind, const u8* data, int size);
@@ -147,6 +150,7 @@ static void RETRO_CALLCONV net_start(uint16_t client_id, retro_netpacket_send_t 
     net_machine = net_host ? 1 : 0;
     net_machine_count = net_host ? 1 : 0;
     net_machine_mask = net_host ? 1 : 0;
+    net_duplicate_mask = 0;
     net_switch->Reset();
     net_switch->OpenPort(1);
 
@@ -154,7 +158,7 @@ static void RETRO_CALLCONV net_start(uint16_t client_id, retro_netpacket_send_t 
         net_clients[i] = -1;
 
     if (IsValidPointer(net_event))
-        net_event(LIBRETRO_NET_STARTED, net_machine);
+        net_event(LIBRETRO_NET_STARTED, net_machine, 0);
 }
 
 static void RETRO_CALLCONV net_receive(const void* buf, size_t len, uint16_t client_id)
@@ -175,6 +179,7 @@ static void RETRO_CALLCONV net_receive(const void* buf, size_t len, uint16_t cli
                 {
                     memcpy(net_packet, data + 1, len - 1);
                     net_switch->Input(port, net_packet, (int)len - 1);
+                    report_duplicate();
                 }
             }
             else
@@ -208,6 +213,10 @@ static void RETRO_CALLCONV net_receive(const void* buf, size_t len, uint16_t cli
                 }
             }
             break;
+        case LIBRETRO_NET_PACKET_DUPLICATE:
+            if (!net_host && (client_id == 0) && (len == 3) && IsValidPointer(net_event))
+                net_event(LIBRETRO_NET_DUPLICATE, data[1], data[2]);
+            break;
         default:
             break;
     }
@@ -226,7 +235,7 @@ static void RETRO_CALLCONV net_stop(void)
     serial_disconnect(0xFF);
 
     if (IsValidPointer(net_event))
-        net_event(LIBRETRO_NET_STOPPED, 0);
+        net_event(LIBRETRO_NET_STOPPED, 0, 0);
 }
 
 static void RETRO_CALLCONV net_poll(void)
@@ -247,6 +256,7 @@ static void RETRO_CALLCONV net_poll(void)
             memcpy(net_packet, data, size);
             port->PopSent();
             net_switch->Input(1, net_packet, size);
+            report_duplicate();
             continue;
         }
 
@@ -275,13 +285,13 @@ static bool RETRO_CALLCONV net_connected(uint16_t client_id)
         net_core->GetNetworkPort()->DeliverSerialResync();
 
         if (IsValidPointer(net_event))
-            net_event(LIBRETRO_NET_JOINED, i);
+            net_event(LIBRETRO_NET_JOINED, i, 0);
 
         return true;
     }
 
     if (IsValidPointer(net_event))
-        net_event(LIBRETRO_NET_REFUSED, 0);
+        net_event(LIBRETRO_NET_REFUSED, 0, 0);
 
     return false;
 }
@@ -297,12 +307,13 @@ static void RETRO_CALLCONV net_disconnected(uint16_t client_id)
     net_switch->ClosePort(port);
     net_machine_count--;
     net_machine_mask &= ~(1 << (port - 1));
+    net_duplicate_mask &= ~(1 << (port - 1));
     send_peers();
     net_core->GetNetworkPort()->DeliverSerialDisconnect(port);
     net_core->GetNetworkPort()->DeliverSerialResync();
 
     if (IsValidPointer(net_event))
-        net_event(LIBRETRO_NET_LEFT, port);
+        net_event(LIBRETRO_NET_LEFT, port, 0);
 }
 
 static void switch_output(void* context, int port, const u8* data, int size)
@@ -337,6 +348,31 @@ static void send_peers(void)
         u8 packet[4] = { LIBRETRO_NET_PACKET_PEERS, (u8)i, (u8)net_machine_count, net_machine_mask };
         net_send(RETRO_NETPACKET_RELIABLE, packet, sizeof(packet), (uint16_t)net_clients[i]);
     }
+}
+
+static void report_duplicate(void)
+{
+    NetSwitch::NetSwitch_Duplicate duplicate;
+
+    if (!net_switch->TakeDuplicate(&duplicate))
+        return;
+
+    u8 mask = (u8)((1 << (duplicate.first - 1)) | (1 << (duplicate.second - 1)));
+
+    if ((net_duplicate_mask & mask) == mask)
+        return;
+
+    net_duplicate_mask |= mask;
+    u8 packet[3] = { LIBRETRO_NET_PACKET_DUPLICATE, (u8)duplicate.first, (u8)duplicate.second };
+
+    for (int i = 2; i < NET_SWITCH_PORTS; i++)
+    {
+        if ((net_clients[i] >= 0) && ((i == duplicate.first) || (i == duplicate.second)))
+            net_send(RETRO_NETPACKET_RELIABLE, packet, sizeof(packet), (uint16_t)net_clients[i]);
+    }
+
+    if (IsValidPointer(net_event))
+        net_event(LIBRETRO_NET_DUPLICATE, duplicate.first, duplicate.second);
 }
 
 static void move_serial(NetworkPort* port)

@@ -20,7 +20,7 @@
 #ifndef RANDOM_UTILS_H
 #define RANDOM_UTILS_H
 
-#include <time.h>
+#include <chrono>
 #include "types.h"
 
 inline u32 random_u32()
@@ -29,13 +29,13 @@ inline u32 random_u32()
 
     if (state == 0)
     {
-        u32 seed = (u32)time(NULL) ^ (u32)clock() ^ (u32)(size_t)&state ^ 0x9E3779B9U;
-        seed ^= seed >> 16;
-        seed *= 0x7FEB352DU;
-        seed ^= seed >> 15;
-        seed *= 0x846CA68BU;
-        seed ^= seed >> 16;
-        state = seed != 0 ? seed : 0x5A17C3E9U;
+        u64 seed = (u64)std::chrono::system_clock::now().time_since_epoch().count() + (u64)(size_t)&state;
+        seed ^= seed >> 30;
+        seed *= 0xBF58476D1CE4E5B9ULL;
+        seed ^= seed >> 27;
+        seed *= 0x94D049BB133111EBULL;
+        seed ^= seed >> 31;
+        state = (u32)seed != 0 ? (u32)seed : 0x5A17C3E9U;
     }
 
     state ^= state << 13;

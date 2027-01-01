@@ -20,25 +20,25 @@ These MCP Bundles (`.mcpb`) package Geardox with its MCP server configuration fo
     <tr>
       <td rowspan="2"><strong>Windows</strong></td>
       <td>x64</td>
-      <td><a href="https://github.com/drhelius/Geardox/releases/download/1.1.0/Geardox-1.1.0-mcpb-windows-x64.mcpb">Geardox-1.1.0-mcpb-windows-x64.mcpb</a></td>
+      <td><a href="https://github.com/drhelius/Geardox/releases/download/1.1.1/Geardox-1.1.1-mcpb-windows-x64.mcpb">Geardox-1.1.1-mcpb-windows-x64.mcpb</a></td>
     </tr>
     <tr>
       <td>ARM64</td>
-      <td><a href="https://github.com/drhelius/Geardox/releases/download/1.1.0/Geardox-1.1.0-mcpb-windows-arm64.mcpb">Geardox-1.1.0-mcpb-windows-arm64.mcpb</a></td>
+      <td><a href="https://github.com/drhelius/Geardox/releases/download/1.1.1/Geardox-1.1.1-mcpb-windows-arm64.mcpb">Geardox-1.1.1-mcpb-windows-arm64.mcpb</a></td>
     </tr>
     <tr>
       <td><strong>macOS</strong></td>
       <td>ARM64</td>
-      <td><a href="https://github.com/drhelius/Geardox/releases/download/1.1.0/Geardox-1.1.0-mcpb-macos-arm64.mcpb">Geardox-1.1.0-mcpb-macos-arm64.mcpb</a></td>
+      <td><a href="https://github.com/drhelius/Geardox/releases/download/1.1.1/Geardox-1.1.1-mcpb-macos-arm64.mcpb">Geardox-1.1.1-mcpb-macos-arm64.mcpb</a></td>
     </tr>
     <tr>
       <td rowspan="2"><strong>Linux</strong></td>
       <td>x64</td>
-      <td><a href="https://github.com/drhelius/Geardox/releases/download/1.1.0/Geardox-1.1.0-mcpb-linux-x64.mcpb">Geardox-1.1.0-mcpb-linux-x64.mcpb</a></td>
+      <td><a href="https://github.com/drhelius/Geardox/releases/download/1.1.1/Geardox-1.1.1-mcpb-linux-x64.mcpb">Geardox-1.1.1-mcpb-linux-x64.mcpb</a></td>
     </tr>
     <tr>
       <td>ARM64</td>
-      <td><a href="https://github.com/drhelius/Geardox/releases/download/1.1.0/Geardox-1.1.0-mcpb-linux-arm64.mcpb">Geardox-1.1.0-mcpb-linux-arm64.mcpb</a></td>
+      <td><a href="https://github.com/drhelius/Geardox/releases/download/1.1.1/Geardox-1.1.1-mcpb-linux-arm64.mcpb">Geardox-1.1.1-mcpb-linux-arm64.mcpb</a></td>
     </tr>
   </tbody>
 </table>
@@ -399,6 +399,7 @@ Results report the `linear` address, and `logical` and `physical` addresses wher
 ### Execution Control (`execution`)
 - `debug_pause` - Pause at the current instruction and enter the debugger. The pause, step, frame and run-to tools turn the debugger on
 - `debug_continue` - Resume execution from a pause or breakpoint; started at an address with an enabled execute breakpoint, it leaves it first, as do the step and frame tools. Without the debugger it resumes a paused game and leaves the debugger off
+- `pause_emulation` - Pause or resume the game without the debugger with `paused`; omit it to query. It answers `paused`. A stopped debugger stays stopped: resuming then adds a `note` pointing to `debug_continue`
 - `debug_step_into` - Step one instruction, entering calls and interrupts. A `REP` string instruction runs all its elements
 - `debug_step_over` - Step one instruction, running through `CALL`s, `INT n` handlers and IRQs that come in during the step
 - `debug_step_out` - Run until the current subroutine or interrupt handler returns; with an empty call stack it steps one instruction and adds a `note`. These answer at once with `pending`: poll `debug_get_status`, and `debug_pause` stops a step that doesn't end

@@ -314,10 +314,17 @@ void emu_update(void)
 
     emu_net_update(false);
     emu_mcp_pump_commands();
+
+    if (loading_state.load() != Loading_State_None)
+        return;
+
     emu_dev_update();
 
     if (IsValidPointer(gdb_target))
         gdb_target->Pump();
+
+    if (loading_state.load() != Loading_State_None)
+        return;
 
     input_macro_update(Input_Macro_Owner_GUI);
 
@@ -1514,6 +1521,7 @@ void emu_debug_step_over(void)
         return;
 
     leave_breakpoint();
+    emu_debug_step_frames_pending = 0;
     emu_debug_command = Debug_Command_StepOver;
     emu_debug_step_start = true;
     emu_resume();
@@ -1522,6 +1530,7 @@ void emu_debug_step_over(void)
 void emu_debug_step_into(void)
 {
     leave_breakpoint();
+    emu_debug_step_frames_pending = 0;
     emu_debug_command = Debug_Command_Step;
     emu_debug_step_start = true;
     emu_resume();
@@ -1533,6 +1542,7 @@ bool emu_debug_step_out(void)
         return false;
 
     leave_breakpoint();
+    emu_debug_step_frames_pending = 0;
     bool call = geardox->GetI386()->AddStepOutBreakpoint();
 
     if (call)
@@ -1587,6 +1597,7 @@ void emu_debug_break(void)
 void emu_debug_continue(void)
 {
     leave_breakpoint();
+    emu_debug_step_frames_pending = 0;
     emu_debug_command = Debug_Command_Continue;
     emu_resume();
 }
@@ -1608,6 +1619,18 @@ void emu_debug_enable(void)
 
     if (emu_is_paused())
         emu_debug_break();
+}
+
+void emu_debug_cancel_step(void)
+{
+    emu_debug_step_frames_pending = 0;
+    emu_debug_step_start = false;
+
+    if (IsValidPointer(geardox))
+        geardox->GetI386()->ClearRunToBreakpoint();
+
+    if (emu_debug_command != Debug_Command_Continue)
+        emu_debug_command = Debug_Command_None;
 }
 
 void emu_debug_override_start(bool paused)
@@ -2555,7 +2578,6 @@ static bool unload_media(void)
         return false;
 
     gui_debug_trace_logger_reset("media_change");
-    emu_debug_command = Debug_Command_None;
     reset_buffers();
     emu_audio_reset();
     geardox->EjectMedia();
