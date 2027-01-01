@@ -626,7 +626,7 @@ FolderDisk::~FolderDisk()
 }
 
 FolderDisk* FolderDisk::OpenSource(const char* source, const char* save_folder, const char* temp_folder,
-    std::string* error, const char* key_text, bool write_saves)
+    std::string* error, const char* key_text, bool write_saves, bool mark)
 {
     std::string path = trim_trailing_separators(source);
     bool zip = ends_with_no_case(path.c_str(), ".zip");
@@ -634,6 +634,13 @@ FolderDisk* FolderDisk::OpenSource(const char* source, const char* save_folder, 
     std::string key = crc_key(IsValidPointer(key_text) ? std::string(key_text) : path + "|disk");
     std::string data = GetDataFolder(save_folder, name, key);
     std::string base = path;
+
+    if (mark && (!MediaFile::MakeDirectories(data.c_str()) || !dos_fs_mark_save_folder(data)))
+    {
+        *error = "Unable to write to the disk's folder " + data;
+        return NULL;
+    }
+
     FolderDisk* disk = new FolderDisk();
 
     if (zip)

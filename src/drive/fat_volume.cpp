@@ -148,7 +148,7 @@ bool FatVolume::Walk(const std::string& path, u32 directory)
         std::string item(path);
         append_path_component(item, folders[i].c_str());
 
-        if (dos_fs_is_clutter(folders[i]) || MediaFile::IsFolderLink(item.c_str()))
+        if (dos_fs_is_clutter(folders[i]) || dos_fs_is_save_folder(item) || MediaFile::IsFolderLink(item.c_str()))
             continue;
 
         u32 folder = AddItem(directory, item, folders[i], true);

@@ -42,6 +42,7 @@
 #include <SDL3/SDL.h>
 #include "imgui.h"
 #include "geardox.h"
+#include "media/media_file.h"
 
 static inline void sdl_log_error(const char* action, const char* file, int line)
 {
@@ -145,6 +146,36 @@ static inline bool path_exists(const char* path)
     struct stat info;
     return stat(path, &info) == 0;
 #endif
+}
+
+static inline std::string absolute_path(const std::string& path)
+{
+#if defined(_WIN32)
+    wchar_t full[GDOX_MAX_PATH];
+    DWORD length = GetFullPathNameW(utf8_to_wstring(path.c_str()).c_str(), GDOX_MAX_PATH, full, NULL);
+    if (length && (length < GDOX_MAX_PATH))
+        return path_forward_slashes(wstring_to_utf8(full));
+#else
+    bool folder = MediaFile::IsDirectory(path.c_str());
+    char* full = realpath(folder ? path.c_str() : path_directory(path).c_str(), NULL);
+    if (full)
+    {
+        std::string result(full);
+        free(full);
+        return folder ? result : path_join(result, path_filename(path));
+    }
+#endif
+
+    if (is_absolute_path(path))
+        return path;
+
+    char* directory = SDL_GetCurrentDirectory();
+    if (!directory)
+        return path;
+
+    std::string result = path_join(directory, path);
+    SDL_free(directory);
+    return result;
 }
 
 static inline void get_executable_path(char* path, size_t size)

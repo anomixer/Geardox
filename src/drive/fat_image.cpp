@@ -1578,7 +1578,7 @@ bool FatImage::WalkFolder(const std::string& path, u32 directory, int depth)
         u64 size = 0;
         s64 modified = 0;
 
-        if (dos_fs_is_clutter(folders[i]) || MediaFile::IsFolderLink(item.c_str()))
+        if (dos_fs_is_clutter(folders[i]) || dos_fs_is_save_folder(item) || MediaFile::IsFolderLink(item.c_str()))
             continue;
 
         if (m_entries.size() >= k_fat_max_entries)

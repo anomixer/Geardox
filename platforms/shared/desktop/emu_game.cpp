@@ -106,7 +106,6 @@ static void overlay_settings(config_Machine* machine, const GDOX_Machine_Setting
 static void update_machines(void);
 static void apply_game_settings(void);
 static std::string write_list(const std::vector<std::string>& paths, const char* name);
-static std::string absolute_path(const std::string& path);
 static std::string relative_path(const std::string& path, const std::string& folder);
 static std::string descriptor_media_path(const std::string& path, const std::string& folder);
 static void save_descriptor_paths(GameDescriptor& out, const std::string& folder, bool image);
@@ -1669,36 +1668,6 @@ void emu_game_refresh_settings(void)
         apply_game_settings();
 }
 
-static std::string absolute_path(const std::string& path)
-{
-#if defined(_WIN32)
-    wchar_t full[GDOX_MAX_PATH];
-    DWORD length = GetFullPathNameW(utf8_to_wstring(path.c_str()).c_str(), GDOX_MAX_PATH, full, NULL);
-    if (length && (length < GDOX_MAX_PATH))
-        return path_forward_slashes(wstring_to_utf8(full));
-#else
-    bool folder = MediaFile::IsDirectory(path.c_str());
-    char* full = realpath(folder ? path.c_str() : path_directory(path).c_str(), NULL);
-    if (full)
-    {
-        std::string result(full);
-        free(full);
-        return folder ? result : path_join(result, path_filename(path));
-    }
-#endif
-
-    if (is_absolute_path(path))
-        return path;
-
-    char* directory = SDL_GetCurrentDirectory();
-    if (!directory)
-        return path;
-
-    std::string result = path_join(directory, path);
-    SDL_free(directory);
-    return result;
-}
-
 static std::string relative_path(const std::string& path, const std::string& folder)
 {
     std::string prefix = path_forward_slashes(trim_trailing_separators(folder)) + "/";
@@ -1730,7 +1699,8 @@ static std::string descriptor_media_path(const std::string& path, const std::str
 
 static void save_descriptor_paths(GameDescriptor& out, const std::string& folder, bool image)
 {
-    static const char* const k_directories[] = { "save_states_dir", "screenshots_dir", "video_recording_dir" };
+    static const char* const k_directories[] = { "save_files_dir", "save_states_dir", "screenshots_dir",
+        "video_recording_dir" };
     static const char* const k_resources[][2] = {
         { "sound", "mt32_rom_dir" }, { "sound", "gm_soundfont_file" },
         { "sound", "gus_software_file" }, { "machine", "glide_driver_file" } };

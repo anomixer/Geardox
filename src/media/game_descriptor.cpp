@@ -66,6 +66,7 @@ static const Descriptor_Key k_descriptor_keys[] =
     { "game", "source", DESCRIPTOR_PATH, NULL, 0, 0 },
     { "game", "folder", DESCRIPTOR_DOS_DIR, NULL, 0, 0 },
     { "game", "free_mb", DESCRIPTOR_NUMBER, NULL, 16, 1024 },
+    { "game", "save_files_dir", DESCRIPTOR_PATH, NULL, 0, 0 },
     { "game", "save_states_dir", DESCRIPTOR_PATH, NULL, 0, 0 },
     { "game", "screenshots_dir", DESCRIPTOR_PATH, NULL, 0, 0 },
     { "game", "video_recording_dir", DESCRIPTOR_PATH, NULL, 0, 0 },

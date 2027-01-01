@@ -726,10 +726,13 @@ static bool is_generated(int id, const char* path)
 
 static bool is_under(const std::string& path, const std::string& folder)
 {
-    std::string inner = path_forward_slashes(path);
-    std::string outer = path_forward_slashes(trim_trailing_separators(folder));
+    if (folder.empty())
+        return false;
 
-    return !outer.empty() && starts_with_no_case(inner.c_str(), outer.c_str()) &&
+    std::string inner = path_forward_slashes(absolute_path(path));
+    std::string outer = path_forward_slashes(trim_trailing_separators(absolute_path(folder)));
+
+    return starts_with_no_case(inner.c_str(), outer.c_str()) &&
         ((inner.size() == outer.size()) || (inner[outer.size()] == '/'));
 }
 

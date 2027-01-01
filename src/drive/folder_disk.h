@@ -85,7 +85,7 @@ public:
     FolderDisk();
     ~FolderDisk();
     static FolderDisk* OpenSource(const char* source, const char* save_folder, const char* temp_folder,
-        std::string* error, const char* key = NULL, bool write_saves = false);
+        std::string* error, const char* key = NULL, bool write_saves = false, bool mark = false);
     static std::string GetDataFolder(const char* save_folder, const std::string& name, const std::string& key);
     static bool IsWritable(const std::string& folder);
     static bool HasSession(const std::string& data_folder);
