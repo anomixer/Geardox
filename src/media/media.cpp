@@ -33,6 +33,7 @@ Media::Media(CdRomMedia* cdrom_media)
     InitPointer(m_media_data);
     m_temp_path[0] = '\0';
     m_preload_cdrom = false;
+    m_chd_parent_missing = false;
     ResetMediaInfo();
 }
 
@@ -129,6 +130,8 @@ bool Media::ParsePlaylist(const char* playlist_path, const char* text, size_t si
 
 bool Media::LoadMedia(const char* file_path, const char* label)
 {
+    m_chd_parent_missing = false;
+
     if (!IsValidPointer(file_path) || file_path[0] == '\0')
     {
         Error("Invalid media path");
@@ -156,6 +159,7 @@ bool Media::LoadMedia(const char* file_path, const char* label)
     {
         m_media_info.cdrom = true;
         ok = m_cdrom_media->LoadFromFile(file_path, m_preload_cdrom);
+        m_chd_parent_missing = (strcmp(extension, "chd") == 0) && m_cdrom_media->IsChdParentMissing();
     }
     else if (strcmp(extension, "zip") == 0)
         ok = LoadCdRomFromZipFile(file_path) || (!m_media_info.cdrom && LoadFile(file_path));
@@ -199,6 +203,7 @@ bool Media::LoadPhysicalCdRom(const char* device_id)
 
     Log("Loading physical CD-ROM %s...", device_id);
 
+    m_chd_parent_missing = false;
     Reset();
 
     if (!m_cdrom_media->LoadPhysicalDrive(device_id, m_preload_cdrom))

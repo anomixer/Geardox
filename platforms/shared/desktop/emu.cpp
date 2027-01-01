@@ -646,6 +646,11 @@ bool emu_is_media_loading(void)
     return loading_state.load() == Loading_State_Loading;
 }
 
+bool emu_is_chd_parent_missing(void)
+{
+    return (loading_request_type == Loading_Request_File) && !loading_result && geardox->GetMedia()->IsChdParentMissing();
+}
+
 bool emu_finish_media_loading(void)
 {
     if (loading_state.load() != Loading_State_Finished)

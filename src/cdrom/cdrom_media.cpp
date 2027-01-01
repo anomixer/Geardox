@@ -154,6 +154,11 @@ bool CdRomMedia::LoadChdFromFile(const char* path, bool preload)
     }
 }
 
+bool CdRomMedia::IsChdParentMissing() const
+{
+    return m_chd_image->IsParentMissing();
+}
+
 bool CdRomMedia::LoadIsoFromFile(const char* path, bool preload)
 {
     m_cue_bin_image->SetLoadOptions(GDOX_CdRomCueBinDefaultLoadOptions());

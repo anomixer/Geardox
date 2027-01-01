@@ -50,6 +50,7 @@ public:
     void Init();
     void Reset();
     bool IsReady();
+    bool IsChdParentMissing() const;
     u32 GetCRC();
     bool GetStateCRC(u32* crc) const;
     const char* GetFileName();

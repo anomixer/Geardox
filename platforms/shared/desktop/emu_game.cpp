@@ -293,7 +293,8 @@ bool emu_game_start(bool auto_state, std::string& summary)
         game_cdrom = cdrom_loaded;
 
         if (!game_cdrom)
-            gui_notify(gui_NotificationWarning, ICON_MD_ALBUM, "Unable to load the game's disc", cds[0].c_str());
+            gui_notify(gui_NotificationWarning, ICON_MD_ALBUM, core->GetMedia()->IsChdParentMissing() ?
+                "Parent CHD not found for the game's disc" : "Unable to load the game's disc", cds[0].c_str());
     }
 
     core->SetGameTarget(target);

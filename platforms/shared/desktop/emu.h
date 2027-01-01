@@ -130,6 +130,7 @@ EXTERN std::string emu_get_content_name(bool unique);
 EXTERN void emu_load_game_async(void);
 EXTERN void emu_load_physical_cdrom_async(const char* device_id);
 EXTERN bool emu_is_media_loading(void);
+EXTERN bool emu_is_chd_parent_missing(void);
 EXTERN bool emu_finish_media_loading(void);
 EXTERN void emu_set_joystick_state(const GDOX_Joystick_State& state);
 EXTERN bool emu_key_pressed(GDOX_Keys key);
