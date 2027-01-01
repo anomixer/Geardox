@@ -6272,8 +6272,13 @@ json DebugAdapter::FinishLoadMedia(const std::string& file_path)
     m_load_media_game = false;
     m_load_media_cdrom = false;
 
-    if (gui_is_rom_loading() && !gui_finish_loading_rom())
-        return {{"error", "Failed to load media file"}};
+    bool failed = gui_is_rom_loading() && !gui_finish_loading_rom();
+    bool parent_missing = emu_is_chd_parent_missing();
+    const char* error = parent_missing ? "Failed to load media file: parent CHD not found in the same folder" :
+        "Failed to load media file";
+
+    if (failed)
+        return {{"error", error}};
 
     if (game)
     {
@@ -6289,7 +6294,7 @@ json DebugAdapter::FinishLoadMedia(const std::string& file_path)
     if (cdrom)
     {
         if (!m_core->GetMedia()->IsReady())
-            return {{"error", "Failed to insert the CD"}};
+            return {{"error", parent_missing ? error : "Failed to insert the CD"}};
 
         return {{"success", true}, {"file_path", file_path}};
     }
@@ -6347,7 +6352,7 @@ json DebugAdapter::FinishLoadMedia(const std::string& file_path)
     }
 
     if (!m_core->GetMedia()->IsReady())
-        return {{"error", "Failed to load media file"}};
+        return {{"error", error}};
 
     return {{"success", true}, {"file_path", file_path}};
 }

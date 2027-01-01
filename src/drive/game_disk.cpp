@@ -329,6 +329,7 @@ static std::string merge_lines(const std::string& old_base, const std::string& u
 GameDisk::GameDisk()
 {
     m_open = false;
+    m_own_save_directory = false;
     m_source_zip = false;
     m_source_image = false;
     m_database = false;
@@ -728,10 +729,22 @@ bool GameDisk::Open(const GameDisk_Found& found, const char* save_directory, con
     if (m_key.empty())
         m_key = base.name + "|" + base.folder;
 
+    m_descriptor = m_base;
+    m_own_save_directory = settings && m_base.Has("game", "save_files_dir");
+
+    if (m_own_save_directory)
+    {
+        m_save_directory = trim_trailing_separators(GetOutputDirectory("save_files_dir"));
+        m_disks_directory = m_save_directory;
+    }
+
     m_folder = FolderDisk::GetDataFolder(m_save_directory.c_str(), base.name, crc_key(m_key));
 
     if (!MediaFile::MakeDirectories(m_folder.c_str()))
         return Fail("Unable to make the game's folder %s", m_folder.c_str());
+
+    if (m_own_save_directory && !dos_fs_mark_save_folder(m_folder))
+        return Fail("Unable to write to the game's folder %s", m_folder.c_str());
 
     if (settings)
     {
@@ -743,9 +756,10 @@ bool GameDisk::Open(const GameDisk_Found& found, const char* save_directory, con
             m_invalid_settings = m_overrides.GetError();
             m_overrides.Clear();
         }
+
+        m_overrides.Unset("game", "save_files_dir");
     }
 
-    m_descriptor = m_base;
     m_descriptor.Merge(m_overrides);
     int write_back = m_descriptor.GetInfo().write_back;
     m_write_saves = m_source_zip || no_write_back || (write_back < 0 ? !write_to_folder : write_back != 0);
@@ -841,6 +855,7 @@ void GameDisk::Close()
     m_base_directory.clear();
     m_save_directory.clear();
     m_disks_directory.clear();
+    m_own_save_directory = false;
     m_temp_directory.clear();
     m_key.clear();
     m_folder.clear();
@@ -1315,7 +1330,7 @@ bool GameDisk::Prepare(const GDOX_Machine_Config& machine)
         std::string key = m_key + format_string("|disk %d", i) +
             (m_machine_slot > 1 ? format_string("|machine %d", m_machine_slot) : std::string());
         m_hard_disk_sources[i] = FolderDisk::OpenSource(m_hard_disks[i].c_str(), m_disks_directory.c_str(),
-            m_temp_directory.c_str(), &error, key.c_str(), m_write_saves);
+            m_temp_directory.c_str(), &error, key.c_str(), m_write_saves, m_own_save_directory);
 
         if (!IsValidPointer(m_hard_disk_sources[i]))
         {

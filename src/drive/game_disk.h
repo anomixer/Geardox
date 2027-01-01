@@ -166,6 +166,7 @@ private:
     std::string m_base_directory;
     std::string m_save_directory;
     std::string m_disks_directory;
+    bool m_own_save_directory;
     std::string m_temp_directory;
     std::string m_key;
     std::string m_folder;

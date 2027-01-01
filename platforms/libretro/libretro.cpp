@@ -294,6 +294,7 @@ static bool disk_add_floppy_images(const char* path, std::vector<DiskSetImage>& 
 static bool disk_add_save_disk(const std::string& name, const char* label, const char* volume, std::vector<DiskSetImage>& images);
 static unsigned disk_find_boot_floppy(void);
 static int get_entry_drive(unsigned index);
+static const char* get_cdrom_error(const char* message);
 static bool disk_insert(unsigned index, int drive);
 static bool disk_eject(int drive);
 static void disk_close_open_drive(int drive);
@@ -3287,8 +3288,8 @@ static bool disk_load(const char* path)
         boot = disk_find_boot_floppy();
 
     if (!disk_insert(boot, disk_images[boot].cdrom ? DISK_DRIVE_CDROM : DISK_DRIVE_FLOPPY_1))
-        return report_error(disk_images[boot].cdrom ? "Unable to insert the CD" : "Unable to insert the floppy",
-            disk_images[boot].path.c_str());
+        return report_error(disk_images[boot].cdrom ? get_cdrom_error("Unable to insert the CD") :
+            "Unable to insert the floppy", disk_images[boot].path.c_str());
 
     if (!game_descriptors && (GameDisk::IsDosProgram(path) || GameDescriptor::IsDescriptor(path)) &&
         !MediaFile::IsDirectory(path))
@@ -3303,7 +3304,8 @@ static bool disk_load(const char* path)
         if (disk_images[i].cdrom != disk_images[boot].cdrom && !disk_images[i].save_disk)
         {
             if (!disk_insert((unsigned)i, disk_images[i].cdrom ? DISK_DRIVE_CDROM : DISK_DRIVE_FLOPPY_1))
-                return report_error("Unable to insert the disk", disk_images[i].path.c_str());
+                return report_error(disk_images[i].cdrom ? get_cdrom_error("Unable to insert the disk") :
+                    "Unable to insert the disk", disk_images[i].path.c_str());
 
             break;
         }
@@ -3510,6 +3512,11 @@ static int get_entry_drive(unsigned index)
         return DISK_DRIVE_CDROM;
 
     return DISK_DRIVE_FLOPPY_1 + (core->GetPendingMachineConfig().floppy_drives > 1 ? floppy_drive : 0);
+}
+
+static const char* get_cdrom_error(const char* message)
+{
+    return core->GetMedia()->IsChdParentMissing() ? "Parent CHD not found in the same folder" : message;
 }
 
 static bool disk_insert(unsigned index, int drive)
@@ -3826,7 +3833,12 @@ static bool disk_set_eject_state(bool ejected)
         disk_close_open_drive(drive);
 
         if (!disk_insert(disk_index, drive))
+        {
+            if ((drive == DISK_DRIVE_CDROM) && core->GetMedia()->IsChdParentMissing())
+                show_message("Parent CHD not found in the same folder", 3, RETRO_LOG_ERROR);
+
             return false;
+        }
     }
 
     open_drive = -1;
@@ -4470,9 +4482,12 @@ static bool game_open(const char* path, bool* game)
         bool initial = (disk_initial_index >= first) && disk_initial_matches();
         unsigned index = initial ? disk_initial_index : first;
 
-        if ((index >= disk_images.size()) || (disk_images[index].cdrom != cd) || !disk_insert(index, drive))
+        bool valid = (index < disk_images.size()) && (disk_images[index].cdrom == cd);
+
+        if (!valid || !disk_insert(index, drive))
         {
-            return report_error(cd ? "Unable to insert the game's CD" : "Unable to insert the game's floppy",
+            const char* message = cd ? "Unable to insert the game's CD" : "Unable to insert the game's floppy";
+            return report_error(valid && cd ? get_cdrom_error(message) : message,
                 index < disk_images.size() ? disk_images[index].path.c_str() : paths[0].c_str());
         }
 

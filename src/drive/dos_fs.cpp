@@ -30,6 +30,8 @@ static const char* const k_dos_fs_clutter[] =
     "thumbs.db", "desktop.ini", "__macosx", "$recycle.bin", "system volume information"
 };
 
+static const char k_dos_fs_save_folder[] = ".geardox";
+
 static const char* const k_dos_fs_devices[] =
 {
     "CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "LPT1", "LPT2", "LPT3", "CLOCK$"
@@ -269,6 +271,19 @@ bool dos_fs_is_clutter(const std::string& name)
     }
 
     return false;
+}
+
+bool dos_fs_is_save_folder(const std::string& path)
+{
+    std::string name = path_filename(path);
+    size_t dot = name.find_last_of('.');
+    return (dot != std::string::npos) && ((name.size() - dot) == 9) &&
+        MediaFile::Exists(path_join(path, k_dos_fs_save_folder).c_str());
+}
+
+bool dos_fs_mark_save_folder(const std::string& path)
+{
+    return MediaFile::WriteFileAtomic(path_join(path, k_dos_fs_save_folder).c_str(), NULL, 0);
 }
 
 std::string dos_fs_pad(const std::string& text, size_t size)

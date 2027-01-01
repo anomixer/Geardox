@@ -66,6 +66,7 @@ public:
     bool IsPhysicalCdRom() const;
     const char* GetPhysicalCdRomDeviceId() const;
     bool HasPhysicalCdRomError();
+    bool IsChdParentMissing() const;
     void PreloadCdRom(bool enable);
     void SetTempPath(const char* path);
     const char* GetFilePath() const;
@@ -89,6 +90,7 @@ private:
     char m_temp_path[GDOX_MAX_PATH];
     u8* m_media_data;
     bool m_preload_cdrom;
+    bool m_chd_parent_missing;
 };
 
 #include "media_inline.h"

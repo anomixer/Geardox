@@ -524,7 +524,7 @@ bool IsoImage::WalkFolder(const std::string& path, u32 directory, int level)
         std::string item(path);
         append_path_component(item, folders[i].c_str());
 
-        if (dos_fs_is_clutter(folders[i]) || MediaFile::IsFolderLink(item.c_str()))
+        if (dos_fs_is_clutter(folders[i]) || dos_fs_is_save_folder(item) || MediaFile::IsFolderLink(item.c_str()))
             continue;
 
         if ((level >= k_iso_max_level) || (m_entries.size() >= k_iso_max_entries))

@@ -81,6 +81,8 @@ void dos_fs_write_entry(u8* entry, const u8* short_name, u8 attributes, u16 date
 bool dos_is_name_character(char c);
 bool dos_fs_is_character(char c, const char* characters);
 bool dos_fs_is_clutter(const std::string& name);
+bool dos_fs_is_save_folder(const std::string& path);
+bool dos_fs_mark_save_folder(const std::string& path);
 std::string dos_fs_pad(const std::string& text, size_t size);
 void dos_fs_assign_names(const std::vector<std::string>& names, const std::vector<bool>& directories,
     const DosFs_Name_Policy& policy, std::vector<std::string>* short_names);
